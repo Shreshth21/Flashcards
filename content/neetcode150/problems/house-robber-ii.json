@@ -1,0 +1,164 @@
+{
+  "slug": "house-robber-ii",
+  "tags": [
+    "dynamic-programming"
+  ],
+  "summary": "Same as House Robber, but the houses are in a circle: the first and last houses are adjacent. Return the most money you can rob.",
+  "examples": [
+    {
+      "input": "nums = [2,3,2]",
+      "output": "3"
+    },
+    {
+      "input": "nums = [1,2,3,1]",
+      "output": "4"
+    },
+    {
+      "input": "nums = [1,2,3]",
+      "output": "3"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "1-D DP, run twice"
+    ],
+    "insight": "You can never rob both the first and the last house. So answer = max(rob houses 0..n−2, rob houses 1..n−1), each a normal House Robber."
+  },
+  "approaches": [
+    {
+      "name": "Recursion with a \"took first\" flag",
+      "idea": "Recurse over houses, remembering whether house 0 was robbed; if so, the last house is off limits.",
+      "time": "O(2ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "f(i, tookFirst): if i >= n or (i == n-1 and tookFirst): return 0",
+        "                 return max(f(i+1, tookFirst), nums[i] + f(i+2, tookFirst or i == 0))",
+        "return f(0, false)"
+      ],
+      "java": "public int rob(int[] nums) {\n    if (nums.length == 1) return nums[0];\n    return f(nums, 0, false);\n}\n\nprivate int f(int[] nums, int i, boolean tookFirst) {\n    if (i >= nums.length || (i == nums.length - 1 && tookFirst)) return 0;\n    return Math.max(f(nums, i + 1, tookFirst), nums[i] + f(nums, i + 2, tookFirst || i == 0));\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion with the flag",
+      "idea": "Cache f(i, tookFirst): 2n states.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "same recursion with memo[i][flag]"
+      ],
+      "java": "private int[][] memo;\n\npublic int rob(int[] nums) {\n    if (nums.length == 1) return nums[0];\n    memo = new int[nums.length][2];\n    for (int[] row : memo) Arrays.fill(row, -1);\n    return f(nums, 0, 0);\n}\n\nprivate int f(int[] nums, int i, int tookFirst) {\n    if (i >= nums.length || (i == nums.length - 1 && tookFirst == 1)) return 0;\n    if (memo[i][tookFirst] != -1) return memo[i][tookFirst];\n    int take = nums[i] + f(nums, i + 2, (tookFirst == 1 || i == 0) ? 1 : 0);\n    return memo[i][tookFirst] = Math.max(f(nums, i + 1, tookFirst), take);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Two linear passes",
+      "idea": "Run the O(1) House Robber on nums[0..n−2] and on nums[1..n−1]; return the larger. (n = 1 → nums[0].)",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "if n == 1: return nums[0]",
+        "return max(line(0, n-2), line(1, n-1))",
+        "line(lo, hi): prev2 = prev1 = 0",
+        "  for i in lo..hi: (prev2, prev1) = (prev1, max(prev1, prev2 + nums[i]))",
+        "  return prev1"
+      ],
+      "java": "public int rob(int[] nums) {\n    int n = nums.length;\n    if (n == 1) return nums[0];\n    return Math.max(line(nums, 0, n - 2), line(nums, 1, n - 1));\n}\n\nprivate int line(int[] nums, int lo, int hi) {\n    int prev2 = 0, prev1 = 0;\n    for (int i = lo; i <= hi; i++) {\n        int cur = Math.max(prev1, prev2 + nums[i]);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A single house is a special case: both ranges would be empty."
+  ],
+  "visual": {
+    "input": "nums = [2,3,2]",
+    "steps": [
+      {
+        "caption": "Houses 0 and 2 are neighbours in the circle, so we cannot take both.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              2
+            ],
+            "label": "money"
+          }
+        ]
+      },
+      {
+        "caption": "Pass 1: skip the last house, rob [2,3] in a line → best 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              2
+            ],
+            "label": "money",
+            "range": [
+              0,
+              1
+            ],
+            "marks": {
+              "2": "muted",
+              "1": "good"
+            }
+          }
+        ],
+        "vars": {
+          "best": 3
+        }
+      },
+      {
+        "caption": "Pass 2: skip the first house, rob [3,2] in a line → best 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              2
+            ],
+            "label": "money",
+            "range": [
+              1,
+              2
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "good"
+            }
+          }
+        ],
+        "vars": {
+          "best": 3
+        }
+      },
+      {
+        "caption": "Answer = max(3, 3) = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              2
+            ],
+            "label": "money",
+            "marks": {
+              "1": "found"
+            }
+          }
+        ],
+        "vars": {
+          "answer": 3
+        }
+      }
+    ]
+  }
+}

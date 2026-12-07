@@ -1,0 +1,257 @@
+{
+  "slug": "palindromic-substrings",
+  "tags": [
+    "dynamic-programming",
+    "two-pointers",
+    "string"
+  ],
+  "summary": "Return how many substrings of s are palindromes. Substrings at different positions count separately even if they are equal.",
+  "examples": [
+    {
+      "input": "s = \"abc\"",
+      "output": "3"
+    },
+    {
+      "input": "s = \"aaa\"",
+      "output": "6"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 1000"
+  ],
+  "pattern": {
+    "names": [
+      "Expand around centre"
+    ],
+    "insight": "Same centres as Longest Palindromic Substring, but every successful expansion step is one more palindrome to count."
+  },
+  "approaches": [
+    {
+      "name": "Check every substring",
+      "idea": "Test all O(n²) substrings in O(n) each.",
+      "time": "O(n³)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i, for j >= i: if isPal(i, j): count += 1"
+      ],
+      "java": "public int countSubstrings(String s) {\n    int count = 0;\n    for (int i = 0; i < s.length(); i++)\n        for (int j = i; j < s.length(); j++)\n            if (isPal(s, i, j)) count++;\n    return count;\n}\n\nprivate boolean isPal(String s, int l, int r) {\n    while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "DP table",
+      "idea": "pal[i][j] as in the previous problem; count the true cells.",
+      "time": "O(n²)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "for i from n-1 down, j from i:",
+        "  pal[i][j] = s[i] == s[j] and (j - i < 3 or pal[i+1][j-1])",
+        "  if pal[i][j]: count += 1"
+      ],
+      "java": "public int countSubstrings(String s) {\n    int n = s.length(), count = 0;\n    boolean[][] pal = new boolean[n][n];\n    for (int i = n - 1; i >= 0; i--)\n        for (int j = i; j < n; j++) {\n            pal[i][j] = s.charAt(i) == s.charAt(j) && (j - i < 3 || pal[i + 1][j - 1]);\n            if (pal[i][j]) count++;\n        }\n    return count;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Expand around centre",
+      "idea": "For each of the 2n − 1 centres, expand while the ends match, adding 1 per step.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i in 0..n-1:",
+        "  count += expand(i, i) + expand(i, i+1)",
+        "expand(l, r): c = 0",
+        "  while l >= 0 and r < n and s[l] == s[r]: c += 1; l -= 1; r += 1",
+        "  return c"
+      ],
+      "java": "public int countSubstrings(String s) {\n    int count = 0;\n    for (int i = 0; i < s.length(); i++) count += expand(s, i, i) + expand(s, i, i + 1);\n    return count;\n}\n\nprivate int expand(String s, int l, int r) {\n    int c = 0;\n    while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) {\n        c++;\n        l--;\n        r++;\n    }\n    return c;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Each single letter is a palindrome, so the answer is at least n."
+  ],
+  "visual": {
+    "input": "s = \"aaa\"",
+    "steps": [
+      {
+        "caption": "Every centre that expands successfully adds one palindrome per step.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ]
+          }
+        ],
+        "vars": {
+          "count": 0
+        }
+      },
+      {
+        "caption": "Centre at 0: \"a\" is a palindrome. Count = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "range": [
+              0,
+              0
+            ],
+            "marks": {
+              "0": "good"
+            }
+          }
+        ],
+        "vars": {
+          "count": 1
+        }
+      },
+      {
+        "caption": "Centre between 0 and 1: \"aa\" is a palindrome. Count = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "range": [
+              0,
+              1
+            ],
+            "marks": {
+              "0": "good",
+              "1": "good"
+            }
+          }
+        ],
+        "vars": {
+          "count": 2
+        }
+      },
+      {
+        "caption": "Centre at 1: \"a\" is a palindrome. Count = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "range": [
+              1,
+              1
+            ],
+            "marks": {
+              "1": "good"
+            }
+          }
+        ],
+        "vars": {
+          "count": 3
+        }
+      },
+      {
+        "caption": "Centre at 1: \"aaa\" is a palindrome. Count = 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "range": [
+              0,
+              2
+            ],
+            "marks": {
+              "0": "good",
+              "1": "good",
+              "2": "good"
+            }
+          }
+        ],
+        "vars": {
+          "count": 4
+        }
+      },
+      {
+        "caption": "Centre between 1 and 2: \"aa\" is a palindrome. Count = 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "range": [
+              1,
+              2
+            ],
+            "marks": {
+              "1": "good",
+              "2": "good"
+            }
+          }
+        ],
+        "vars": {
+          "count": 5
+        }
+      },
+      {
+        "caption": "Centre at 2: \"a\" is a palindrome. Count = 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "range": [
+              2,
+              2
+            ],
+            "marks": {
+              "2": "good"
+            }
+          }
+        ],
+        "vars": {
+          "count": 6
+        }
+      },
+      {
+        "caption": "Total: 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "a"
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found"
+            }
+          }
+        ],
+        "vars": {
+          "count": 6
+        }
+      }
+    ]
+  }
+}

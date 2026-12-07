@@ -1,0 +1,355 @@
+{
+  "slug": "partition-equal-subset-sum",
+  "tags": [
+    "dynamic-programming"
+  ],
+  "summary": "Return true if the array can be split into two subsets with equal sums.",
+  "examples": [
+    {
+      "input": "nums = [1,5,11,5]",
+      "output": "true ([1,5,5] and [11])"
+    },
+    {
+      "input": "nums = [1,2,3,5]",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 200",
+    "1 ≤ nums[i] ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "0/1 knapsack"
+    ],
+    "insight": "If the total is odd, no. Otherwise the question is whether some subset sums to total / 2: a 0/1 knapsack over reachable sums."
+  },
+  "approaches": [
+    {
+      "name": "Plain recursion",
+      "idea": "For each number, include it in the target subset or not.",
+      "time": "O(2ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "if total odd: return false",
+        "f(i, t): if t == 0: return true; if i == n or t < 0: return false",
+        "         return f(i+1, t - nums[i]) or f(i+1, t)"
+      ],
+      "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    return f(nums, 0, total / 2);\n}\n\nprivate boolean f(int[] nums, int i, int t) {\n    if (t == 0) return true;\n    if (i == nums.length || t < 0) return false;\n    return f(nums, i + 1, t - nums[i]) || f(nums, i + 1, t);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i, t): at most n · target states.",
+      "time": "O(n · target)",
+      "space": "O(n · target)",
+      "pseudocode": [
+        "same recursion with memo[i][t]"
+      ],
+      "java": "private Boolean[][] memo;\n\npublic boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    memo = new Boolean[nums.length][total / 2 + 1];\n    return f(nums, 0, total / 2);\n}\n\nprivate boolean f(int[] nums, int i, int t) {\n    if (t == 0) return true;\n    if (i == nums.length || t < 0) return false;\n    if (memo[i][t] != null) return memo[i][t];\n    return memo[i][t] = f(nums, i + 1, t - nums[i]) || f(nums, i + 1, t);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Set of reachable sums",
+      "idea": "Start with {0}. For each number, add x to every sum in the set (into a new set). Check whether target appears.",
+      "time": "O(n · target)",
+      "space": "O(target)",
+      "pseudocode": [
+        "sums = {0}",
+        "for x in nums: sums = sums ∪ {s + x for s in sums if s + x <= target}",
+        "return target in sums"
+      ],
+      "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    int target = total / 2;\n    Set<Integer> sums = new HashSet<>(List.of(0));\n    for (int x : nums) {\n        Set<Integer> next = new HashSet<>(sums);\n        for (int s : sums) if (s + x <= target) next.add(s + x);\n        sums = next;\n        if (sums.contains(target)) return true;\n    }\n    return sums.contains(target);\n}",
+      "source": "added"
+    },
+    {
+      "name": "1-D boolean DP",
+      "idea": "dp[s] = some subset of the numbers so far sums to s. For each x, update s from target DOWN to x: dp[s] |= dp[s − x].",
+      "time": "O(n · target)",
+      "space": "O(target)",
+      "pseudocode": [
+        "dp[0] = true",
+        "for x in nums:",
+        "  for s from target down to x: dp[s] = dp[s] or dp[s - x]",
+        "return dp[target]"
+      ],
+      "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    int target = total / 2;\n    boolean[] dp = new boolean[target + 1];\n    dp[0] = true;\n    for (int x : nums)\n        for (int s = target; s >= x; s--)\n            dp[s] = dp[s] || dp[s - x];\n    return dp[target];\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Loop sums downwards so each number is used at most once (upwards would reuse it).",
+    "Odd total → false immediately."
+  ],
+  "visual": {
+    "input": "nums = [1,5,11,5]",
+    "steps": [
+      {
+        "caption": "Total 22, so we need a subset summing to 11. dp[s] = sum s is reachable.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              5,
+              11,
+              5
+            ],
+            "label": "nums"
+          },
+          {
+            "kind": "array",
+            "items": [
+              "T",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "dp[0..11]",
+            "marks": {
+              "0": "done"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Use 1: newly reachable sums [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              5,
+              11,
+              5
+            ],
+            "label": "nums",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "dp[0..11]",
+            "marks": {
+              "0": "done",
+              "1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Use 5: newly reachable sums [5, 6].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              5,
+              11,
+              5
+            ],
+            "label": "nums",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "dp[0..11]",
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "5": "active",
+              "6": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Use 11: newly reachable sums [11]. 11 reached!",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              5,
+              11,
+              5
+            ],
+            "label": "nums",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "·",
+              "T"
+            ],
+            "label": "dp[0..11]",
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "5": "done",
+              "6": "done",
+              "11": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Use 5: newly reachable sums [10].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              5,
+              11,
+              5
+            ],
+            "label": "nums",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "T",
+              "T"
+            ],
+            "label": "dp[0..11]",
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "5": "done",
+              "6": "done",
+              "10": "active",
+              "11": "done"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "dp[11] is true: [11] vs [1,5,5].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              5,
+              11,
+              5
+            ],
+            "label": "nums"
+          },
+          {
+            "kind": "array",
+            "items": [
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "T",
+              "T",
+              "·",
+              "·",
+              "·",
+              "T",
+              "T"
+            ],
+            "label": "dp[0..11]",
+            "marks": {
+              "11": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

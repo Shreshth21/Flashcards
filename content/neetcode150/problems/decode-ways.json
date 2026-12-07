@@ -1,0 +1,283 @@
+{
+  "slug": "decode-ways",
+  "tags": [
+    "dynamic-programming",
+    "string"
+  ],
+  "summary": "A message of letters A–Z was encoded as numbers ('A' → \"1\", …, 'Z' → \"26\"). Given the digit string, return how many ways it can be decoded. \"06\" is not a valid code for 6.",
+  "examples": [
+    {
+      "input": "s = \"12\"",
+      "output": "2 (\"AB\" or \"L\")"
+    },
+    {
+      "input": "s = \"226\"",
+      "output": "3 (2 2 6, 22 6, 2 26)"
+    },
+    {
+      "input": "s = \"06\"",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 100",
+    "Digits only, may contain leading zeros"
+  ],
+  "pattern": {
+    "names": [
+      "1-D DP"
+    ],
+    "insight": "ways(i) = (s[i] is 1–9 ? ways(i + 1) : 0) + (s[i..i+1] is 10–26 ? ways(i + 2) : 0). Like climbing stairs with conditions."
+  },
+  "approaches": [
+    {
+      "name": "Plain recursion",
+      "idea": "From index i, take one digit if it is not 0, and two digits if they form 10–26.",
+      "time": "O(2ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "f(i): if i == n: return 1",
+        "      if s[i] == '0': return 0",
+        "      res = f(i+1)",
+        "      if i+1 < n and s[i..i+1] <= \"26\": res += f(i+2)",
+        "      return res"
+      ],
+      "java": "public int numDecodings(String s) {\n    return f(s, 0);\n}\n\nprivate int f(String s, int i) {\n    if (i == s.length()) return 1;\n    if (s.charAt(i) == '0') return 0;\n    int res = f(s, i + 1);\n    if (i + 1 < s.length() && Integer.parseInt(s.substring(i, i + 2)) <= 26) res += f(s, i + 2);\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i).",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "same as recursion with memo[i]"
+      ],
+      "java": "private Integer[] memo;\n\npublic int numDecodings(String s) {\n    memo = new Integer[s.length()];\n    return f(s, 0);\n}\n\nprivate int f(String s, int i) {\n    if (i == s.length()) return 1;\n    if (s.charAt(i) == '0') return 0;\n    if (memo[i] != null) return memo[i];\n    int res = f(s, i + 1);\n    if (i + 1 < s.length() && Integer.parseInt(s.substring(i, i + 2)) <= 26) res += f(s, i + 2);\n    return memo[i] = res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Bottom-up table",
+      "idea": "dp[i] = ways to decode s[i..]. dp[n] = 1, fill right to left.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dp[n] = 1",
+        "for i from n-1 down to 0:",
+        "  if s[i] == '0': dp[i] = 0; continue",
+        "  dp[i] = dp[i+1] + (two-digit 10..26 ? dp[i+2] : 0)",
+        "return dp[0]"
+      ],
+      "java": "public int numDecodings(String s) {\n    int n = s.length();\n    int[] dp = new int[n + 1];\n    dp[n] = 1;\n    for (int i = n - 1; i >= 0; i--) {\n        if (s.charAt(i) == '0') continue;\n        dp[i] = dp[i + 1];\n        if (i + 1 < n && (s.charAt(i) == '1' || (s.charAt(i) == '2' && s.charAt(i + 1) <= '6'))) dp[i] += dp[i + 2];\n    }\n    return dp[0];\n}",
+      "source": "added"
+    },
+    {
+      "name": "Two variables",
+      "idea": "Only dp[i + 1] and dp[i + 2] are needed.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "one = 1 (dp[i+1]), two = 0 (dp[i+2])",
+        "for i from n-1 down:",
+        "  cur = s[i] == '0' ? 0 : one + (valid pair ? two : 0)",
+        "  (two, one) = (one, cur)",
+        "return one"
+      ],
+      "java": "public int numDecodings(String s) {\n    int one = 1, two = 0;\n    for (int i = s.length() - 1; i >= 0; i--) {\n        int cur = 0;\n        if (s.charAt(i) != '0') {\n            cur = one;\n            if (i + 1 < s.length() && (s.charAt(i) == '1' || (s.charAt(i) == '2' && s.charAt(i + 1) <= '6'))) cur += two;\n        }\n        two = one;\n        one = cur;\n    }\n    return one;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A \"0\" can only be the second digit of 10 or 20.",
+    "\"27\" and above are not a valid pair."
+  ],
+  "visual": {
+    "input": "s = \"226\"",
+    "steps": [
+      {
+        "caption": "dp[i] = ways to decode s[i..]. Empty suffix: 1 way.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "2",
+              "6"
+            ],
+            "label": "s"
+          },
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              "·",
+              "·",
+              1
+            ],
+            "label": "dp",
+            "marks": {
+              "3": "done"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 2: \"6\" alone → dp[3] = 1. dp[2] = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "2",
+              "6"
+            ],
+            "label": "s",
+            "range": [
+              2,
+              2
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              "·",
+              1,
+              1
+            ],
+            "label": "dp",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active",
+              "3": "done"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 1: \"2\" alone → dp[2] = 1; \"26\" is a letter → + dp[3] = 1. dp[1] = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "2",
+              "6"
+            ],
+            "label": "s",
+            "range": [
+              1,
+              2
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              2,
+              1,
+              1
+            ],
+            "label": "dp",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "2": "done",
+              "3": "done"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 0: \"2\" alone → dp[1] = 2; \"22\" is a letter → + dp[2] = 1. dp[0] = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "2",
+              "6"
+            ],
+            "label": "s",
+            "range": [
+              0,
+              1
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "label": "dp",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active",
+              "1": "done",
+              "2": "done",
+              "3": "done"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 decodings: BBF, VF, BZ.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "2",
+              "6"
+            ],
+            "label": "s"
+          },
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              1
+            ],
+            "label": "dp",
+            "marks": {
+              "0": "found",
+              "1": "done",
+              "2": "done",
+              "3": "done"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

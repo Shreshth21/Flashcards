@@ -1,0 +1,451 @@
+{
+  "slug": "longest-increasing-subsequence",
+  "tags": [
+    "dynamic-programming",
+    "binary-search"
+  ],
+  "summary": "Given an integer array, return the length of the longest strictly increasing subsequence (elements in order, not necessarily adjacent).",
+  "examples": [
+    {
+      "input": "nums = [10,9,2,5,3,7,101,18]",
+      "output": "4 ([2,3,7,101])"
+    },
+    {
+      "input": "nums = [0,1,0,3,2,3]",
+      "output": "4"
+    },
+    {
+      "input": "nums = [7,7,7,7]",
+      "output": "1"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 2500"
+  ],
+  "pattern": {
+    "names": [
+      "DP, then patience sorting"
+    ],
+    "insight": "tails[k] = the smallest possible tail of an increasing subsequence of length k + 1. Each number either extends the longest one or replaces the first tail ≥ it (binary search)."
+  },
+  "approaches": [
+    {
+      "name": "Recursion (take / skip)",
+      "idea": "At each index, skip it or take it if it is bigger than the last taken.",
+      "time": "O(2ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "f(i, prevIdx): if i == n: return 0",
+        "  res = f(i+1, prevIdx)",
+        "  if prevIdx == -1 or nums[i] > nums[prevIdx]: res = max(res, 1 + f(i+1, i))",
+        "  return res"
+      ],
+      "java": "public int lengthOfLIS(int[] nums) {\n    return f(nums, 0, -1);\n}\n\nprivate int f(int[] nums, int i, int prev) {\n    if (i == nums.length) return 0;\n    int res = f(nums, i + 1, prev);\n    if (prev == -1 || nums[i] > nums[prev]) res = Math.max(res, 1 + f(nums, i + 1, i));\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "O(n²) DP",
+      "idea": "dp[i] = longest increasing subsequence ending at i = 1 + max dp[j] for j < i with nums[j] < nums[i].",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dp = [1] * n",
+        "for i: for j < i: if nums[j] < nums[i]: dp[i] = max(dp[i], dp[j] + 1)",
+        "return max(dp)"
+      ],
+      "java": "public int lengthOfLIS(int[] nums) {\n    int n = nums.length, best = 1;\n    int[] dp = new int[n];\n    Arrays.fill(dp, 1);\n    for (int i = 1; i < n; i++) {\n        for (int j = 0; j < i; j++)\n            if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);\n        best = Math.max(best, dp[i]);\n    }\n    return best;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Tails + binary search",
+      "idea": "Keep tails sorted. For each x, binary-search the first tail ≥ x; replace it, or append x if none. The answer is tails.length.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "tails = []",
+        "for x in nums:",
+        "  i = first index with tails[i] >= x",
+        "  if i == len(tails): tails.add(x) else tails[i] = x",
+        "return len(tails)"
+      ],
+      "java": "public int lengthOfLIS(int[] nums) {\n    int[] tails = new int[nums.length];\n    int size = 0;\n    for (int x : nums) {\n        int lo = 0, hi = size;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (tails[mid] < x) lo = mid + 1;\n            else hi = mid;\n        }\n        tails[lo] = x;\n        if (lo == size) size++;\n    }\n    return size;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "tails is not itself a valid subsequence; only its length is meaningful.",
+    "Strictly increasing: search for the first tail ≥ x (not > x)."
+  ],
+  "visual": {
+    "input": "nums = [10,9,2,5,3,7,101,18]",
+    "steps": [
+      {
+        "caption": "tails[k] = smallest tail of any increasing subsequence of length k + 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "tails",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "10 is bigger than every tail: append. Length 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              10
+            ],
+            "label": "tails",
+            "marks": {
+              "0": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "9 replaces 10 at position 0 (a smaller tail for length 1).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              9
+            ],
+            "label": "tails",
+            "marks": {
+              "0": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "2 replaces 9 at position 0 (a smaller tail for length 1).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              2
+            ],
+            "label": "tails",
+            "marks": {
+              "0": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "5 is bigger than every tail: append. Length 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              5
+            ],
+            "label": "tails",
+            "marks": {
+              "1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 replaces 5 at position 1 (a smaller tail for length 2).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3
+            ],
+            "label": "tails",
+            "marks": {
+              "1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "7 is bigger than every tail: append. Length 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "5": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              7
+            ],
+            "label": "tails",
+            "marks": {
+              "2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "101 is bigger than every tail: append. Length 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "marks": {
+              "6": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              7,
+              101
+            ],
+            "label": "tails",
+            "marks": {
+              "3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "18 replaces 101 at position 3 (a smaller tail for length 4).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "marks": {
+              "7": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              7,
+              18
+            ],
+            "label": "tails",
+            "marks": {
+              "3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Length of the LIS = 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              7,
+              18
+            ],
+            "label": "tails",
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found"
+            }
+          }
+        ],
+        "vars": {
+          "answer": 4
+        }
+      }
+    ]
+  }
+}

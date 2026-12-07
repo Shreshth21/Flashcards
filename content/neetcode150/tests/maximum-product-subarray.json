@@ -1,0 +1,22 @@
+[
+ [
+  "new C().maxProduct(a(2,3,-2,4))",
+  "6"
+ ],
+ [
+  "new C().maxProduct(a(-2,0,-1))",
+  "0"
+ ],
+ [
+  "new C().maxProduct(a(-2,3,-4))",
+  "24"
+ ],
+ [
+  "new C().maxProduct(a(-3))",
+  "-3"
+ ],
+ [
+  "new C().maxProduct(a(0,2))",
+  "2"
+ ]
+]

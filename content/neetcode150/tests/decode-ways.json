@@ -1,0 +1,26 @@
+[
+ [
+  "new C().numDecodings(\"12\")",
+  "2"
+ ],
+ [
+  "new C().numDecodings(\"226\")",
+  "3"
+ ],
+ [
+  "new C().numDecodings(\"06\")",
+  "0"
+ ],
+ [
+  "new C().numDecodings(\"10\")",
+  "1"
+ ],
+ [
+  "new C().numDecodings(\"2101\")",
+  "1"
+ ],
+ [
+  "new C().numDecodings(\"11106\")",
+  "2"
+ ]
+]

@@ -1,0 +1,22 @@
+[
+ [
+  "new C().longestPalindrome(\"cbbd\")",
+  "bb"
+ ],
+ [
+  "new C().longestPalindrome(\"a\")",
+  "a"
+ ],
+ [
+  "new C().longestPalindrome(\"forgeeksskeegfor\")",
+  "geeksskeeg"
+ ],
+ [
+  "String r = new C().longestPalindrome(\"babad\"); return r.equals(\"bab\") || r.equals(\"aba\");",
+  "true"
+ ],
+ [
+  "new C().longestPalindrome(\"racecar\")",
+  "racecar"
+ ]
+]

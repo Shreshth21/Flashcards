@@ -1,0 +1,22 @@
+[
+ [
+  "new C().canPartition(a(1,5,11,5))",
+  "true"
+ ],
+ [
+  "new C().canPartition(a(1,2,3,5))",
+  "false"
+ ],
+ [
+  "new C().canPartition(a(2,2))",
+  "true"
+ ],
+ [
+  "new C().canPartition(a(1))",
+  "false"
+ ],
+ [
+  "new C().canPartition(a(3,3,3,4,5))",
+  "true"
+ ]
+]

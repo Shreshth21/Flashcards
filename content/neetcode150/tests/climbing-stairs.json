@@ -1,0 +1,22 @@
+[
+ [
+  "new C().climbStairs(2)",
+  "2"
+ ],
+ [
+  "new C().climbStairs(3)",
+  "3"
+ ],
+ [
+  "new C().climbStairs(1)",
+  "1"
+ ],
+ [
+  "new C().climbStairs(10)",
+  "89"
+ ],
+ [
+  "new C().climbStairs(30)",
+  "1346269"
+ ]
+]

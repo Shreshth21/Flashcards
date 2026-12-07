@@ -1,0 +1,18 @@
+[
+ [
+  "new C().countSubstrings(\"abc\")",
+  "3"
+ ],
+ [
+  "new C().countSubstrings(\"aaa\")",
+  "6"
+ ],
+ [
+  "new C().countSubstrings(\"a\")",
+  "1"
+ ],
+ [
+  "new C().countSubstrings(\"abba\")",
+  "6"
+ ]
+]

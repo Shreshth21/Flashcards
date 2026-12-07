@@ -1,0 +1,18 @@
+[
+ [
+  "new C().wordBreak(\"leetcode\",ls(\"leet\",\"code\"))",
+  "true"
+ ],
+ [
+  "new C().wordBreak(\"applepenapple\",ls(\"apple\",\"pen\"))",
+  "true"
+ ],
+ [
+  "new C().wordBreak(\"catsandog\",ls(\"cats\",\"dog\",\"sand\",\"and\",\"cat\"))",
+  "false"
+ ],
+ [
+  "new C().wordBreak(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\",ls(\"a\",\"aa\",\"aaa\",\"aaaa\"))",
+  "false"
+ ]
+]
