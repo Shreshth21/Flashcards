@@ -68,9 +68,9 @@ export default function Stats() {
 
   return (
     <Page>
-      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight">Stats</h1>
+      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight md:text-[32px]">Stats</h1>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2 md:gap-4">
         {[
           [String(streak), streak === 1 ? 'day streak' : 'day streak', 'text-ink'],
           [recall30 === null ? '–' : `${recall30}%`, 'recall, 30 days', 'text-easy'],
@@ -87,6 +87,7 @@ export default function Stats() {
         <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
       )}
 
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
       <Card className="flex flex-col gap-2.5">
         <div className="flex items-baseline justify-between">
           <h2 className="m-0 text-[15px] font-semibold">Days you showed up</h2>
@@ -145,7 +146,7 @@ export default function Stats() {
             <span className="text-xs text-muted">{missed.length}</span>
           </div>
           {missed.map(([slug, n]) => (
-            <Link key={slug} to={`/p/${slug}?tab=algorithm`} className="flex min-h-10 items-center justify-between gap-2 text-sm text-ink">
+            <Link key={slug} to={`/p/${slug}?tab=algorithm`} className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2">
               <span className="truncate">{problemBySlug.get(slug)?.title}</span>
               <span className="flex-none text-xs text-muted">missed {n}×</span>
             </Link>
@@ -158,6 +159,7 @@ export default function Stats() {
           </Link>
         </Card>
       )}
+      </div>
     </Page>
   )
 }

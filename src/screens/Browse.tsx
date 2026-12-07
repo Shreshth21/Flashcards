@@ -97,15 +97,76 @@ export default function Browse() {
 
   const filterCount = f.cats.length + f.tags.length + f.diffs.length + (f.sort !== 'roadmap' ? 1 : 0)
 
+  const filterGroups = (
+    <>
+      <FilterGroup title="Sort">
+        {(
+          [
+            ['roadmap', 'NeetCode order'],
+            ['difficulty', 'Difficulty'],
+            ['due', 'Next due'],
+            ['weakest', 'Weakest first'],
+          ] as [Sort, string][]
+        ).map(([v, l]) => (
+          <Chip key={v} active={f.sort === v} onClick={() => setF({ ...f, sort: v })}>
+            {l}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="Difficulty">
+        {(['Easy', 'Medium', 'Hard'] as Difficulty[]).map((d) => (
+          <Chip key={d} active={f.diffs.includes(d)} onClick={() => setF({ ...f, diffs: toggle(f.diffs, d) })}>
+            {d}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="Category">
+        {categories.map((c) => (
+          <Chip key={c.id} active={f.cats.includes(c.id)} onClick={() => setF({ ...f, cats: toggle(f.cats, c.id) })}>
+            {c.name}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup
+        title="Tags"
+        extra={
+          <button type="button" onClick={() => setF({ ...f, tagMode: f.tagMode === 'any' ? 'all' : 'any' })} className="text-xs font-semibold text-accent">
+            Match {f.tagMode === 'any' ? 'any' : 'all'}
+          </button>
+        }
+      >
+        {allTags.length === 0 && <span className="text-xs text-muted">Tags appear once write-ups are added.</span>}
+        {allTags.map((t) => (
+          <Chip key={t} active={f.tags.includes(t)} onClick={() => setF({ ...f, tags: toggle(f.tags, t) })}>
+            {t}
+          </Chip>
+        ))}
+      </FilterGroup>
+    </>
+  )
+
   return (
     <Page className="gap-3">
       <header className="flex items-baseline justify-between pt-1">
-        <h1 className="m-0 text-[26px] font-bold tracking-tight">Browse</h1>
+        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Browse</h1>
         <span className="text-[13px] text-muted">
           {solvedCount} solved · {problems.length - solvedCount} to go
         </span>
       </header>
 
+      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
+      <aside aria-label="Filters" className="hidden max-h-[calc(100dvh-4rem)] flex-col gap-5 overflow-y-auto rounded-[20px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:flex">
+        <div className="flex items-center justify-between">
+          <span className="text-[15px] font-semibold">Filters</span>
+          {filterCount > 0 && (
+            <button type="button" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="text-xs text-muted hover:text-ink">
+              Clear
+            </button>
+          )}
+        </div>
+        {filterGroups}
+      </aside>
+      <div className="flex min-w-0 flex-col gap-3">
       <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted">
         <IconSearch size={18} />
         <input
@@ -129,9 +190,11 @@ export default function Browse() {
       />
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <Chip onClick={() => setMoreOpen(true)} active={filterCount > 0}>
-          Filters{filterCount > 0 ? ` · ${filterCount}` : ''}
-        </Chip>
+        <span className="lg:hidden">
+          <Chip onClick={() => setMoreOpen(true)} active={filterCount > 0}>
+            Filters{filterCount > 0 ? ` · ${filterCount}` : ''}
+          </Chip>
+        </span>
         {f.cats.map((id) => (
           <Chip key={id} active onClick={() => setF({ ...f, cats: toggle(f.cats, id) })}>
             {categories.find((c) => c.id === id)?.name} ×
@@ -154,13 +217,13 @@ export default function Browse() {
         )}
       </div>
 
-      <div className="-mx-4 flex flex-col">
+      <div className="-mx-4 flex flex-col md:mx-0">
         {groups.map(({ cat, items }) => {
           const unsolvedInGroup = items.filter((p) => !solved(p))
           return (
             <section key={cat?.id ?? 'all'}>
               {cat && (
-                <div className="sticky top-0 z-10 flex items-center justify-between border-y border-line bg-bg/95 px-4 py-2 backdrop-blur">
+                <div className="sticky top-0 z-10 flex items-center justify-between border-y border-line bg-bg/95 px-4 py-2 backdrop-blur md:rounded-lg md:border md:bg-surface/95">
                   <span className="text-[13px] font-semibold text-ink-2">
                     {cat.name}{' '}
                     <span className="font-normal text-muted">
@@ -171,7 +234,7 @@ export default function Browse() {
                     <button
                       type="button"
                       onClick={() => setBulkFor({ name: cat.name, slugs: unsolvedInGroup.map((p) => p.slug) })}
-                      className="min-h-9 px-1 text-xs font-semibold text-accent"
+                      className="min-h-9 px-1 text-xs font-semibold text-accent hover:underline"
                     >
                       Mark all solved
                     </button>
@@ -181,7 +244,7 @@ export default function Browse() {
               {items.map((p) => {
                 const isSolved = solved(p)
                 return (
-                  <div key={p.slug} className="flex items-center gap-1 border-b border-[#1C2029] pr-2 pl-2">
+                  <div key={p.slug} className="flex items-center gap-1 border-b border-[#1C2029] pr-2 pl-2 transition-colors hover:bg-surface/60">
                     <button
                       type="button"
                       onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
@@ -198,7 +261,7 @@ export default function Browse() {
                       <span className="truncate text-[15px] font-semibold text-ink">{p.title}</span>
                       <span className="truncate text-xs text-muted">
                         <span className={`font-semibold ${diffText[p.difficulty]}`}>{p.difficulty}</span>
-                        {p.content ? ` · ${p.content.tags.slice(0, 3).join(', ')}` : ' · write-up coming'}
+                        {p.content ? ` · ${p.content.tags.join(', ')}` : ' · write-up coming'}
                       </span>
                     </Link>
                     <a
@@ -206,7 +269,7 @@ export default function Browse() {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={`Open ${p.title} on LeetCode`}
-                      className="flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted"
+                      className="flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-accent"
                     >
                       <IconExternal size={18} />
                     </a>
@@ -218,52 +281,12 @@ export default function Browse() {
         })}
         {list.length === 0 && <p className="px-4 text-sm text-muted">No problems match these filters.</p>}
       </div>
+      </div>
+      </div>
 
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Filters">
         <div className="flex max-h-[65dvh] flex-col gap-5 overflow-y-auto pb-4">
-          <FilterGroup title="Sort">
-            {(
-              [
-                ['roadmap', 'NeetCode order'],
-                ['difficulty', 'Difficulty'],
-                ['due', 'Next due'],
-                ['weakest', 'Weakest first'],
-              ] as [Sort, string][]
-            ).map(([v, l]) => (
-              <Chip key={v} active={f.sort === v} onClick={() => setF({ ...f, sort: v })}>
-                {l}
-              </Chip>
-            ))}
-          </FilterGroup>
-          <FilterGroup title="Difficulty">
-            {(['Easy', 'Medium', 'Hard'] as Difficulty[]).map((d) => (
-              <Chip key={d} active={f.diffs.includes(d)} onClick={() => setF({ ...f, diffs: toggle(f.diffs, d) })}>
-                {d}
-              </Chip>
-            ))}
-          </FilterGroup>
-          <FilterGroup title="Category">
-            {categories.map((c) => (
-              <Chip key={c.id} active={f.cats.includes(c.id)} onClick={() => setF({ ...f, cats: toggle(f.cats, c.id) })}>
-                {c.name}
-              </Chip>
-            ))}
-          </FilterGroup>
-          <FilterGroup
-            title="Tags"
-            extra={
-              <button type="button" onClick={() => setF({ ...f, tagMode: f.tagMode === 'any' ? 'all' : 'any' })} className="text-xs font-semibold text-accent">
-                Match {f.tagMode === 'any' ? 'any' : 'all'}
-              </button>
-            }
-          >
-            {allTags.length === 0 && <span className="text-xs text-muted">Tags appear once write-ups are added.</span>}
-            {allTags.map((t) => (
-              <Chip key={t} active={f.tags.includes(t)} onClick={() => setF({ ...f, tags: toggle(f.tags, t) })}>
-                {t}
-              </Chip>
-            ))}
-          </FilterGroup>
+          {filterGroups}
         </div>
         <button type="button" onClick={() => setMoreOpen(false)} className="mb-2 h-12 w-full rounded-xl bg-accent font-semibold text-bg">
           Show {list.length} problems

@@ -16,9 +16,15 @@ Problems without a write-up still appear everywhere for tracking, show a "write-
 
 Every problem links to its LeetCode page and to a YouTube search for the NeetCode video.
 
-## Navigation
+## Layout and navigation
 
-A bottom tab bar switches between Today, Browse, Stats and Settings. The review session and problem pages hide the tab bar and have their own back/close button.
+The layout adapts to the screen:
+
+- **Phone (under 768 px):** a single column with a bottom tab bar (Today, Browse, Stats, Settings). Dialogs slide up from the bottom.
+- **Tablet and laptop (768 px and up):** a left sidebar with the app name, the four sections, a Start review button and a reminder of the keyboard shortcuts. Pages use a wider canvas, and dialogs open centred. Escape closes any dialog.
+- **Laptop (1024 px and up):** Today shows the due card and progress side by side; Browse keeps its filters in a permanent side panel; the problem page shows the statement and the approaches side by side (no tabs); the review session shows the problem on the left and the answer on the right; Stats and Settings use two columns.
+
+The review session and problem pages hide the bottom tab bar on phones; the review session also hides the sidebar on larger screens to keep the focus on the card.
 
 ## Today
 
@@ -40,6 +46,8 @@ Revealing happens in two taps:
 2. **Show algorithm** shows the optimal approach with a Pseudocode | Java toggle (the choice is remembered), time and space tiles, the user's gotcha note (editable inline), and a "See all N approaches" link to the problem page.
 
 Ratings are **Again · Hard · Good · Easy**, each labelled with when the card would next be due. Again sends the card to the end of the current session. Pseudocode wraps to fit the screen; Java scrolls sideways.
+
+Keyboard shortcuts (shown on larger screens): **Space** or **Enter** reveals the next step, **1–4** rate Again/Hard/Good/Easy once the pattern is shown, and **Esc** ends the review. Shortcuts are ignored while typing a gotcha note.
 
 The session ends on a summary: cards reviewed, recalled (Good/Easy on first try) and missed, a list of missed problems, a Keep going button, and Done.
 
@@ -64,7 +72,7 @@ When the problem has been reviewed, a review history (date and rating) appears a
 
 Header with solved and to-do counts, a search box (title or LeetCode number), and an All / Solved / To do switch with counts.
 
-A **Filters** sheet offers sort (NeetCode order, difficulty, next due, weakest first), difficulty, category, and tags with a Match any / Match all switch. Active filters show as removable chips with a Clear button. Filters persist between visits (except the search text).
+On phones a **Filters** sheet offers sort (NeetCode order, difficulty, next due, weakest first), difficulty, category, and tags with a Match any / Match all switch. On laptops the same filters sit in a permanent side panel. Active filters show as removable chips with a Clear button. Filters persist between visits (except the search text).
 
 In NeetCode order the list is grouped by category under sticky headers showing the solved count and a Mark all solved action. Each row has the solved circle, title, difficulty and up to three tags, and a LeetCode link.
 

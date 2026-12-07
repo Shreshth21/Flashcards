@@ -86,17 +86,22 @@ export default function ProblemPage() {
         </article>
       ) : (
         <>
-          <Segmented
-            label="Section"
-            value={tab}
-            onChange={(t) => setParams(t === 'problem' ? {} : { tab: t }, { replace: true })}
-            options={[
-              { value: 'problem', label: 'Problem' },
-              { value: 'algorithm', label: `Algorithm · ${c.approaches.length}` },
-            ]}
-          />
-          {tab === 'problem' ? (
-            <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+          <div className="lg:hidden">
+            <Segmented
+              label="Section"
+              value={tab}
+              onChange={(t) => setParams(t === 'problem' ? {} : { tab: t }, { replace: true })}
+              options={[
+                { value: 'problem', label: 'Problem' },
+                { value: 'algorithm', label: `Algorithm · ${c.approaches.length}` },
+              ]}
+            />
+          </div>
+          {/* Phone: one tab at a time. Laptop: statement on the left, approaches on the right. */}
+          <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+            <article
+              className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:flex lg:p-6`}
+            >
               <div className="flex items-center gap-2">
                 <DifficultyBadge d={p.difficulty} />
                 <div className="flex flex-wrap gap-1.5">
@@ -109,8 +114,7 @@ export default function ProblemPage() {
               <Statement c={c} />
               <ProblemLinks p={p} />
             </article>
-          ) : (
-            <div className="flex flex-col gap-4">
+            <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
               <ApproachTable c={c} />
               <ApproachList c={c} />
               <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
@@ -119,7 +123,7 @@ export default function ProblemPage() {
                 <NoteEditor key={card?.note ?? ''} slug={slug} note={card?.note} />
               </section>
             </div>
-          )}
+          </div>
         </>
       )}
 

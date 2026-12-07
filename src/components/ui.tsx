@@ -23,7 +23,7 @@ export function Chip({ children, active, onClick }: { children: ReactNode; activ
   if (!onClick)
     return <span className={`rounded-full border px-2.5 py-1 text-xs ${cls}`}>{children}</span>
   return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={`min-h-9 rounded-full border px-3 text-xs ${cls}`}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={`min-h-9 rounded-full border px-3 text-xs transition-colors ${active ? '' : 'hover:border-muted hover:text-ink'} ${cls}`}>
       {children}
     </button>
   )
@@ -53,7 +53,7 @@ export function Segmented<T extends string>({
           role="radio"
           aria-checked={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`h-9 flex-1 rounded-lg text-[13px] font-semibold ${value === o.value ? 'bg-line-2 text-ink' : 'text-muted'}`}
+          className={`h-9 flex-1 rounded-lg text-[13px] font-semibold transition-colors ${value === o.value ? 'bg-line-2 text-ink' : 'text-muted hover:text-ink'}`}
         >
           {o.label}
         </button>
@@ -75,21 +75,26 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (!open) return
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prev
+      window.removeEventListener('keydown', onKey)
     }
-  }, [open])
+  }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 md:items-center md:p-6" onClick={onClose}>
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="pb-safe w-full max-w-[480px] rounded-t-3xl border-t border-line bg-surface px-5 pt-5"
+        className="pb-safe w-full max-w-[480px] rounded-t-3xl border-t border-line bg-surface px-5 pt-5 md:rounded-3xl md:border md:pb-5"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-2" />
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-2 md:hidden" />
         <h2 className="mb-4 text-lg font-semibold">{title}</h2>
         {children}
       </div>
@@ -97,8 +102,14 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   )
 }
 
-export function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`pt-safe mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-6 ${className}`}>{children}</div>
+/** Phone: a single 480px column. Tablet/laptop: a wider canvas that each screen lays out in columns. */
+export function Page({ children, className = '', width = 'wide' }: { children: ReactNode; className?: string; width?: 'wide' | 'medium' }) {
+  const max = width === 'wide' ? 'md:max-w-6xl' : 'md:max-w-3xl'
+  return (
+    <div className={`pt-safe mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-6 md:px-8 md:pt-8 md:pb-10 ${max} ${className}`}>
+      {children}
+    </div>
+  )
 }
 
 export function ProgressBar({ value, color = 'bg-accent', className = 'h-2' }: { value: number; color?: string; className?: string }) {

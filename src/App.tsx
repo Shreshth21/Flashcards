@@ -17,7 +17,7 @@ const tabs = [
 
 function TabBar() {
   return (
-    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#13161C]/95 backdrop-blur">
+    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-[#13161C]/95 backdrop-blur md:hidden">
       <div className="mx-auto flex max-w-[480px]">
         {tabs.map(({ to, label, Icon }) => (
           <NavLink
@@ -33,6 +33,46 @@ function TabBar() {
           </NavLink>
         ))}
       </div>
+    </nav>
+  )
+}
+
+/** Left sidebar on tablets and laptops (md and up). */
+function SideNav() {
+  return (
+    <nav aria-label="Main" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col gap-1 border-r border-line bg-[#13161C] px-3 py-6 md:flex">
+      <div className="mb-6 flex items-center gap-2.5 px-3">
+        <img src="/favicon.svg" alt="" className="h-8 w-8" />
+        <div className="flex flex-col leading-tight">
+          <span className="text-[15px] font-bold">Flashcards</span>
+          <span className="text-xs text-muted">NeetCode 150</span>
+        </div>
+      </div>
+      {tabs.map(({ to, label, Icon }) => (
+        <NavLink
+          key={to}
+          to={to}
+          end={to === '/'}
+          className={({ isActive }) =>
+            `flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${
+              isActive ? 'bg-surface-2 text-ink' : 'text-muted hover:bg-surface hover:text-ink'
+            }`
+          }
+        >
+          <Icon size={20} />
+          {label}
+        </NavLink>
+      ))}
+      <NavLink
+        to="/review"
+        className="mt-4 flex h-11 items-center justify-center rounded-xl bg-accent text-sm font-bold text-bg transition hover:brightness-110"
+      >
+        Start review
+      </NavLink>
+      <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
+        Progress is saved in this browser. Shortcuts in review: <kbd className="font-mono">Space</kbd> reveal,{' '}
+        <kbd className="font-mono">1</kbd>–<kbd className="font-mono">4</kbd> rate.
+      </p>
     </nav>
   )
 }
@@ -58,9 +98,10 @@ function UpdateBar() {
 
 function Shell() {
   const { pathname } = useLocation()
-  const showTabs = !pathname.startsWith('/review') && !pathname.startsWith('/p/')
+  const inReview = pathname.startsWith('/review')
+  const showTabs = !inReview && !pathname.startsWith('/p/')
   return (
-    <div className={showTabs ? 'pb-24' : ''}>
+    <div className={`${showTabs ? 'pb-24 md:pb-0' : ''} ${inReview ? '' : 'md:pl-56'}`}>
       <UpdateBar />
       <Routes>
         <Route path="/" element={<Today />} />
@@ -72,6 +113,7 @@ function Shell() {
         <Route path="*" element={<Today />} />
       </Routes>
       {showTabs && <TabBar />}
+      {!inReview && <SideNav />}
     </div>
   )
 }

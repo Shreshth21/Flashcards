@@ -38,10 +38,12 @@ export default function Today() {
     <Page>
       <header className="flex flex-col gap-0.5 pt-1">
         <span className="text-[13px] text-muted">{date}</span>
-        <h1 className="m-0 text-[26px] font-bold tracking-tight">Today</h1>
+        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Today</h1>
       </header>
 
-      <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
+      <div className="flex flex-col gap-4 lg:sticky lg:top-8">
+      <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted md:hidden">
         <IconDevice size={16} className="text-medium" />
         <span className="flex-1">Progress is saved on this device. Sign-in and sync come in a later release.</span>
       </div>
@@ -85,7 +87,7 @@ export default function Today() {
                   ))}
                 </div>
               )}
-              <Link to="/review" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg">
+              <Link to="/review" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
                 Start review <IconArrow size={18} />
               </Link>
             </>
@@ -112,7 +114,8 @@ export default function Today() {
         </Card>
       )}
 
-      <section className="flex flex-col gap-3">
+      </div>
+      <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">
         <div className="flex items-baseline justify-between">
           <h2 className="m-0 text-[17px] font-semibold">Progress</h2>
           <span className="text-[13px] text-muted">
@@ -126,7 +129,7 @@ export default function Today() {
             const done = inCat.filter((p) => solvedSet.has(p.slug)).length
             const complete = done === inCat.length
             return (
-              <Link key={cat.id} to={`/browse?cat=${cat.id}`} className="flex min-h-9 items-center gap-3 text-sm">
+              <Link key={cat.id} to={`/browse?cat=${cat.id}`} className="-mx-2 flex min-h-9 items-center gap-3 rounded-lg px-2 text-sm transition-colors hover:bg-surface-2">
                 <span className="flex-1 text-ink-2">{cat.name}</span>
                 <ProgressBar value={done / inCat.length} color={complete ? 'bg-easy' : 'bg-accent'} className="h-1.5 w-[110px]" />
                 <span className="w-11 text-right font-mono text-xs text-muted">
@@ -140,6 +143,7 @@ export default function Today() {
           Problem write-ups available for {written} of {problems.length}. The rest are being written; you can still track them.
         </p>
       </section>
+      </div>
     </Page>
   )
 }

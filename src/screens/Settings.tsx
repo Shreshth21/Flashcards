@@ -61,7 +61,8 @@ export default function SettingsScreen() {
 
   return (
     <Page>
-      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight">Settings</h1>
+      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight md:text-[32px]">Settings</h1>
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
 
       <Card className="flex flex-col divide-y divide-line py-2">
         <Row label="Cards per day" hint="Total, new cards included">
@@ -160,6 +161,7 @@ export default function SettingsScreen() {
         )}
       </Card>
 
+      </div>
       <p className="m-0 text-center text-xs text-muted">
         Flashcards v{__APP_VERSION__} · {problems.filter((p) => p.content).length}/{problems.length} write-ups
       </p>

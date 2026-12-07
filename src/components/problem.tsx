@@ -14,7 +14,7 @@ export function ProblemLinks({ p }: { p: Problem }) {
         href={p.leetcodeUrl}
         target="_blank"
         rel="noreferrer"
-        className="flex h-10 items-center gap-1.5 rounded-[10px] border border-line-2 px-3.5 text-[13px] font-semibold text-accent"
+        className="flex h-10 items-center gap-1.5 rounded-[10px] border border-line-2 px-3.5 text-[13px] font-semibold text-accent transition-colors hover:bg-surface-2"
       >
         <IconExternal size={16} /> Open in LeetCode
       </a>
@@ -22,7 +22,7 @@ export function ProblemLinks({ p }: { p: Problem }) {
         href={p.videoUrl}
         target="_blank"
         rel="noreferrer"
-        className="flex h-10 items-center gap-1.5 rounded-[10px] border border-line-2 px-3.5 text-[13px] font-semibold text-ink-2"
+        className="flex h-10 items-center gap-1.5 rounded-[10px] border border-line-2 px-3.5 text-[13px] font-semibold text-ink-2 transition-colors hover:bg-surface-2"
       >
         NeetCode video
       </a>
@@ -172,7 +172,7 @@ export function ApproachList({ c }: { c: ProblemContent }) {
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpen(isOpen ? null : a.name)}
-              className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left"
+              className="flex min-h-14 w-full items-center gap-3 rounded-2xl px-4 py-3 text-left transition-colors hover:bg-surface-2/60"
             >
               <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-surface-2 font-mono text-xs text-muted">
                 {i + 1}

@@ -63,6 +63,30 @@ export default function Review() {
     window.scrollTo({ top: 0 })
   }, [index, queue])
 
+  // Laptop shortcuts: Space/Enter reveal the next step, 1–4 rate, Esc ends the review.
+  const rateRef = useRef<(r: RatingName) => void>(() => {})
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (!queue || index >= queue.length) return
+      if (e.key === ' ' || e.key === 'Enter') {
+        if (stage < 2) {
+          e.preventDefault()
+          setStage((s) => Math.min(2, s + 1))
+        }
+      } else if (stage >= 1 && ['1', '2', '3', '4'].includes(e.key)) {
+        e.preventDefault()
+        rateRef.current((['again', 'hard', 'good', 'easy'] as RatingName[])[Number(e.key) - 1])
+      } else if (e.key === 'Escape') {
+        navigate('/')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [queue, index, stage, navigate])
+
   const rate = async (r: RatingName) => {
     if (!slug || !queue) return
     await recordReview(slug, r, Date.now() - shownAt.current, sessionId)
@@ -73,6 +97,8 @@ export default function Review() {
     setStage(0)
     shownAt.current = Date.now()
   }
+
+  rateRef.current = rate
 
   if (!queue) return <Page><p className="text-muted">Loading…</p></Page>
 
@@ -92,7 +118,7 @@ export default function Review() {
   const intervals = previewIntervals(card.fsrs, Date.now())
 
   return (
-    <Page className="min-h-dvh gap-3.5">
+    <Page className="min-h-dvh gap-3.5 md:max-w-6xl">
       <div className="flex items-center gap-3">
         <Link to="/" aria-label="End review" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
           <IconClose size={20} />
@@ -103,7 +129,8 @@ export default function Review() {
         </span>
       </div>
 
-      <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+      <div className="grid gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:p-6">
         <div className="flex items-center justify-between">
           <DifficultyBadge d={problem.difficulty} />
           <span className="font-mono text-xs text-muted">LC #{problem.id}</span>
@@ -113,15 +140,17 @@ export default function Review() {
         <ProblemLinks p={problem} />
       </article>
 
+      <div className="flex flex-col gap-3.5 lg:sticky lg:top-8">
       {stage === 0 && (
         <div className="flex flex-col gap-2.5">
           <p className="m-0 text-center text-[13px] text-muted">Name the pattern in your head first</p>
           <button
             type="button"
             onClick={() => setStage(1)}
-            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-accent text-base font-bold text-bg"
+            className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-accent text-base font-bold text-bg transition hover:brightness-110"
           >
             <IconEye size={20} /> Reveal pattern
+            <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Space</kbd>
           </button>
         </div>
       )}
@@ -136,6 +165,7 @@ export default function Review() {
               className="flex h-12 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent"
             >
               Show algorithm
+              <kbd className="ml-2 hidden rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-muted md:inline">Space</kbd>
             </button>
           ) : (
             <>
@@ -166,15 +196,21 @@ export default function Review() {
                 key={r}
                 type="button"
                 onClick={() => rate(r)}
-                className={`flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[14px] ${cls}`}
+                className={`flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[14px] transition hover:brightness-125 ${cls}`}
               >
                 <span className="text-sm font-bold">{label}</span>
                 <span className="text-[11px] opacity-85">{r === 'again' ? 'this session' : formatInterval(intervals[r])}</span>
               </button>
             ))}
           </div>
+          <p className="m-0 hidden text-center text-xs text-muted md:block">
+            Keys: <kbd className="font-mono">1</kbd> Again · <kbd className="font-mono">2</kbd> Hard · <kbd className="font-mono">3</kbd> Good ·{' '}
+            <kbd className="font-mono">4</kbd> Easy · <kbd className="font-mono">Esc</kbd> end
+          </p>
         </div>
       )}
+      </div>
+      </div>
     </Page>
   )
 }
@@ -190,7 +226,7 @@ function Summary({ results, mode, onMore, onDone }: { results: Result[]; mode: s
   const recalled = [...firstTry.values()].filter((r) => r === 'good' || r === 'easy').length
   const missed = [...firstTry].filter(([, r]) => r === 'again' || r === 'hard').map(([s]) => s)
   return (
-    <Page className="min-h-dvh justify-center">
+    <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
       <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
         <h1 className="m-0 text-2xl font-bold">{firstTry.size ? 'Session done' : 'Nothing to review'}</h1>
         {firstTry.size > 0 && (
