@@ -1,0 +1,18 @@
+[
+ [
+  "new C().leastInterval(\"AAABBB\".toCharArray(),2)",
+  "8"
+ ],
+ [
+  "new C().leastInterval(\"ACABDB\".toCharArray(),1)",
+  "6"
+ ],
+ [
+  "new C().leastInterval(\"AAABBB\".toCharArray(),3)",
+  "10"
+ ],
+ [
+  "new C().leastInterval(\"AAAAAABCDEFG\".toCharArray(),2)",
+  "16"
+ ]
+]

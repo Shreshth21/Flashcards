@@ -106,6 +106,16 @@ class H {
         return String.valueOf(o);
     }
 
+    /** Canonical form ignoring order of the top-level elements only (e.g. a list of points). */
+    static String so(Object o) {
+        List<String> p = new ArrayList<>();
+        if (o instanceof Object[] x) for (Object v : x) p.add(s(v));
+        else if (o instanceof Collection<?> c) for (Object v : c) p.add(s(v));
+        else return s(o);
+        Collections.sort(p);
+        return "[" + String.join(",", p) + "]";
+    }
+
     /** Canonical form ignoring order at every list level. */
     static String ss(Object o) {
         if (o instanceof int[] x) { int[] c = x.clone(); Arrays.sort(c); return s(c); }

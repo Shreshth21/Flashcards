@@ -1,0 +1,341 @@
+{
+  "slug": "word-search",
+  "tags": [
+    "backtracking",
+    "dfs",
+    "matrix"
+  ],
+  "summary": "Given an m×n grid of letters and a word, return true if the word can be formed by a path of horizontally or vertically adjacent cells, using each cell at most once.",
+  "examples": [
+    {
+      "input": "board = [[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]], word = \"ABCCED\"",
+      "output": "true"
+    },
+    {
+      "input": "same board, word = \"SEE\"",
+      "output": "true"
+    },
+    {
+      "input": "same board, word = \"ABCB\"",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 6",
+    "1 ≤ word.length ≤ 15"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking on a grid"
+    ],
+    "insight": "Start a DFS from every cell matching word[0]. Mark a cell as visited while it is on the path, and unmark it when you back out."
+  },
+  "approaches": [
+    {
+      "name": "Backtracking DFS",
+      "idea": "dfs(r, c, i): fail if out of bounds, already used, or board[r][c] != word[i]. Mark, try the 4 neighbours for i + 1, unmark.",
+      "time": "O(m·n · 4^L)",
+      "space": "O(L) recursion",
+      "pseudocode": [
+        "for each cell: if dfs(r, c, 0): return true",
+        "dfs(r, c, i):",
+        "  if i == len(word): return true",
+        "  if out of bounds or board[r][c] != word[i]: return false",
+        "  tmp = board[r][c]; board[r][c] = '#'",
+        "  found = dfs in 4 directions with i + 1",
+        "  board[r][c] = tmp",
+        "  return found"
+      ],
+      "java": "public boolean exist(char[][] board, String word) {\n    for (int r = 0; r < board.length; r++)\n        for (int c = 0; c < board[0].length; c++)\n            if (dfs(board, word, r, c, 0)) return true;\n    return false;\n}\n\nprivate boolean dfs(char[][] b, String w, int r, int c, int i) {\n    if (i == w.length()) return true;\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(i)) return false;\n    char tmp = b[r][c];\n    b[r][c] = '#';\n    boolean found = dfs(b, w, r + 1, c, i + 1) || dfs(b, w, r - 1, c, i + 1)\n                 || dfs(b, w, r, c + 1, i + 1) || dfs(b, w, r, c - 1, i + 1);\n    b[r][c] = tmp;\n    return found;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Backtracking with pruning",
+      "idea": "Before searching: if the board has fewer copies of any letter than the word needs, return false. And if the last letter is rarer on the board than the first, search the reversed word; fewer starting points.",
+      "time": "O(m·n · 4^L) worst, much faster in practice",
+      "space": "O(L)",
+      "pseudocode": [
+        "if any letter count(word) > count(board): return false",
+        "if count(board, word.last) < count(board, word.first): word = reverse(word)",
+        "run the same backtracking DFS"
+      ],
+      "java": "public boolean exist(char[][] board, String word) {\n    int[] have = new int[128], need = new int[128];\n    for (char[] row : board) for (char ch : row) have[ch]++;\n    for (char ch : word.toCharArray()) if (++need[ch] > have[ch]) return false;\n    if (have[word.charAt(word.length() - 1)] < have[word.charAt(0)]) word = new StringBuilder(word).reverse().toString();\n    for (int r = 0; r < board.length; r++)\n        for (int c = 0; c < board[0].length; c++)\n            if (dfs(board, word, r, c, 0)) return true;\n    return false;\n}\n\nprivate boolean dfs(char[][] b, String w, int r, int c, int i) {\n    if (i == w.length()) return true;\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(i)) return false;\n    char tmp = b[r][c];\n    b[r][c] = '#';\n    boolean found = dfs(b, w, r + 1, c, i + 1) || dfs(b, w, r - 1, c, i + 1)\n                 || dfs(b, w, r, c + 1, i + 1) || dfs(b, w, r, c - 1, i + 1);\n    b[r][c] = tmp;\n    return found;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Restore the cell after exploring, or other paths see it as used.",
+    "Checking i == word.length() before the bounds check lets a word that ends at the grid edge succeed."
+  ],
+  "visual": {
+    "input": "board 3×4, word = \"ABCCED\"",
+    "steps": [
+      {
+        "caption": "Find \"ABCCED\". Try every start cell; extend the path to neighbours matching the next letter.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "\"A\" matches at (0,0). Path: A.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"B\" matches at (0,1). Path: AB.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "window",
+              "0,1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"C\" matches at (0,2). Path: ABC.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "window",
+              "0,1": "window",
+              "0,2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"C\" matches at (1,2). Path: ABCC.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "window",
+              "0,1": "window",
+              "0,2": "window",
+              "1,2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"E\" matches at (2,2). Path: ABCCE.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "window",
+              "0,1": "window",
+              "0,2": "window",
+              "1,2": "window",
+              "2,2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"D\" matches at (2,1). Path: ABCCED.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "window",
+              "0,1": "window",
+              "0,2": "window",
+              "1,2": "window",
+              "2,2": "window",
+              "2,1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Whole word found: ABCCED. Return true.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "marks": {
+              "0,0": "found",
+              "0,1": "found",
+              "0,2": "found",
+              "1,2": "found",
+              "2,2": "found",
+              "2,1": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

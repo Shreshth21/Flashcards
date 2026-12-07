@@ -1,0 +1,351 @@
+{
+  "slug": "palindrome-partitioning",
+  "tags": [
+    "backtracking",
+    "dynamic-programming",
+    "string"
+  ],
+  "summary": "Given a string s, split it into pieces so that every piece is a palindrome. Return all such partitions.",
+  "examples": [
+    {
+      "input": "s = \"aab\"",
+      "output": "[[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]"
+    },
+    {
+      "input": "s = \"a\"",
+      "output": "[[\"a\"]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 16",
+    "Lowercase English letters"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking"
+    ],
+    "insight": "Choose the first piece: try every prefix s[start..end] that is a palindrome, then partition the rest the same way."
+  },
+  "approaches": [
+    {
+      "name": "Backtracking with a palindrome check",
+      "idea": "dfs(start): if start == n record the pieces. For end from start to n − 1, if s[start..end] is a palindrome, add it, recurse from end + 1, remove it.",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dfs(start):",
+        "  if start == n: res.add(copy(parts)); return",
+        "  for end in start..n-1:",
+        "    if isPal(start, end):",
+        "      parts.add(s[start..end]); dfs(end + 1); parts.removeLast()"
+      ],
+      "java": "public List<List<String>> partition(String s) {\n    List<List<String>> res = new ArrayList<>();\n    dfs(s, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(String s, int start, List<String> parts, List<List<String>> res) {\n    if (start == s.length()) {\n        res.add(new ArrayList<>(parts));\n        return;\n    }\n    for (int end = start; end < s.length(); end++) {\n        if (isPal(s, start, end)) {\n            parts.add(s.substring(start, end + 1));\n            dfs(s, end + 1, parts, res);\n            parts.remove(parts.size() - 1);\n        }\n    }\n}\n\nprivate boolean isPal(String s, int l, int r) {\n    while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Backtracking with a palindrome table",
+      "idea": "Precompute pal[i][j] = s[i] == s[j] and (j − i < 2 or pal[i+1][j−1]). Each check is then O(1).",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "for i from n-1 down to 0, j from i to n-1:",
+        "  pal[i][j] = s[i] == s[j] and (j - i < 2 or pal[i+1][j-1])",
+        "same dfs, using pal[start][end]"
+      ],
+      "java": "public List<List<String>> partition(String s) {\n    int n = s.length();\n    boolean[][] pal = new boolean[n][n];\n    for (int i = n - 1; i >= 0; i--)\n        for (int j = i; j < n; j++)\n            pal[i][j] = s.charAt(i) == s.charAt(j) && (j - i < 2 || pal[i + 1][j - 1]);\n    List<List<String>> res = new ArrayList<>();\n    dfs(s, 0, pal, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(String s, int start, boolean[][] pal, List<String> parts, List<List<String>> res) {\n    if (start == s.length()) {\n        res.add(new ArrayList<>(parts));\n        return;\n    }\n    for (int end = start; end < s.length(); end++) {\n        if (!pal[start][end]) continue;\n        parts.add(s.substring(start, end + 1));\n        dfs(s, end + 1, pal, parts, res);\n        parts.remove(parts.size() - 1);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Fill the table from the bottom row up: pal[i][j] depends on pal[i+1][j-1]."
+  ],
+  "visual": {
+    "input": "s = \"aab\"",
+    "steps": [
+      {
+        "caption": "Pick the first piece (any palindromic prefix), then partition the rest.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "\"a\" is a palindrome: take it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              0,
+              0
+            ],
+            "marks": {
+              "0": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"a\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "\"a\" is a palindrome: take it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              1,
+              1
+            ],
+            "marks": {
+              "1": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"a\",\"a\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "\"b\" is a palindrome: take it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              2,
+              2
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"a\",\"a\",\"b\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Reached the end: record ['a', 'a', 'b'].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"a\",\"a\",\"b\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[\"a\",\"a\",\"b\"]]"
+          }
+        ]
+      },
+      {
+        "caption": "\"ab\" is not a palindrome: skip.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              1,
+              2
+            ],
+            "marks": {
+              "1": "bad",
+              "2": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"a\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[\"a\",\"a\",\"b\"]]"
+          }
+        ]
+      },
+      {
+        "caption": "\"aa\" is a palindrome: take it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              0,
+              1
+            ],
+            "marks": {
+              "0": "good",
+              "1": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"aa\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[\"a\",\"a\",\"b\"]]"
+          }
+        ]
+      },
+      {
+        "caption": "\"b\" is a palindrome: take it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              2,
+              2
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"aa\",\"b\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[\"a\",\"a\",\"b\"]]"
+          }
+        ]
+      },
+      {
+        "caption": "Reached the end: record ['aa', 'b'].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[\"aa\",\"b\"]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]"
+          }
+        ]
+      },
+      {
+        "caption": "\"aab\" is not a palindrome: skip.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "a",
+              "b"
+            ],
+            "range": [
+              0,
+              2
+            ],
+            "marks": {
+              "0": "bad",
+              "1": "bad",
+              "2": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "pieces",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]"
+          }
+        ]
+      }
+    ]
+  }
+}

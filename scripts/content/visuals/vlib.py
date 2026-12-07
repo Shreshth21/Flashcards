@@ -134,3 +134,11 @@ def intervals(items, marks=None, cursor=None, label=None):
     if cursor is not None: p['cursor'] = cursor
     if label: p['label'] = label
     return p
+
+
+def heap_tree(values, marks=None, label=None):
+    """Draw an array-backed binary heap as a tree (index i has children 2i+1, 2i+2)."""
+    nodes = {}
+    for i, v in enumerate(values):
+        nodes[f'h{i}'] = {'val': v, 'left': f'h{2*i+1}' if 2 * i + 1 < len(values) else None, 'right': f'h{2*i+2}' if 2 * i + 2 < len(values) else None}
+    return tree(nodes, 'h0' if values else None, marks={f'h{i}': m for i, m in (marks or {}).items()}, label=label)

@@ -1,0 +1,246 @@
+{
+  "slug": "design-twitter",
+  "tags": [
+    "heap",
+    "design",
+    "hashing"
+  ],
+  "summary": "Design a simple Twitter: postTweet(userId, tweetId), getNewsFeed(userId) returns the 10 most recent tweet ids from the user and everyone they follow (newest first), follow(followerId, followeeId) and unfollow(followerId, followeeId).",
+  "examples": [
+    {
+      "input": "postTweet(1,5); getNewsFeed(1); follow(1,2); postTweet(2,6); getNewsFeed(1); unfollow(1,2); getNewsFeed(1)",
+      "output": "[5], [6,5], [5]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ userId ≤ 500",
+    "At most 3·10⁴ calls",
+    "Tweet ids are unique"
+  ],
+  "pattern": {
+    "names": [
+      "Heap (k-way merge)",
+      "Hashing"
+    ],
+    "insight": "Give each tweet a global timestamp. A user's feed is a k-way merge of the tweet lists of themselves and everyone they follow: a max-heap holding each list's newest unread tweet yields the 10 newest."
+  },
+  "approaches": [
+    {
+      "name": "Collect all and sort",
+      "idea": "Gather every tweet of the user and their followees, sort by time descending, take 10.",
+      "time": "getNewsFeed O(N log N)",
+      "space": "O(N)",
+      "pseudocode": [
+        "feed = tweets of user and of everyone they follow",
+        "sort feed by time desc",
+        "return first 10 ids"
+      ],
+      "java": "class Twitter {\n    private int time = 0;\n    private final Map<Integer, List<int[]>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new int[]{time++, tweetId});\n    }\n\n    public List<Integer> getNewsFeed(int userId) {\n        List<int[]> all = new ArrayList<>(tweets.getOrDefault(userId, List.of()));\n        for (int f : follows.getOrDefault(userId, Set.of())) if (f != userId) all.addAll(tweets.getOrDefault(f, List.of()));\n        all.sort((a, b) -> b[0] - a[0]);\n        List<Integer> res = new ArrayList<>();\n        for (int i = 0; i < Math.min(10, all.size()); i++) res.add(all.get(i)[1]);\n        return res;\n    }\n\n    public void follow(int followerId, int followeeId) {\n        follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);\n    }\n\n    public void unfollow(int followerId, int followeeId) {\n        follows.getOrDefault(followerId, new HashSet<>()).remove(followeeId);\n    }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Max-heap k-way merge",
+      "idea": "Each user keeps tweets in post order. For a feed, push each relevant user's newest tweet (time, id, user, index) into a max-heap; pop the newest, then push that user's next older tweet. Stop after 10.",
+      "time": "getNewsFeed O(F + 10 log F)",
+      "space": "O(F)",
+      "pseudocode": [
+        "heap = max-heap by time",
+        "for u in {user} ∪ following(user):",
+        "  if u has tweets: push (last tweet of u, index)",
+        "while heap and len(res) < 10:",
+        "  (t, id, u, i) = pop(); res.add(id)",
+        "  if i > 0: push (tweets[u][i-1], i-1)"
+      ],
+      "java": "class Twitter {\n    private int time = 0;\n    private final Map<Integer, List<int[]>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new int[]{time++, tweetId});\n    }\n\n    public List<Integer> getNewsFeed(int userId) {\n        // heap entries: {time, tweetId, userId, index}\n        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> b[0] - a[0]);\n        Set<Integer> users = new HashSet<>(follows.getOrDefault(userId, Set.of()));\n        users.add(userId);\n        for (int u : users) {\n            List<int[]> list = tweets.get(u);\n            if (list != null && !list.isEmpty()) {\n                int i = list.size() - 1;\n                heap.add(new int[]{list.get(i)[0], list.get(i)[1], u, i});\n            }\n        }\n        List<Integer> res = new ArrayList<>();\n        while (!heap.isEmpty() && res.size() < 10) {\n            int[] top = heap.poll();\n            res.add(top[1]);\n            if (top[3] > 0) {\n                int[] prev = tweets.get(top[2]).get(top[3] - 1);\n                heap.add(new int[]{prev[0], prev[1], top[2], top[3] - 1});\n            }\n        }\n        return res;\n    }\n\n    public void follow(int followerId, int followeeId) {\n        follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);\n    }\n\n    public void unfollow(int followerId, int followeeId) {\n        Set<Integer> s = follows.get(followerId);\n        if (s != null) s.remove(followeeId);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A user always sees their own tweets, even without following themselves.",
+    "unfollow on someone not followed must not crash.",
+    "Use a global counter for time; tweet ids are not ordered."
+  ],
+  "visual": {
+    "input": "user 1 follows 2 and 3; 6 tweets in total",
+    "steps": [
+      {
+        "caption": "User 1 follows 2 and 3. Each user's tweets are stored oldest → newest with a global time.",
+        "panels": [
+          {
+            "kind": "map",
+            "label": "tweets (time:id)",
+            "entries": [
+              [
+                "user 1",
+                "0:a, 4:e"
+              ],
+              [
+                "user 2",
+                "1:b, 3:d"
+              ],
+              [
+                "user 3",
+                "2:c, 5:f"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Push each user's newest tweet into a max-heap by time.",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [
+              "5:f (u3)",
+              "4:e (u1)",
+              "3:d (u2)"
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Pop the newest: f (time 5). Push user 3's next older tweet, c.",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [
+              "4:e (u1)",
+              "3:d (u2)",
+              "2:c (u3)"
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[\"f\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Pop the newest: e (time 4). Push user 1's next older tweet, a.",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [
+              "3:d (u2)",
+              "2:c (u3)",
+              "0:a (u1)"
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[\"f\",\"e\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Pop the newest: d (time 3). Push user 2's next older tweet, b.",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [
+              "2:c (u3)",
+              "1:b (u2)",
+              "0:a (u1)"
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[\"f\",\"e\",\"d\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Pop the newest: c (time 2).",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [
+              "1:b (u2)",
+              "0:a (u1)"
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[\"f\",\"e\",\"d\",\"c\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Pop the newest: b (time 1).",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [
+              "0:a (u1)"
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[\"f\",\"e\",\"d\",\"c\",\"b\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Pop the newest: a (time 0).",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap (newest first)",
+            "items": [],
+            "marks": {
+              "0": "active"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "feed",
+            "text": "[\"f\",\"e\",\"d\",\"c\",\"b\",\"a\"]"
+          }
+        ]
+      }
+    ]
+  }
+}

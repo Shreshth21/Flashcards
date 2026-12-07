@@ -1,0 +1,775 @@
+{
+  "slug": "subsets",
+  "tags": [
+    "backtracking",
+    "bit-mask"
+  ],
+  "summary": "Given an array of unique integers, return all possible subsets (the power set). The result must not contain duplicate subsets; any order is fine.",
+  "examples": [
+    {
+      "input": "nums = [1,2,3]",
+      "output": "[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]"
+    },
+    {
+      "input": "nums = [0]",
+      "output": "[[],[0]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 10",
+    "All values unique"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking (include / exclude)"
+    ],
+    "insight": "Every element is either in or out: 2ⁿ subsets. Walk the elements in order and branch on that choice; each leaf is one subset."
+  },
+  "approaches": [
+    {
+      "name": "Bitmask",
+      "idea": "Count from 0 to 2ⁿ − 1; bit i of the counter says whether nums[i] is in the subset.",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n) besides output",
+      "pseudocode": [
+        "for mask in 0 .. 2^n - 1:",
+        "  subset = [nums[i] for i where bit i of mask is 1]",
+        "  res.add(subset)"
+      ],
+      "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    int n = nums.length;\n    for (int mask = 0; mask < (1 << n); mask++) {\n        List<Integer> sub = new ArrayList<>();\n        for (int i = 0; i < n; i++) if ((mask >> i & 1) == 1) sub.add(nums[i]);\n        res.add(sub);\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Cascading",
+      "idea": "Start with [[]]. For each number, copy every existing subset and append the number to the copy.",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n · 2ⁿ) output",
+      "pseudocode": [
+        "res = [[]]",
+        "for x in nums:",
+        "  for each s in res (snapshot): res.add(s + [x])"
+      ],
+      "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    res.add(new ArrayList<>());\n    for (int x : nums) {\n        int size = res.size();\n        for (int i = 0; i < size; i++) {\n            List<Integer> next = new ArrayList<>(res.get(i));\n            next.add(x);\n            res.add(next);\n        }\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Backtracking",
+      "idea": "dfs(i): if i == n, record a copy of the current subset. Otherwise include nums[i] and recurse, then remove it (backtrack) and recurse without it.",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n) recursion",
+      "pseudocode": [
+        "dfs(i):",
+        "  if i == n: res.add(copy(cur)); return",
+        "  cur.add(nums[i]); dfs(i + 1)      // include",
+        "  cur.removeLast();  dfs(i + 1)      // exclude"
+      ],
+      "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(nums, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] nums, int i, List<Integer> cur, List<List<Integer>> res) {\n    if (i == nums.length) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    cur.add(nums[i]);\n    dfs(nums, i + 1, cur, res);\n    cur.remove(cur.size() - 1);\n    dfs(nums, i + 1, cur, res);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Add a COPY of cur to the result; the same list keeps changing.",
+    "The empty subset counts."
+  ],
+  "visual": {
+    "input": "nums = [1,2,3]",
+    "steps": [
+      {
+        "caption": "For each number, branch: include it, or leave it out.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 1 → [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 2 → [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 3 → [1, 2, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [1, 2, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 3 → [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 2 → [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 3 → [1, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [1, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 3 → [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 1 → [].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1]]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 2 → [2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1]]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 3 → [2, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [2, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 3 → [2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3],[2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 2 → [].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3],[2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Include 3 → [3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3],[2]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3]]"
+          }
+        ]
+      },
+      {
+        "caption": "Backtrack: exclude 3 → [].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "bad"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3]]"
+          }
+        ]
+      },
+      {
+        "caption": "All decided: record [].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,2,3],[1,2],[1,3],[1],[2,3],[2],[3],[]]"
+          }
+        ]
+      }
+    ]
+  }
+}

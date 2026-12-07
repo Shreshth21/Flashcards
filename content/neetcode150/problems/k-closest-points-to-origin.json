@@ -1,0 +1,251 @@
+{
+  "slug": "k-closest-points-to-origin",
+  "tags": [
+    "heap",
+    "sorting",
+    "quickselect"
+  ],
+  "summary": "Given points on a plane and an integer k, return the k points closest to the origin (0, 0) by Euclidean distance, in any order.",
+  "examples": [
+    {
+      "input": "points = [[1,3],[-2,2]], k = 1",
+      "output": "[[-2,2]]",
+      "explanation": "Distances² are 10 and 8."
+    },
+    {
+      "input": "points = [[3,3],[5,-1],[-2,4]], k = 2",
+      "output": "[[3,3],[-2,4]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ k ≤ points.length ≤ 10⁴",
+    "-10⁴ ≤ x, y ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Max-heap of size k"
+    ],
+    "insight": "Compare squared distances (no square root needed). Keep the k closest in a max-heap: whenever it grows past k, drop the farthest."
+  },
+  "approaches": [
+    {
+      "name": "Sort by distance",
+      "idea": "Sort all points by x² + y² and take the first k.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "sort points by x*x + y*y",
+        "return first k"
+      ],
+      "java": "public int[][] kClosest(int[][] points, int k) {\n    int[][] p = points.clone();\n    Arrays.sort(p, (a, b) -> Integer.compare(a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1]));\n    return Arrays.copyOfRange(p, 0, k);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Max-heap of size k",
+      "idea": "Push each point into a max-heap keyed by squared distance; pop when size exceeds k. What remains are the k closest.",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "pseudocode": [
+        "heap = max-heap by dist",
+        "for p in points:",
+        "  push(p)",
+        "  if heap.size > k: pop()     // removes the farthest",
+        "return heap contents"
+      ],
+      "java": "public int[][] kClosest(int[][] points, int k) {\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(b[0] * b[0] + b[1] * b[1], a[0] * a[0] + a[1] * a[1]));\n    for (int[] p : points) {\n        heap.add(p);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.toArray(new int[0][]);\n}",
+      "source": "added",
+      "optimal": true
+    },
+    {
+      "name": "Quickselect",
+      "idea": "Partition points by distance around a pivot (like quicksort) until the pivot lands at index k; the first k are the answer.",
+      "time": "O(n) average, O(n²) worst",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "lo = 0, hi = n - 1",
+        "while lo < hi:",
+        "  p = partition(lo, hi)        // by distance",
+        "  if p == k: break",
+        "  if p < k: lo = p + 1 else: hi = p - 1",
+        "return points[0 .. k)"
+      ],
+      "java": "public int[][] kClosest(int[][] points, int k) {\n    int lo = 0, hi = points.length - 1;\n    while (lo < hi) {\n        int p = partition(points, lo, hi);\n        if (p == k) break;\n        if (p < k) lo = p + 1;\n        else hi = p - 1;\n    }\n    return Arrays.copyOfRange(points, 0, k);\n}\n\nprivate int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }\n\nprivate int partition(int[][] pts, int lo, int hi) {\n    int pivot = dist(pts[hi]), store = lo;\n    for (int i = lo; i < hi; i++) {\n        if (dist(pts[i]) < pivot) {\n            int[] t = pts[i]; pts[i] = pts[store]; pts[store] = t;\n            store++;\n        }\n    }\n    int[] t = pts[hi]; pts[hi] = pts[store]; pts[store] = t;\n    return store;\n}",
+      "source": "added"
+    }
+  ],
+  "pitfalls": [
+    "Compare squared distances; sqrt is slow and adds floating-point error.",
+    "Use Integer.compare in comparators to avoid overflow on subtraction."
+  ],
+  "visual": {
+    "input": "points = [[3,3],[5,-1],[-2,4],[1,1]], k = 2",
+    "steps": [
+      {
+        "caption": "Keep the k = 2 closest points in a max-heap; the farthest is on top so it can be evicted.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(3,3)",
+              "(5,-1)",
+              "(-2,4)",
+              "(1,1)"
+            ]
+          },
+          {
+            "kind": "stack",
+            "label": "max-heap by distance² (farthest first)",
+            "items": [],
+            "horizontal": true
+          }
+        ]
+      },
+      {
+        "caption": "Push (3,3) d²=18.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(3,3)",
+              "(5,-1)",
+              "(-2,4)",
+              "(1,1)"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "max-heap by distance² (farthest first)",
+            "items": [
+              "(3,3) d²=18"
+            ],
+            "horizontal": true
+          }
+        ]
+      },
+      {
+        "caption": "Push (5,-1) d²=26.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(3,3)",
+              "(5,-1)",
+              "(-2,4)",
+              "(1,1)"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "max-heap by distance² (farthest first)",
+            "items": [
+              "(5,-1) d²=26",
+              "(3,3) d²=18"
+            ],
+            "horizontal": true
+          }
+        ]
+      },
+      {
+        "caption": "Push (-2,4) d²=20. Size > 2: evict the farthest, (5,-1).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(3,3)",
+              "(5,-1)",
+              "(-2,4)",
+              "(1,1)"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "max-heap by distance² (farthest first)",
+            "items": [
+              "(-2,4) d²=20",
+              "(3,3) d²=18"
+            ],
+            "horizontal": true
+          }
+        ]
+      },
+      {
+        "caption": "Push (1,1) d²=2. Size > 2: evict the farthest, (-2,4).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(3,3)",
+              "(5,-1)",
+              "(-2,4)",
+              "(1,1)"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "max-heap by distance² (farthest first)",
+            "items": [
+              "(3,3) d²=18",
+              "(1,1) d²=2"
+            ],
+            "horizontal": true
+          }
+        ]
+      },
+      {
+        "caption": "The heap holds the 2 closest points.",
+        "panels": [
+          {
+            "kind": "stack",
+            "label": "max-heap by distance² (farthest first)",
+            "items": [
+              "(3,3) d²=18",
+              "(1,1) d²=2"
+            ],
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "answer",
+            "text": "[[3,3],[1,1]]"
+          }
+        ]
+      }
+    ]
+  }
+}

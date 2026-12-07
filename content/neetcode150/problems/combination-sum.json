@@ -1,0 +1,739 @@
+{
+  "slug": "combination-sum",
+  "tags": [
+    "backtracking"
+  ],
+  "summary": "Given distinct positive integers candidates and a target, return all unique combinations that sum to target. The same number may be used any number of times. Combinations are unique by their multiset of numbers.",
+  "examples": [
+    {
+      "input": "candidates = [2,3,6,7], target = 7",
+      "output": "[[2,2,3],[7]]"
+    },
+    {
+      "input": "candidates = [2,3,5], target = 8",
+      "output": "[[2,2,2,2],[2,3,3],[3,5]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ candidates.length ≤ 30",
+    "2 ≤ candidates[i] ≤ 40, all distinct",
+    "1 ≤ target ≤ 40"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking"
+    ],
+    "insight": "Only ever pick candidates at index ≥ the last one picked, so [2,3] and [3,2] are never both built. Reusing the same index allows repeats."
+  },
+  "approaches": [
+    {
+      "name": "Decision tree: take again or move on",
+      "idea": "dfs(i, total): either add candidates[i] (and stay at i, since it can repeat) or skip to i + 1. Stop when total hits or passes target.",
+      "time": "O(2^(t/m))",
+      "space": "O(t/m) recursion",
+      "pseudocode": [
+        "dfs(i, cur, total):",
+        "  if total == target: res.add(copy(cur)); return",
+        "  if i >= n or total > target: return",
+        "  cur.add(c[i]); dfs(i, cur, total + c[i]); cur.removeLast()",
+        "  dfs(i + 1, cur, total)"
+      ],
+      "java": "public List<List<Integer>> combinationSum(int[] candidates, int target) {\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(candidates, target, 0, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] c, int target, int i, int total, List<Integer> cur, List<List<Integer>> res) {\n    if (total == target) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    if (i >= c.length || total > target) return;\n    cur.add(c[i]);\n    dfs(c, target, i, total + c[i], cur, res);\n    cur.remove(cur.size() - 1);\n    dfs(c, target, i + 1, total, cur, res);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sorted loop with pruning",
+      "idea": "Sort candidates. dfs(start, remaining) loops j from start; once candidates[j] > remaining, every later one is too, so break.",
+      "time": "O(2^(t/m)), pruned",
+      "space": "O(t/m) recursion",
+      "pseudocode": [
+        "sort(c)",
+        "dfs(start, remaining):",
+        "  if remaining == 0: res.add(copy(cur)); return",
+        "  for j in start..n-1:",
+        "    if c[j] > remaining: break",
+        "    cur.add(c[j]); dfs(j, remaining - c[j]); cur.removeLast()"
+      ],
+      "java": "public List<List<Integer>> combinationSum(int[] candidates, int target) {\n    Arrays.sort(candidates);\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(candidates, 0, target, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] c, int start, int remaining, List<Integer> cur, List<List<Integer>> res) {\n    if (remaining == 0) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    for (int j = start; j < c.length; j++) {\n        if (c[j] > remaining) break;\n        cur.add(c[j]);\n        dfs(c, j, remaining - c[j], cur, res);\n        cur.remove(cur.size() - 1);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Recurse with j (not j + 1) so a number can be reused.",
+    "Starting each loop at start (not 0) is what prevents duplicate orderings."
+  ],
+  "visual": {
+    "input": "candidates = [2,3,6,7], target = 7",
+    "steps": [
+      {
+        "caption": "Sorted candidates. Each level may reuse the current number or move right, never left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 7
+        }
+      },
+      {
+        "caption": "Pick 2 → [2], remaining 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 5
+        }
+      },
+      {
+        "caption": "Pick 2 → [2, 2], remaining 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 3
+        }
+      },
+      {
+        "caption": "Pick 2 → [2, 2, 2], remaining 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 1
+        }
+      },
+      {
+        "caption": "2 > remaining 1: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 1
+        }
+      },
+      {
+        "caption": "Pick 3 → [2, 2, 3], remaining 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 0
+        }
+      },
+      {
+        "caption": "Remaining 0: record [2, 2, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 0
+        }
+      },
+      {
+        "caption": "6 > remaining 3: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 3
+        }
+      },
+      {
+        "caption": "Pick 3 → [2, 3], remaining 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 2
+        }
+      },
+      {
+        "caption": "3 > remaining 2: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "muted",
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 2
+        }
+      },
+      {
+        "caption": "6 > remaining 5: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 5
+        }
+      },
+      {
+        "caption": "Pick 3 → [3], remaining 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 4
+        }
+      },
+      {
+        "caption": "Pick 3 → [3, 3], remaining 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[3,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 1
+        }
+      },
+      {
+        "caption": "3 > remaining 1: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "muted",
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[3,3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 1
+        }
+      },
+      {
+        "caption": "6 > remaining 4: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[3]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 4
+        }
+      },
+      {
+        "caption": "Pick 6 → [6], remaining 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[6]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 1
+        }
+      },
+      {
+        "caption": "6 > remaining 1: stop this loop (the rest are bigger too).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "muted",
+              "3": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[6]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 1
+        }
+      },
+      {
+        "caption": "Pick 7 → [7], remaining 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "j",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[7]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3]]"
+          }
+        ],
+        "vars": {
+          "remaining": 0
+        }
+      },
+      {
+        "caption": "Remaining 0: record [7].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[7]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[2,2,3],[7]]"
+          }
+        ],
+        "vars": {
+          "remaining": 0
+        }
+      }
+    ]
+  }
+}

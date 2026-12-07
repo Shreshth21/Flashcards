@@ -1,0 +1,14 @@
+[
+ [
+  "new C().partition(\"aab\")",
+  "~[[a,a,b],[aa,b]]"
+ ],
+ [
+  "new C().partition(\"a\")",
+  "~[[a]]"
+ ],
+ [
+  "new C().partition(\"efe\")",
+  "~[[e,f,e],[efe]]"
+ ]
+]

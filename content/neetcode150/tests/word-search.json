@@ -1,0 +1,18 @@
+[
+ [
+  "new C().exist(cg(\"ABCE\",\"SFCS\",\"ADEE\"),\"ABCCED\")",
+  "true"
+ ],
+ [
+  "new C().exist(cg(\"ABCE\",\"SFCS\",\"ADEE\"),\"SEE\")",
+  "true"
+ ],
+ [
+  "new C().exist(cg(\"ABCE\",\"SFCS\",\"ADEE\"),\"ABCB\")",
+  "false"
+ ],
+ [
+  "new C().exist(cg(\"a\"),\"a\")",
+  "true"
+ ]
+]

@@ -1,0 +1,249 @@
+{
+  "slug": "combination-sum-ii",
+  "tags": [
+    "backtracking",
+    "sorting"
+  ],
+  "summary": "Given candidates (which may contain duplicates) and a target, return all unique combinations that sum to target, using each candidate at most once.",
+  "examples": [
+    {
+      "input": "candidates = [10,1,2,7,6,1,5], target = 8",
+      "output": "[[1,1,6],[1,2,5],[1,7],[2,6]]"
+    },
+    {
+      "input": "candidates = [2,5,2,1,2], target = 5",
+      "output": "[[1,2,2],[5]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ candidates.length ≤ 100",
+    "1 ≤ candidates[i] ≤ 50",
+    "1 ≤ target ≤ 30"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking",
+      "Skip duplicates"
+    ],
+    "insight": "Like Combination Sum, but recurse with i + 1 (each element once) and, as in Subsets II, skip equal values at the same level."
+  },
+  "approaches": [
+    {
+      "name": "All combinations, then dedupe",
+      "idea": "Backtrack over every subset that hits the target and put sorted combinations in a set.",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n · 2ⁿ)",
+      "pseudocode": [
+        "sort(c)",
+        "dfs(i, cur, total): include/exclude each element; when total == target: set.add(copy(cur))",
+        "return list(set)"
+      ],
+      "java": "public List<List<Integer>> combinationSum2(int[] candidates, int target) {\n    Arrays.sort(candidates);\n    Set<List<Integer>> set = new HashSet<>();\n    dfs(candidates, target, 0, 0, new ArrayList<>(), set);\n    return new ArrayList<>(set);\n}\n\nprivate void dfs(int[] c, int target, int i, int total, List<Integer> cur, Set<List<Integer>> set) {\n    if (total == target) {\n        set.add(new ArrayList<>(cur));\n        return;\n    }\n    if (i == c.length || total > target) return;\n    cur.add(c[i]);\n    dfs(c, target, i + 1, total + c[i], cur, set);\n    cur.remove(cur.size() - 1);\n    dfs(c, target, i + 1, total, cur, set);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sorted backtracking, skip equal values",
+      "idea": "Sort. Loop i from start; skip if i > start and c[i] == c[i − 1]; break once c[i] > remaining; recurse with i + 1.",
+      "time": "O(2ⁿ)",
+      "space": "O(n) recursion",
+      "pseudocode": [
+        "sort(c)",
+        "dfs(start, remaining):",
+        "  if remaining == 0: res.add(copy(cur)); return",
+        "  for i in start..n-1:",
+        "    if i > start and c[i] == c[i-1]: continue",
+        "    if c[i] > remaining: break",
+        "    cur.add(c[i]); dfs(i + 1, remaining - c[i]); cur.removeLast()"
+      ],
+      "java": "public List<List<Integer>> combinationSum2(int[] candidates, int target) {\n    Arrays.sort(candidates);\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(candidates, 0, target, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] c, int start, int remaining, List<Integer> cur, List<List<Integer>> res) {\n    if (remaining == 0) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    for (int i = start; i < c.length; i++) {\n        if (i > start && c[i] == c[i - 1]) continue;\n        if (c[i] > remaining) break;\n        cur.add(c[i]);\n        dfs(c, i + 1, remaining - c[i], cur, res);\n        cur.remove(cur.size() - 1);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Recurse with i + 1 (each candidate used once), unlike Combination Sum.",
+    "Skip with i > start, not i > 0, or you lose combinations like [1,1,6]."
+  ],
+  "visual": {
+    "input": "candidates = [10,1,2,7,6,1,5], target = 8",
+    "steps": [
+      {
+        "caption": "Sorted: [1, 1, 2, 5, 6, 7, 10]. Each number used at most once; equal numbers are not tried twice at the same level.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              5,
+              6,
+              7,
+              10
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "remaining": 8
+        }
+      },
+      {
+        "caption": "Remaining 0: record [1, 1, 6].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              5,
+              6,
+              7,
+              10
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,1,6]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,1,6]]"
+          }
+        ]
+      },
+      {
+        "caption": "Remaining 0: record [1, 2, 5].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              5,
+              6,
+              7,
+              10
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2,5]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,1,6],[1,2,5]]"
+          }
+        ]
+      },
+      {
+        "caption": "Remaining 0: record [1, 7].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              5,
+              6,
+              7,
+              10
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,7]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,1,6],[1,2,5],[1,7]]"
+          }
+        ]
+      },
+      {
+        "caption": "Skip the second 1 at this level (duplicate choice).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              5,
+              6,
+              7,
+              10
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,1,6],[1,2,5],[1,7]]"
+          }
+        ],
+        "vars": {
+          "remaining": 8
+        }
+      },
+      {
+        "caption": "Remaining 0: record [2, 6].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              5,
+              6,
+              7,
+              10
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,6]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[1,1,6],[1,2,5],[1,7],[2,6]]"
+          }
+        ]
+      }
+    ]
+  }
+}

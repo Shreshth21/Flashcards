@@ -1,0 +1,671 @@
+{
+  "slug": "n-queens",
+  "tags": [
+    "backtracking"
+  ],
+  "summary": "Place n queens on an n×n chessboard so that no two attack each other (no shared row, column or diagonal). Return every distinct board, with \"Q\" for a queen and \".\" for empty.",
+  "examples": [
+    {
+      "input": "n = 4",
+      "output": "[[\".Q..\",\"...Q\",\"Q...\",\"..Q.\"],[\"..Q.\",\"Q...\",\"...Q\",\".Q..\"]]"
+    },
+    {
+      "input": "n = 1",
+      "output": "[[\"Q\"]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 9"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking with sets"
+    ],
+    "insight": "Place one queen per row. A square (r, c) is safe if its column, its \"\\\" diagonal (r − c) and its \"/\" diagonal (r + c) are all unused."
+  },
+  "approaches": [
+    {
+      "name": "Backtracking, scan the board",
+      "idea": "Place row by row; check safety by scanning the column and both diagonals above the row.",
+      "time": "O(n! · n)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "dfs(r):",
+        "  if r == n: res.add(board); return",
+        "  for c in 0..n-1:",
+        "    if safe(r, c) (scan column and diagonals above):",
+        "      board[r][c] = 'Q'; dfs(r + 1); board[r][c] = '.'"
+      ],
+      "java": "public List<List<String>> solveNQueens(int n) {\n    char[][] b = new char[n][n];\n    for (char[] row : b) Arrays.fill(row, '.');\n    List<List<String>> res = new ArrayList<>();\n    dfs(b, 0, res);\n    return res;\n}\n\nprivate void dfs(char[][] b, int r, List<List<String>> res) {\n    int n = b.length;\n    if (r == n) {\n        List<String> board = new ArrayList<>();\n        for (char[] row : b) board.add(new String(row));\n        res.add(board);\n        return;\n    }\n    for (int c = 0; c < n; c++) {\n        if (!safe(b, r, c)) continue;\n        b[r][c] = 'Q';\n        dfs(b, r + 1, res);\n        b[r][c] = '.';\n    }\n}\n\nprivate boolean safe(char[][] b, int r, int c) {\n    for (int i = r - 1, d = 1; i >= 0; i--, d++) {\n        if (b[i][c] == 'Q') return false;\n        if (c - d >= 0 && b[i][c - d] == 'Q') return false;\n        if (c + d < b.length && b[i][c + d] == 'Q') return false;\n    }\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Backtracking with column and diagonal sets",
+      "idea": "Keep three boolean arrays: cols[c], posDiag[r + c], negDiag[r − c + n]. A square is safe in O(1).",
+      "time": "O(n!)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dfs(r):",
+        "  if r == n: res.add(board); return",
+        "  for c in 0..n-1:",
+        "    if cols[c] or pos[r+c] or neg[r-c+n]: continue",
+        "    mark all three; board[r][c] = 'Q'",
+        "    dfs(r + 1)",
+        "    unmark all three; board[r][c] = '.'"
+      ],
+      "java": "public List<List<String>> solveNQueens(int n) {\n    char[][] b = new char[n][n];\n    for (char[] row : b) Arrays.fill(row, '.');\n    List<List<String>> res = new ArrayList<>();\n    dfs(b, 0, new boolean[n], new boolean[2 * n], new boolean[2 * n], res);\n    return res;\n}\n\nprivate void dfs(char[][] b, int r, boolean[] cols, boolean[] pos, boolean[] neg, List<List<String>> res) {\n    int n = b.length;\n    if (r == n) {\n        List<String> board = new ArrayList<>();\n        for (char[] row : b) board.add(new String(row));\n        res.add(board);\n        return;\n    }\n    for (int c = 0; c < n; c++) {\n        if (cols[c] || pos[r + c] || neg[r - c + n]) continue;\n        cols[c] = pos[r + c] = neg[r - c + n] = true;\n        b[r][c] = 'Q';\n        dfs(b, r + 1, cols, pos, neg, res);\n        b[r][c] = '.';\n        cols[c] = pos[r + c] = neg[r - c + n] = false;\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "r − c can be negative: shift it by n to use it as an index.",
+    "Only one queen per row, so you never need a row set."
+  ],
+  "visual": {
+    "input": "n = 4 (first solution)",
+    "steps": [
+      {
+        "caption": "One queen per row. A square is safe if its column and both diagonals are free.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Row 0: column 0 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0
+          ]
+        }
+      },
+      {
+        "caption": "Row 1: column 2 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                "Q",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "good",
+              "1,2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0,
+            2
+          ]
+        }
+      },
+      {
+        "caption": "No safe square in row 2 below this: remove the queen at (1,2) and try the next column.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "good",
+              "1,2": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0
+          ]
+        }
+      },
+      {
+        "caption": "Row 1: column 3 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "good",
+              "1,3": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "caption": "Row 2: column 1 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                ".",
+                "Q",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "good",
+              "1,3": "good",
+              "2,1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0,
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "caption": "No safe square in row 3 below this: remove the queen at (2,1) and try the next column.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "good",
+              "1,3": "good",
+              "2,1": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0,
+            3
+          ]
+        }
+      },
+      {
+        "caption": "No safe square in row 2 below this: remove the queen at (1,3) and try the next column.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "good",
+              "1,3": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0
+          ]
+        }
+      },
+      {
+        "caption": "No safe square in row 1 below this: remove the queen at (0,0) and try the next column.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,0": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "cols": []
+        }
+      },
+      {
+        "caption": "Row 0: column 1 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                "Q",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            1
+          ]
+        }
+      },
+      {
+        "caption": "Row 1: column 3 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                "Q",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,1": "good",
+              "1,3": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "caption": "Row 2: column 0 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                "Q",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,1": "good",
+              "1,3": "good",
+              "2,0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0,
+            1,
+            3
+          ]
+        }
+      },
+      {
+        "caption": "Row 3: column 2 is safe. Place a queen.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                "Q",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                "Q",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,1": "good",
+              "1,3": "good",
+              "2,0": "good",
+              "3,2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "cols": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      {
+        "caption": "All 4 queens placed: record this board.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                ".",
+                "Q",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                ".",
+                "Q"
+              ],
+              [
+                "Q",
+                ".",
+                ".",
+                "."
+              ],
+              [
+                ".",
+                ".",
+                "Q",
+                "."
+              ]
+            ],
+            "marks": {
+              "0,1": "found",
+              "1,3": "found",
+              "2,0": "found",
+              "3,2": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

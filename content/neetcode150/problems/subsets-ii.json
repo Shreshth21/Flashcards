@@ -1,0 +1,318 @@
+{
+  "slug": "subsets-ii",
+  "tags": [
+    "backtracking",
+    "sorting"
+  ],
+  "summary": "Given an integer array that may contain duplicates, return all possible subsets without duplicate subsets, in any order.",
+  "examples": [
+    {
+      "input": "nums = [1,2,2]",
+      "output": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
+    },
+    {
+      "input": "nums = [0]",
+      "output": "[[],[0]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 10"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking",
+      "Skip duplicates"
+    ],
+    "insight": "Sort so equal values sit together. When you decide to skip a value, skip all of its copies too; otherwise the same subset is built twice."
+  },
+  "approaches": [
+    {
+      "name": "All subsets, then dedupe",
+      "idea": "Sort, generate all 2ⁿ subsets, and store them in a set of lists.",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n · 2ⁿ)",
+      "pseudocode": [
+        "sort(nums)",
+        "for every subset (bitmask): set.add(subset)",
+        "return list(set)"
+      ],
+      "java": "public List<List<Integer>> subsetsWithDup(int[] nums) {\n    Arrays.sort(nums);\n    Set<List<Integer>> set = new HashSet<>();\n    for (int mask = 0; mask < (1 << nums.length); mask++) {\n        List<Integer> sub = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) if ((mask >> i & 1) == 1) sub.add(nums[i]);\n        set.add(sub);\n    }\n    return new ArrayList<>(set);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Backtracking, skip equal values",
+      "idea": "Sort. dfs(start) records the current subset, then loops i from start; skip nums[i] if i > start and nums[i] == nums[i − 1].",
+      "time": "O(n · 2ⁿ)",
+      "space": "O(n) recursion",
+      "pseudocode": [
+        "sort(nums)",
+        "dfs(start):",
+        "  res.add(copy(cur))",
+        "  for i in start..n-1:",
+        "    if i > start and nums[i] == nums[i-1]: continue",
+        "    cur.add(nums[i]); dfs(i + 1); cur.removeLast()"
+      ],
+      "java": "public List<List<Integer>> subsetsWithDup(int[] nums) {\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(nums, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] nums, int start, List<Integer> cur, List<List<Integer>> res) {\n    res.add(new ArrayList<>(cur));\n    for (int i = start; i < nums.length; i++) {\n        if (i > start && nums[i] == nums[i - 1]) continue;\n        cur.add(nums[i]);\n        dfs(nums, i + 1, cur, res);\n        cur.remove(cur.size() - 1);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "The check is i > start (not i > 0): the first copy at each level is allowed, later copies at the SAME level are skipped.",
+    "Sort first, or duplicates are not adjacent."
+  ],
+  "visual": {
+    "input": "nums = [1,2,2]",
+    "steps": [
+      {
+        "caption": "Sorted: [1,2,2]. Each level loops over choices but skips a value equal to the previous choice.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Record [].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "start",
+                "index": 0
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[]]"
+          }
+        ]
+      },
+      {
+        "caption": "Record [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "start",
+                "index": 1
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1]]"
+          }
+        ]
+      },
+      {
+        "caption": "Record [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "start",
+                "index": 2
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1],[1,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Record [1, 2, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1,2,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1],[1,2],[1,2,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Index 2: another 2 at the same level. Skip it, or [..., 2] would be built twice.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[1]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1],[1,2],[1,2,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Record [2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "start",
+                "index": 2
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1],[1,2],[1,2,2],[2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Record [2, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[2,2]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
+          }
+        ]
+      },
+      {
+        "caption": "Index 2: another 2 at the same level. Skip it, or [..., 2] would be built twice.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "muted"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "[]"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -2,7 +2,8 @@
 
 Tests live in content/neetcode150/tests/<slug>.json as [[javaExpr, expected], ...].
   * javaExpr is an expression using C (the solution class), or a block of statements that returns a value.
-  * expected is compared with H.s(result); a leading "~" compares order-insensitively with H.ss(result).
+  * expected is compared with H.s(result); a leading "~" ignores order at every level (H.ss),
+    a leading "≈" ignores only the order of top-level elements (H.so), e.g. a list of points.
 Approach code is either the body of a solution class (methods) or a full `class X {...}` (design problems),
 which is renamed to C. Usage: python3 scripts/java/run_tests.py [slug ...]
 """
@@ -11,6 +12,33 @@ import glob, json, os, re, subprocess, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', 'content', 'neetcode150')
 IMPORTS = 'import java.util.*;\nimport java.util.function.*;\nimport java.math.BigInteger;\nimport static java.lang.Math.*;\n'
+
+def _parse(s, i=0):
+    """Parse H.s-style text ([a,[b,c]]) into nested lists of atom strings."""
+    if s[i] == '[':
+        out = []; i += 1
+        if s[i] == ']': return out, i + 1
+        while True:
+            v, i = _parse(s, i); out.append(v)
+            if s[i] == ',': i += 1; continue
+            return out, i + 1
+    j = i
+    depth = 0
+    while j < len(s) and s[j] not in ',]': j += 1
+    return s[i:j], j
+
+def _show(v, deep, top=True):
+    if isinstance(v, str): return v
+    parts = [_show(x, deep, False) if deep else _show(x, False, False) for x in v]
+    if deep or top: parts.sort()
+    return '[' + ','.join(parts) + ']'
+
+def canon(exp, deep):
+    try:
+        v, _ = _parse(exp)
+        return _show(v, deep)
+    except Exception:
+        return exp
 
 def class_name(code):
     m = re.match(r'^\s*(?:public\s+)?class\s+(\w+)', code)
@@ -60,8 +88,8 @@ def main():
                  'ExecutorService ex = Executors.newCachedThreadPool(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });']
         for slug, name, k, tests in jobs:
             lines.append(f'try {{ Object[] cs = T{k}.run(); for (int i = 0; i < cs.length; i++) {{ final Callable<Object> c = (Callable<Object>) cs[i]; String out; '
-                         f'try {{ Future<Object> f = ex.submit(c); Object r = f.get(3, TimeUnit.SECONDS); out = H.s(r) + "\\u0001" + H.ss(r); }} '
-                         f'catch (TimeoutException e) {{ out = "TIMEOUT\\u0001TIMEOUT"; }} catch (ExecutionException e) {{ out = "EXC " + e.getCause() + "\\u0001"; }} '
+                         f'try {{ Future<Object> f = ex.submit(c); Object r = f.get(3, TimeUnit.SECONDS); out = H.s(r) + "\\u0001" + H.ss(r) + "\\u0001" + H.so(r); }} '
+                         f'catch (TimeoutException e) {{ out = "TIMEOUT\\u0001TIMEOUT\\u0001TIMEOUT"; }} catch (ExecutionException e) {{ out = "EXC " + e.getCause() + "\\u0001"; }} '
                          f'System.out.println("{k}\\u0002" + i + "\\u0002" + out.replace("\\n", " ")); }} }} catch (Throwable e) {{ System.out.println("{k}\\u0002-1\\u0002ERR " + e); }}')
         lines.append('System.exit(0); } }')
         main_path = os.path.join(tmp, 'Main.java'); open(main_path, 'w').write('\n'.join(lines)); srcs.append(main_path)
@@ -85,8 +113,8 @@ def main():
             for i, (expr, exp) in enumerate(tests):
                 total += 1
                 got = results.get((k, i), 'NO RESULT\u0001')
-                plain, unordered = (got.split('\u0001') + [''])[:2]
-                ok = (unordered == exp[1:]) if exp.startswith('~') else (plain == exp)
+                plain, unordered, outer = (got.split('\u0001') + ['', ''])[:3]
+                ok = (unordered == canon(exp[1:], True)) if exp.startswith('~') else (outer == canon(exp[1:], False)) if exp.startswith('≈') else (plain == exp)
                 if not ok:
                     fails += 1
                     print(f'FAIL {slug} / {name} / test {i}: expected {exp} got {plain}')

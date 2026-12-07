@@ -1,0 +1,14 @@
+[
+ [
+  "new C().letterCombinations(\"23\")",
+  "~[ad,ae,af,bd,be,bf,cd,ce,cf]"
+ ],
+ [
+  "new C().letterCombinations(\"\")",
+  "[]"
+ ],
+ [
+  "new C().letterCombinations(\"2\")",
+  "~[a,b,c]"
+ ]
+]

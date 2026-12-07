@@ -1,0 +1,168 @@
+{
+  "slug": "kth-largest-element-in-an-array",
+  "tags": [
+    "heap",
+    "sorting",
+    "quickselect"
+  ],
+  "summary": "Given an integer array nums and an integer k, return the k-th largest element (in sorted order, counting duplicates). Can you do it without fully sorting?",
+  "examples": [
+    {
+      "input": "nums = [3,2,1,5,6,4], k = 2",
+      "output": "5"
+    },
+    {
+      "input": "nums = [3,2,3,1,2,4,5,5,6], k = 4",
+      "output": "4"
+    }
+  ],
+  "constraints": [
+    "1 ≤ k ≤ nums.length ≤ 10⁵",
+    "-10⁴ ≤ nums[i] ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Quickselect",
+      "Min-heap"
+    ],
+    "insight": "The k-th largest is the element at index n − k after sorting. Quickselect finds that index by partitioning only the side that contains it."
+  },
+  "approaches": [
+    {
+      "name": "Sort",
+      "idea": "Sort and return nums[n − k].",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort(nums)",
+        "return nums[n - k]"
+      ],
+      "java": "public int findKthLargest(int[] nums, int k) {\n    Arrays.sort(nums);\n    return nums[nums.length - k];\n}",
+      "source": "added"
+    },
+    {
+      "name": "Min-heap of size k",
+      "idea": "Keep the k largest values in a min-heap; its top is the answer.",
+      "time": "O(n log k)",
+      "space": "O(k)",
+      "pseudocode": [
+        "heap = min-heap",
+        "for x in nums: push(x); if size > k: pop()",
+        "return top"
+      ],
+      "java": "public int findKthLargest(int[] nums, int k) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int x : nums) {\n        heap.add(x);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.peek();\n}",
+      "source": "added"
+    },
+    {
+      "name": "Quickselect",
+      "idea": "Partition around a random pivot so smaller values go left. If the pivot lands at index n − k, done; otherwise continue only on the side holding that index.",
+      "time": "O(n) average, O(n²) worst",
+      "space": "O(1)",
+      "pseudocode": [
+        "target = n - k; lo = 0; hi = n - 1",
+        "loop:",
+        "  p = partition(lo, hi)        // random pivot",
+        "  if p == target: return nums[p]",
+        "  if p < target: lo = p + 1 else: hi = p - 1"
+      ],
+      "java": "public int findKthLargest(int[] nums, int k) {\n    int target = nums.length - k, lo = 0, hi = nums.length - 1;\n    Random rnd = new Random(42);\n    while (true) {\n        int pi = lo + rnd.nextInt(hi - lo + 1);\n        swap(nums, pi, hi);\n        int pivot = nums[hi], store = lo;\n        for (int i = lo; i < hi; i++) if (nums[i] < pivot) swap(nums, i, store++);\n        swap(nums, store, hi);\n        if (store == target) return nums[store];\n        if (store < target) lo = store + 1;\n        else hi = store - 1;\n    }\n}\n\nprivate void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A random pivot avoids the O(n²) worst case on sorted input.",
+    "Index n − k in ascending order is the k-th largest."
+  ],
+  "visual": {
+    "input": "nums = [3,2,1,5,6,4], k = 2 (last element as pivot)",
+    "steps": [
+      {
+        "caption": "The 2nd largest is the value at index n − k = 4 after sorting. Partition until a pivot lands there.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              5,
+              6,
+              4
+            ],
+            "range": [
+              0,
+              5
+            ]
+          }
+        ],
+        "vars": {
+          "target": 4
+        }
+      },
+      {
+        "caption": "Pivot 4: smaller values moved left; it lands at index 3. Target 4 is right of it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              4,
+              6,
+              5
+            ],
+            "pointers": [
+              {
+                "name": "pivot",
+                "index": 3
+              }
+            ],
+            "range": [
+              0,
+              5
+            ],
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "2": "done",
+              "3": "compare"
+            }
+          }
+        ],
+        "vars": {
+          "target": 4
+        }
+      },
+      {
+        "caption": "Pivot 5 lands at index 4 = target. Answer 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              4,
+              5,
+              6
+            ],
+            "pointers": [
+              {
+                "name": "pivot",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "found"
+            }
+          }
+        ],
+        "vars": {
+          "target": 4
+        }
+      }
+    ]
+  }
+}

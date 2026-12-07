@@ -1,0 +1,10 @@
+[
+ [
+  "C c = new C(3, a(4,5,8,2)); return List.of(c.add(3), c.add(5), c.add(10), c.add(9), c.add(4));",
+  "[4,5,5,8,8]"
+ ],
+ [
+  "C c = new C(1, a()); return List.of(c.add(-3), c.add(-2), c.add(-4), c.add(0), c.add(4));",
+  "[-3,-2,-2,0,4]"
+ ]
+]

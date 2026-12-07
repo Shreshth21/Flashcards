@@ -1,0 +1,14 @@
+[
+ [
+  "new C().lastStoneWeight(a(2,7,4,1,8,1))",
+  "1"
+ ],
+ [
+  "new C().lastStoneWeight(a(1))",
+  "1"
+ ],
+ [
+  "new C().lastStoneWeight(a(3,3))",
+  "0"
+ ]
+]

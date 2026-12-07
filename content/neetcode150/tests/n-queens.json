@@ -1,0 +1,14 @@
+[
+ [
+  "new C().solveNQueens(4)",
+  "~[[..Q.,Q...,...Q,.Q..],[.Q..,...Q,Q...,..Q.]]"
+ ],
+ [
+  "new C().solveNQueens(1)",
+  "~[[Q]]"
+ ],
+ [
+  "new C().solveNQueens(6).size()",
+  "4"
+ ]
+]
