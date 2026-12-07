@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { Card, Page, Segmented, Sheet } from '../components/ui'
 import { problems } from '../content'
 import { exportData, importData, resetAll, saveSettings } from '../data/actions'
@@ -120,6 +121,14 @@ export default function SettingsScreen() {
             ]}
           />
         </div>
+      </Card>
+
+      <Card className="flex flex-col gap-2">
+        <span className="text-[15px] font-semibold">Import from LeetCode</span>
+        <p className="m-0 text-sm text-muted">Mark every NeetCode 150 problem you've already solved on LeetCode in one go. Needs a laptop.</p>
+        <Link to="/import" className="flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent hover:bg-surface-2">
+          Open import
+        </Link>
       </Card>
 
       <Card className="flex flex-col gap-2">

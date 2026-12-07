@@ -58,6 +58,9 @@ export default function Today() {
           <Link to="/browse" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent font-bold text-bg">
             Go to Browse <IconArrow size={18} />
           </Link>
+          <Link to="/import" className="flex h-12 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent hover:bg-surface-2">
+            Import from LeetCode (laptop)
+          </Link>
         </Card>
       ) : (
         <Card className="flex flex-col gap-4 rounded-[20px] p-5">

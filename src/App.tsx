@@ -2,6 +2,7 @@ import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { IconList, IconSettings, IconStats, IconToday } from './components/icons'
 import Browse from './screens/Browse'
+import Import from './screens/Import'
 import ProblemPage from './screens/ProblemPage'
 import Review from './screens/Review'
 import SettingsScreen from './screens/Settings'
@@ -99,7 +100,7 @@ function UpdateBar() {
 function Shell() {
   const { pathname } = useLocation()
   const inReview = pathname.startsWith('/review')
-  const showTabs = !inReview && !pathname.startsWith('/p/')
+  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/import')
   return (
     <div className={`${showTabs ? 'pb-24 md:pb-0' : ''} ${inReview ? '' : 'md:pl-56'}`}>
       <UpdateBar />
@@ -108,6 +109,7 @@ function Shell() {
         <Route path="/browse" element={<Browse />} />
         <Route path="/stats" element={<Stats />} />
         <Route path="/settings" element={<SettingsScreen />} />
+        <Route path="/import" element={<Import />} />
         <Route path="/review" element={<Review />} />
         <Route path="/p/:slug" element={<ProblemPage />} />
         <Route path="*" element={<Today />} />

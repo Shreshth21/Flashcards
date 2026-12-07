@@ -68,6 +68,15 @@ When the problem has been reviewed, a review history (date and rating) appears a
 - **Mark all solved** in a Browse category header marks every unsolved problem in that category after a confirmation. Their first reviews are spread over the coming days at the cards-per-day pace.
 - **Unmark** (with confirmation) removes a problem from review but keeps its history and notes; marking it again resumes where it left off.
 
+## Import from LeetCode
+
+An Import page (`/import`, linked from Settings and from the Today screen before anything is marked) marks every NeetCode 150 problem already solved on LeetCode.
+
+- **Laptop and tablet (768 px and up):** five numbered steps, a **Copy script** button with a preview of the script, and a paste box. The script runs in the browser console on leetcode.com while logged in; it asks LeetCode, from LeetCode's own page, whether each of the 150 problems is accepted, then copies `{"flashcardsImport":1,"solved":[…]}` to the clipboard (or prints it if copying fails). Pasting it shows how many problems were found, how many are already marked, a per-category breakdown, and how many days the first reviews will be spread over at the current cards-per-day. **Mark N as solved** marks the new ones the same way as Mark all solved. The paste box also accepts a plain list of problem slugs.
+- **Phone:** the same explanation and steps, read-only, with a note that a laptop is needed and a pointer to Mark all solved in Browse.
+
+Problems solved outside the NeetCode 150 are ignored. The app never receives the LeetCode login.
+
 ## Browse
 
 Header with solved and to-do counts, a search box (title or LeetCode number), and an All / Solved / To do switch with counts.
