@@ -1,0 +1,70 @@
+{
+  "slug": "longest-repeating-character-replacement",
+  "tags": [
+    "sliding-window",
+    "string"
+  ],
+  "summary": "Given an uppercase string s and an integer k, you may change at most k characters to any other uppercase letter. Return the length of the longest substring that can be made of one repeated letter.",
+  "examples": [
+    {
+      "input": "s = \"ABAB\", k = 2",
+      "output": "4",
+      "explanation": "Change both As (or both Bs)."
+    },
+    {
+      "input": "s = \"AABABBA\", k = 1",
+      "output": "4",
+      "explanation": "\"AABA\" → \"AAAA\"."
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 10⁵",
+    "Uppercase English letters",
+    "0 ≤ k ≤ s.length"
+  ],
+  "pattern": {
+    "names": [
+      "Sliding window"
+    ],
+    "insight": "A window is valid when (window size − count of its most frequent letter) ≤ k. Only a bigger maxFreq can produce a longer answer, so the window never needs to shrink: slide it by one when invalid."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "For every substring, count letters and check size − maxCount ≤ k.",
+      "time": "O(26 · n²)",
+      "space": "O(26)",
+      "pseudocode": [
+        "best = 0",
+        "for i in 0..n-1:",
+        "  count = int[26]; maxF = 0",
+        "  for j in i..n-1:",
+        "    maxF = max(maxF, ++count[s[j]-'A'])",
+        "    if (j - i + 1) - maxF <= k: best = max(best, j - i + 1)"
+      ],
+      "java": "public int characterReplacement(String s, int k) {\n    int best = 0;\n    for (int i = 0; i < s.length(); i++) {\n        int[] count = new int[26];\n        int maxF = 0;\n        for (int j = i; j < s.length(); j++) {\n            maxF = Math.max(maxF, ++count[s.charAt(j) - 'A']);\n            if (j - i + 1 - maxF <= k) best = Math.max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sliding window (never shrinks)",
+      "idea": "Expand r and update maxFreq. If window − maxFreq > k, drop s[l] and move l by one, so the window shifts right instead of shrinking. maxFreq is never decreased; a longer valid window needs a larger maxFreq anyway.",
+      "time": "O(n)",
+      "space": "O(26)",
+      "pseudocode": [
+        "count = int[26], l = 0, maxF = 0, res = 0",
+        "for r in 0..n-1:",
+        "  maxF = max(maxF, ++count[s[r]-'A'])",
+        "  if (r - l + 1) - maxF > k:",
+        "    count[s[l]-'A']--; l++",
+        "  res = max(res, r - l + 1)"
+      ],
+      "java": "public int characterReplacement(String s, int k) {\n    int[] count = new int[26];\n    int l = 0, maxF = 0, res = 0;\n    for (int r = 0; r < s.length(); r++) {\n        maxF = Math.max(maxF, ++count[s.charAt(r) - 'A']);\n        if ((r - l + 1) - maxF > k) {\n            count[s.charAt(l) - 'A']--;\n            l++;\n        }\n        res = Math.max(res, r - l + 1);\n    }\n    return res;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Not recomputing maxFreq after shrinking looks wrong but is fine: the answer only grows when maxFreq grows.",
+    "Use if, not while: the window moves by exactly one, keeping its best size."
+  ]
+}

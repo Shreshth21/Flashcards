@@ -1,0 +1,67 @@
+{
+  "slug": "time-based-key-value-store",
+  "tags": [
+    "binary-search",
+    "design",
+    "hashing"
+  ],
+  "summary": "Design TimeMap: set(key, value, timestamp) stores a value at a time, and get(key, timestamp) returns the value set for key at the largest timestamp ≤ the given one, or \"\" if none. Timestamps passed to set are strictly increasing.",
+  "examples": [
+    {
+      "input": "set(\"foo\",\"bar\",1), get(\"foo\",1), get(\"foo\",3), set(\"foo\",\"bar2\",4), get(\"foo\",4), get(\"foo\",5)",
+      "output": "\"bar\", \"bar\", \"bar2\", \"bar2\""
+    }
+  ],
+  "constraints": [
+    "1 ≤ timestamp ≤ 10⁷",
+    "set timestamps are strictly increasing",
+    "At most 2·10⁵ calls"
+  ],
+  "pattern": {
+    "names": [
+      "Binary search",
+      "Hashing"
+    ],
+    "insight": "Each key's list of (timestamp, value) is appended in increasing time order, so it is already sorted: binary-search for the floor of the asked timestamp."
+  },
+  "approaches": [
+    {
+      "name": "Map + linear scan",
+      "idea": "Store a list per key; get scans backwards for the first timestamp ≤ t.",
+      "time": "set O(1), get O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "set: map[key].append((t, value))",
+        "get: for entry in reverse(map[key]):",
+        "       if entry.t <= t: return entry.value",
+        "     return \"\""
+      ],
+      "java": "class TimeMap {\n    private final Map<String, List<Object[]>> map = new HashMap<>();\n\n    public void set(String key, String value, int timestamp) {\n        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new Object[]{timestamp, value});\n    }\n\n    public String get(String key, int timestamp) {\n        List<Object[]> list = map.getOrDefault(key, List.of());\n        for (int i = list.size() - 1; i >= 0; i--)\n            if ((int) list.get(i)[0] <= timestamp) return (String) list.get(i)[1];\n        return \"\";\n    }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Map + binary search for the floor",
+      "idea": "Binary-search the key's list: exact match returns; a smaller timestamp is a candidate (record it, go right); a bigger one goes left.",
+      "time": "set O(1), get O(log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "get(key, t):",
+        "  arr = map[key] or return \"\"",
+        "  low = 0, high = len(arr) - 1, res = \"\"",
+        "  while low <= high:",
+        "    mid = (low + high) / 2",
+        "    if arr[mid].time == t: return arr[mid].value",
+        "    if arr[mid].time < t: res = arr[mid].value; low = mid + 1",
+        "    else: high = mid - 1",
+        "  return res"
+      ],
+      "java": "class TimeMap {\n    private record Data(int time, String value) {}\n    private final Map<String, List<Data>> map = new HashMap<>();\n\n    public void set(String key, String value, int timestamp) {\n        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new Data(timestamp, value));\n    }\n\n    public String get(String key, int timestamp) {\n        List<Data> arr = map.get(key);\n        if (arr == null) return \"\";\n        int low = 0, high = arr.size() - 1;\n        String res = \"\";\n        while (low <= high) {\n            int mid = low + (high - low) / 2;\n            Data d = arr.get(mid);\n            if (d.time() == timestamp) return d.value();\n            if (d.time() < timestamp) {\n                res = d.value();\n                low = mid + 1;\n            } else high = mid - 1;\n        }\n        return res;\n    }\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "The guarantee that set timestamps increase is what makes the list sorted; without it you would need a TreeMap (floorEntry).",
+    "A key that does not exist returns \"\", not null."
+  ]
+}

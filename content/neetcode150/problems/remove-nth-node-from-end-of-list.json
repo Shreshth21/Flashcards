@@ -1,0 +1,65 @@
+{
+  "slug": "remove-nth-node-from-end-of-list",
+  "tags": [
+    "linked-list",
+    "two-pointers"
+  ],
+  "summary": "Given the head of a linked list, remove the n-th node from the end and return the head.",
+  "examples": [
+    {
+      "input": "head = [1,2,3,4,5], n = 2",
+      "output": "[1,2,3,5]"
+    },
+    {
+      "input": "head = [1], n = 1",
+      "output": "[]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ size ≤ 30",
+    "1 ≤ n ≤ size"
+  ],
+  "pattern": {
+    "names": [
+      "Two pointers (gap)"
+    ],
+    "insight": "Give the first pointer a head start of n+1 steps from a dummy node. When it falls off the end, the second pointer sits just before the node to delete."
+  },
+  "approaches": [
+    {
+      "name": "Two passes",
+      "idea": "Count the length L, then walk to node L − n − 1 (from a dummy) and unlink the next node.",
+      "time": "O(L)",
+      "space": "O(1)",
+      "pseudocode": [
+        "L = length(head)",
+        "dummy.next = head; p = dummy",
+        "repeat L - n times: p = p.next",
+        "p.next = p.next.next",
+        "return dummy.next"
+      ],
+      "java": "public ListNode removeNthFromEnd(ListNode head, int n) {\n    int len = 0;\n    for (ListNode p = head; p != null; p = p.next) len++;\n    ListNode dummy = new ListNode(0, head), p = dummy;\n    for (int i = 0; i < len - n; i++) p = p.next;\n    p.next = p.next.next;\n    return dummy.next;\n}",
+      "source": "added"
+    },
+    {
+      "name": "One pass with a gap",
+      "idea": "dummy(−1, head); first = second = dummy. Move first n+1 times. Then move both until first is null. second.next is the target: skip it.",
+      "time": "O(L)",
+      "space": "O(1)",
+      "pseudocode": [
+        "dummy.next = head; first = second = dummy",
+        "repeat n + 1 times: first = first.next",
+        "while first != null: first = first.next; second = second.next",
+        "second.next = second.next.next",
+        "return dummy.next"
+      ],
+      "java": "public ListNode removeNthFromEnd(ListNode head, int n) {\n    ListNode dummy = new ListNode(-1, head), first = dummy, second = dummy;\n    for (int i = 0; i <= n; i++) first = first.next;\n    while (first != null) {\n        first = first.next;\n        second = second.next;\n    }\n    second.next = second.next.next;\n    return dummy.next;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "The dummy node handles removing the head itself (n == size).",
+    "The gap is n + 1 so that second stops one node BEFORE the one to delete."
+  ]
+}

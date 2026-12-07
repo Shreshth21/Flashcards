@@ -1,0 +1,67 @@
+{
+  "slug": "find-minimum-in-rotated-sorted-array",
+  "tags": [
+    "binary-search"
+  ],
+  "summary": "A sorted array of unique values was rotated some number of times (e.g. [0,1,2,4,5,6,7] → [4,5,6,7,0,1,2]). Return its minimum element in O(log n).",
+  "examples": [
+    {
+      "input": "nums = [3,4,5,1,2]",
+      "output": "1"
+    },
+    {
+      "input": "nums = [4,5,6,7,0,1,2]",
+      "output": "0"
+    },
+    {
+      "input": "nums = [11,13,15,17]",
+      "output": "11"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 5000",
+    "All values unique; rotated 1 to n times"
+  ],
+  "pattern": {
+    "names": [
+      "Binary search"
+    ],
+    "insight": "At least one half around mid is sorted. The smallest value of a sorted half is its first element; record it and search the other half."
+  },
+  "approaches": [
+    {
+      "name": "Linear scan",
+      "idea": "Track the minimum over the whole array.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "return min(nums)"
+      ],
+      "java": "public int findMin(int[] nums) {\n    int min = nums[0];\n    for (int x : nums) min = Math.min(min, x);\n    return min;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Binary search on the sorted half",
+      "idea": "If nums[low] ≤ nums[mid], the left half is sorted: its min is nums[low], so record it and search right. Otherwise the right half is sorted: record nums[mid] and search left.",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "low = 0, high = n - 1, ans = nums[0]",
+        "while low <= high:",
+        "  mid = (low + high) / 2",
+        "  if nums[low] <= nums[mid]:     // left half sorted",
+        "    ans = min(ans, nums[low]); low = mid + 1",
+        "  else:                           // right half sorted",
+        "    ans = min(ans, nums[mid]); high = mid - 1",
+        "return ans"
+      ],
+      "java": "public int findMin(int[] nums) {\n    int low = 0, high = nums.length - 1, ans = nums[0];\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (nums[low] <= nums[mid]) {\n            ans = Math.min(ans, nums[low]);\n            low = mid + 1;\n        } else {\n            ans = Math.min(ans, nums[mid]);\n            high = mid - 1;\n        }\n    }\n    return ans;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Use <= in nums[low] <= nums[mid]: when low == mid the left \"half\" is one element and still sorted.",
+    "An array rotated n times is just sorted; the code handles it with no special case."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "slug": "merge-k-sorted-lists",
+  "tags": [
+    "linked-list",
+    "heap",
+    "divide-and-conquer"
+  ],
+  "summary": "Given an array of k sorted linked lists, merge them all into one sorted linked list and return it.",
+  "examples": [
+    {
+      "input": "lists = [[1,4,5],[1,3,4],[2,6]]",
+      "output": "[1,1,2,3,4,4,5,6]"
+    },
+    {
+      "input": "lists = []",
+      "output": "[]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ k ≤ 10⁴",
+    "Total nodes N ≤ 10⁴",
+    "Each list sorted ascending"
+  ],
+  "pattern": {
+    "names": [
+      "Min-heap",
+      "Divide and conquer"
+    ],
+    "insight": "Always take the smallest current head among k lists. A min-heap of the k heads does this in O(log k) per node; pairwise merging does the same total work."
+  },
+  "approaches": [
+    {
+      "name": "Merge one by one",
+      "idea": "Merge list 1 with list 2, the result with list 3, and so on.",
+      "time": "O(N · k)",
+      "space": "O(1)",
+      "pseudocode": [
+        "res = null",
+        "for list in lists: res = mergeTwo(res, list)",
+        "return res"
+      ],
+      "java": "public ListNode mergeKLists(ListNode[] lists) {\n    ListNode res = null;\n    for (ListNode l : lists) res = mergeTwo(res, l);\n    return res;\n}\n\nprivate ListNode mergeTwo(ListNode a, ListNode b) {\n    ListNode dummy = new ListNode(0), t = dummy;\n    while (a != null && b != null) {\n        if (a.val <= b.val) { t.next = a; a = a.next; }\n        else { t.next = b; b = b.next; }\n        t = t.next;\n    }\n    t.next = a != null ? a : b;\n    return dummy.next;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Min-heap of list heads",
+      "idea": "Push every non-null head into a min-heap. Pop the smallest, append it, push its next.",
+      "time": "O(N log k)",
+      "space": "O(k)",
+      "pseudocode": [
+        "heap = min-heap of non-null heads",
+        "dummy; tail = dummy",
+        "while heap not empty:",
+        "  node = pop(); tail.next = node; tail = node",
+        "  if node.next: push(node.next)",
+        "return dummy.next"
+      ],
+      "java": "public ListNode mergeKLists(ListNode[] lists) {\n    PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> a.val - b.val);\n    for (ListNode l : lists) if (l != null) heap.add(l);\n    ListNode dummy = new ListNode(0), tail = dummy;\n    while (!heap.isEmpty()) {\n        ListNode node = heap.poll();\n        tail.next = node;\n        tail = node;\n        if (node.next != null) heap.add(node.next);\n    }\n    return dummy.next;\n}",
+      "source": "added",
+      "optimal": true
+    },
+    {
+      "name": "Divide and conquer",
+      "idea": "Merge lists in pairs (0+1, 2+3, …), halving the number of lists each round.",
+      "time": "O(N log k)",
+      "space": "O(1) (iterative)",
+      "pseudocode": [
+        "interval = 1",
+        "while interval < k:",
+        "  for i in 0, 2*interval, ...: lists[i] = mergeTwo(lists[i], lists[i+interval])",
+        "  interval *= 2",
+        "return lists[0]"
+      ],
+      "java": "public ListNode mergeKLists(ListNode[] lists) {\n    if (lists.length == 0) return null;\n    for (int step = 1; step < lists.length; step *= 2)\n        for (int i = 0; i + step < lists.length; i += 2 * step)\n            lists[i] = mergeTwo(lists[i], lists[i + step]);\n    return lists[0];\n}\n\nprivate ListNode mergeTwo(ListNode a, ListNode b) {\n    ListNode dummy = new ListNode(0), t = dummy;\n    while (a != null && b != null) {\n        if (a.val <= b.val) { t.next = a; a = a.next; }\n        else { t.next = b; b = b.next; }\n        t = t.next;\n    }\n    t.next = a != null ? a : b;\n    return dummy.next;\n}",
+      "source": "added"
+    }
+  ],
+  "pitfalls": [
+    "Skip null lists when filling the heap.",
+    "Comparator a.val − b.val is safe here (values within ±10⁴)."
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "slug": "generate-parentheses",
+  "tags": [
+    "backtracking",
+    "recursion"
+  ],
+  "summary": "Given n, return every string of n pairs of parentheses that is well-formed (balanced).",
+  "examples": [
+    {
+      "input": "n = 3",
+      "output": "[\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]"
+    },
+    {
+      "input": "n = 1",
+      "output": "[\"()\"]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 8"
+  ],
+  "pattern": {
+    "names": [
+      "Backtracking"
+    ],
+    "insight": "Build the string one char at a time: add \"(\" while open < n, add \")\" while close < open. Every leaf at length 2n is valid."
+  },
+  "approaches": [
+    {
+      "name": "Generate all, then filter",
+      "idea": "Build all 2^(2n) strings of ( and ), keep the balanced ones.",
+      "time": "O(2^(2n) · n)",
+      "space": "O(n) recursion",
+      "pseudocode": [
+        "gen(cur):",
+        "  if len(cur) == 2n:",
+        "    if balanced(cur): res.add(cur)",
+        "    return",
+        "  gen(cur + \"(\"); gen(cur + \")\")"
+      ],
+      "java": "public List<String> generateParenthesis(int n) {\n    List<String> res = new ArrayList<>();\n    gen(\"\", n, res);\n    return res;\n}\n\nprivate void gen(String cur, int n, List<String> res) {\n    if (cur.length() == 2 * n) {\n        if (balanced(cur)) res.add(cur);\n        return;\n    }\n    gen(cur + \"(\", n, res);\n    gen(cur + \")\", n, res);\n}\n\nprivate boolean balanced(String s) {\n    int bal = 0;\n    for (char c : s.toCharArray()) {\n        bal += c == '(' ? 1 : -1;\n        if (bal < 0) return false;\n    }\n    return bal == 0;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Backtracking with open/close counts",
+      "idea": "Only make valid moves: \"(\" if open < n, \")\" if close < open. Add the string when open == close == n.",
+      "time": "O(4ⁿ / √n)",
+      "space": "O(n) recursion",
+      "pseudocode": [
+        "backtrack(cur, open, close):",
+        "  if open == n and close == n: res.add(cur); return",
+        "  if open < n:     backtrack(cur + \"(\", open + 1, close)",
+        "  if close < open: backtrack(cur + \")\", open, close + 1)"
+      ],
+      "java": "public List<String> generateParenthesis(int n) {\n    List<String> res = new ArrayList<>();\n    backtrack(res, new StringBuilder(), 0, 0, n);\n    return res;\n}\n\nprivate void backtrack(List<String> res, StringBuilder cur, int open, int close, int n) {\n    if (open == n && close == n) {\n        res.add(cur.toString());\n        return;\n    }\n    if (open < n) {\n        cur.append('(');\n        backtrack(res, cur, open + 1, close, n);\n        cur.deleteCharAt(cur.length() - 1);\n    }\n    if (close < open) {\n        cur.append(')');\n        backtrack(res, cur, open, close + 1, n);\n        cur.deleteCharAt(cur.length() - 1);\n    }\n}",
+      "source": "notes",
+      "optimal": true
+    },
+    {
+      "name": "Dynamic programming",
+      "idea": "Every valid string is \"(\" + A + \")\" + B where A has i pairs and B has n−1−i pairs. Build dp[k] from smaller answers.",
+      "time": "O(4ⁿ / √n)",
+      "space": "O(4ⁿ / √n)",
+      "pseudocode": [
+        "dp[0] = [\"\"]",
+        "for k in 1..n:",
+        "  for i in 0..k-1:",
+        "    for a in dp[i], b in dp[k-1-i]:",
+        "      dp[k].add(\"(\" + a + \")\" + b)",
+        "return dp[n]"
+      ],
+      "java": "public List<String> generateParenthesis(int n) {\n    List<List<String>> dp = new ArrayList<>();\n    dp.add(List.of(\"\"));\n    for (int k = 1; k <= n; k++) {\n        List<String> cur = new ArrayList<>();\n        for (int i = 0; i < k; i++)\n            for (String a : dp.get(i))\n                for (String b : dp.get(k - 1 - i))\n                    cur.add(\"(\" + a + \")\" + b);\n        dp.add(cur);\n    }\n    return dp.get(n);\n}",
+      "source": "added"
+    }
+  ],
+  "pitfalls": [
+    "The condition for \")\" is close < open, not close < n.",
+    "The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from."
+  ]
+}

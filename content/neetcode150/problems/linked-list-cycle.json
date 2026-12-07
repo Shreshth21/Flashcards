@@ -1,0 +1,65 @@
+{
+  "slug": "linked-list-cycle",
+  "tags": [
+    "linked-list",
+    "fast-slow-pointers"
+  ],
+  "summary": "Given the head of a linked list, return true if some node can be reached again by following next pointers (the list has a cycle).",
+  "examples": [
+    {
+      "input": "head = [3,2,0,-4], tail connects to index 1",
+      "output": "true"
+    },
+    {
+      "input": "head = [1], no cycle",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes ≤ 10⁴",
+    "Follow-up: O(1) memory"
+  ],
+  "pattern": {
+    "names": [
+      "Floyd's cycle detection"
+    ],
+    "insight": "Move slow by one and fast by two. If there is a cycle, fast laps slow and they meet; if not, fast reaches null."
+  },
+  "approaches": [
+    {
+      "name": "HashSet of visited nodes",
+      "idea": "Walk the list; if a node is already in the set, there is a cycle.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "seen = set",
+        "for p in list:",
+        "  if p in seen: return true",
+        "  seen.add(p)",
+        "return false"
+      ],
+      "java": "public boolean hasCycle(ListNode head) {\n    Set<ListNode> seen = new HashSet<>();\n    for (ListNode p = head; p != null; p = p.next)\n        if (!seen.add(p)) return true;\n    return false;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Fast and slow pointers",
+      "idea": "slow = slow.next, fast = fast.next.next. If they ever point to the same node, there is a cycle.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "slow = fast = head",
+        "while fast and fast.next:",
+        "  slow = slow.next; fast = fast.next.next",
+        "  if slow == fast: return true",
+        "return false"
+      ],
+      "java": "public boolean hasCycle(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n        if (slow == fast) return true;\n    }\n    return false;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Check fast and fast.next before jumping two steps.",
+    "Follow-up (LC 142): to find where the cycle starts, reset one pointer to head after they meet and move both by one; they meet at the start."
+  ]
+}

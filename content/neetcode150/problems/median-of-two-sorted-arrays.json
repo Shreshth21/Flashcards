@@ -1,0 +1,70 @@
+{
+  "slug": "median-of-two-sorted-arrays",
+  "tags": [
+    "binary-search",
+    "divide-and-conquer"
+  ],
+  "summary": "Given two sorted arrays nums1 (size m) and nums2 (size n), return the median of all their elements combined, in O(log(m + n)).",
+  "examples": [
+    {
+      "input": "nums1 = [1,3], nums2 = [2]",
+      "output": "2.0"
+    },
+    {
+      "input": "nums1 = [1,2], nums2 = [3,4]",
+      "output": "2.5",
+      "explanation": "(2 + 3) / 2"
+    }
+  ],
+  "constraints": [
+    "0 ≤ m, n ≤ 1000",
+    "1 ≤ m + n ≤ 2000"
+  ],
+  "pattern": {
+    "names": [
+      "Binary search on a partition"
+    ],
+    "insight": "Cut both arrays so the left parts together hold half the elements and every left value ≤ every right value. Binary-search the cut position in the shorter array; the other cut follows."
+  },
+  "approaches": [
+    {
+      "name": "Merge",
+      "idea": "Merge the two arrays like merge sort, stopping at the middle.",
+      "time": "O(m + n)",
+      "space": "O(m + n)",
+      "pseudocode": [
+        "merged = merge(nums1, nums2)",
+        "if len odd: return merged[len/2]",
+        "return (merged[len/2 - 1] + merged[len/2]) / 2"
+      ],
+      "java": "public double findMedianSortedArrays(int[] a, int[] b) {\n    int m = a.length, n = b.length, i = 0, j = 0, k = 0;\n    int[] merged = new int[m + n];\n    while (i < m || j < n) {\n        if (j == n || (i < m && a[i] <= b[j])) merged[k++] = a[i++];\n        else merged[k++] = b[j++];\n    }\n    int len = m + n;\n    if (len % 2 == 1) return merged[len / 2];\n    return (merged[len / 2 - 1] + merged[len / 2]) / 2.0;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Binary search the partition",
+      "idea": "Let a be the shorter array. Binary-search i (elements taken from a); j = half − i from b. Valid when aLeft ≤ bRight and bLeft ≤ aRight. Median comes from max of the lefts and min of the rights.",
+      "time": "O(log min(m, n))",
+      "space": "O(1)",
+      "pseudocode": [
+        "ensure a is shorter; half = (m + n + 1) / 2",
+        "low = 0, high = m",
+        "while low <= high:",
+        "  i = (low + high) / 2; j = half - i",
+        "  aL = i>0 ? a[i-1] : -inf;  aR = i<m ? a[i] : +inf",
+        "  bL = j>0 ? b[j-1] : -inf;  bR = j<n ? b[j] : +inf",
+        "  if aL <= bR and bL <= aR:",
+        "    if (m+n) odd: return max(aL, bL)",
+        "    return (max(aL, bL) + min(aR, bR)) / 2",
+        "  if aL > bR: high = i - 1 else: low = i + 1"
+      ],
+      "java": "public double findMedianSortedArrays(int[] a, int[] b) {\n    if (a.length > b.length) return findMedianSortedArrays(b, a);\n    int m = a.length, n = b.length, half = (m + n + 1) / 2;\n    int low = 0, high = m;\n    while (low <= high) {\n        int i = (low + high) / 2, j = half - i;\n        int aL = i > 0 ? a[i - 1] : Integer.MIN_VALUE;\n        int aR = i < m ? a[i] : Integer.MAX_VALUE;\n        int bL = j > 0 ? b[j - 1] : Integer.MIN_VALUE;\n        int bR = j < n ? b[j] : Integer.MAX_VALUE;\n        if (aL <= bR && bL <= aR) {\n            if ((m + n) % 2 == 1) return Math.max(aL, bL);\n            return (Math.max(aL, bL) + (double) Math.min(aR, bR)) / 2.0;\n        }\n        if (aL > bR) high = i - 1;\n        else low = i + 1;\n    }\n    return 0;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Binary-search the shorter array, or j can go negative.",
+    "Use ±infinity sentinels when a cut sits at an array edge.",
+    "Divide by 2.0, not 2, for the even case."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "slug": "koko-eating-bananas",
+  "tags": [
+    "binary-search"
+  ],
+  "summary": "Koko has piles of bananas and h hours. Each hour she picks one pile and eats up to k bananas from it (if the pile has fewer, she finishes it and waits). Return the smallest integer speed k that lets her finish all piles within h hours.",
+  "examples": [
+    {
+      "input": "piles = [3,6,7,11], h = 8",
+      "output": "4"
+    },
+    {
+      "input": "piles = [30,11,23,4,20], h = 5",
+      "output": "30"
+    }
+  ],
+  "constraints": [
+    "1 ≤ piles.length ≤ 10⁴",
+    "piles.length ≤ h ≤ 10⁹",
+    "1 ≤ piles[i] ≤ 10⁹"
+  ],
+  "pattern": {
+    "names": [
+      "Binary search on the answer"
+    ],
+    "insight": "Hours needed only go down as k goes up, so binary-search k between 1 and max(piles) for the smallest speed whose total hours ≤ h."
+  },
+  "approaches": [
+    {
+      "name": "Try every speed",
+      "idea": "Increase k from 1 until the hours needed fit in h.",
+      "time": "O(max(p) · n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for k in 1..max(piles):",
+        "  if hours(k) <= h: return k"
+      ],
+      "java": "public int minEatingSpeed(int[] piles, int h) {\n    int max = 0;\n    for (int p : piles) max = Math.max(max, p);\n    for (int k = 1; k <= max; k++) if (hours(piles, k) <= h) return k;\n    return max;\n}\n\nprivate long hours(int[] piles, int k) {\n    long total = 0;\n    for (int p : piles) total += (p + k - 1) / k;\n    return total;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Binary search on speed",
+      "idea": "low = 1, high = max pile. If hours(mid) ≤ h, mid works, so try slower (high = mid−1); else go faster (low = mid+1). Return low.",
+      "time": "O(n log max(p))",
+      "space": "O(1)",
+      "pseudocode": [
+        "low = 1, high = max(piles)",
+        "while low <= high:",
+        "  mid = low + (high - low) / 2",
+        "  if hours(mid) <= h: high = mid - 1",
+        "  else: low = mid + 1",
+        "return low",
+        "",
+        "hours(k) = sum of ceil(p / k) = (p + k - 1) / k"
+      ],
+      "java": "public int minEatingSpeed(int[] piles, int h) {\n    int low = 1, high = 0;\n    for (int p : piles) high = Math.max(high, p);\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (hours(piles, mid) <= h) high = mid - 1;\n        else low = mid + 1;\n    }\n    return low;\n}\n\nprivate long hours(int[] piles, int k) {\n    long total = 0;\n    for (int p : piles) total += (p + k - 1) / k; // ceil(p / k)\n    return total;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Sum the hours in a long: piles up to 10⁹ with k = 1 overflows int.",
+    "Return low: when the loop ends, low is the first speed that works.",
+    "Ceil trick: (p + k − 1) / k."
+  ]
+}

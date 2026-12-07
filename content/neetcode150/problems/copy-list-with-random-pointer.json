@@ -1,0 +1,77 @@
+{
+  "slug": "copy-list-with-random-pointer",
+  "tags": [
+    "linked-list",
+    "hashing"
+  ],
+  "summary": "Each node of a linked list has next and a random pointer (to any node or null). Return a deep copy: brand-new nodes whose next and random pointers mirror the original structure.",
+  "examples": [
+    {
+      "input": "head = [[7,null],[13,0],[11,4],[10,2],[1,0]]",
+      "output": "An identical-looking list of new nodes",
+      "explanation": "Pairs are [val, index of random]."
+    }
+  ],
+  "constraints": [
+    "0 ≤ n ≤ 1000",
+    "random is null or points to a node in the list"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing",
+      "Interweaving nodes"
+    ],
+    "insight": "You need a way to find \"the copy of node X\". A map gives it directly; interleaving copies right after originals gives it for free: copy(X) = X.next."
+  },
+  "approaches": [
+    {
+      "name": "Brute force by counting steps",
+      "idea": "Copy the next chain first. For each original node, find how many steps from head its random target is, then walk that many steps in the copy.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "copy the list using next only",
+        "for each original node o (and its copy c):",
+        "  k = steps from head to o.random (or none)",
+        "  c.random = node k steps from copyHead"
+      ],
+      "java": "public Node copyRandomList(Node head) {\n    Node dummy = new Node(0), t = dummy;\n    for (Node p = head; p != null; p = p.next) {\n        t.next = new Node(p.val);\n        t = t.next;\n    }\n    Node o = head, c = dummy.next;\n    while (o != null) {\n        if (o.random != null) {\n            int k = 0;\n            for (Node p = head; p != o.random; p = p.next) k++;\n            Node target = dummy.next;\n            while (k-- > 0) target = target.next;\n            c.random = target;\n        }\n        o = o.next;\n        c = c.next;\n    }\n    return dummy.next;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "HashMap original → copy",
+      "idea": "Pass 1: create a copy of each node and map original → copy (no links). Pass 2: copy.next = map[orig.next], copy.random = map[orig.random].",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "map = {}",
+        "for o in list: map[o] = new Node(o.val)",
+        "for o in list:",
+        "  map[o].next = map[o.next]",
+        "  map[o].random = map[o.random]",
+        "return map[head]"
+      ],
+      "java": "public Node copyRandomList(Node head) {\n    Map<Node, Node> map = new HashMap<>();\n    for (Node p = head; p != null; p = p.next) map.put(p, new Node(p.val));\n    for (Node p = head; p != null; p = p.next) {\n        map.get(p).next = map.get(p.next);\n        map.get(p).random = map.get(p.random);\n    }\n    return map.get(head);\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Interweave copies",
+      "idea": "1) Insert each copy right after its original: A→A'→B→B'. 2) copy.random = orig.random.next. 3) Split the two lists apart.",
+      "time": "O(n)",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "for o in list: insert new Node(o.val) after o",
+        "for o in originals: if o.random: o.next.random = o.random.next",
+        "split: restore original next pointers, chain the copies",
+        "return head of copies"
+      ],
+      "java": "public Node copyRandomList(Node head) {\n    if (head == null) return null;\n    for (Node p = head; p != null; p = p.next.next) {\n        Node copy = new Node(p.val);\n        copy.next = p.next;\n        p.next = copy;\n    }\n    for (Node p = head; p != null; p = p.next.next)\n        if (p.random != null) p.next.random = p.random.next;\n    Node res = head.next;\n    for (Node p = head; p != null; p = p.next) {\n        Node copy = p.next;\n        p.next = copy.next;\n        if (copy.next != null) copy.next = copy.next.next;\n    }\n    return res;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "map.get(null) returns null, which handles null next/random for free.",
+    "In the interweave split, restore the original list too; the grader checks it was not modified."
+  ]
+}

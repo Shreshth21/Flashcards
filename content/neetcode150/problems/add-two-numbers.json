@@ -1,0 +1,68 @@
+{
+  "slug": "add-two-numbers",
+  "tags": [
+    "linked-list",
+    "math"
+  ],
+  "summary": "Two non-empty linked lists store non-negative integers with digits in reverse order (ones digit first). Return their sum as a linked list in the same format.",
+  "examples": [
+    {
+      "input": "l1 = [2,4,3], l2 = [5,6,4]",
+      "output": "[7,0,8]",
+      "explanation": "342 + 465 = 807"
+    },
+    {
+      "input": "l1 = [9,9,9,9], l2 = [9,9]",
+      "output": "[8,9,0,0,1]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nodes ≤ 100 each",
+    "No leading zeros except the number 0"
+  ],
+  "pattern": {
+    "names": [
+      "Linked list",
+      "Carry"
+    ],
+    "insight": "Grade-school addition: add digit by digit from the ones place with a carry. Keep going while either list has digits OR carry is non-zero."
+  },
+  "approaches": [
+    {
+      "name": "Convert with BigInteger",
+      "idea": "Read each list into a reversed digit string, add as BigIntegers, write the sum back reversed.",
+      "time": "O(n + m)",
+      "space": "O(n + m)",
+      "pseudocode": [
+        "a = BigInteger(reverse(digits of l1))",
+        "b = BigInteger(reverse(digits of l2))",
+        "s = reverse(string(a + b))",
+        "build list from s"
+      ],
+      "java": "public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    BigInteger a = new BigInteger(digits(l1)), b = new BigInteger(digits(l2));\n    String sum = new StringBuilder(a.add(b).toString()).reverse().toString();\n    ListNode dummy = new ListNode(0), cur = dummy;\n    for (char c : sum.toCharArray()) {\n        cur.next = new ListNode(c - '0');\n        cur = cur.next;\n    }\n    return dummy.next;\n}\n\nprivate String digits(ListNode head) {\n    StringBuilder sb = new StringBuilder();\n    for (ListNode p = head; p != null; p = p.next) sb.append(p.val);\n    return sb.reverse().toString();\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Digit by digit with carry",
+      "idea": "Walk both lists together. sum = a + b + carry; new node sum % 10; carry = sum / 10. Continue while either list or the carry remains.",
+      "time": "O(max(n, m))",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "dummy; cur = dummy; carry = 0",
+        "while l1 or l2 or carry:",
+        "  sum = (l1?.val or 0) + (l2?.val or 0) + carry",
+        "  carry = sum / 10",
+        "  cur.next = new Node(sum % 10); cur = cur.next",
+        "  advance l1, l2",
+        "return dummy.next"
+      ],
+      "java": "public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    ListNode dummy = new ListNode(-1), cur = dummy;\n    int carry = 0;\n    while (l1 != null || l2 != null || carry != 0) {\n        int sum = carry;\n        if (l1 != null) { sum += l1.val; l1 = l1.next; }\n        if (l2 != null) { sum += l2.val; l2 = l2.next; }\n        carry = sum / 10;\n        cur.next = new ListNode(sum % 10);\n        cur = cur.next;\n    }\n    return dummy.next;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Do not forget the final carry: 5 + 5 = [0,1].",
+    "Lists up to 100 digits overflow long, which is why the conversion approach needs BigInteger."
+  ]
+}

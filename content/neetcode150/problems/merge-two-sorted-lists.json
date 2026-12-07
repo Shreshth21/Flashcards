@@ -1,0 +1,66 @@
+{
+  "slug": "merge-two-sorted-lists",
+  "tags": [
+    "linked-list"
+  ],
+  "summary": "Given the heads of two sorted linked lists, splice their nodes into one sorted list and return its head.",
+  "examples": [
+    {
+      "input": "list1 = [1,2,4], list2 = [1,3,4]",
+      "output": "[1,1,2,3,4,4]"
+    },
+    {
+      "input": "list1 = [], list2 = [0]",
+      "output": "[0]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes in each list ≤ 50",
+    "Both lists sorted non-decreasing"
+  ],
+  "pattern": {
+    "names": [
+      "Linked list",
+      "Dummy node"
+    ],
+    "insight": "A dummy head and a tail pointer: repeatedly attach the smaller front node, then attach whatever is left over."
+  },
+  "approaches": [
+    {
+      "name": "Recursion",
+      "idea": "The smaller head comes first; its next is the merge of the rest.",
+      "time": "O(n + m)",
+      "space": "O(n + m) stack",
+      "pseudocode": [
+        "merge(a, b):",
+        "  if a null: return b; if b null: return a",
+        "  if a.val <= b.val: a.next = merge(a.next, b); return a",
+        "  b.next = merge(a, b.next); return b"
+      ],
+      "java": "public ListNode mergeTwoLists(ListNode a, ListNode b) {\n    if (a == null) return b;\n    if (b == null) return a;\n    if (a.val <= b.val) {\n        a.next = mergeTwoLists(a.next, b);\n        return a;\n    }\n    b.next = mergeTwoLists(a, b.next);\n    return b;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Dummy node + tail",
+      "idea": "dummy = tail. While both lists have nodes, point tail.next at the smaller and advance that list and tail. Attach the leftover list.",
+      "time": "O(n + m)",
+      "space": "O(1)",
+      "pseudocode": [
+        "dummy = new node; tail = dummy",
+        "while l1 and l2:",
+        "  if l1.val <= l2.val: tail.next = l1; l1 = l1.next",
+        "  else: tail.next = l2; l2 = l2.next",
+        "  tail = tail.next",
+        "tail.next = l1 ?? l2",
+        "return dummy.next"
+      ],
+      "java": "public ListNode mergeTwoLists(ListNode list1, ListNode list2) {\n    ListNode dummy = new ListNode(-1), tail = dummy;\n    while (list1 != null && list2 != null) {\n        if (list1.val <= list2.val) {\n            tail.next = list1;\n            list1 = list1.next;\n        } else {\n            tail.next = list2;\n            list2 = list2.next;\n        }\n        tail = tail.next;\n    }\n    tail.next = list1 != null ? list1 : list2;\n    return dummy.next;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Return dummy.next, not dummy.",
+    "Leftovers are already sorted, so attach them in one step instead of looping."
+  ]
+}

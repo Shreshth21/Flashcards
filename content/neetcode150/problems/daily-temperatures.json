@@ -1,0 +1,64 @@
+{
+  "slug": "daily-temperatures",
+  "tags": [
+    "stack",
+    "monotonic-stack"
+  ],
+  "summary": "Given daily temperatures, return an array where answer[i] is how many days you wait after day i for a warmer temperature, or 0 if none comes.",
+  "examples": [
+    {
+      "input": "temperatures = [73,74,75,71,69,72,76,73]",
+      "output": "[1,1,4,2,1,1,0,0]"
+    },
+    {
+      "input": "temperatures = [30,60,90]",
+      "output": "[1,1,0]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 10⁵",
+    "30 ≤ temperatures[i] ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "Monotonic stack"
+    ],
+    "insight": "The stack is a waiting list of colder days (indices with decreasing temps). A warmer day resolves everyone on the list who is colder than it."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "For each day, scan forward for the first warmer day.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i in 0..n-1:",
+        "  for j in i+1..n-1:",
+        "    if t[j] > t[i]: res[i] = j - i; break"
+      ],
+      "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length;\n    int[] res = new int[n];\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (t[j] > t[i]) { res[i] = j - i; break; }\n    return res;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Monotonic decreasing stack",
+      "idea": "Push indices. Before pushing day i, pop every index whose temp is lower than t[i]; its answer is i − idx.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "stack = empty (indices)",
+        "for i in 0..n-1:",
+        "  while stack and t[stack.top] < t[i]:",
+        "    idx = pop(); res[idx] = i - idx",
+        "  push(i)",
+        "return res"
+      ],
+      "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length;\n    int[] res = new int[n];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!st.isEmpty() && t[st.peek()] < t[i]) {\n            int idx = st.pop();\n            res[idx] = i - idx;\n        }\n        st.push(i);\n    }\n    return res;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Store indices, not temperatures, so you can compute the gap.",
+    "Days left on the stack at the end keep answer 0."
+  ]
+}

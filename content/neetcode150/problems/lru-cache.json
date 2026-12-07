@@ -1,0 +1,66 @@
+{
+  "slug": "lru-cache",
+  "tags": [
+    "design",
+    "hashing",
+    "linked-list"
+  ],
+  "summary": "Design an LRU (least recently used) cache with a fixed capacity: get(key) returns the value or -1, put(key, value) inserts or updates, and when the cache is full the least recently used key is evicted. Both must run in O(1) on average.",
+  "examples": [
+    {
+      "input": "LRUCache(2); put(1,1); put(2,2); get(1); put(3,3); get(2); put(4,4); get(1); get(3); get(4)",
+      "output": "1, -1, -1, 3, 4",
+      "explanation": "put(3) evicts 2; put(4) evicts 1."
+    }
+  ],
+  "constraints": [
+    "1 ≤ capacity ≤ 3000",
+    "At most 2·10⁵ calls"
+  ],
+  "pattern": {
+    "names": [
+      "Hash map + doubly linked list"
+    ],
+    "insight": "The map finds a node in O(1); the doubly linked list keeps usage order and removes/inserts any node in O(1). Most recent sits next to head, the LRU sits next to tail."
+  },
+  "approaches": [
+    {
+      "name": "LinkedHashMap",
+      "idea": "Java's LinkedHashMap with access order and removeEldestEntry is a built-in LRU.",
+      "time": "O(1)",
+      "space": "O(capacity)",
+      "pseudocode": [
+        "map = LinkedHashMap(accessOrder = true)",
+        "removeEldestEntry: size > capacity"
+      ],
+      "java": "class LRUCache extends LinkedHashMap<Integer, Integer> {\n    private final int cap;\n\n    public LRUCache(int capacity) {\n        super(capacity, 0.75f, true);\n        this.cap = capacity;\n    }\n    public int get(int key) { return super.getOrDefault(key, -1); }\n    public void put(int key, int value) { super.put(key, value); }\n\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {\n        return size() > cap;\n    }\n}",
+      "source": "added"
+    },
+    {
+      "name": "HashMap + doubly linked list",
+      "idea": "Dummy head ⇄ tail. get: if present, move the node next to head and return it. put: if present, update and move to head; else if full, remove tail.prev from list and map; insert the new node next to head.",
+      "time": "O(1)",
+      "space": "O(capacity)",
+      "pseudocode": [
+        "map: key -> node;  head <-> ... <-> tail (dummies)",
+        "get(key):",
+        "  if key not in map: return -1",
+        "  remove(node); addAfterHead(node); return node.val",
+        "put(key, val):",
+        "  if key in map: node.val = val; remove(node)",
+        "  else:",
+        "    if size == cap: lru = tail.prev; remove(lru); map.delete(lru.key)",
+        "    node = new Node(key, val)",
+        "  addAfterHead(node); map[key] = node"
+      ],
+      "java": "class LRUCache {\n    private static class Node {\n        int key, val;\n        Node prev, next;\n        Node(int k, int v) { key = k; val = v; }\n    }\n\n    private final Map<Integer, Node> map = new HashMap<>();\n    private final Node head = new Node(0, 0), tail = new Node(0, 0);\n    private final int cap;\n\n    public LRUCache(int capacity) {\n        cap = capacity;\n        head.next = tail;\n        tail.prev = head;\n    }\n\n    public int get(int key) {\n        Node n = map.get(key);\n        if (n == null) return -1;\n        remove(n);\n        addFirst(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        Node n = map.get(key);\n        if (n != null) {\n            n.val = value;\n            remove(n);\n        } else {\n            if (map.size() == cap) {\n                Node lru = tail.prev;\n                remove(lru);\n                map.remove(lru.key);\n            }\n            n = new Node(key, value);\n            map.put(key, n);\n        }\n        addFirst(n);\n    }\n\n    private void addFirst(Node n) {\n        n.next = head.next;\n        n.prev = head;\n        head.next.prev = n;\n        head.next = n;\n    }\n\n    private void remove(Node n) {\n        n.prev.next = n.next;\n        n.next.prev = n.prev;\n    }\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Store the key inside the node, so eviction can delete it from the map.",
+    "Dummy head and tail remove every null check from add/remove.",
+    "A get counts as a \"use\": move the node to the front."
+  ]
+}

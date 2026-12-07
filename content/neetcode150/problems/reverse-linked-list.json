@@ -1,0 +1,67 @@
+{
+  "slug": "reverse-linked-list",
+  "tags": [
+    "linked-list"
+  ],
+  "summary": "Given the head of a singly linked list, reverse the list and return the new head.",
+  "examples": [
+    {
+      "input": "head = [1,2,3,4,5]",
+      "output": "[5,4,3,2,1]"
+    },
+    {
+      "input": "head = []",
+      "output": "[]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ number of nodes ≤ 5000"
+  ],
+  "pattern": {
+    "names": [
+      "Linked list",
+      "Three pointers"
+    ],
+    "insight": "Walk the list once, flipping each next pointer to point backwards. Save the next node before you overwrite the pointer."
+  },
+  "approaches": [
+    {
+      "name": "Recursion",
+      "idea": "Reverse the rest of the list, then make head.next point back to head.",
+      "time": "O(n)",
+      "space": "O(n) stack",
+      "pseudocode": [
+        "reverse(head):",
+        "  if head is null or head.next is null: return head",
+        "  newHead = reverse(head.next)",
+        "  head.next.next = head",
+        "  head.next = null",
+        "  return newHead"
+      ],
+      "java": "public ListNode reverseList(ListNode head) {\n    if (head == null || head.next == null) return head;\n    ListNode newHead = reverseList(head.next);\n    head.next.next = head;\n    head.next = null;\n    return newHead;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Iterative, three pointers",
+      "idea": "prev = null, curr = head. Each step: ahead = curr.next; curr.next = prev; prev = curr; curr = ahead. Return prev.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "prev = null, curr = head",
+        "while curr != null:",
+        "  ahead = curr.next",
+        "  curr.next = prev",
+        "  prev = curr",
+        "  curr = ahead",
+        "return prev"
+      ],
+      "java": "public ListNode reverseList(ListNode head) {\n    ListNode prev = null, curr = head;\n    while (curr != null) {\n        ListNode ahead = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = ahead;\n    }\n    return prev;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Return prev, not curr: curr is null when the loop ends.",
+    "In the recursive version, set head.next = null or the old head keeps a cycle."
+  ]
+}

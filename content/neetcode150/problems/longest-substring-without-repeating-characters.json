@@ -1,0 +1,89 @@
+{
+  "slug": "longest-substring-without-repeating-characters",
+  "tags": [
+    "sliding-window",
+    "hashing",
+    "string"
+  ],
+  "summary": "Given a string s, return the length of the longest substring (contiguous) that has no repeated characters.",
+  "examples": [
+    {
+      "input": "s = \"abcabcbb\"",
+      "output": "3",
+      "explanation": "\"abc\""
+    },
+    {
+      "input": "s = \"bbbbb\"",
+      "output": "1"
+    },
+    {
+      "input": "s = \"pwwkew\"",
+      "output": "3",
+      "explanation": "\"wke\"; \"pwke\" is a subsequence, not a substring."
+    }
+  ],
+  "constraints": [
+    "0 ≤ s.length ≤ 5·10⁴",
+    "Letters, digits, symbols and spaces"
+  ],
+  "pattern": {
+    "names": [
+      "Sliding window"
+    ],
+    "insight": "Grow the window to the right. When the new char was already seen inside the window, jump left to one past its last position, using a map of char → last index."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Check every substring for uniqueness with a set.",
+      "time": "O(n³)",
+      "space": "O(min(n, alphabet))",
+      "pseudocode": [
+        "best = 0",
+        "for i in 0..n-1:",
+        "  seen = set",
+        "  for j in i..n-1:",
+        "    if s[j] in seen: break",
+        "    seen.add(s[j]); best = max(best, j - i + 1)"
+      ],
+      "java": "public int lengthOfLongestSubstring(String s) {\n    int best = 0;\n    for (int i = 0; i < s.length(); i++) {\n        Set<Character> seen = new HashSet<>();\n        for (int j = i; j < s.length(); j++) {\n            if (!seen.add(s.charAt(j))) break;\n            best = Math.max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Sliding window with a set",
+      "idea": "Window [l, r] holds unique chars. On a repeat, remove s[l] and move l forward one step at a time until the repeat is gone.",
+      "time": "O(n)",
+      "space": "O(min(n, alphabet))",
+      "pseudocode": [
+        "seen = set, l = 0, best = 0",
+        "for r in 0..n-1:",
+        "  while s[r] in seen: seen.remove(s[l]); l++",
+        "  seen.add(s[r])",
+        "  best = max(best, r - l + 1)"
+      ],
+      "java": "public int lengthOfLongestSubstring(String s) {\n    Set<Character> seen = new HashSet<>();\n    int l = 0, best = 0;\n    for (int r = 0; r < s.length(); r++) {\n        while (seen.contains(s.charAt(r))) seen.remove(s.charAt(l++));\n        seen.add(s.charAt(r));\n        best = Math.max(best, r - l + 1);\n    }\n    return best;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sliding window with last-index map",
+      "idea": "Store each char's last index. If the current char was seen at index ≥ left, jump left to that index + 1 instead of shrinking step by step.",
+      "time": "O(n)",
+      "space": "O(min(n, alphabet))",
+      "pseudocode": [
+        "last = map char -> index, left = 0, best = 0",
+        "for right in 0..n-1:",
+        "  c = s[right]",
+        "  if c in last and last[c] >= left: left = last[c] + 1",
+        "  last[c] = right",
+        "  best = max(best, right - left + 1)"
+      ],
+      "java": "public int lengthOfLongestSubstring(String s) {\n    Map<Character, Integer> last = new HashMap<>();\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        if (last.containsKey(c) && last.get(c) >= left) left = last.get(c) + 1;\n        last.put(c, right);\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "The last[c] >= left check matters: an old occurrence outside the window must not move left backwards (e.g. \"abba\").",
+    "Substring means contiguous; don't confuse with subsequence."
+  ]
+}

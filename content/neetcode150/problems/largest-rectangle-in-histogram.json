@@ -1,0 +1,97 @@
+{
+  "slug": "largest-rectangle-in-histogram",
+  "tags": [
+    "stack",
+    "monotonic-stack"
+  ],
+  "summary": "Given bar heights of a histogram (each bar width 1), return the area of the largest rectangle that fits inside it.",
+  "examples": [
+    {
+      "input": "heights = [2,1,5,6,2,3]",
+      "output": "10",
+      "explanation": "Bars 5 and 6: height 5 × width 2."
+    },
+    {
+      "input": "heights = [2,4]",
+      "output": "4"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 10⁵",
+    "0 ≤ heights[i] ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Monotonic stack"
+    ],
+    "insight": "Each bar's best rectangle uses its full height and stretches until a shorter bar on each side: width = nextSmaller − prevSmaller − 1. A monotonic increasing stack finds both in one pass."
+  },
+  "approaches": [
+    {
+      "name": "Brute force over all ranges",
+      "idea": "For every start i, extend j and track the minimum height; area = min × width.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "best = 0",
+        "for i in 0..n-1:",
+        "  minH = inf",
+        "  for j in i..n-1:",
+        "    minH = min(minH, h[j]); best = max(best, minH * (j - i + 1))"
+      ],
+      "java": "public int largestRectangleArea(int[] h) {\n    int best = 0;\n    for (int i = 0; i < h.length; i++) {\n        int minH = Integer.MAX_VALUE;\n        for (int j = i; j < h.length; j++) {\n            minH = Math.min(minH, h[j]);\n            best = Math.max(best, minH * (j - i + 1));\n        }\n    }\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Expand from each bar",
+      "idea": "For each bar, walk left and right while bars are at least as tall; area = h[i] × width.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i in 0..n-1:",
+        "  l = i; while l > 0 and h[l-1] >= h[i]: l--",
+        "  r = i; while r < n-1 and h[r+1] >= h[i]: r++",
+        "  best = max(best, h[i] * (r - l + 1))"
+      ],
+      "java": "public int largestRectangleArea(int[] h) {\n    int best = 0, n = h.length;\n    for (int i = 0; i < n; i++) {\n        int l = i, r = i;\n        while (l > 0 && h[l - 1] >= h[i]) l--;\n        while (r < n - 1 && h[r + 1] >= h[i]) r++;\n        best = Math.max(best, h[i] * (r - l + 1));\n    }\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Previous/next smaller arrays",
+      "idea": "Two monotonic-stack passes (like Next Greater Element) give, for each bar, the first shorter bar on the left and on the right. area = (right − left − 1) × h[i].",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "pse[i] = index of previous smaller bar (or -1)    // stack pass left→right",
+        "nse[i] = index of next smaller bar (or n)         // stack pass right→left",
+        "best = max over i of (nse[i] - pse[i] - 1) * h[i]"
+      ],
+      "java": "public int largestRectangleArea(int[] h) {\n    int n = h.length;\n    int[] pse = new int[n], nse = new int[n];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!st.isEmpty() && h[st.peek()] >= h[i]) st.pop();\n        pse[i] = st.isEmpty() ? -1 : st.peek();\n        st.push(i);\n    }\n    st.clear();\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.isEmpty() && h[st.peek()] >= h[i]) st.pop();\n        nse[i] = st.isEmpty() ? n : st.peek();\n        st.push(i);\n    }\n    int best = 0;\n    for (int i = 0; i < n; i++) best = Math.max(best, (nse[i] - pse[i] - 1) * h[i]);\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Single-pass monotonic stack",
+      "idea": "Keep an increasing stack of indices. When h[i] ≤ h[top], bar i is the next smaller for top: pop it (curr); the new top is its previous smaller; area = (i − pse − 1) × h[curr]. Flush the stack at the end with nse = n.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "stack = empty",
+        "for i in 0..n:            // i == n acts as height 0",
+        "  cur = (i == n) ? 0 : h[i]",
+        "  while stack and cur <= h[stack.top]:",
+        "    curr = pop()",
+        "    pse = stack.empty ? -1 : stack.top",
+        "    best = max(best, (i - pse - 1) * h[curr])",
+        "  push(i)",
+        "return best"
+      ],
+      "java": "public int largestRectangleArea(int[] h) {\n    int n = h.length, best = 0;\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i <= n; i++) {\n        int cur = i == n ? 0 : h[i];\n        while (!st.isEmpty() && cur <= h[st.peek()]) {\n            int curr = st.pop();\n            int pse = st.isEmpty() ? -1 : st.peek();\n            best = Math.max(best, (i - pse - 1) * h[curr]);\n        }\n        st.push(i);\n    }\n    return best;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Width is nse − pse − 1 (both boundaries are excluded).",
+    "Don't forget the bars still on the stack at the end; using i == n with height 0 flushes them."
+  ]
+}

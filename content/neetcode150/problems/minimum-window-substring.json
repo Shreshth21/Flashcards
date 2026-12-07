@@ -1,0 +1,74 @@
+{
+  "slug": "minimum-window-substring",
+  "tags": [
+    "sliding-window",
+    "hashing",
+    "string"
+  ],
+  "summary": "Given strings s and t, return the shortest substring of s that contains every character of t (including duplicates). Return \"\" if none exists. The answer is unique.",
+  "examples": [
+    {
+      "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+      "output": "\"BANC\""
+    },
+    {
+      "input": "s = \"a\", t = \"aa\"",
+      "output": "\"\"",
+      "explanation": "Need two a's."
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length, t.length ≤ 10⁵",
+    "Upper- and lowercase English letters"
+  ],
+  "pattern": {
+    "names": [
+      "Sliding window"
+    ],
+    "insight": "Expand right until the window has everything (have == need), then shrink from the left while it stays valid, recording the smallest window."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Check every substring of s against t's counts.",
+      "time": "O(n² · 52)",
+      "space": "O(52)",
+      "pseudocode": [
+        "best = \"\"",
+        "for i in 0..n-1:",
+        "  window counts = empty",
+        "  for j in i..n-1:",
+        "    add s[j]; if window covers t and shorter than best: best = s[i..j]",
+        "return best"
+      ],
+      "java": "public String minWindow(String s, String t) {\n    int[] need = new int[128];\n    for (char c : t.toCharArray()) need[c]++;\n    String best = \"\";\n    for (int i = 0; i < s.length(); i++) {\n        int[] have = new int[128];\n        for (int j = i; j < s.length(); j++) {\n            have[s.charAt(j)]++;\n            if ((best.isEmpty() || j - i + 1 < best.length()) && covers(have, need)) {\n                best = s.substring(i, j + 1);\n                break;\n            }\n        }\n    }\n    return best;\n}\n\nprivate boolean covers(int[] have, int[] need) {\n    for (int c = 0; c < 128; c++) if (have[c] < need[c]) return false;\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sliding window with have / need",
+      "idea": "tMap holds t's counts; need = number of distinct chars in t. Grow right: when a char's window count reaches its tMap count, have++. While have == need, record the window, then remove s[left]; if it drops below tMap, have−−; left++.",
+      "time": "O(n + m)",
+      "space": "O(128)",
+      "pseudocode": [
+        "tMap = counts of t; need = distinct chars in t",
+        "have = 0, left = 0, minLen = inf, minLeft = 0",
+        "for right in 0..n-1:",
+        "  c = s[right]; window[c]++",
+        "  if tMap[c] > 0 and window[c] == tMap[c]: have++",
+        "  while have == need:",
+        "    if right - left + 1 < minLen: minLen = right-left+1; minLeft = left",
+        "    d = s[left]; window[d]--",
+        "    if tMap[d] > 0 and window[d] < tMap[d]: have--",
+        "    left++",
+        "return minLen == inf ? \"\" : s[minLeft .. minLeft+minLen)"
+      ],
+      "java": "public String minWindow(String s, String t) {\n    if (s.length() < t.length()) return \"\";\n    int[] tMap = new int[128], window = new int[128];\n    int need = 0;\n    for (char c : t.toCharArray()) if (tMap[c]++ == 0) need++;\n    int have = 0, left = 0, minLen = Integer.MAX_VALUE, minLeft = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        window[c]++;\n        if (tMap[c] > 0 && window[c] == tMap[c]) have++;\n        while (have == need) {\n            if (right - left + 1 < minLen) {\n                minLen = right - left + 1;\n                minLeft = left;\n            }\n            char d = s.charAt(left++);\n            window[d]--;\n            if (tMap[d] > 0 && window[d] < tMap[d]) have--;\n        }\n    }\n    return minLen == Integer.MAX_VALUE ? \"\" : s.substring(minLeft, minLeft + minLen);\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Count have on distinct characters, not total characters; increment only when the count becomes exactly equal.",
+    "Use a 128-size array: the strings mix upper- and lowercase."
+  ]
+}

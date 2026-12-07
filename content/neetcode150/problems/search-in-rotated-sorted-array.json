@@ -1,0 +1,71 @@
+{
+  "slug": "search-in-rotated-sorted-array",
+  "tags": [
+    "binary-search"
+  ],
+  "summary": "A sorted array of distinct integers was rotated at an unknown pivot. Given the rotated array and a target, return the target's index or -1, in O(log n).",
+  "examples": [
+    {
+      "input": "nums = [4,5,6,7,0,1,2], target = 0",
+      "output": "4"
+    },
+    {
+      "input": "nums = [4,5,6,7,0,1,2], target = 3",
+      "output": "-1"
+    },
+    {
+      "input": "nums = [1], target = 0",
+      "output": "-1"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 5000",
+    "All values distinct"
+  ],
+  "pattern": {
+    "names": [
+      "Binary search"
+    ],
+    "insight": "One side of mid is always sorted. Check whether the target lies inside that sorted side's range; if yes search there, else search the other side."
+  },
+  "approaches": [
+    {
+      "name": "Linear scan",
+      "idea": "Check every element.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i in 0..n-1: if nums[i] == target: return i",
+        "return -1"
+      ],
+      "java": "public int search(int[] nums, int target) {\n    for (int i = 0; i < nums.length; i++) if (nums[i] == target) return i;\n    return -1;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Binary search on the sorted half",
+      "idea": "If nums[low] ≤ nums[mid], the left half is sorted: go left when nums[low] ≤ target < nums[mid], else right. Otherwise the right half is sorted: go right when nums[mid] < target ≤ nums[high], else left.",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "low = 0, high = n - 1",
+        "while low <= high:",
+        "  mid = (low + high) / 2",
+        "  if nums[mid] == target: return mid",
+        "  if nums[low] <= nums[mid]:           // left sorted",
+        "    if nums[low] <= target < nums[mid]: high = mid - 1",
+        "    else: low = mid + 1",
+        "  else:                                 // right sorted",
+        "    if nums[mid] < target <= nums[high]: low = mid + 1",
+        "    else: high = mid - 1",
+        "return -1"
+      ],
+      "java": "public int search(int[] nums, int target) {\n    int low = 0, high = nums.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[low] <= nums[mid]) {\n            if (nums[low] <= target && target < nums[mid]) high = mid - 1;\n            else low = mid + 1;\n        } else {\n            if (nums[mid] < target && target <= nums[high]) low = mid + 1;\n            else high = mid - 1;\n        }\n    }\n    return -1;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "The range checks must include the sorted half's outer boundary (nums[low] or nums[high]).",
+    "Decide which half is sorted first, then ask whether the target is inside it."
+  ]
+}

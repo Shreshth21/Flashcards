@@ -1,0 +1,72 @@
+{
+  "slug": "valid-parentheses",
+  "tags": [
+    "stack",
+    "string"
+  ],
+  "summary": "Given a string of only '(', ')', '{', '}', '[' and ']', return true if every bracket is closed by the same type, in the correct order, and every closing bracket has a matching opener.",
+  "examples": [
+    {
+      "input": "s = \"()[]{}\"",
+      "output": "true"
+    },
+    {
+      "input": "s = \"(]\"",
+      "output": "false"
+    },
+    {
+      "input": "s = \"([)]\"",
+      "output": "false"
+    },
+    {
+      "input": "s = \"{[]}\"",
+      "output": "true"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 10⁴",
+    "Only bracket characters"
+  ],
+  "pattern": {
+    "names": [
+      "Stack"
+    ],
+    "insight": "The last bracket opened must be the first one closed (LIFO), so push openers and match each closer against the top of the stack."
+  },
+  "approaches": [
+    {
+      "name": "Remove pairs repeatedly",
+      "idea": "Keep deleting \"()\", \"[]\" and \"{}\" until nothing changes; valid if the string ends empty.",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "pseudocode": [
+        "while s contains \"()\" or \"[]\" or \"{}\":",
+        "  remove those pairs",
+        "return s is empty"
+      ],
+      "java": "public boolean isValid(String s) {\n    String prev;\n    do {\n        prev = s;\n        s = s.replace(\"()\", \"\").replace(\"[]\", \"\").replace(\"{}\", \"\");\n    } while (!s.equals(prev));\n    return s.isEmpty();\n}",
+      "source": "added"
+    },
+    {
+      "name": "Stack",
+      "idea": "Push opening brackets. For a closing bracket, the top must be its matching opener: pop it, otherwise return false. Valid if the stack ends empty.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "stack = empty",
+        "for c in s:",
+        "  if c is an opener: push c",
+        "  else if stack empty or top != match(c): return false",
+        "  else pop",
+        "return stack is empty"
+      ],
+      "java": "public boolean isValid(String s) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (char c : s.toCharArray()) {\n        if (c == '(' || c == '{' || c == '[') stack.push(c);\n        else if (stack.isEmpty()) return false;\n        else {\n            char top = stack.pop();\n            if ((c == ')' && top != '(') || (c == '}' && top != '{') || (c == ']' && top != '[')) return false;\n        }\n    }\n    return stack.isEmpty();\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Check the stack is empty before peeking: \")\" alone must return false, not crash.",
+    "Return stack.isEmpty() at the end; \"((\" has no mismatch but is still invalid."
+  ]
+}

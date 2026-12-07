@@ -1,0 +1,64 @@
+{
+  "slug": "min-stack",
+  "tags": [
+    "stack",
+    "design"
+  ],
+  "summary": "Design a stack that supports push, pop, top, and getMin (the smallest element in the stack), each in O(1) time.",
+  "examples": [
+    {
+      "input": "push(-2), push(0), push(-3), getMin(), pop(), top(), getMin()",
+      "output": "-3, 0, -2"
+    }
+  ],
+  "constraints": [
+    "pop, top and getMin are only called on a non-empty stack",
+    "At most 3·10⁴ calls"
+  ],
+  "pattern": {
+    "names": [
+      "Stack",
+      "Design"
+    ],
+    "insight": "Remember the minimum that was in force before each new minimum, so popping the current minimum can restore the previous one instantly."
+  },
+  "approaches": [
+    {
+      "name": "Two stacks",
+      "idea": "One stack holds values, the other holds the minimum at each depth (push min(val, current min)). Pop both together.",
+      "time": "O(1) per op",
+      "space": "O(n)",
+      "pseudocode": [
+        "push(v): vals.push(v); mins.push(min(v, mins.top or v))",
+        "pop():  vals.pop(); mins.pop()",
+        "top():  vals.top",
+        "getMin(): mins.top"
+      ],
+      "java": "class MinStack {\n    private final Deque<Integer> vals = new ArrayDeque<>(), mins = new ArrayDeque<>();\n\n    public void push(int val) {\n        vals.push(val);\n        mins.push(mins.isEmpty() ? val : Math.min(val, mins.peek()));\n    }\n    public void pop() { vals.pop(); mins.pop(); }\n    public int top() { return vals.peek(); }\n    public int getMin() { return mins.peek(); }\n}",
+      "source": "notes"
+    },
+    {
+      "name": "One stack, store previous min in pairs",
+      "idea": "Keep min in a variable. When pushing a value ≤ min, first push the old min, then update min. When popping a value equal to min, pop once more: that element is the previous min.",
+      "time": "O(1) per op",
+      "space": "O(n)",
+      "pseudocode": [
+        "min = +infinity",
+        "push(v):",
+        "  if v <= min: push(min); min = v",
+        "  push(v)",
+        "pop():",
+        "  if pop() == min: min = pop()",
+        "top(): peek()",
+        "getMin(): min"
+      ],
+      "java": "class MinStack {\n    private final Deque<Integer> st = new ArrayDeque<>();\n    private int min = Integer.MAX_VALUE;\n\n    public void push(int val) {\n        if (val <= min) {\n            st.push(min);\n            min = val;\n        }\n        st.push(val);\n    }\n    public void pop() {\n        if (st.pop() == min) min = st.pop();\n    }\n    public int top() { return st.peek(); }\n    public int getMin() { return min; }\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Use <= (not <) when pushing, so duplicate minimums each save their own previous min.",
+    "With Deque<Integer>, compare with ==  only after unboxing to int (st.pop() == min works because min is an int)."
+  ]
+}

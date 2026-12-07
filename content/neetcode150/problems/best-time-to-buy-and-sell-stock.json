@@ -1,0 +1,81 @@
+{
+  "slug": "best-time-to-buy-and-sell-stock",
+  "tags": [
+    "sliding-window",
+    "greedy"
+  ],
+  "summary": "prices[i] is a stock's price on day i. Choose one day to buy and a later day to sell to maximize profit. Return the maximum profit, or 0 if no profit is possible.",
+  "examples": [
+    {
+      "input": "prices = [7,1,5,3,6,4]",
+      "output": "5",
+      "explanation": "Buy at 1, sell at 6."
+    },
+    {
+      "input": "prices = [7,6,4,3,1]",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "1 ≤ prices.length ≤ 10⁵",
+    "0 ≤ prices[i] ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Sliding window",
+      "Greedy"
+    ],
+    "insight": "Selling on day i, the best buy is the cheapest price seen so far. Track that minimum and the best profit in one pass."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Try every buy day with every later sell day.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "best = 0",
+        "for i < j: best = max(best, prices[j] - prices[i])",
+        "return best"
+      ],
+      "java": "public int maxProfit(int[] prices) {\n    int best = 0;\n    for (int i = 0; i < prices.length; i++)\n        for (int j = i + 1; j < prices.length; j++)\n            best = Math.max(best, prices[j] - prices[i]);\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Two pointers (buy, sell)",
+      "idea": "buy = 0, sell = 1. If prices[sell] ≥ prices[buy], record the profit and move sell; otherwise a cheaper day was found, so buy = sell.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "buy = 0, sell = 1, best = 0",
+        "while sell < n:",
+        "  if prices[sell] >= prices[buy]:",
+        "    best = max(best, prices[sell] - prices[buy])",
+        "  else: buy = sell",
+        "  sell++"
+      ],
+      "java": "public int maxProfit(int[] prices) {\n    int buy = 0, best = 0;\n    for (int sell = 1; sell < prices.length; sell++) {\n        if (prices[sell] >= prices[buy]) best = Math.max(best, prices[sell] - prices[buy]);\n        else buy = sell;\n    }\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "One pass, min so far",
+      "idea": "Keep minPriceYet. At each day, profit = price − minPriceYet; update the best profit, then the minimum.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "minPrice = prices[0], best = 0",
+        "for i in 1..n-1:",
+        "  best = max(best, prices[i] - minPrice)",
+        "  minPrice = min(minPrice, prices[i])",
+        "return best"
+      ],
+      "java": "public int maxProfit(int[] prices) {\n    int minPrice = prices[0], best = 0;\n    for (int i = 1; i < prices.length; i++) {\n        best = Math.max(best, prices[i] - minPrice);\n        minPrice = Math.min(minPrice, prices[i]);\n    }\n    return best;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Profit can never be negative: start best at 0.",
+    "You must buy before you sell, so a later low price cannot pair with an earlier high one."
+  ]
+}
