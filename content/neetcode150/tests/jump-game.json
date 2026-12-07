@@ -1,0 +1,18 @@
+[
+ [
+  "new C().canJump(a(2,3,1,1,4))",
+  "true"
+ ],
+ [
+  "new C().canJump(a(3,2,1,0,4))",
+  "false"
+ ],
+ [
+  "new C().canJump(a(0))",
+  "true"
+ ],
+ [
+  "new C().canJump(a(2,0,0))",
+  "true"
+ ]
+]

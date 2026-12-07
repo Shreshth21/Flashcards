@@ -1,0 +1,670 @@
+{
+  "slug": "partition-labels",
+  "tags": [
+    "greedy",
+    "hash-table",
+    "two-pointers",
+    "string"
+  ],
+  "summary": "Split string s into as many parts as possible so that each letter appears in at most one part. Return the sizes of the parts in order.",
+  "examples": [
+    {
+      "input": "s = \"ababcbacadefegdehijhklij\"",
+      "output": "[9,7,8]"
+    },
+    {
+      "input": "s = \"eccbbbbdec\"",
+      "output": "[10]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 500",
+    "Lowercase letters"
+  ],
+  "pattern": {
+    "names": [
+      "Greedy with last occurrence"
+    ],
+    "insight": "Record each letter's last index. Walk the string extending the current part's end to the last index of every letter seen; when i reaches that end, close the part."
+  },
+  "approaches": [
+    {
+      "name": "Merge letter intervals",
+      "idea": "Each letter spans [first, last]. Sort these intervals by start and merge overlaps; each merged block is a part.",
+      "time": "O(n)",
+      "space": "O(1) (26 letters)",
+      "pseudocode": [
+        "for each letter: interval [first, last]",
+        "sort by start; merge overlapping intervals",
+        "return lengths of merged intervals"
+      ],
+      "java": "public List<Integer> partitionLabels(String s) {\n    int[] first = new int[26], last = new int[26];\n    Arrays.fill(first, -1);\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.charAt(i) - 'a';\n        if (first[c] == -1) first[c] = i;\n        last[c] = i;\n    }\n    List<int[]> spans = new ArrayList<>();\n    for (int c = 0; c < 26; c++) if (first[c] != -1) spans.add(new int[]{first[c], last[c]});\n    spans.sort((a, b) -> a[0] - b[0]);\n    List<Integer> res = new ArrayList<>();\n    int start = spans.get(0)[0], end = spans.get(0)[1];\n    for (int[] sp : spans) {\n        if (sp[0] > end) {\n            res.add(end - start + 1);\n            start = sp[0];\n        }\n        end = Math.max(end, sp[1]);\n    }\n    res.add(end - start + 1);\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Last index + one pass",
+      "idea": "last[c] = final index of c. Scan with end = max(end, last[s[i]]); when i == end, the part [start, end] is complete.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "last[c] for each letter",
+        "start = end = 0",
+        "for i: end = max(end, last[s[i]])",
+        "       if i == end: res.add(end - start + 1); start = i + 1"
+      ],
+      "java": "public List<Integer> partitionLabels(String s) {\n    int[] last = new int[26];\n    for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;\n    List<Integer> res = new ArrayList<>();\n    int start = 0, end = 0;\n    for (int i = 0; i < s.length(); i++) {\n        end = Math.max(end, last[s.charAt(i) - 'a']);\n        if (i == end) {\n            res.add(end - start + 1);\n            start = i + 1;\n        }\n    }\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Close a part exactly when i equals the furthest last-index seen so far."
+  ],
+  "visual": {
+    "input": "s = \"ababcbacadefegdehijhklij\"",
+    "steps": [
+      {
+        "caption": "Precompute each letter's last index. Grow the current part until i reaches the furthest last index seen.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "\"a\" last appears at 8: the part must stretch to 8.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              },
+              {
+                "name": "end",
+                "index": 8
+              }
+            ],
+            "range": [
+              0,
+              8
+            ],
+            "marks": {
+              "0": "active"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "i = 8 reaches the end of the part: close [0, 8] (size 9).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 8
+              }
+            ],
+            "range": [
+              0,
+              8
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found",
+              "4": "found",
+              "5": "found",
+              "6": "found",
+              "7": "found",
+              "8": "found"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9]"
+          }
+        ]
+      },
+      {
+        "caption": "\"d\" last appears at 14: the part must stretch to 14.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 9
+              },
+              {
+                "name": "end",
+                "index": 14
+              }
+            ],
+            "range": [
+              9,
+              14
+            ],
+            "marks": {
+              "9": "active"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9]"
+          }
+        ]
+      },
+      {
+        "caption": "\"e\" last appears at 15: the part must stretch to 15.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 10
+              },
+              {
+                "name": "end",
+                "index": 15
+              }
+            ],
+            "range": [
+              9,
+              15
+            ],
+            "marks": {
+              "10": "active"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9]"
+          }
+        ]
+      },
+      {
+        "caption": "i = 15 reaches the end of the part: close [9, 15] (size 7).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 15
+              }
+            ],
+            "range": [
+              9,
+              15
+            ],
+            "marks": {
+              "9": "found",
+              "10": "found",
+              "11": "found",
+              "12": "found",
+              "13": "found",
+              "14": "found",
+              "15": "found"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9,7]"
+          }
+        ]
+      },
+      {
+        "caption": "\"h\" last appears at 19: the part must stretch to 19.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 16
+              },
+              {
+                "name": "end",
+                "index": 19
+              }
+            ],
+            "range": [
+              16,
+              19
+            ],
+            "marks": {
+              "16": "active"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9,7]"
+          }
+        ]
+      },
+      {
+        "caption": "\"i\" last appears at 22: the part must stretch to 22.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 17
+              },
+              {
+                "name": "end",
+                "index": 22
+              }
+            ],
+            "range": [
+              16,
+              22
+            ],
+            "marks": {
+              "17": "active"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9,7]"
+          }
+        ]
+      },
+      {
+        "caption": "\"j\" last appears at 23: the part must stretch to 23.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 18
+              },
+              {
+                "name": "end",
+                "index": 23
+              }
+            ],
+            "range": [
+              16,
+              23
+            ],
+            "marks": {
+              "18": "active"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9,7]"
+          }
+        ]
+      },
+      {
+        "caption": "i = 23 reaches the end of the part: close [16, 23] (size 8).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 23
+              }
+            ],
+            "range": [
+              16,
+              23
+            ],
+            "marks": {
+              "16": "found",
+              "17": "found",
+              "18": "found",
+              "19": "found",
+              "20": "found",
+              "21": "found",
+              "22": "found",
+              "23": "found"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9,7,8]"
+          }
+        ]
+      },
+      {
+        "caption": "Parts: [9, 7, 8].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "a",
+              "b",
+              "a",
+              "b",
+              "c",
+              "b",
+              "a",
+              "c",
+              "a",
+              "d",
+              "e",
+              "f",
+              "e",
+              "g",
+              "d",
+              "e",
+              "h",
+              "i",
+              "j",
+              "h",
+              "k",
+              "l",
+              "i",
+              "j"
+            ],
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "parts",
+            "text": "[9,7,8]"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+[
+ [
+  "new C().checkValidString(\"()\")",
+  "true"
+ ],
+ [
+  "new C().checkValidString(\"(*)\")",
+  "true"
+ ],
+ [
+  "new C().checkValidString(\"(*))\")",
+  "true"
+ ],
+ [
+  "new C().checkValidString(\"*(\")",
+  "false"
+ ],
+ [
+  "new C().checkValidString(\"(((**\")",
+  "false"
+ ],
+ [
+  "new C().checkValidString(\")\")",
+  "false"
+ ]
+]

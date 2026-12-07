@@ -1,0 +1,14 @@
+[
+ [
+  "new C().partitionLabels(\"ababcbacadefegdehijhklij\")",
+  "[9,7,8]"
+ ],
+ [
+  "new C().partitionLabels(\"eccbbbbdec\")",
+  "[10]"
+ ],
+ [
+  "new C().partitionLabels(\"abc\")",
+  "[1,1,1]"
+ ]
+]

@@ -1,0 +1,248 @@
+{
+  "slug": "jump-game",
+  "tags": [
+    "greedy",
+    "dynamic-programming"
+  ],
+  "summary": "nums[i] is the maximum jump length from index i. Starting at index 0, return true if you can reach the last index.",
+  "examples": [
+    {
+      "input": "nums = [2,3,1,1,4]",
+      "output": "true"
+    },
+    {
+      "input": "nums = [3,2,1,0,4]",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 10⁴",
+    "0 ≤ nums[i] ≤ 10⁵"
+  ],
+  "pattern": {
+    "names": [
+      "Greedy (shift the goal)"
+    ],
+    "insight": "Walk backwards keeping a \"goal\" index. If i can jump to the goal (i + nums[i] ≥ goal), i becomes the new goal. Success if the goal reaches 0."
+  },
+  "approaches": [
+    {
+      "name": "DP over indices",
+      "idea": "good[i] = some j in (i, i + nums[i]] is good. Fill from the end.",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "pseudocode": [
+        "good[n-1] = true",
+        "for i from n-2 down to 0:",
+        "  good[i] = any good[j] for j in i+1..min(n-1, i+nums[i])",
+        "return good[0]"
+      ],
+      "java": "public boolean canJump(int[] nums) {\n    int n = nums.length;\n    boolean[] good = new boolean[n];\n    good[n - 1] = true;\n    for (int i = n - 2; i >= 0; i--)\n        for (int j = i + 1; j <= Math.min(n - 1, i + nums[i]); j++)\n            if (good[j]) {\n                good[i] = true;\n                break;\n            }\n    return good[0];\n}",
+      "source": "added"
+    },
+    {
+      "name": "Greedy max reach",
+      "idea": "Scan left to right tracking the furthest index reachable. If i ever exceeds it, you are stuck.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "reach = 0",
+        "for i in 0..n-1:",
+        "  if i > reach: return false",
+        "  reach = max(reach, i + nums[i])",
+        "return true"
+      ],
+      "java": "public boolean canJump(int[] nums) {\n    int reach = 0;\n    for (int i = 0; i < nums.length; i++) {\n        if (i > reach) return false;\n        reach = Math.max(reach, i + nums[i]);\n    }\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Greedy goal shifting",
+      "idea": "goal = last index; for i from the end, if i + nums[i] ≥ goal, set goal = i. Return goal == 0.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "goal = n - 1",
+        "for i from n-2 down to 0: if i + nums[i] >= goal: goal = i",
+        "return goal == 0"
+      ],
+      "java": "public boolean canJump(int[] nums) {\n    int goal = nums.length - 1;\n    for (int i = nums.length - 2; i >= 0; i--)\n        if (i + nums[i] >= goal) goal = i;\n    return goal == 0;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A 0 is only a problem if you cannot jump over it."
+  ],
+  "visual": {
+    "input": "nums = [3,2,1,0,4]",
+    "steps": [
+      {
+        "caption": "Goal starts at the last index. Walk backwards: any index that can reach the goal becomes the new goal.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "goal",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "found"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 3: 3 + 0 = 3 < goal 4. Cannot reach it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              },
+              {
+                "name": "goal",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "3": "bad",
+              "4": "found"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 2: 2 + 1 = 3 < goal 4. Cannot reach it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              },
+              {
+                "name": "goal",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "2": "bad",
+              "4": "found"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 1: 1 + 2 = 3 < goal 4. Cannot reach it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              },
+              {
+                "name": "goal",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "1": "bad",
+              "4": "found"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 0: 0 + 3 = 3 < goal 4. Cannot reach it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              },
+              {
+                "name": "goal",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "0": "bad",
+              "4": "found"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Goal never reached index 0 (everything stops at the 0): false.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              1,
+              0,
+              4
+            ],
+            "pointers": [
+              {
+                "name": "goal",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "3": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "answer": "false"
+        }
+      }
+    ]
+  }
+}

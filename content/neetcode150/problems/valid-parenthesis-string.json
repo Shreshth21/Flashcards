@@ -1,0 +1,252 @@
+{
+  "slug": "valid-parenthesis-string",
+  "tags": [
+    "greedy",
+    "stack",
+    "dynamic-programming",
+    "string"
+  ],
+  "summary": "s contains '(', ')' and '*'. A '*' can be '(', ')' or empty. Return true if some choice makes s a valid parentheses string.",
+  "examples": [
+    {
+      "input": "s = \"()\"",
+      "output": "true"
+    },
+    {
+      "input": "s = \"(*)\"",
+      "output": "true"
+    },
+    {
+      "input": "s = \"(*))\"",
+      "output": "true"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "Greedy range of open counts"
+    ],
+    "insight": "Track the possible number of unmatched \"(\" as a range [lo, hi]. \"(\" raises both; \")\" lowers both; \"*\" lowers lo and raises hi. Fail if hi < 0; clamp lo at 0. Valid if lo == 0 at the end."
+  },
+  "approaches": [
+    {
+      "name": "Try every choice",
+      "idea": "Recurse on each \"*\" as \"(\", \")\" or empty, tracking the open count.",
+      "time": "O(3ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "f(i, open): if open < 0: return false",
+        "  if i == n: return open == 0",
+        "  if s[i] == '(': return f(i+1, open+1)",
+        "  if s[i] == ')': return f(i+1, open-1)",
+        "  return f(i+1, open+1) or f(i+1, open-1) or f(i+1, open)"
+      ],
+      "java": "public boolean checkValidString(String s) {\n    return f(s, 0, 0);\n}\n\nprivate boolean f(String s, int i, int open) {\n    if (open < 0) return false;\n    if (i == s.length()) return open == 0;\n    char c = s.charAt(i);\n    if (c == '(') return f(s, i + 1, open + 1);\n    if (c == ')') return f(s, i + 1, open - 1);\n    return f(s, i + 1, open + 1) || f(s, i + 1, open - 1) || f(s, i + 1, open);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i, open): at most n² states.",
+      "time": "O(n²)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "same recursion with memo[i][open]"
+      ],
+      "java": "private Boolean[][] memo;\n\npublic boolean checkValidString(String s) {\n    memo = new Boolean[s.length() + 1][s.length() + 1];\n    return f(s, 0, 0);\n}\n\nprivate boolean f(String s, int i, int open) {\n    if (open < 0 || open > s.length() - i) return false;\n    if (i == s.length()) return open == 0;\n    if (memo[i][open] != null) return memo[i][open];\n    char c = s.charAt(i);\n    boolean ok;\n    if (c == '(') ok = f(s, i + 1, open + 1);\n    else if (c == ')') ok = f(s, i + 1, open - 1);\n    else ok = f(s, i + 1, open + 1) || f(s, i + 1, open - 1) || f(s, i + 1, open);\n    return memo[i][open] = ok;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Two stacks of indices",
+      "idea": "Push indices of \"(\" and \"*\". A \")\" pops an \"(\" if possible, else a \"*\". At the end, match each remaining \"(\" with a \"*\" that comes AFTER it.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "for i, c in s:",
+        "  '(' → open.push(i); '*' → star.push(i)",
+        "  ')' → pop open, else pop star, else return false",
+        "while open: if star empty or star.top < open.top: return false; pop both",
+        "return true"
+      ],
+      "java": "public boolean checkValidString(String s) {\n    Deque<Integer> open = new ArrayDeque<>(), star = new ArrayDeque<>();\n    for (int i = 0; i < s.length(); i++) {\n        char c = s.charAt(i);\n        if (c == '(') open.push(i);\n        else if (c == '*') star.push(i);\n        else if (!open.isEmpty()) open.pop();\n        else if (!star.isEmpty()) star.pop();\n        else return false;\n    }\n    while (!open.isEmpty()) {\n        if (star.isEmpty() || star.peek() < open.peek()) return false;\n        open.pop();\n        star.pop();\n    }\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Greedy lo / hi",
+      "idea": "lo and hi bound the possible open count. Update per character; return false if hi < 0; clamp lo ≥ 0; answer lo == 0.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "lo = hi = 0",
+        "for c in s:",
+        "  '(' → lo++, hi++;  ')' → lo--, hi--;  '*' → lo--, hi++",
+        "  if hi < 0: return false",
+        "  lo = max(lo, 0)",
+        "return lo == 0"
+      ],
+      "java": "public boolean checkValidString(String s) {\n    int lo = 0, hi = 0;\n    for (char c : s.toCharArray()) {\n        if (c == '(') {\n            lo++;\n            hi++;\n        } else if (c == ')') {\n            lo--;\n            hi--;\n        } else {\n            lo--;\n            hi++;\n        }\n        if (hi < 0) return false;\n        lo = Math.max(lo, 0);\n    }\n    return lo == 0;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "hi < 0 means too many \")\" even if every \"*\" were \"(\": fail immediately.",
+    "Clamping lo at 0 means \"never let a star close something that is not open\"."
+  ],
+  "visual": {
+    "input": "s = \"(*))\"",
+    "steps": [
+      {
+        "caption": "[lo, hi] = the range of possible unmatched \"(\" counts.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(",
+              "*",
+              ")",
+              ")"
+            ]
+          }
+        ],
+        "vars": {
+          "lo": 0,
+          "hi": 0
+        }
+      },
+      {
+        "caption": "\"(\": both go up. Range [1, 1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(",
+              "*",
+              ")",
+              ")"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "lo": 1,
+          "hi": 1
+        }
+      },
+      {
+        "caption": "\"*\": could be \")\" (lo − 1) or \"(\" (hi + 1). Range [0, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(",
+              "*",
+              ")",
+              ")"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "lo": 0,
+          "hi": 2
+        }
+      },
+      {
+        "caption": "\")\": both go down. Clamp lo to 0. Range [0, 1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(",
+              "*",
+              ")",
+              ")"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "lo": 0,
+          "hi": 1
+        }
+      },
+      {
+        "caption": "\")\": both go down. Clamp lo to 0. Range [0, 0].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(",
+              "*",
+              ")",
+              ")"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          }
+        ],
+        "vars": {
+          "lo": 0,
+          "hi": 0
+        }
+      },
+      {
+        "caption": "lo = 0 at the end: the \"*\" can act as \"(\" and everything matches.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "(",
+              "*",
+              ")",
+              ")"
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found"
+            }
+          }
+        ],
+        "vars": {
+          "lo": 0,
+          "hi": 0
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "slug": "jump-game-ii",
+  "tags": [
+    "greedy",
+    "bfs",
+    "dynamic-programming"
+  ],
+  "summary": "nums[i] is the maximum jump from index i. Return the minimum number of jumps to reach the last index (it is always reachable).",
+  "examples": [
+    {
+      "input": "nums = [2,3,1,1,4]",
+      "output": "2 (0 → 1 → 4)"
+    },
+    {
+      "input": "nums = [2,3,0,1,4]",
+      "output": "2"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Greedy BFS by ranges"
+    ],
+    "insight": "Think of BFS levels: the indices reachable with k jumps form a contiguous range. The next range ends at the furthest jump from anywhere in the current range."
+  },
+  "approaches": [
+    {
+      "name": "DP",
+      "idea": "dp[i] = fewest jumps to reach i. For each i, relax every index it can reach.",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dp = [∞]; dp[0] = 0",
+        "for i: for j in i+1..i+nums[i]: dp[j] = min(dp[j], dp[i] + 1)",
+        "return dp[n-1]"
+      ],
+      "java": "public int jump(int[] nums) {\n    int n = nums.length;\n    int[] dp = new int[n];\n    Arrays.fill(dp, Integer.MAX_VALUE);\n    dp[0] = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j <= Math.min(n - 1, i + nums[i]); j++)\n            dp[j] = Math.min(dp[j], dp[i] + 1);\n    return dp[n - 1];\n}",
+      "source": "added"
+    },
+    {
+      "name": "Greedy ranges (implicit BFS)",
+      "idea": "Keep the current range [l, r]. The next range is [r + 1, furthest]. Count ranges until r reaches the end.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "jumps = 0; l = r = 0",
+        "while r < n - 1:",
+        "  far = max(i + nums[i] for i in l..r)",
+        "  l = r + 1; r = far; jumps += 1",
+        "return jumps"
+      ],
+      "java": "public int jump(int[] nums) {\n    int jumps = 0, l = 0, r = 0;\n    while (r < nums.length - 1) {\n        int far = 0;\n        for (int i = l; i <= r; i++) far = Math.max(far, i + nums[i]);\n        l = r + 1;\n        r = far;\n        jumps++;\n    }\n    return jumps;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Stop when the range covers the last index; do not jump from it."
+  ],
+  "visual": {
+    "input": "nums = [2,3,1,1,4]",
+    "steps": [
+      {
+        "caption": "Range of indices reachable with 0 jumps: [0, 0].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              1,
+              1,
+              4
+            ],
+            "range": [
+              0,
+              0
+            ]
+          }
+        ],
+        "vars": {
+          "jumps": 0
+        }
+      },
+      {
+        "caption": "Jump 1: from anywhere in the last range, the furthest reach is 2. New range [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              1,
+              1,
+              4
+            ],
+            "range": [
+              1,
+              2
+            ],
+            "marks": {
+              "1": "active",
+              "2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "jumps": 1
+        }
+      },
+      {
+        "caption": "Jump 2: from anywhere in the last range, the furthest reach is 4. New range [3, 4].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              1,
+              1,
+              4
+            ],
+            "range": [
+              3,
+              4
+            ],
+            "marks": {
+              "3": "active",
+              "4": "active"
+            }
+          }
+        ],
+        "vars": {
+          "jumps": 2
+        }
+      },
+      {
+        "caption": "The range covers the last index: 2 jumps.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              1,
+              1,
+              4
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "4": "found"
+            }
+          }
+        ],
+        "vars": {
+          "jumps": 2
+        }
+      }
+    ]
+  }
+}
