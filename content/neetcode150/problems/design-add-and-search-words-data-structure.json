@@ -1,0 +1,61 @@
+{
+  "slug": "design-add-and-search-words-data-structure",
+  "tags": [
+    "trie",
+    "design",
+    "dfs"
+  ],
+  "summary": "Design a structure with addWord(word) and search(word), where search may contain '.' that matches any single letter.",
+  "examples": [
+    {
+      "input": "addWord(\"bad\"), addWord(\"dad\"), addWord(\"mad\"); search(\"pad\"), search(\"bad\"), search(\".ad\"), search(\"b..\")",
+      "output": "false, true, true, true"
+    }
+  ],
+  "constraints": [
+    "1 ≤ word.length ≤ 25",
+    "search words have at most 2 dots",
+    "Lowercase letters and \".\""
+  ],
+  "pattern": {
+    "names": [
+      "Trie",
+      "DFS"
+    ],
+    "insight": "Store words in a trie. A normal letter follows one child; a \".\" branches into every existing child via DFS."
+  },
+  "approaches": [
+    {
+      "name": "List of words",
+      "idea": "Keep all words; for search, compare against each word of the same length, letting \".\" match anything.",
+      "time": "add O(1), search O(n · L)",
+      "space": "O(total chars)",
+      "pseudocode": [
+        "search(p): for w in words: if len(w) == len(p) and all chars match or p[i] == '.': return true"
+      ],
+      "java": "class WordDictionary {\n    private final List<String> words = new ArrayList<>();\n\n    public void addWord(String w) { words.add(w); }\n\n    public boolean search(String p) {\n        outer:\n        for (String w : words) {\n            if (w.length() != p.length()) continue;\n            for (int i = 0; i < p.length(); i++)\n                if (p.charAt(i) != '.' && p.charAt(i) != w.charAt(i)) continue outer;\n            return true;\n        }\n        return false;\n    }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Trie + DFS on dots",
+      "idea": "addWord is a normal trie insert. search(i, node): at the end return node.end; for \".\" try every non-null child; for a letter follow that child.",
+      "time": "add O(L), search O(26^dots · L)",
+      "space": "O(total chars · 26)",
+      "pseudocode": [
+        "dfs(i, node):",
+        "  if i == len(word): return node.end",
+        "  c = word[i]",
+        "  if c == '.':",
+        "    for child in node.children: if child and dfs(i+1, child): return true",
+        "    return false",
+        "  return node.child[c] != null and dfs(i+1, node.child[c])"
+      ],
+      "java": "class WordDictionary {\n    private static class Node {\n        Node[] child = new Node[26];\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void addWord(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) {\n            if (n.child[c - 'a'] == null) n.child[c - 'a'] = new Node();\n            n = n.child[c - 'a'];\n        }\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        return dfs(word, 0, root);\n    }\n\n    private boolean dfs(String w, int i, Node n) {\n        if (i == w.length()) return n.end;\n        char c = w.charAt(i);\n        if (c == '.') {\n            for (Node ch : n.child) if (ch != null && dfs(w, i + 1, ch)) return true;\n            return false;\n        }\n        Node next = n.child[c - 'a'];\n        return next != null && dfs(w, i + 1, next);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "At the end of the pattern, return the end flag, not just true."
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "slug": "construct-binary-tree-from-preorder-and-inorder-traversal",
+  "tags": [
+    "tree",
+    "dfs",
+    "hashing",
+    "divide-and-conquer"
+  ],
+  "summary": "Given the preorder and inorder traversals of a binary tree with unique values, rebuild and return the tree.",
+  "examples": [
+    {
+      "input": "preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]",
+      "output": "[3,9,20,null,null,15,7]"
+    },
+    {
+      "input": "preorder = [-1], inorder = [-1]",
+      "output": "[-1]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 3000",
+    "Values are unique"
+  ],
+  "pattern": {
+    "names": [
+      "Divide and conquer",
+      "Hashing"
+    ],
+    "insight": "preorder[0] is the root. Its position in inorder splits the inorder into left and right subtrees, which also tells you how many preorder entries belong to the left subtree."
+  },
+  "approaches": [
+    {
+      "name": "Slice arrays recursively",
+      "idea": "Root = preorder[0]; find mid in inorder by scanning; recurse on copied slices.",
+      "time": "O(n²)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "build(pre, in):",
+        "  if empty: return null",
+        "  root = pre[0]; mid = index of root in in",
+        "  root.left = build(pre[1..mid], in[0..mid-1])",
+        "  root.right = build(pre[mid+1..], in[mid+1..])"
+      ],
+      "java": "public TreeNode buildTree(int[] preorder, int[] inorder) {\n    if (preorder.length == 0) return null;\n    TreeNode root = new TreeNode(preorder[0]);\n    int mid = 0;\n    while (inorder[mid] != preorder[0]) mid++;\n    root.left = buildTree(Arrays.copyOfRange(preorder, 1, mid + 1), Arrays.copyOfRange(inorder, 0, mid));\n    root.right = buildTree(Arrays.copyOfRange(preorder, mid + 1, preorder.length), Arrays.copyOfRange(inorder, mid + 1, inorder.length));\n    return root;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Index map + preorder pointer",
+      "idea": "Map value → inorder index. Keep a global preorder index; build(left, right) over an inorder range takes the next preorder value as root and recurses left then right.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "pos = map value -> inorder index; p = 0",
+        "build(lo, hi):",
+        "  if lo > hi: return null",
+        "  root = new Node(preorder[p++])",
+        "  m = pos[root.val]",
+        "  root.left = build(lo, m - 1)",
+        "  root.right = build(m + 1, hi)",
+        "  return root",
+        "build(0, n - 1)"
+      ],
+      "java": "private int p = 0;\nprivate final Map<Integer, Integer> pos = new HashMap<>();\n\npublic TreeNode buildTree(int[] preorder, int[] inorder) {\n    for (int i = 0; i < inorder.length; i++) pos.put(inorder[i], i);\n    return build(preorder, 0, inorder.length - 1);\n}\n\nprivate TreeNode build(int[] preorder, int lo, int hi) {\n    if (lo > hi) return null;\n    TreeNode root = new TreeNode(preorder[p++]);\n    int m = pos.get(root.val);\n    root.left = build(preorder, lo, m - 1);\n    root.right = build(preorder, m + 1, hi);\n    return root;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Build the LEFT subtree before the right: the preorder pointer must consume left-subtree values first."
+  ]
+}

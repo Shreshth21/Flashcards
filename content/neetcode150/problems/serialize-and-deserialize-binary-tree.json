@@ -1,0 +1,60 @@
+{
+  "slug": "serialize-and-deserialize-binary-tree",
+  "tags": [
+    "tree",
+    "dfs",
+    "bfs",
+    "design"
+  ],
+  "summary": "Design serialize, which turns a binary tree into a string, and deserialize, which rebuilds the same tree from that string.",
+  "examples": [
+    {
+      "input": "root = [1,2,3,null,null,4,5]",
+      "output": "deserialize(serialize(root)) gives the same tree"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes ≤ 10⁴",
+    "-1000 ≤ val ≤ 1000"
+  ],
+  "pattern": {
+    "names": [
+      "Pre-order DFS with null markers"
+    ],
+    "insight": "Pre-order with an explicit marker for null (e.g. \"N\") describes the tree uniquely, so deserialization can read tokens in the same order."
+  },
+  "approaches": [
+    {
+      "name": "BFS level order",
+      "idea": "Serialize level by level with \"N\" for missing children; deserialize by attaching two children to each node popped from a queue.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "serialize: BFS, write val or N for each slot",
+        "deserialize: queue of nodes; for each, read next two tokens as children"
+      ],
+      "java": "public String serialize(TreeNode root) {\n    if (root == null) return \"\";\n    StringBuilder sb = new StringBuilder();\n    Deque<TreeNode> q = new LinkedList<>();\n    q.add(root);\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll();\n        if (n == null) { sb.append(\"N,\"); continue; }\n        sb.append(n.val).append(',');\n        q.add(n.left);\n        q.add(n.right);\n    }\n    return sb.toString();\n}\n\npublic TreeNode deserialize(String data) {\n    if (data.isEmpty()) return null;\n    String[] t = data.split(\",\");\n    TreeNode root = new TreeNode(Integer.parseInt(t[0]));\n    Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n    int i = 1;\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll();\n        if (!t[i].equals(\"N\")) { n.left = new TreeNode(Integer.parseInt(t[i])); q.add(n.left); }\n        i++;\n        if (!t[i].equals(\"N\")) { n.right = new TreeNode(Integer.parseInt(t[i])); q.add(n.right); }\n        i++;\n    }\n    return root;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Pre-order DFS",
+      "idea": "serialize: val, then left, then right, writing \"N\" for null. deserialize: read tokens with a shared index and rebuild recursively in the same order.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "ser(node): if null: write \"N\" else: write val; ser(left); ser(right)",
+        "des(): tok = next token",
+        "       if tok == \"N\": return null",
+        "       node = new Node(tok); node.left = des(); node.right = des()",
+        "       return node"
+      ],
+      "java": "public String serialize(TreeNode root) {\n    StringBuilder sb = new StringBuilder();\n    ser(root, sb);\n    return sb.toString();\n}\n\nprivate void ser(TreeNode n, StringBuilder sb) {\n    if (n == null) { sb.append(\"N,\"); return; }\n    sb.append(n.val).append(',');\n    ser(n.left, sb);\n    ser(n.right, sb);\n}\n\nprivate int i;\n\npublic TreeNode deserialize(String data) {\n    i = 0;\n    return des(data.split(\",\"));\n}\n\nprivate TreeNode des(String[] t) {\n    if (t[i].equals(\"N\")) { i++; return null; }\n    TreeNode n = new TreeNode(Integer.parseInt(t[i++]));\n    n.left = des(t);\n    n.right = des(t);\n    return n;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Null markers are required; pre-order alone cannot tell left from right children.",
+    "Values can be negative, so use a delimiter instead of fixed-width tokens."
+  ]
+}

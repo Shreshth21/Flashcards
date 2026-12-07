@@ -1,0 +1,51 @@
+{
+  "slug": "count-good-nodes-in-binary-tree",
+  "tags": [
+    "tree",
+    "dfs"
+  ],
+  "summary": "A node is good if no node on the path from the root to it has a greater value. Return the number of good nodes.",
+  "examples": [
+    {
+      "input": "root = [3,1,4,3,null,1,5]",
+      "output": "4",
+      "explanation": "Nodes 3 (root), 4, 5 and the lower 3."
+    },
+    {
+      "input": "root = [3,3,null,4,2]",
+      "output": "3"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nodes ≤ 10⁵"
+  ],
+  "pattern": {
+    "names": [
+      "Tree DFS with path state"
+    ],
+    "insight": "Carry the maximum value seen so far down the path; a node is good when its value ≥ that maximum."
+  },
+  "approaches": [
+    {
+      "name": "DFS with running max",
+      "idea": "dfs(node, maxSoFar): count 1 if node.val ≥ maxSoFar, then recurse with max(maxSoFar, node.val).",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "dfs(node, mx):",
+        "  if null: return 0",
+        "  good = node.val >= mx ? 1 : 0",
+        "  mx = max(mx, node.val)",
+        "  return good + dfs(left, mx) + dfs(right, mx)",
+        "return dfs(root, root.val)"
+      ],
+      "java": "public int goodNodes(TreeNode root) {\n    return dfs(root, root.val);\n}\n\nprivate int dfs(TreeNode n, int mx) {\n    if (n == null) return 0;\n    int good = n.val >= mx ? 1 : 0;\n    mx = Math.max(mx, n.val);\n    return good + dfs(n.left, mx) + dfs(n.right, mx);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Use ≥, not >: equal values still count as good.",
+    "The root is always good."
+  ]
+}

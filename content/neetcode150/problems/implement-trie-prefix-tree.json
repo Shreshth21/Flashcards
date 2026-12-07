@@ -1,0 +1,59 @@
+{
+  "slug": "implement-trie-prefix-tree",
+  "tags": [
+    "trie",
+    "design",
+    "string"
+  ],
+  "summary": "Implement a trie with insert(word), search(word) (is the exact word stored?) and startsWith(prefix) (is any stored word starting with prefix?).",
+  "examples": [
+    {
+      "input": "insert(\"apple\"); search(\"apple\"); search(\"app\"); startsWith(\"app\"); insert(\"app\"); search(\"app\")",
+      "output": "true, false, true, true"
+    }
+  ],
+  "constraints": [
+    "1 ≤ word.length ≤ 2000",
+    "Lowercase English letters",
+    "At most 3·10⁴ calls"
+  ],
+  "pattern": {
+    "names": [
+      "Trie"
+    ],
+    "insight": "Each node has up to 26 children and an end-of-word flag. Walking a word char by char either follows existing children or creates them."
+  },
+  "approaches": [
+    {
+      "name": "HashSet of words and prefixes",
+      "idea": "Store every word in one set and every prefix of every word in another.",
+      "time": "insert O(L²), lookups O(L)",
+      "space": "O(total L²)",
+      "pseudocode": [
+        "insert(w): words.add(w); for i in 1..len(w): prefixes.add(w[0..i])",
+        "search(w): w in words",
+        "startsWith(p): p in prefixes"
+      ],
+      "java": "class Trie {\n    private final Set<String> words = new HashSet<>(), prefixes = new HashSet<>();\n\n    public void insert(String w) {\n        words.add(w);\n        for (int i = 1; i <= w.length(); i++) prefixes.add(w.substring(0, i));\n    }\n    public boolean search(String w) { return words.contains(w); }\n    public boolean startsWith(String p) { return prefixes.contains(p); }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Trie nodes with child arrays",
+      "idea": "Node = children[26] + isEnd. insert creates missing nodes and marks the last; search needs the path AND isEnd; startsWith needs only the path.",
+      "time": "O(L) per op",
+      "space": "O(total chars · 26)",
+      "pseudocode": [
+        "insert(w): node = root; for c in w: node = node.child[c] (create if missing); node.end = true",
+        "find(s): node = root; for c in s: node = node.child[c]; if null: return null",
+        "search(w): n = find(w); return n != null and n.end",
+        "startsWith(p): return find(p) != null"
+      ],
+      "java": "class Trie {\n    private static class Node {\n        Node[] child = new Node[26];\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void insert(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) {\n            if (n.child[c - 'a'] == null) n.child[c - 'a'] = new Node();\n            n = n.child[c - 'a'];\n        }\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        Node n = find(word);\n        return n != null && n.end;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Node find(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.child[c - 'a'];\n            if (n == null) return null;\n        }\n        return n;\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "search must check the end flag: \"app\" is a prefix of \"apple\" but not a stored word until inserted."
+  ]
+}

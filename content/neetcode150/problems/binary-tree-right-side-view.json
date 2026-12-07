@@ -1,0 +1,61 @@
+{
+  "slug": "binary-tree-right-side-view",
+  "tags": [
+    "tree",
+    "bfs",
+    "dfs"
+  ],
+  "summary": "Imagine standing on the right of a binary tree: return the values you can see from top to bottom (the rightmost node of each level).",
+  "examples": [
+    {
+      "input": "root = [1,2,3,null,5,null,4]",
+      "output": "[1,3,4]"
+    },
+    {
+      "input": "root = [1,2,3,4]",
+      "output": "[1,3,4]",
+      "explanation": "4 is visible on the left side because nothing is to its right."
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "BFS",
+      "DFS right-first"
+    ],
+    "insight": "The last node of each BFS level is visible. Or DFS visiting right before left: the first node you meet at each new depth is visible."
+  },
+  "approaches": [
+    {
+      "name": "BFS, take the last of each level",
+      "idea": "Level-order traversal; record the last node popped in each level.",
+      "time": "O(n)",
+      "space": "O(w)",
+      "pseudocode": [
+        "for each level in BFS: res.add(last node of the level)"
+      ],
+      "java": "public List<Integer> rightSideView(TreeNode root) {\n    List<Integer> res = new ArrayList<>();\n    if (root == null) return res;\n    Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n    while (!q.isEmpty()) {\n        int size = q.size();\n        for (int i = 0; i < size; i++) {\n            TreeNode n = q.poll();\n            if (i == size - 1) res.add(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n    }\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    },
+    {
+      "name": "DFS right-first",
+      "idea": "Visit right before left; when depth == res.size(), this is the first (rightmost) node at that depth.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "dfs(node, d):",
+        "  if null: return",
+        "  if d == len(res): res.add(node.val)",
+        "  dfs(node.right, d+1); dfs(node.left, d+1)"
+      ],
+      "java": "public List<Integer> rightSideView(TreeNode root) {\n    List<Integer> res = new ArrayList<>();\n    dfs(root, 0, res);\n    return res;\n}\n\nprivate void dfs(TreeNode n, int d, List<Integer> res) {\n    if (n == null) return;\n    if (d == res.size()) res.add(n.val);\n    dfs(n.right, d + 1, res);\n    dfs(n.left, d + 1, res);\n}",
+      "source": "added"
+    }
+  ],
+  "pitfalls": [
+    "A left child can be visible when the right subtree is shorter; only following right pointers is wrong."
+  ]
+}

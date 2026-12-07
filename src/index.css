@@ -55,3 +55,14 @@ button {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+.code-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+pre,
+code,
+.font-mono {
+  font-variant-ligatures: none;
+}

@@ -1,0 +1,69 @@
+{
+  "slug": "validate-binary-search-tree",
+  "tags": [
+    "tree",
+    "bst",
+    "dfs"
+  ],
+  "summary": "Return true if a binary tree is a valid BST: every node's left subtree has only smaller values, its right subtree only larger values, and both subtrees are BSTs.",
+  "examples": [
+    {
+      "input": "root = [2,1,3]",
+      "output": "true"
+    },
+    {
+      "input": "root = [5,1,4,null,null,3,6]",
+      "output": "false",
+      "explanation": "4 is in 5's right subtree but smaller than 5."
+    }
+  ],
+  "constraints": [
+    "1 ≤ nodes ≤ 10⁴",
+    "-2³¹ ≤ val ≤ 2³¹ − 1"
+  ],
+  "pattern": {
+    "names": [
+      "DFS with bounds"
+    ],
+    "insight": "Each node must lie in an open range (low, high) inherited from its ancestors, not just compare with its parent."
+  },
+  "approaches": [
+    {
+      "name": "In-order traversal",
+      "idea": "An in-order traversal of a BST is strictly increasing; check each value against the previous one.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "prev = null",
+        "inorder(node):",
+        "  if null: return true",
+        "  if not inorder(left): return false",
+        "  if prev != null and node.val <= prev: return false",
+        "  prev = node.val",
+        "  return inorder(right)"
+      ],
+      "java": "private Integer prev = null;\n\npublic boolean isValidBST(TreeNode root) {\n    if (root == null) return true;\n    if (!isValidBST(root.left)) return false;\n    if (prev != null && root.val <= prev) return false;\n    prev = root.val;\n    return isValidBST(root.right);\n}",
+      "source": "added"
+    },
+    {
+      "name": "DFS with min/max bounds",
+      "idea": "valid(node, low, high): node.val must be strictly between; left child gets (low, node.val), right child gets (node.val, high).",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "valid(node, low, high):",
+        "  if null: return true",
+        "  if not (low < node.val < high): return false",
+        "  return valid(left, low, node.val) and valid(right, node.val, high)",
+        "valid(root, -inf, +inf)"
+      ],
+      "java": "public boolean isValidBST(TreeNode root) {\n    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);\n}\n\nprivate boolean valid(TreeNode n, long low, long high) {\n    if (n == null) return true;\n    if (n.val <= low || n.val >= high) return false;\n    return valid(n.left, low, n.val) && valid(n.right, n.val, high);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Checking only node vs. its children is the classic wrong answer.",
+    "Use long bounds: values can be Integer.MIN_VALUE / MAX_VALUE."
+  ]
+}

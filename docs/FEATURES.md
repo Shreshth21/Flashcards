@@ -1,0 +1,113 @@
+# Features
+
+What the app does today. For the plan and upcoming work, see [SPEC.md](SPEC.md).
+
+## Overview
+
+A mobile-first, dark-only web app for revising the NeetCode 150 as flashcards with spaced repetition. It runs entirely in the browser: progress is stored on the device (IndexedDB) and the app works offline once loaded. There is no sign-in or sync yet.
+
+## Content
+
+The deck catalog (`content/neetcode150/catalog.json`) lists all 150 problems with LeetCode number, title, difficulty, category and roadmap order, across NeetCode's 18 categories.
+
+Write-ups exist for 63 problems: every problem from Arrays & Hashing through Tries. Each write-up (`content/neetcode150/problems/<slug>.json`) has an original problem summary, examples, key constraints, technique tags, the pattern with a one-line key insight, pitfalls, and a list of approaches ordered worst to best. Each approach has a name, a one-line idea, time and space complexity, pseudocode, a Java solution, and a source: `notes` (transcribed from the owner's handwritten notes) or `added` (written to fill a gap). Exactly one approach per problem is marked optimal.
+
+Problems without a write-up still appear everywhere for tracking, show a "write-up coming" label, and can be marked solved, but they never enter review.
+
+Every problem links to its LeetCode page and to a YouTube search for the NeetCode video.
+
+## Navigation
+
+A bottom tab bar switches between Today, Browse, Stats and Settings. The review session and problem pages hide the tab bar and have their own back/close button.
+
+## Today
+
+Shows the date, a note that progress is saved on this device, and the day's review card: the number of cards still due today, an estimated time (about 3 minutes per card), how many are already done, the categories they come from, and a Start review button.
+
+When nothing is left it shows "All done for today" (or "Nothing due today") with a **Keep going: 5 more** button that adds the next five most-due cards (or the soonest-due ones if nothing else is due) and starts a session.
+
+When no problem is marked solved yet, it shows a prompt pointing to Browse instead.
+
+Below that is overall progress (solved / 150) and a solved/total bar for each category; complete categories turn green. Tapping a category opens Browse filtered to it.
+
+## Review session
+
+Cards come from today's plan in the order chosen in Settings. Each card shows the difficulty, LeetCode number, title, summary, examples, constraints and the LeetCode / NeetCode links.
+
+Revealing happens in two taps:
+
+1. **Reveal pattern** shows the pattern chips and key insight, and the rating row appears.
+2. **Show algorithm** shows the optimal approach with a Pseudocode | Java toggle (the choice is remembered), time and space tiles, the user's gotcha note (editable inline), and a "See all N approaches" link to the problem page.
+
+Ratings are **Again · Hard · Good · Easy**, each labelled with when the card would next be due. Again sends the card to the end of the current session. Pseudocode wraps to fit the screen; Java scrolls sideways.
+
+The session ends on a summary: cards reviewed, recalled (Good/Easy on first try) and missed, a list of missed problems, a Keep going button, and Done.
+
+## Problem page
+
+Opened from Browse, Stats or the review session (`/p/<slug>`). The header shows the title, LeetCode number, category and a LeetCode link.
+
+A status bar shows **Solved · next review in N days** with an Unmark option, or a **Mark as solved** button. Problem and Algorithm tabs switch between:
+
+- **Problem:** difficulty, tags, title, summary, examples, constraints and links.
+- **Algorithm:** a comparison table of all approaches (optimal row highlighted), then each approach as an expandable section (optimal open by default) with its idea and Pseudocode | Java toggle. Approaches not from the owner's notes carry an "added" badge. Pattern, pitfalls and the gotcha note follow.
+
+When the problem has been reviewed, a review history (date and rating) appears at the bottom.
+
+## Marking problems solved
+
+- **Tick** the circle on a Browse row, or use **Mark as solved** on the problem page. A sheet asks how it went: *Solved it alone*, *Needed a hint*, or *Watched the solution*. That answer sets the first review date (it counts as a first rating of Good, Hard or Again).
+- **Mark all solved** in a Browse category header marks every unsolved problem in that category after a confirmation. Their first reviews are spread over the coming days at the cards-per-day pace.
+- **Unmark** (with confirmation) removes a problem from review but keeps its history and notes; marking it again resumes where it left off.
+
+## Browse
+
+Header with solved and to-do counts, a search box (title or LeetCode number), and an All / Solved / To do switch with counts.
+
+A **Filters** sheet offers sort (NeetCode order, difficulty, next due, weakest first), difficulty, category, and tags with a Match any / Match all switch. Active filters show as removable chips with a Clear button. Filters persist between visits (except the search text).
+
+In NeetCode order the list is grouped by category under sticky headers showing the solved count and a Mark all solved action. Each row has the solved circle, title, difficulty and up to three tags, and a LeetCode link.
+
+## Stats
+
+- Tiles: current streak (consecutive days with a review, counting today or yesterday), recall rate over the last 30 days (share of Good/Easy ratings), and total reviews.
+- **Days you showed up:** a 16-week calendar shaded by reviews per day.
+- **Reviews per day:** a 14-day stacked bar chart of recalled vs missed.
+- **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews).
+- **Couldn't recall this week:** problems rated Again or Hard in the last 7 days with miss counts, and a **Drill these N now** button that starts a session with exactly those cards, weakest first.
+
+## Settings
+
+- **Cards per day** (1–50, default 5), the total including new cards.
+- **New cards per day** (0 to cards per day, default 1).
+- **Day starts at** (12–6 am, default 4 am); reviews before then count for the previous day.
+- **Session order:** Warm-up mix (default), Weakest first, or Shuffle.
+- **Default code view:** Pseudocode or Java.
+- An account note explaining that progress lives in this browser and sign-in is not available yet.
+- **Export** downloads all progress as JSON; **Import** merges a JSON export (newest card state wins, review logs are unioned); **Reset all progress** deletes everything after confirmation.
+- App version and write-up count.
+
+Changing cards per day, new cards per day or the day start rebuilds today's plan.
+
+## Scheduling
+
+Scheduling uses FSRS (`ts-fsrs`) with 90% target retention, interval fuzz, no same-day learning steps, and a 180-day maximum interval.
+
+Today's plan is built once per day and stored. It takes up to the new-cards limit of solved-but-never-reviewed cards (oldest solved first), then fills the rest with due cards in priority order: cards last rated Again, then most overdue relative to their interval, then lowest retrievability. Spare slots go to more new cards. Cards that don't fit carry over. If the plan has fewer cards than the daily size and more cards become due (for example after marking problems solved), it tops itself up.
+
+Session order:
+
+- **Warm-up mix:** opens with up to two strong cards (last rated Good/Easy, or never reviewed), follows each weak card (Again/Hard) with a strong one when possible, and puts leftover strong cards at the end.
+- **Weakest first:** priority order.
+- **Shuffle:** random.
+
+## Offline and install
+
+The app is a PWA: it can be added to the home screen and opens full-screen. The app shell, fonts and all content are precached, so it works without signal. When a new version is deployed, a bar offers **Reload** or **Later** instead of reloading mid-session.
+
+## Development
+
+- `npm run dev` / `npm run build` / `npm run preview`.
+- `npm test` runs the scheduling and queue tests and validates every content file against the catalog and required fields.
+- `npm run check:java` compiles every Java solution in the content files.
+- Content is generated by the Python scripts in `scripts/content/` (one per category batch); `vercel.json` rewrites all routes to the app for client-side routing.

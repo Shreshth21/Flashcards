@@ -134,9 +134,26 @@ export async function todaysPlan(now = Date.now()): Promise<{ day: string; slugs
   const done = new Set(reviewedToday.map((r) => r.slug))
   const planKey = `${DECK}:${day}`
   const existing = await db.plans.get(planKey)
-  if (existing) return { day, slugs: existing.slugs, done }
-
   const cards = await reviewableCards()
+  if (existing) {
+    // Top up if the plan is short of the daily size and more cards have become due
+    // (e.g. problems marked solved after the plan was first built).
+    const room = settings.cardsPerDay - existing.slugs.length
+    if (room <= 0) return { day, slugs: existing.slugs, done }
+    const extra = buildPlan({
+      cards,
+      now,
+      endOfToday: endOfDay(day, settings.dayStartHour),
+      cardsPerDay: room,
+      newPerDay: settings.newPerDay,
+      exclude: new Set([...existing.slugs, ...done]),
+    })
+    if (!extra.length) return { day, slugs: existing.slugs, done }
+    const slugs = [...existing.slugs, ...extra]
+    await db.plans.put({ key: planKey, day, slugs })
+    return { day, slugs, done }
+  }
+
   const fresh = buildPlan({
     cards,
     now,

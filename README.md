@@ -1,6 +1,23 @@
 # Flashcards
 
-Mobile-first flashcards for revising LeetCode problems (NeetCode 150) with spaced repetition. Works offline, no account needed; sign in with Google to sync.
+Mobile-first flashcards for revising LeetCode problems (NeetCode 150) with spaced repetition. Works offline, no account needed.
 
-- Product & technical spec: [docs/SPEC.md](docs/SPEC.md)
-- Status: planning — no app code yet.
+- What it does today: [docs/FEATURES.md](docs/FEATURES.md)
+- Plan and roadmap: [docs/SPEC.md](docs/SPEC.md)
+
+## Run locally
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # scheduling tests + content validation
+npm run check:java # compile every Java solution (needs a JDK)
+```
+
+## Deploy
+
+Import the repo on Vercel (framework preset: Vite). `vercel.json` handles client-side routes.
+
+## Adding a problem write-up
+
+Write-ups live in `content/neetcode150/problems/<slug>.json` (the slug must exist in `catalog.json`). The scripts in `scripts/content/` generate them; add to a script or write the JSON directly, then run `npm test`.

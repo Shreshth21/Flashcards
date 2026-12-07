@@ -1,0 +1,61 @@
+{
+  "slug": "invert-binary-tree",
+  "tags": [
+    "tree",
+    "dfs",
+    "bfs"
+  ],
+  "summary": "Given the root of a binary tree, mirror it (swap every node's left and right children) and return the root.",
+  "examples": [
+    {
+      "input": "root = [4,2,7,1,3,6,9]",
+      "output": "[4,7,2,9,6,3,1]"
+    },
+    {
+      "input": "root = []",
+      "output": "[]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "Tree DFS"
+    ],
+    "insight": "Every node just swaps its two children; do it for all nodes in any traversal order."
+  },
+  "approaches": [
+    {
+      "name": "BFS with a queue",
+      "idea": "Visit nodes level by level and swap children of each.",
+      "time": "O(n)",
+      "space": "O(w) queue",
+      "pseudocode": [
+        "queue = [root]",
+        "while queue: node = pop; if node: swap(node.left, node.right); push children"
+      ],
+      "java": "public TreeNode invertTree(TreeNode root) {\n    Deque<TreeNode> q = new ArrayDeque<>();\n    if (root != null) q.add(root);\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll();\n        TreeNode t = n.left; n.left = n.right; n.right = t;\n        if (n.left != null) q.add(n.left);\n        if (n.right != null) q.add(n.right);\n    }\n    return root;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Recursive DFS",
+      "idea": "Swap the children, then invert each subtree.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "invert(node):",
+        "  if node is null: return null",
+        "  swap(node.left, node.right)",
+        "  invert(node.left); invert(node.right)",
+        "  return node"
+      ],
+      "java": "public TreeNode invertTree(TreeNode root) {\n    if (root == null) return null;\n    TreeNode t = root.left;\n    root.left = invertTree(root.right);\n    root.right = invertTree(t);\n    return root;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Save one child in a temp before overwriting it."
+  ]
+}

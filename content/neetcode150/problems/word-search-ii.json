@@ -1,0 +1,66 @@
+{
+  "slug": "word-search-ii",
+  "tags": [
+    "trie",
+    "backtracking",
+    "dfs",
+    "matrix"
+  ],
+  "summary": "Given an m×n board of letters and a list of words, return every word that can be formed by a path of horizontally or vertically adjacent cells, using each cell at most once per word.",
+  "examples": [
+    {
+      "input": "board = [[\"o\",\"a\",\"a\",\"n\"],[\"e\",\"t\",\"a\",\"e\"],[\"i\",\"h\",\"k\",\"r\"],[\"i\",\"f\",\"l\",\"v\"]], words = [\"oath\",\"pea\",\"eat\",\"rain\"]",
+      "output": "[\"eat\",\"oath\"]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 12",
+    "1 ≤ words.length ≤ 3·10⁴",
+    "Words up to length 10, all unique"
+  ],
+  "pattern": {
+    "names": [
+      "Trie",
+      "Backtracking"
+    ],
+    "insight": "Put all words in a trie and DFS the board once from every cell, walking the trie alongside. Any path that leaves the trie stops immediately, so all words are searched together."
+  },
+  "approaches": [
+    {
+      "name": "Word Search for each word",
+      "idea": "Run the single-word backtracking search (Word Search I) for every word.",
+      "time": "O(W · m·n · 4^L)",
+      "space": "O(L)",
+      "pseudocode": [
+        "for word in words:",
+        "  if exists(board, word): res.add(word)"
+      ],
+      "java": "public List<String> findWords(char[][] board, String[] words) {\n    List<String> res = new ArrayList<>();\n    for (String w : words) {\n        boolean found = false;\n        for (int r = 0; r < board.length && !found; r++)\n            for (int c = 0; c < board[0].length && !found; c++)\n                found = dfs(board, w, 0, r, c);\n        if (found) res.add(w);\n    }\n    return res;\n}\n\nprivate boolean dfs(char[][] b, String w, int i, int r, int c) {\n    if (i == w.length()) return true;\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(i)) return false;\n    char t = b[r][c];\n    b[r][c] = '#';\n    boolean ok = dfs(b, w, i + 1, r + 1, c) || dfs(b, w, i + 1, r - 1, c)\n              || dfs(b, w, i + 1, r, c + 1) || dfs(b, w, i + 1, r, c - 1);\n    b[r][c] = t;\n    return ok;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Trie + backtracking",
+      "idea": "Build a trie storing the full word at its end node. DFS from each cell: follow the child for the cell's letter, mark the cell visited, collect node.word when present (then clear it to avoid duplicates), recurse in 4 directions, unmark.",
+      "time": "O(m·n · 4 · 3^(L−1))",
+      "space": "O(total chars)",
+      "pseudocode": [
+        "build trie; node.word = word at its last node",
+        "for each cell (r, c): dfs(r, c, root)",
+        "dfs(r, c, parent):",
+        "  ch = board[r][c]; node = parent.child[ch]; if null: return",
+        "  if node.word: res.add(node.word); node.word = null",
+        "  board[r][c] = '#'",
+        "  for each neighbour in bounds and not '#': dfs(neighbour, node)",
+        "  board[r][c] = ch"
+      ],
+      "java": "private static class Node {\n    Node[] child = new Node[26];\n    String word;\n}\n\npublic List<String> findWords(char[][] board, String[] words) {\n    Node root = new Node();\n    for (String w : words) {\n        Node n = root;\n        for (char ch : w.toCharArray()) {\n            if (n.child[ch - 'a'] == null) n.child[ch - 'a'] = new Node();\n            n = n.child[ch - 'a'];\n        }\n        n.word = w;\n    }\n    List<String> res = new ArrayList<>();\n    for (int r = 0; r < board.length; r++)\n        for (int c = 0; c < board[0].length; c++)\n            dfs(board, r, c, root, res);\n    return res;\n}\n\nprivate void dfs(char[][] b, int r, int c, Node parent, List<String> res) {\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] == '#') return;\n    char ch = b[r][c];\n    Node n = parent.child[ch - 'a'];\n    if (n == null) return;\n    if (n.word != null) {\n        res.add(n.word);\n        n.word = null;\n    }\n    b[r][c] = '#';\n    dfs(b, r + 1, c, n, res);\n    dfs(b, r - 1, c, n, res);\n    dfs(b, r, c + 1, n, res);\n    dfs(b, r, c - 1, n, res);\n    b[r][c] = ch;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Clear node.word after adding it, or the same word is added from several paths.",
+    "Restore the cell after recursion (backtrack).",
+    "Optional pruning: remove leaf trie nodes once their word is found."
+  ]
+}

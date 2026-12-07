@@ -1,0 +1,64 @@
+{
+  "slug": "binary-tree-level-order-traversal",
+  "tags": [
+    "tree",
+    "bfs"
+  ],
+  "summary": "Return the values of a binary tree level by level, left to right, as a list of lists.",
+  "examples": [
+    {
+      "input": "root = [3,9,20,null,null,15,7]",
+      "output": "[[3],[9,20],[15,7]]"
+    },
+    {
+      "input": "root = []",
+      "output": "[]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes ≤ 2000"
+  ],
+  "pattern": {
+    "names": [
+      "BFS"
+    ],
+    "insight": "Use a queue; at the start of each level, its size is exactly the number of nodes on that level."
+  },
+  "approaches": [
+    {
+      "name": "DFS with depth",
+      "idea": "Pre-order DFS; append each value to res[depth], creating the list when a new depth is reached.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "dfs(node, d):",
+        "  if null: return",
+        "  if d == len(res): res.add([])",
+        "  res[d].add(node.val)",
+        "  dfs(left, d+1); dfs(right, d+1)"
+      ],
+      "java": "public List<List<Integer>> levelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(root, 0, res);\n    return res;\n}\n\nprivate void dfs(TreeNode n, int d, List<List<Integer>> res) {\n    if (n == null) return;\n    if (d == res.size()) res.add(new ArrayList<>());\n    res.get(d).add(n.val);\n    dfs(n.left, d + 1, res);\n    dfs(n.right, d + 1, res);\n}",
+      "source": "added"
+    },
+    {
+      "name": "BFS by levels",
+      "idea": "Queue from the root. For each level, pop size nodes, record their values, push their children.",
+      "time": "O(n)",
+      "space": "O(w)",
+      "pseudocode": [
+        "queue = [root]",
+        "while queue:",
+        "  level = []",
+        "  repeat queue.size times:",
+        "    n = pop; level.add(n.val); push n.left, n.right if present",
+        "  res.add(level)"
+      ],
+      "java": "public List<List<Integer>> levelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    if (root == null) return res;\n    Deque<TreeNode> q = new ArrayDeque<>();\n    q.add(root);\n    while (!q.isEmpty()) {\n        List<Integer> level = new ArrayList<>();\n        for (int i = q.size(); i > 0; i--) {\n            TreeNode n = q.poll();\n            level.add(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        res.add(level);\n    }\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Capture q.size() before the inner loop; the queue grows while you process it."
+  ]
+}

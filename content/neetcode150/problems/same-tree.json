@@ -1,0 +1,47 @@
+{
+  "slug": "same-tree",
+  "tags": [
+    "tree",
+    "dfs"
+  ],
+  "summary": "Given the roots of two binary trees, return true if they have the same structure and the same values at every node.",
+  "examples": [
+    {
+      "input": "p = [1,2,3], q = [1,2,3]",
+      "output": "true"
+    },
+    {
+      "input": "p = [1,2], q = [1,null,2]",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nodes ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "Tree DFS"
+    ],
+    "insight": "Two trees are equal if their roots match and their left subtrees and right subtrees are equal."
+  },
+  "approaches": [
+    {
+      "name": "Recursive comparison",
+      "idea": "Both null → true; one null or values differ → false; otherwise compare children.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "same(p, q):",
+        "  if p null and q null: return true",
+        "  if p null or q null or p.val != q.val: return false",
+        "  return same(p.left, q.left) and same(p.right, q.right)"
+      ],
+      "java": "public boolean isSameTree(TreeNode p, TreeNode q) {\n    if (p == null && q == null) return true;\n    if (p == null || q == null || p.val != q.val) return false;\n    return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Check the null cases before reading .val."
+  ]
+}

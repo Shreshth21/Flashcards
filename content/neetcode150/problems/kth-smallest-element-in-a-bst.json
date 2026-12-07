@@ -1,0 +1,62 @@
+{
+  "slug": "kth-smallest-element-in-a-bst",
+  "tags": [
+    "tree",
+    "bst",
+    "dfs"
+  ],
+  "summary": "Given the root of a BST and an integer k, return the k-th smallest value (1-indexed).",
+  "examples": [
+    {
+      "input": "root = [3,1,4,null,2], k = 1",
+      "output": "1"
+    },
+    {
+      "input": "root = [5,3,6,2,4,null,null,1], k = 3",
+      "output": "3"
+    }
+  ],
+  "constraints": [
+    "1 ≤ k ≤ n ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "In-order traversal"
+    ],
+    "insight": "In-order traversal of a BST visits values in sorted order; stop at the k-th visit."
+  },
+  "approaches": [
+    {
+      "name": "Collect all, then index",
+      "idea": "In-order traverse into a list and return list[k−1].",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "list = inorder(root)",
+        "return list[k-1]"
+      ],
+      "java": "public int kthSmallest(TreeNode root, int k) {\n    List<Integer> vals = new ArrayList<>();\n    inorder(root, vals);\n    return vals.get(k - 1);\n}\n\nprivate void inorder(TreeNode n, List<Integer> vals) {\n    if (n == null) return;\n    inorder(n.left, vals);\n    vals.add(n.val);\n    inorder(n.right, vals);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Iterative in-order, stop early",
+      "idea": "Use a stack: go left as far as possible, pop, count; when the count hits k, return. Then move to the right child.",
+      "time": "O(h + k)",
+      "space": "O(h)",
+      "pseudocode": [
+        "stack = []; cur = root",
+        "while true:",
+        "  while cur: push(cur); cur = cur.left",
+        "  cur = pop(); k--",
+        "  if k == 0: return cur.val",
+        "  cur = cur.right"
+      ],
+      "java": "public int kthSmallest(TreeNode root, int k) {\n    Deque<TreeNode> st = new ArrayDeque<>();\n    TreeNode cur = root;\n    while (true) {\n        while (cur != null) {\n            st.push(cur);\n            cur = cur.left;\n        }\n        cur = st.pop();\n        if (--k == 0) return cur.val;\n        cur = cur.right;\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h)."
+  ]
+}

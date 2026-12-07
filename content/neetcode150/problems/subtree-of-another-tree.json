@@ -1,0 +1,63 @@
+{
+  "slug": "subtree-of-another-tree",
+  "tags": [
+    "tree",
+    "dfs"
+  ],
+  "summary": "Given the roots of trees root and subRoot, return true if root contains a node whose whole subtree is identical to subRoot.",
+  "examples": [
+    {
+      "input": "root = [3,4,5,1,2], subRoot = [4,1,2]",
+      "output": "true"
+    },
+    {
+      "input": "root = [3,4,5,1,2,null,null,null,null,0], subRoot = [4,1,2]",
+      "output": "false",
+      "explanation": "The 4-subtree has an extra 0."
+    }
+  ],
+  "constraints": [
+    "1 ≤ nodes in root ≤ 2000",
+    "1 ≤ nodes in subRoot ≤ 1000"
+  ],
+  "pattern": {
+    "names": [
+      "Tree DFS",
+      "Same Tree"
+    ],
+    "insight": "At every node of root, run Same Tree against subRoot."
+  },
+  "approaches": [
+    {
+      "name": "Same Tree at every node",
+      "idea": "For each node of root, check isSameTree(node, subRoot).",
+      "time": "O(m · n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "isSubtree(root, sub):",
+        "  if root null: return false",
+        "  if same(root, sub): return true",
+        "  return isSubtree(root.left, sub) or isSubtree(root.right, sub)"
+      ],
+      "java": "public boolean isSubtree(TreeNode root, TreeNode subRoot) {\n    if (root == null) return false;\n    if (same(root, subRoot)) return true;\n    return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);\n}\n\nprivate boolean same(TreeNode a, TreeNode b) {\n    if (a == null && b == null) return true;\n    if (a == null || b == null || a.val != b.val) return false;\n    return same(a.left, b.left) && same(a.right, b.right);\n}",
+      "source": "added",
+      "optimal": true
+    },
+    {
+      "name": "Serialize + substring search",
+      "idea": "Serialize both trees with null markers and delimiters (e.g. \",4,1,#,#,2,#,#\"), then check whether one string contains the other (KMP gives O(m + n)).",
+      "time": "O(m + n) with KMP",
+      "space": "O(m + n)",
+      "pseudocode": [
+        "s = serialize(root); t = serialize(subRoot)",
+        "return s contains t"
+      ],
+      "java": "public boolean isSubtree(TreeNode root, TreeNode subRoot) {\n    return serialize(root).contains(serialize(subRoot));\n}\n\nprivate String serialize(TreeNode n) {\n    if (n == null) return \",#\";\n    return \",\" + n.val + serialize(n.left) + serialize(n.right);\n}",
+      "source": "added"
+    }
+  ],
+  "pitfalls": [
+    "Leading delimiter matters: without it, value 2 would match inside 12.",
+    "Include null markers, or different shapes serialize identically."
+  ]
+}

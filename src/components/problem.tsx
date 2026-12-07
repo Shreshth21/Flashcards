@@ -92,7 +92,9 @@ export function CodeToggle({ a }: { a: Approach }) {
           { value: 'java', label: 'Java' },
         ]}
       />
-      <pre className="code-block m-0 rounded-xl border border-line bg-bg px-3.5 py-3 font-mono text-[12.5px] leading-[1.65] text-[#D6DAE4]">
+      <pre
+        className={`m-0 rounded-xl border border-line bg-bg px-3.5 py-3 font-mono text-[12.5px] leading-[1.65] text-[#D6DAE4] ${current === 'pseudo' ? 'code-wrap' : 'code-block'}`}
+      >
         {current === 'pseudo' ? a.pseudocode.join('\n') : a.java}
       </pre>
     </div>
