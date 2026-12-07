@@ -1,0 +1,22 @@
+[
+ [
+  "new C().findTargetSumWays(a(1,1,1,1,1),3)",
+  "5"
+ ],
+ [
+  "new C().findTargetSumWays(a(1),1)",
+  "1"
+ ],
+ [
+  "new C().findTargetSumWays(a(1),2)",
+  "0"
+ ],
+ [
+  "new C().findTargetSumWays(a(0,0,1),1)",
+  "4"
+ ],
+ [
+  "new C().findTargetSumWays(a(100),-200)",
+  "0"
+ ]
+]

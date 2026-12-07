@@ -1,0 +1,18 @@
+[
+ [
+  "new C().longestCommonSubsequence(\"abcde\",\"ace\")",
+  "3"
+ ],
+ [
+  "new C().longestCommonSubsequence(\"abc\",\"abc\")",
+  "3"
+ ],
+ [
+  "new C().longestCommonSubsequence(\"abc\",\"def\")",
+  "0"
+ ],
+ [
+  "new C().longestCommonSubsequence(\"bsbininm\",\"jmjkbkjkv\")",
+  "1"
+ ]
+]

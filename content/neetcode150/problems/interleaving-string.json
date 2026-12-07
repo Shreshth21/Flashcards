@@ -1,0 +1,259 @@
+{
+  "slug": "interleaving-string",
+  "tags": [
+    "dynamic-programming",
+    "string"
+  ],
+  "summary": "Return true if s3 can be formed by interleaving s1 and s2: using all characters of both, keeping each string's own order.",
+  "examples": [
+    {
+      "input": "s1 = \"aabcc\", s2 = \"dbbca\", s3 = \"aadbbcbcac\"",
+      "output": "true"
+    },
+    {
+      "input": "s1 = \"aabcc\", s2 = \"dbbca\", s3 = \"aadbbbaccc\"",
+      "output": "false"
+    },
+    {
+      "input": "s1 = \"\", s2 = \"\", s3 = \"\"",
+      "output": "true"
+    }
+  ],
+  "constraints": [
+    "0 ≤ s1.length, s2.length ≤ 100",
+    "s3.length ≤ 200"
+  ],
+  "pattern": {
+    "names": [
+      "2-D string DP"
+    ],
+    "insight": "dp[i][j] = can the first i of s1 and first j of s2 form the first i + j of s3. The last character came from s1 or from s2."
+  },
+  "approaches": [
+    {
+      "name": "Plain recursion",
+      "idea": "f(i, j): take s3[i + j] from s1 if it matches s1[i], or from s2 if it matches s2[j].",
+      "time": "O(2^(m+n))",
+      "space": "O(m + n)",
+      "pseudocode": [
+        "if m + n != len(s3): return false",
+        "f(i, j): if i == m and j == n: return true",
+        "  return (i < m and s1[i] == s3[i+j] and f(i+1, j)) or",
+        "         (j < n and s2[j] == s3[i+j] and f(i, j+1))"
+      ],
+      "java": "public boolean isInterleave(String s1, String s2, String s3) {\n    if (s1.length() + s2.length() != s3.length()) return false;\n    return f(s1, s2, s3, 0, 0);\n}\n\nprivate boolean f(String a, String b, String c, int i, int j) {\n    if (i == a.length() && j == b.length()) return true;\n    if (i < a.length() && a.charAt(i) == c.charAt(i + j) && f(a, b, c, i + 1, j)) return true;\n    return j < b.length() && b.charAt(j) == c.charAt(i + j) && f(a, b, c, i, j + 1);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i, j).",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "same recursion with memo[i][j]"
+      ],
+      "java": "private Boolean[][] memo;\n\npublic boolean isInterleave(String s1, String s2, String s3) {\n    if (s1.length() + s2.length() != s3.length()) return false;\n    memo = new Boolean[s1.length() + 1][s2.length() + 1];\n    return f(s1, s2, s3, 0, 0);\n}\n\nprivate boolean f(String a, String b, String c, int i, int j) {\n    if (i == a.length() && j == b.length()) return true;\n    if (memo[i][j] != null) return memo[i][j];\n    boolean ok = (i < a.length() && a.charAt(i) == c.charAt(i + j) && f(a, b, c, i + 1, j))\n              || (j < b.length() && b.charAt(j) == c.charAt(i + j) && f(a, b, c, i, j + 1));\n    return memo[i][j] = ok;\n}",
+      "source": "added"
+    },
+    {
+      "name": "2-D table",
+      "idea": "dp[0][0] = true; dp[i][j] = (dp[i−1][j] and s1[i−1] == s3[i+j−1]) or (dp[i][j−1] and s2[j−1] == s3[i+j−1]).",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "dp[0][0] = true",
+        "for i in 0..m, j in 0..n (not both 0):",
+        "  dp[i][j] = (i > 0 and dp[i-1][j] and s1[i-1] == s3[i+j-1]) or",
+        "             (j > 0 and dp[i][j-1] and s2[j-1] == s3[i+j-1])"
+      ],
+      "java": "public boolean isInterleave(String s1, String s2, String s3) {\n    int m = s1.length(), n = s2.length();\n    if (m + n != s3.length()) return false;\n    boolean[][] dp = new boolean[m + 1][n + 1];\n    dp[0][0] = true;\n    for (int i = 0; i <= m; i++)\n        for (int j = 0; j <= n; j++) {\n            if (i > 0 && dp[i - 1][j] && s1.charAt(i - 1) == s3.charAt(i + j - 1)) dp[i][j] = true;\n            if (j > 0 && dp[i][j - 1] && s2.charAt(j - 1) == s3.charAt(i + j - 1)) dp[i][j] = true;\n        }\n    return dp[m][n];\n}",
+      "source": "added"
+    },
+    {
+      "name": "1-D row",
+      "idea": "Row i only depends on row i − 1 and the cell to the left: keep one array.",
+      "time": "O(m·n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dp[j] for the current i; dp[j] = (dp[j] and s1 match) or (dp[j-1] and s2 match)"
+      ],
+      "java": "public boolean isInterleave(String s1, String s2, String s3) {\n    int m = s1.length(), n = s2.length();\n    if (m + n != s3.length()) return false;\n    boolean[] dp = new boolean[n + 1];\n    for (int i = 0; i <= m; i++)\n        for (int j = 0; j <= n; j++) {\n            if (i == 0 && j == 0) dp[j] = true;\n            else {\n                boolean fromS1 = i > 0 && dp[j] && s1.charAt(i - 1) == s3.charAt(i + j - 1);\n                boolean fromS2 = j > 0 && dp[j - 1] && s2.charAt(j - 1) == s3.charAt(i + j - 1);\n                dp[j] = fromS1 || fromS2;\n            }\n        }\n    return dp[n];\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Check lengths first: m + n must equal |s3|.",
+    "Greedy \"take from s1 whenever it matches\" fails when both strings match."
+  ],
+  "visual": {
+    "input": "s1 = \"ab\", s2 = \"bc\", s3 = \"babc\"",
+    "steps": [
+      {
+        "caption": "dp[i][j]: can s1[:i] and s2[:j] form s3[:i+j]? Rows = s1 \"ab\", columns = s2 \"bc\".",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "label": "dp (rows ·ab, cols ·bc)"
+          }
+        ]
+      },
+      {
+        "caption": "Row 0: using only s2.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "T",
+                "T",
+                "F"
+              ],
+              [
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "active"
+            },
+            "label": "dp (rows ·ab, cols ·bc)"
+          }
+        ]
+      },
+      {
+        "caption": "Row 1: using s1[:1] = \"a\".",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "T",
+                "T",
+                "F"
+              ],
+              [
+                "F",
+                "T",
+                "F"
+              ],
+              [
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "active"
+            },
+            "label": "dp (rows ·ab, cols ·bc)"
+          }
+        ]
+      },
+      {
+        "caption": "Row 2: using s1[:2] = \"ab\".",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "T",
+                "T",
+                "F"
+              ],
+              [
+                "F",
+                "T",
+                "F"
+              ],
+              [
+                "F",
+                "T",
+                "T"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "2,0": "done",
+              "2,1": "done",
+              "2,2": "active"
+            },
+            "label": "dp (rows ·ab, cols ·bc)"
+          }
+        ]
+      },
+      {
+        "caption": "dp[2][2] is true: \"babc\" = b (s2) + a (s1) + b (s1) + c (s2).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "T",
+                "T",
+                "F"
+              ],
+              [
+                "F",
+                "T",
+                "F"
+              ],
+              [
+                "F",
+                "T",
+                "T"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "2,0": "done",
+              "2,1": "done",
+              "2,2": "found"
+            },
+            "label": "dp (rows ·ab, cols ·bc)"
+          }
+        ]
+      }
+    ]
+  }
+}

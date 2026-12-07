@@ -1,0 +1,22 @@
+[
+ [
+  "new C().uniquePaths(3,7)",
+  "28"
+ ],
+ [
+  "new C().uniquePaths(3,2)",
+  "3"
+ ],
+ [
+  "new C().uniquePaths(1,1)",
+  "1"
+ ],
+ [
+  "new C().uniquePaths(10,10)",
+  "48620"
+ ],
+ [
+  "new C().uniquePaths(23,12)",
+  "193536720"
+ ]
+]

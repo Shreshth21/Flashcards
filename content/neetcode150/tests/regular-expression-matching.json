@@ -1,0 +1,26 @@
+[
+ [
+  "new C().isMatch(\"aa\",\"a\")",
+  "false"
+ ],
+ [
+  "new C().isMatch(\"aa\",\"a*\")",
+  "true"
+ ],
+ [
+  "new C().isMatch(\"ab\",\".*\")",
+  "true"
+ ],
+ [
+  "new C().isMatch(\"aab\",\"c*a*b\")",
+  "true"
+ ],
+ [
+  "new C().isMatch(\"mississippi\",\"mis*is*p*.\")",
+  "false"
+ ],
+ [
+  "new C().isMatch(\"ab\",\".*c\")",
+  "false"
+ ]
+]

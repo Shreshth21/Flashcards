@@ -1,0 +1,18 @@
+[
+ [
+  "new C().numDistinct(\"rabbbit\",\"rabbit\")",
+  "3"
+ ],
+ [
+  "new C().numDistinct(\"babgbag\",\"bag\")",
+  "5"
+ ],
+ [
+  "new C().numDistinct(\"abc\",\"abcd\")",
+  "0"
+ ],
+ [
+  "new C().numDistinct(\"aaa\",\"a\")",
+  "3"
+ ]
+]

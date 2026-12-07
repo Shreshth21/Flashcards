@@ -1,0 +1,26 @@
+[
+ [
+  "new C().isInterleave(\"aabcc\",\"dbbca\",\"aadbbcbcac\")",
+  "true"
+ ],
+ [
+  "new C().isInterleave(\"aabcc\",\"dbbca\",\"aadbbbaccc\")",
+  "false"
+ ],
+ [
+  "new C().isInterleave(\"\",\"\",\"\")",
+  "true"
+ ],
+ [
+  "new C().isInterleave(\"a\",\"\",\"c\")",
+  "false"
+ ],
+ [
+  "new C().isInterleave(\"ab\",\"bc\",\"babc\")",
+  "true"
+ ],
+ [
+  "new C().isInterleave(\"ab\",\"bc\",\"bbac\")",
+  "false"
+ ]
+]

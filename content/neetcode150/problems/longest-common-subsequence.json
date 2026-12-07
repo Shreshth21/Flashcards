@@ -1,0 +1,556 @@
+{
+  "slug": "longest-common-subsequence",
+  "tags": [
+    "dynamic-programming",
+    "string"
+  ],
+  "summary": "Given two strings, return the length of their longest common subsequence (characters in the same order in both, not necessarily adjacent). Return 0 if there is none.",
+  "examples": [
+    {
+      "input": "text1 = \"abcde\", text2 = \"ace\"",
+      "output": "3 (\"ace\")"
+    },
+    {
+      "input": "text1 = \"abc\", text2 = \"def\"",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "1 ≤ lengths ≤ 1000",
+    "Lowercase letters"
+  ],
+  "pattern": {
+    "names": [
+      "2-D string DP"
+    ],
+    "insight": "Compare the first characters. If equal, they are both in the LCS: 1 + lcs(rest, rest). If not, drop one of them: max(lcs(skip a), lcs(skip b))."
+  },
+  "approaches": [
+    {
+      "name": "Plain recursion",
+      "idea": "f(i, j) over suffixes as described.",
+      "time": "O(2^(m+n))",
+      "space": "O(m + n)",
+      "pseudocode": [
+        "f(i, j): if i == m or j == n: return 0",
+        "  if a[i] == b[j]: return 1 + f(i+1, j+1)",
+        "  return max(f(i+1, j), f(i, j+1))"
+      ],
+      "java": "public int longestCommonSubsequence(String text1, String text2) {\n    return f(text1, text2, 0, 0);\n}\n\nprivate int f(String a, String b, int i, int j) {\n    if (i == a.length() || j == b.length()) return 0;\n    if (a.charAt(i) == b.charAt(j)) return 1 + f(a, b, i + 1, j + 1);\n    return Math.max(f(a, b, i + 1, j), f(a, b, i, j + 1));\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i, j).",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "same recursion with memo[i][j]"
+      ],
+      "java": "private int[][] memo;\n\npublic int longestCommonSubsequence(String text1, String text2) {\n    memo = new int[text1.length()][text2.length()];\n    for (int[] row : memo) Arrays.fill(row, -1);\n    return f(text1, text2, 0, 0);\n}\n\nprivate int f(String a, String b, int i, int j) {\n    if (i == a.length() || j == b.length()) return 0;\n    if (memo[i][j] != -1) return memo[i][j];\n    if (a.charAt(i) == b.charAt(j)) return memo[i][j] = 1 + f(a, b, i + 1, j + 1);\n    return memo[i][j] = Math.max(f(a, b, i + 1, j), f(a, b, i, j + 1));\n}",
+      "source": "added"
+    },
+    {
+      "name": "2-D table",
+      "idea": "dp[i][j] = LCS of the first i chars of a and first j of b. Match → diagonal + 1, else max(up, left).",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "dp[(m+1) x (n+1)] = 0",
+        "for i in 1..m, j in 1..n:",
+        "  dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1 : max(dp[i-1][j], dp[i][j-1])",
+        "return dp[m][n]"
+      ],
+      "java": "public int longestCommonSubsequence(String text1, String text2) {\n    int m = text1.length(), n = text2.length();\n    int[][] dp = new int[m + 1][n + 1];\n    for (int i = 1; i <= m; i++)\n        for (int j = 1; j <= n; j++)\n            dp[i][j] = text1.charAt(i - 1) == text2.charAt(j - 1)\n                    ? dp[i - 1][j - 1] + 1\n                    : Math.max(dp[i - 1][j], dp[i][j - 1]);\n    return dp[m][n];\n}",
+      "source": "added"
+    },
+    {
+      "name": "Two rows",
+      "idea": "Row i only needs row i − 1: keep prev and cur.",
+      "time": "O(m·n)",
+      "space": "O(min(m, n))",
+      "pseudocode": [
+        "prev = [0] * (n+1)",
+        "for i in 1..m:",
+        "  cur = [0] * (n+1)",
+        "  for j in 1..n: cur[j] = match ? prev[j-1] + 1 : max(prev[j], cur[j-1])",
+        "  prev = cur",
+        "return prev[n]"
+      ],
+      "java": "public int longestCommonSubsequence(String text1, String text2) {\n    if (text2.length() > text1.length()) return longestCommonSubsequence(text2, text1);\n    int n = text2.length();\n    int[] prev = new int[n + 1];\n    for (int i = 1; i <= text1.length(); i++) {\n        int[] cur = new int[n + 1];\n        for (int j = 1; j <= n; j++)\n            cur[j] = text1.charAt(i - 1) == text2.charAt(j - 1) ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);\n        prev = cur;\n    }\n    return prev[n];\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A padding row and column of zeros (size m + 1 × n + 1) removes all edge checks."
+  ],
+  "visual": {
+    "input": "text1 = \"abcde\", text2 = \"ace\"",
+    "steps": [
+      {
+        "caption": "Rows = prefixes of \"abcde\", columns = prefixes of \"ace\". Row 0 and column 0 are empty prefixes (0).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "2,0": "done",
+              "3,0": "done",
+              "4,0": "done",
+              "5,0": "done"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      },
+      {
+        "caption": "\"a\" == \"a\": diagonal + 1 = 1.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "window",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "1,1": "active",
+              "2,0": "done",
+              "3,0": "done",
+              "4,0": "done",
+              "5,0": "done"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      },
+      {
+        "caption": "Row \"b\": no match in \"ace\", so each cell copies max(up, left).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "1,3": "window",
+              "2,0": "done",
+              "2,1": "done",
+              "2,2": "window",
+              "2,3": "active",
+              "3,0": "done",
+              "4,0": "done",
+              "5,0": "done"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      },
+      {
+        "caption": "\"c\" == \"c\": diagonal + 1 = 2.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                2,
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "1,3": "done",
+              "2,0": "done",
+              "2,1": "window",
+              "2,2": "done",
+              "2,3": "done",
+              "3,0": "done",
+              "3,1": "done",
+              "3,2": "active",
+              "4,0": "done",
+              "5,0": "done"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      },
+      {
+        "caption": "Row \"d\": no match in \"ace\", so each cell copies max(up, left).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                "·",
+                "·",
+                "·"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "1,3": "done",
+              "2,0": "done",
+              "2,1": "done",
+              "2,2": "done",
+              "2,3": "done",
+              "3,0": "done",
+              "3,1": "done",
+              "3,2": "done",
+              "3,3": "window",
+              "4,0": "done",
+              "4,1": "done",
+              "4,2": "window",
+              "4,3": "active",
+              "5,0": "done"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      },
+      {
+        "caption": "\"e\" == \"e\": diagonal + 1 = 3.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                2,
+                3
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "1,3": "done",
+              "2,0": "done",
+              "2,1": "done",
+              "2,2": "done",
+              "2,3": "done",
+              "3,0": "done",
+              "3,1": "done",
+              "3,2": "done",
+              "3,3": "done",
+              "4,0": "done",
+              "4,1": "done",
+              "4,2": "window",
+              "4,3": "done",
+              "5,0": "done",
+              "5,1": "done",
+              "5,2": "done",
+              "5,3": "active"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      },
+      {
+        "caption": "LCS length = 3 (\"ace\").",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                0,
+                0,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                1,
+                1
+              ],
+              [
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                2,
+                2
+              ],
+              [
+                0,
+                1,
+                2,
+                3
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "0,2": "done",
+              "0,3": "done",
+              "1,0": "done",
+              "1,1": "done",
+              "1,2": "done",
+              "1,3": "done",
+              "2,0": "done",
+              "2,1": "done",
+              "2,2": "done",
+              "2,3": "done",
+              "3,0": "done",
+              "3,1": "done",
+              "3,2": "done",
+              "3,3": "done",
+              "4,0": "done",
+              "4,1": "done",
+              "4,2": "done",
+              "4,3": "done",
+              "5,0": "done",
+              "5,1": "done",
+              "5,2": "done",
+              "5,3": "found"
+            },
+            "label": "dp (rows: ·abcde, cols: ·ace)"
+          }
+        ]
+      }
+    ]
+  }
+}

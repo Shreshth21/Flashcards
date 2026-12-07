@@ -1,0 +1,274 @@
+{
+  "slug": "best-time-to-buy-and-sell-stock-with-cooldown",
+  "tags": [
+    "dynamic-programming",
+    "state-machine"
+  ],
+  "summary": "Given daily prices, return the maximum profit with as many buy/sell transactions as you like, holding at most one share at a time, and with a one-day cooldown after every sale (no buying the next day).",
+  "examples": [
+    {
+      "input": "prices = [1,2,3,0,2]",
+      "output": "3 (buy, sell, cooldown, buy, sell)"
+    },
+    {
+      "input": "prices = [1]",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "1 ≤ prices.length ≤ 5000"
+  ],
+  "pattern": {
+    "names": [
+      "State-machine DP"
+    ],
+    "insight": "Each day you are in one of three states: holding a share, just sold (cooling down), or resting (free to buy). Write each state's best profit from yesterday's states."
+  },
+  "approaches": [
+    {
+      "name": "Plain recursion",
+      "idea": "f(i, canBuy): if canBuy, either buy (−price, then f(i + 1, false)) or wait. If holding, either sell (+price, then skip a day: f(i + 2, true)) or wait.",
+      "time": "O(2ⁿ)",
+      "space": "O(n)",
+      "pseudocode": [
+        "f(i, canBuy): if i >= n: return 0",
+        "  wait = f(i+1, canBuy)",
+        "  if canBuy: return max(wait, -p[i] + f(i+1, false))",
+        "  return max(wait, p[i] + f(i+2, true))"
+      ],
+      "java": "public int maxProfit(int[] prices) {\n    return f(prices, 0, true);\n}\n\nprivate int f(int[] p, int i, boolean canBuy) {\n    if (i >= p.length) return 0;\n    int wait = f(p, i + 1, canBuy);\n    if (canBuy) return Math.max(wait, -p[i] + f(p, i + 1, false));\n    return Math.max(wait, p[i] + f(p, i + 2, true));\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i, canBuy): 2n states.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "same recursion with memo[i][canBuy]"
+      ],
+      "java": "private Integer[][] memo;\n\npublic int maxProfit(int[] prices) {\n    memo = new Integer[prices.length][2];\n    return f(prices, 0, 1);\n}\n\nprivate int f(int[] p, int i, int canBuy) {\n    if (i >= p.length) return 0;\n    if (memo[i][canBuy] != null) return memo[i][canBuy];\n    int wait = f(p, i + 1, canBuy);\n    int act = canBuy == 1 ? -p[i] + f(p, i + 1, 0) : p[i] + f(p, i + 2, 1);\n    return memo[i][canBuy] = Math.max(wait, act);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Three-state machine",
+      "idea": "hold = max(hold, rest − price); sold = hold + price; rest = max(rest, sold). Update all three from yesterday's values.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "hold = -∞, sold = 0, rest = 0",
+        "for p in prices:",
+        "  (hold, sold, rest) = (max(hold, rest - p), hold + p, max(rest, sold))",
+        "return max(sold, rest)"
+      ],
+      "java": "public int maxProfit(int[] prices) {\n    int hold = Integer.MIN_VALUE / 2, sold = 0, rest = 0;\n    for (int p : prices) {\n        int prevHold = hold, prevSold = sold;\n        hold = Math.max(hold, rest - p);\n        sold = prevHold + p;\n        rest = Math.max(rest, prevSold);\n    }\n    return Math.max(sold, rest);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Buying uses yesterday's \"rest\", never yesterday's \"sold\": that is the cooldown.",
+    "Update from saved copies of yesterday's values."
+  ],
+  "visual": {
+    "input": "prices = [1,2,3,0,2]",
+    "steps": [
+      {
+        "caption": "Three states: holding a share, just sold (cooldown tomorrow), resting (free to buy).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices"
+          }
+        ],
+        "vars": {
+          "hold": "−∞",
+          "sold": 0,
+          "rest": 0
+        }
+      },
+      {
+        "caption": "Day 0 (price 1): hold = max(hold, rest − 1) = -1; sold = old hold + 1 = −∞; rest = 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices",
+            "pointers": [
+              {
+                "name": "day",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "hold": -1,
+          "sold": "−∞",
+          "rest": 0
+        }
+      },
+      {
+        "caption": "Day 1 (price 2): hold = max(hold, rest − 2) = -1; sold = old hold + 2 = 1; rest = 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices",
+            "pointers": [
+              {
+                "name": "day",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "hold": -1,
+          "sold": 1,
+          "rest": 0
+        }
+      },
+      {
+        "caption": "Day 2 (price 3): hold = max(hold, rest − 3) = -1; sold = old hold + 3 = 2; rest = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices",
+            "pointers": [
+              {
+                "name": "day",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "hold": -1,
+          "sold": 2,
+          "rest": 1
+        }
+      },
+      {
+        "caption": "Day 3 (price 0): hold = max(hold, rest − 0) = 1; sold = old hold + 0 = -1; rest = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices",
+            "pointers": [
+              {
+                "name": "day",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          }
+        ],
+        "vars": {
+          "hold": 1,
+          "sold": -1,
+          "rest": 2
+        }
+      },
+      {
+        "caption": "Day 4 (price 2): hold = max(hold, rest − 2) = 1; sold = old hold + 2 = 3; rest = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices",
+            "pointers": [
+              {
+                "name": "day",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "active"
+            }
+          }
+        ],
+        "vars": {
+          "hold": 1,
+          "sold": 3,
+          "rest": 2
+        }
+      },
+      {
+        "caption": "Best profit = max(sold, rest) = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              0,
+              2
+            ],
+            "label": "prices",
+            "marks": {
+              "0": "good",
+              "1": "bad",
+              "3": "good",
+              "4": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "answer": 3
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+[
+ [
+  "new C().minDistance(\"horse\",\"ros\")",
+  "3"
+ ],
+ [
+  "new C().minDistance(\"intention\",\"execution\")",
+  "5"
+ ],
+ [
+  "new C().minDistance(\"\",\"abc\")",
+  "3"
+ ],
+ [
+  "new C().minDistance(\"abc\",\"abc\")",
+  "0"
+ ]
+]

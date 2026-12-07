@@ -1,0 +1,208 @@
+{
+  "slug": "coin-change-ii",
+  "tags": [
+    "dynamic-programming"
+  ],
+  "summary": "Given coin denominations (unlimited of each) and an amount, return the number of combinations that make the amount. Order does not matter: 1+2 and 2+1 are the same.",
+  "examples": [
+    {
+      "input": "amount = 5, coins = [1,2,5]",
+      "output": "4"
+    },
+    {
+      "input": "amount = 3, coins = [2]",
+      "output": "0"
+    },
+    {
+      "input": "amount = 10, coins = [10]",
+      "output": "1"
+    }
+  ],
+  "constraints": [
+    "0 ≤ amount ≤ 5000",
+    "Coins distinct",
+    "The answer fits in a 32-bit int"
+  ],
+  "pattern": {
+    "names": [
+      "Unbounded knapsack (count)"
+    ],
+    "insight": "Loop over coins in the OUTER loop: then every combination is built in coin order, so each multiset is counted once."
+  },
+  "approaches": [
+    {
+      "name": "Plain recursion",
+      "idea": "f(i, a) = ways using coins[i..] for amount a = f(i, a − coins[i]) (use it again) + f(i + 1, a) (never use it again).",
+      "time": "O(2^a)",
+      "space": "O(a)",
+      "pseudocode": [
+        "f(i, a): if a == 0: return 1; if a < 0 or i == n: return 0",
+        "         return f(i, a - coins[i]) + f(i+1, a)"
+      ],
+      "java": "public int change(int amount, int[] coins) {\n    return f(coins, 0, amount);\n}\n\nprivate int f(int[] coins, int i, int a) {\n    if (a == 0) return 1;\n    if (a < 0 || i == coins.length) return 0;\n    return f(coins, i, a - coins[i]) + f(coins, i + 1, a);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Memoised recursion",
+      "idea": "Cache f(i, a).",
+      "time": "O(n · a)",
+      "space": "O(n · a)",
+      "pseudocode": [
+        "same recursion with memo[i][a]"
+      ],
+      "java": "private Integer[][] memo;\n\npublic int change(int amount, int[] coins) {\n    memo = new Integer[coins.length][amount + 1];\n    return f(coins, 0, amount);\n}\n\nprivate int f(int[] coins, int i, int a) {\n    if (a == 0) return 1;\n    if (a < 0 || i == coins.length) return 0;\n    if (memo[i][a] != null) return memo[i][a];\n    return memo[i][a] = f(coins, i, a - coins[i]) + f(coins, i + 1, a);\n}",
+      "source": "added"
+    },
+    {
+      "name": "2-D table",
+      "idea": "dp[i][a] = ways using the first i coins. dp[i][a] = dp[i − 1][a] + dp[i][a − coin].",
+      "time": "O(n · a)",
+      "space": "O(n · a)",
+      "pseudocode": [
+        "dp[i][0] = 1 for all i",
+        "for i in 1..n, a in 1..amount:",
+        "  dp[i][a] = dp[i-1][a] + (a >= c ? dp[i][a-c] : 0)",
+        "return dp[n][amount]"
+      ],
+      "java": "public int change(int amount, int[] coins) {\n    int n = coins.length;\n    int[][] dp = new int[n + 1][amount + 1];\n    for (int i = 0; i <= n; i++) dp[i][0] = 1;\n    for (int i = 1; i <= n; i++)\n        for (int a = 1; a <= amount; a++) {\n            dp[i][a] = dp[i - 1][a];\n            if (a >= coins[i - 1]) dp[i][a] += dp[i][a - coins[i - 1]];\n        }\n    return dp[n][amount];\n}",
+      "source": "added"
+    },
+    {
+      "name": "1-D array, coins outer",
+      "idea": "dp[0] = 1. For each coin c, for a from c up: dp[a] += dp[a − c].",
+      "time": "O(n · a)",
+      "space": "O(a)",
+      "pseudocode": [
+        "dp[0] = 1",
+        "for c in coins:",
+        "  for a in c..amount: dp[a] += dp[a - c]",
+        "return dp[amount]"
+      ],
+      "java": "public int change(int amount, int[] coins) {\n    int[] dp = new int[amount + 1];\n    dp[0] = 1;\n    for (int c : coins)\n        for (int a = c; a <= amount; a++) dp[a] += dp[a - c];\n    return dp[amount];\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Swapping the loops (amount outer, coins inner) counts permutations, not combinations.",
+    "Upward loop over amounts allows reusing a coin (unbounded)."
+  ],
+  "visual": {
+    "input": "amount = 5, coins = [1,2,5]",
+    "steps": [
+      {
+        "caption": "dp[a] = combinations making a. Add one coin type at a time.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "dp[0..5]"
+          }
+        ]
+      },
+      {
+        "caption": "Allow coin 1: dp[a] += dp[a − 1] for a ≥ 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "label": "dp[0..5]",
+            "marks": {
+              "1": "active",
+              "2": "active",
+              "3": "active",
+              "4": "active",
+              "5": "active"
+            }
+          }
+        ],
+        "vars": {
+          "coin": 1
+        }
+      },
+      {
+        "caption": "Allow coin 2: dp[a] += dp[a − 2] for a ≥ 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              3
+            ],
+            "label": "dp[0..5]",
+            "marks": {
+              "2": "active",
+              "3": "active",
+              "4": "active",
+              "5": "active"
+            }
+          }
+        ],
+        "vars": {
+          "coin": 2
+        }
+      },
+      {
+        "caption": "Allow coin 5: dp[a] += dp[a − 5] for a ≥ 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              4
+            ],
+            "label": "dp[0..5]",
+            "marks": {
+              "5": "active"
+            }
+          }
+        ],
+        "vars": {
+          "coin": 5
+        }
+      },
+      {
+        "caption": "4 ways: 5, 2+2+1, 2+1+1+1, 1+1+1+1+1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              2,
+              2,
+              3,
+              4
+            ],
+            "label": "dp[0..5]",
+            "marks": {
+              "5": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
