@@ -1,0 +1,79 @@
+{
+  "slug": "contains-duplicate",
+  "tags": [
+    "hashing",
+    "sorting"
+  ],
+  "summary": "Given an integer array nums, return true if any value appears at least twice, and false if every element is distinct.",
+  "examples": [
+    {
+      "input": "nums = [1,2,3,1]",
+      "output": "true",
+      "explanation": "1 appears twice."
+    },
+    {
+      "input": "nums = [1,2,3,4]",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 10⁵",
+    "-10⁹ ≤ nums[i] ≤ 10⁹"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing"
+    ],
+    "insight": "A set remembers what you've seen; the first value already in it is a duplicate."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Compare every pair with nested loops.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i in 0..n-1:",
+        "  for j in i+1..n-1:",
+        "    if nums[i] == nums[j]: return true",
+        "return false"
+      ],
+      "java": "public boolean containsDuplicate(int[] nums) {\n    for (int i = 0; i < nums.length; i++)\n        for (int j = i + 1; j < nums.length; j++)\n            if (nums[i] == nums[j]) return true;\n    return false;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Sorting",
+      "idea": "Sort, then duplicates sit next to each other: check nums[i] == nums[i-1].",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort(nums)",
+        "for i in 1..n-1:",
+        "  if nums[i] == nums[i-1]: return true",
+        "return false"
+      ],
+      "java": "public boolean containsDuplicate(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 1; i < nums.length; i++)\n        if (nums[i] == nums[i - 1]) return true;\n    return false;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "HashSet",
+      "idea": "Walk the array; if the value is already in the set it's a duplicate, otherwise add it.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "seen = empty set",
+        "for x in nums:",
+        "  if x in seen: return true",
+        "  seen.add(x)",
+        "return false"
+      ],
+      "java": "public boolean containsDuplicate(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) {\n        if (set.contains(x)) return true;\n        set.add(x);\n    }\n    return false;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Sorting changes the input array; say so if the interviewer cares.",
+    "set.add(x) returns false when x is already present, so the check and insert can be one call."
+  ]
+}

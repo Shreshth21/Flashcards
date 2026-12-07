@@ -1,0 +1,76 @@
+{
+  "slug": "3sum",
+  "tags": [
+    "two-pointers",
+    "sorting"
+  ],
+  "summary": "Given an integer array nums, return all unique triplets [a, b, c] (from different indices) with a + b + c = 0. The result must not contain duplicate triplets.",
+  "examples": [
+    {
+      "input": "nums = [-1,0,1,2,-1,-4]",
+      "output": "[[-1,-1,2],[-1,0,1]]"
+    },
+    {
+      "input": "nums = [0,1,1]",
+      "output": "[]"
+    },
+    {
+      "input": "nums = [0,0,0]",
+      "output": "[[0,0,0]]"
+    }
+  ],
+  "constraints": [
+    "3 ≤ nums.length ≤ 3000",
+    "-10⁵ ≤ nums[i] ≤ 10⁵"
+  ],
+  "pattern": {
+    "names": [
+      "Sorting",
+      "Two pointers"
+    ],
+    "insight": "Sort. Fix nums[i], then solve Two Sum II on the rest with two pointers for target −nums[i]. Skip equal values to avoid duplicate triplets."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Try every triple, store sorted triplets in a set to dedupe.",
+      "time": "O(n³)",
+      "space": "O(k) for the set",
+      "pseudocode": [
+        "res = set",
+        "for i < j < k:",
+        "  if nums[i]+nums[j]+nums[k] == 0: res.add(sorted triple)",
+        "return list(res)"
+      ],
+      "java": "public List<List<Integer>> threeSum(int[] nums) {\n    Set<List<Integer>> res = new HashSet<>();\n    int n = nums.length;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            for (int k = j + 1; k < n; k++)\n                if (nums[i] + nums[j] + nums[k] == 0) {\n                    List<Integer> t = Arrays.asList(nums[i], nums[j], nums[k]);\n                    Collections.sort(t);\n                    res.add(t);\n                }\n    return new ArrayList<>(res);\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Sort + fixed pointer + two pointers",
+      "idea": "Sort. For each i (skip if nums[i] == nums[i−1]), set lo = i+1, hi = n−1 and move them by comparing the sum to 0. On a match, record it, then skip duplicates on both sides.",
+      "time": "O(n²)",
+      "space": "O(1) extra (sort aside)",
+      "pseudocode": [
+        "sort(nums)",
+        "for i in 0..n-3:",
+        "  if i > 0 and nums[i] == nums[i-1]: continue",
+        "  lo = i+1, hi = n-1",
+        "  while lo < hi:",
+        "    sum = nums[i] + nums[lo] + nums[hi]",
+        "    if sum == 0:",
+        "      add [nums[i], nums[lo], nums[hi]]",
+        "      skip equal nums[lo], skip equal nums[hi]; lo++, hi--",
+        "    else if sum > 0: hi--",
+        "    else: lo++"
+      ],
+      "java": "public List<List<Integer>> threeSum(int[] nums) {\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n    int n = nums.length;\n    for (int i = 0; i < n - 2; i++) {\n        if (i > 0 && nums[i] == nums[i - 1]) continue;\n        int lo = i + 1, hi = n - 1;\n        while (lo < hi) {\n            int sum = nums[i] + nums[lo] + nums[hi];\n            if (sum == 0) {\n                res.add(Arrays.asList(nums[i], nums[lo], nums[hi]));\n                while (lo < hi && nums[lo] == nums[lo + 1]) lo++;\n                while (lo < hi && nums[hi] == nums[hi - 1]) hi--;\n                lo++;\n                hi--;\n            } else if (sum > 0) hi--;\n            else lo++;\n        }\n    }\n    return res;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Skip duplicates for the fixed pointer (nums[i] == nums[i−1]) AND for lo/hi after a match.",
+    "Use else-if after a match; otherwise the same iteration also moves a pointer for sum > 0 or < 0.",
+    "Early exit: if nums[i] > 0 after sorting, no more triplets are possible."
+  ]
+}

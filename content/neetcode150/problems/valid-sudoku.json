@@ -1,0 +1,69 @@
+{
+  "slug": "valid-sudoku",
+  "tags": [
+    "hashing",
+    "matrix"
+  ],
+  "summary": "Given a 9×9 Sudoku board (digits '1'–'9' or '.' for empty), return true if the filled cells are valid: no digit repeats in any row, any column, or any of the nine 3×3 boxes. The board doesn't have to be solvable.",
+  "examples": [
+    {
+      "input": "A partially filled board with no repeats",
+      "output": "true"
+    },
+    {
+      "input": "Same board but two 8s in the top-left box",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "board is 9×9",
+    "Cells are '1'-'9' or '.'"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing",
+      "Matrix"
+    ],
+    "insight": "One pass is enough if each cell checks three sets at once: its row, its column, and its box at index (r/3)*3 + c/3."
+  },
+  "approaches": [
+    {
+      "name": "Sets for rows, columns and boxes",
+      "idea": "Keep 9 row sets, 9 column sets and 9 box sets. For every filled cell, if its digit is already in any of its three sets, the board is invalid.",
+      "time": "O(81) = O(1)",
+      "space": "O(81) = O(1)",
+      "pseudocode": [
+        "rows, cols, boxes = 9 sets each",
+        "for r in 0..8, c in 0..8:",
+        "  d = board[r][c]; if d == '.': continue",
+        "  b = (r/3)*3 + c/3",
+        "  if d in rows[r] or cols[c] or boxes[b]: return false",
+        "  add d to rows[r], cols[c], boxes[b]",
+        "return true"
+      ],
+      "java": "public boolean isValidSudoku(char[][] board) {\n    List<Set<Character>> rows = new ArrayList<>(), cols = new ArrayList<>(), boxes = new ArrayList<>();\n    for (int i = 0; i < 9; i++) {\n        rows.add(new HashSet<>());\n        cols.add(new HashSet<>());\n        boxes.add(new HashSet<>());\n    }\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            char d = board[r][c];\n            if (d == '.') continue;\n            int b = (r / 3) * 3 + c / 3;\n            if (!rows.get(r).add(d) || !cols.get(c).add(d) || !boxes.get(b).add(d)) return false;\n        }\n    }\n    return true;\n}",
+      "source": "notes",
+      "optimal": true
+    },
+    {
+      "name": "Bit masks",
+      "idea": "Same single pass, but each row/column/box is a 9-bit int; bit d is set when digit d has been seen.",
+      "time": "O(1)",
+      "space": "O(1)",
+      "pseudocode": [
+        "rows, cols, boxes = int[9] each",
+        "for each filled cell (r, c) with digit d:",
+        "  bit = 1 << d; b = (r/3)*3 + c/3",
+        "  if rows[r] & bit or cols[c] & bit or boxes[b] & bit: return false",
+        "  rows[r] |= bit; cols[c] |= bit; boxes[b] |= bit",
+        "return true"
+      ],
+      "java": "public boolean isValidSudoku(char[][] board) {\n    int[] rows = new int[9], cols = new int[9], boxes = new int[9];\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            if (board[r][c] == '.') continue;\n            int bit = 1 << (board[r][c] - '1');\n            int b = (r / 3) * 3 + c / 3;\n            if ((rows[r] & bit) != 0 || (cols[c] & bit) != 0 || (boxes[b] & bit) != 0) return false;\n            rows[r] |= bit;\n            cols[c] |= bit;\n            boxes[b] |= bit;\n        }\n    }\n    return true;\n}",
+      "source": "added"
+    }
+  ],
+  "pitfalls": [
+    "Box index is (r / 3) * 3 + c / 3. Mixing up r and c silently checks the wrong box.",
+    "Only validate filled cells; skip \".\""
+  ]
+}

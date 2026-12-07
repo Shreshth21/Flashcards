@@ -1,0 +1,52 @@
+{
+  "slug": "encode-and-decode-strings",
+  "tags": [
+    "string",
+    "design"
+  ],
+  "summary": "Design encode, which turns a list of strings into one string, and decode, which turns that string back into the original list. The strings may contain any character, including digits and '#'.",
+  "examples": [
+    {
+      "input": "[\"Hello\",\"World\"]",
+      "output": "encode → \"5#Hello5#World\", decode → [\"Hello\",\"World\"]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ strs.length < 100",
+    "0 ≤ strs[i].length < 200",
+    "Any ASCII characters allowed"
+  ],
+  "pattern": {
+    "names": [
+      "String",
+      "Length prefix"
+    ],
+    "insight": "Prefix each string with its length and a '#'. The decoder reads digits up to '#', then takes exactly that many characters, so content can never be mistaken for a separator."
+  },
+  "approaches": [
+    {
+      "name": "Length + # prefix",
+      "idea": "Encode as len + '#' + str for each string. Decode: read digits up to '#', parse the length, slice that many chars, repeat.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "encode(strs):",
+        "  return join(len(s) + \"#\" + s for s in strs)",
+        "decode(s):",
+        "  i = 0; res = []",
+        "  while i < len(s):",
+        "    j = index of '#' from i",
+        "    len = int(s[i..j))",
+        "    res.add(s[j+1 .. j+1+len)); i = j+1+len",
+        "  return res"
+      ],
+      "java": "public String encode(List<String> strs) {\n    StringBuilder sb = new StringBuilder();\n    for (String s : strs) sb.append(s.length()).append('#').append(s);\n    return sb.toString();\n}\n\npublic List<String> decode(String s) {\n    List<String> res = new ArrayList<>();\n    int i = 0;\n    while (i < s.length()) {\n        int j = i;\n        while (s.charAt(j) != '#') j++;\n        int len = Integer.parseInt(s.substring(i, j));\n        res.add(s.substring(j + 1, j + 1 + len));\n        i = j + 1 + len;\n    }\n    return res;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "A plain separator (e.g. join with ',') breaks when a string contains that character. The length prefix is what makes it safe.",
+    "Lengths can have several digits, so read up to '#' instead of taking one character."
+  ]
+}

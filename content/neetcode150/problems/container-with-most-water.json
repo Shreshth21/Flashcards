@@ -1,0 +1,82 @@
+{
+  "slug": "container-with-most-water",
+  "tags": [
+    "two-pointers",
+    "greedy"
+  ],
+  "summary": "You get an array height where height[i] is a vertical line at x = i. Pick two lines that, together with the x-axis, hold the most water, and return that maximum area. The container can't be tilted.",
+  "examples": [
+    {
+      "input": "height = [1,8,6,2,5,4,8,3,7]",
+      "output": "49",
+      "explanation": "Lines at index 1 and 8: min(8,7) × 7."
+    },
+    {
+      "input": "height = [1,1]",
+      "output": "1"
+    }
+  ],
+  "constraints": [
+    "2 ≤ n ≤ 10⁵",
+    "0 ≤ height[i] ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Two pointers",
+      "Greedy"
+    ],
+    "insight": "Start with the widest pair. Area is limited by the shorter line, so moving the taller one can never help; always move the shorter line inward."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Try every pair of lines.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "best = 0",
+        "for i < j: best = max(best, min(h[i], h[j]) * (j - i))",
+        "return best"
+      ],
+      "java": "public int maxArea(int[] height) {\n    int best = 0;\n    for (int i = 0; i < height.length; i++)\n        for (int j = i + 1; j < height.length; j++)\n            best = Math.max(best, Math.min(height[i], height[j]) * (j - i));\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Two pointers",
+      "idea": "low = 0, high = n−1. Record the area, then move whichever side is shorter.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "l = 0, r = n - 1, best = 0",
+        "while l < r:",
+        "  best = max(best, min(h[l], h[r]) * (r - l))",
+        "  if h[l] < h[r]: l++ else: r--",
+        "return best"
+      ],
+      "java": "public int maxArea(int[] height) {\n    int l = 0, r = height.length - 1, best = 0;\n    while (l < r) {\n        best = Math.max(best, Math.min(height[l], height[r]) * (r - l));\n        if (height[l] < height[r]) l++;\n        else r--;\n    }\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Two pointers, skip shorter lines",
+      "idea": "Same, but after computing area with bottleneck h = min(h[l], h[r]), skip every line ≤ h on both sides, since none of them can beat the current container.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "l = 0, r = n - 1, best = 0",
+        "while l < r:",
+        "  h = min(height[l], height[r])",
+        "  best = max(best, h * (r - l))",
+        "  while l < r and height[l] <= h: l++",
+        "  while l < r and height[r] <= h: r--",
+        "return best"
+      ],
+      "java": "public int maxArea(int[] height) {\n    int l = 0, r = height.length - 1, best = 0;\n    while (l < r) {\n        int h = Math.min(height[l], height[r]);\n        best = Math.max(best, h * (r - l));\n        while (l < r && height[l] <= h) l++;\n        while (l < r && height[r] <= h) r--;\n    }\n    return best;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Width is r − l, not r − l + 1.",
+    "Moving the taller line can only shrink the width without raising the bottleneck, which is why the shorter one moves."
+  ]
+}

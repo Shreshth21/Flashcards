@@ -1,0 +1,83 @@
+{
+  "slug": "longest-consecutive-sequence",
+  "tags": [
+    "hashing"
+  ],
+  "summary": "Given an unsorted integer array nums, return the length of the longest run of consecutive integers (like 1,2,3,4) that can be formed from its values. Must run in O(n).",
+  "examples": [
+    {
+      "input": "nums = [100,4,200,1,3,2]",
+      "output": "4",
+      "explanation": "The run is 1,2,3,4."
+    },
+    {
+      "input": "nums = [0,3,7,2,5,8,4,6,0,1]",
+      "output": "9"
+    }
+  ],
+  "constraints": [
+    "0 ≤ nums.length ≤ 10⁵",
+    "-10⁹ ≤ nums[i] ≤ 10⁹"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing"
+    ],
+    "insight": "Put everything in a set. Only start counting from a number x whose x−1 is NOT in the set (a sequence start); then walk x+1, x+2… Each number is visited a constant number of times."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "For every number, keep checking if x+1 exists by scanning the array.",
+      "time": "O(n²) to O(n³)",
+      "space": "O(1)",
+      "pseudocode": [
+        "best = 0",
+        "for x in nums:",
+        "  len = 1",
+        "  while (x + len) exists in nums (linear scan): len++",
+        "  best = max(best, len)"
+      ],
+      "java": "public int longestConsecutive(int[] nums) {\n    int best = 0;\n    for (int x : nums) {\n        int len = 1;\n        while (contains(nums, x + len)) len++;\n        best = Math.max(best, len);\n    }\n    return best;\n}\n\nprivate boolean contains(int[] nums, int v) {\n    for (int x : nums) if (x == v) return true;\n    return false;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Sorting",
+      "idea": "Sort, then walk once: extend the run when next == prev + 1, skip duplicates, reset otherwise.",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort(nums); best = cur = 1",
+        "for i in 1..n-1:",
+        "  if nums[i] == nums[i-1]: continue",
+        "  cur = (nums[i] == nums[i-1] + 1) ? cur + 1 : 1",
+        "  best = max(best, cur)"
+      ],
+      "java": "public int longestConsecutive(int[] nums) {\n    if (nums.length == 0) return 0;\n    Arrays.sort(nums);\n    int best = 1, cur = 1;\n    for (int i = 1; i < nums.length; i++) {\n        if (nums[i] == nums[i - 1]) continue;\n        cur = nums[i] == nums[i - 1] + 1 ? cur + 1 : 1;\n        best = Math.max(best, cur);\n    }\n    return best;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "HashSet, count from sequence starts",
+      "idea": "Add all to a set. For each x in the set, if x−1 is absent it starts a sequence: count upward while x+1 exists. Otherwise skip it.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "set = all nums; best = 0",
+        "for x in set:",
+        "  if x - 1 not in set:",
+        "    len = 1",
+        "    while x + len in set: len++",
+        "    best = max(best, len)",
+        "return best"
+      ],
+      "java": "public int longestConsecutive(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) set.add(x);\n    int best = 0;\n    for (int x : set) {\n        if (!set.contains(x - 1)) {\n            int len = 1;\n            while (set.contains(x + len)) len++;\n            best = Math.max(best, len);\n        }\n    }\n    return best;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Iterate over the set, not nums: with many duplicates, iterating nums repeats work.",
+    "Without the \"x − 1 not in set\" check the set approach degrades to O(n²).",
+    "Empty input returns 0."
+  ]
+}

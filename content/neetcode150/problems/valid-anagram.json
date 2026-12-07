@@ -1,0 +1,81 @@
+{
+  "slug": "valid-anagram",
+  "tags": [
+    "hashing",
+    "sorting",
+    "string"
+  ],
+  "summary": "Given two strings s and t, return true if t is an anagram of s: both use exactly the same letters, the same number of times, in any order.",
+  "examples": [
+    {
+      "input": "s = \"anagram\", t = \"nagaram\"",
+      "output": "true"
+    },
+    {
+      "input": "s = \"rat\", t = \"car\"",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ s.length, t.length ≤ 5·10⁴",
+    "s and t are lowercase English letters"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing",
+      "Counting"
+    ],
+    "insight": "Anagrams have identical letter counts; count up for s, count down for t, and every count must end at zero."
+  },
+  "approaches": [
+    {
+      "name": "Sorting",
+      "idea": "Sort both strings; anagrams become identical.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "if len(s) != len(t): return false",
+        "return sorted(s) == sorted(t)"
+      ],
+      "java": "public boolean isAnagram(String s, String t) {\n    if (s.length() != t.length()) return false;\n    char[] a = s.toCharArray(), b = t.toCharArray();\n    Arrays.sort(a);\n    Arrays.sort(b);\n    return Arrays.equals(a, b);\n}",
+      "source": "notes"
+    },
+    {
+      "name": "HashMap of counts",
+      "idea": "Count each char of s in a map, then decrement for each char of t; a missing or zero count means it's not an anagram.",
+      "time": "O(n)",
+      "space": "O(k) distinct chars",
+      "pseudocode": [
+        "if len(s) != len(t): return false",
+        "count = map of char -> frequency in s",
+        "for c in t:",
+        "  if count[c] is missing or 0: return false",
+        "  count[c] -= 1",
+        "return true"
+      ],
+      "java": "public boolean isAnagram(String s, String t) {\n    if (s.length() != t.length()) return false;\n    Map<Character, Integer> map = new HashMap<>();\n    for (char c : s.toCharArray()) map.put(c, map.getOrDefault(c, 0) + 1);\n    for (char c : t.toCharArray()) {\n        if (map.getOrDefault(c, 0) == 0) return false;\n        map.put(c, map.get(c) - 1);\n    }\n    return true;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Frequency array",
+      "idea": "Lowercase letters only, so a 26-slot array replaces the map: ++ for s, -- for t, then all slots must be 0.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "if len(s) != len(t): return false",
+        "count = int[26]",
+        "for i in 0..n-1:",
+        "  count[s[i]-'a']++",
+        "  count[t[i]-'a']--",
+        "return all counts == 0"
+      ],
+      "java": "public boolean isAnagram(String s, String t) {\n    if (s.length() != t.length()) return false;\n    int[] count = new int[26];\n    for (int i = 0; i < s.length(); i++) {\n        count[s.charAt(i) - 'a']++;\n        count[t.charAt(i) - 'a']--;\n    }\n    for (int c : count) if (c != 0) return false;\n    return true;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Check lengths first; otherwise \"ab\" vs \"abc\" can slip through the decrement loop.",
+    "The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap."
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "group-anagrams",
+  "tags": [
+    "hashing",
+    "sorting",
+    "string"
+  ],
+  "summary": "Given an array of strings, group the anagrams together (words made of the same letters with the same counts). Return the groups in any order.",
+  "examples": [
+    {
+      "input": "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]",
+      "output": "[[\"bat\"],[\"nat\",\"tan\"],[\"ate\",\"eat\",\"tea\"]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ strs.length ≤ 10⁴",
+    "0 ≤ strs[i].length ≤ 100",
+    "Lowercase English letters"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing"
+    ],
+    "insight": "Give every word a canonical key that is identical for anagrams, then bucket words by key in a HashMap<key, list>."
+  },
+  "approaches": [
+    {
+      "name": "Sorted string as key",
+      "idea": "Sort each word's letters; anagrams share the sorted form. Map sorted → list of originals, return the map values.",
+      "time": "O(n · k log k)",
+      "space": "O(n · k)",
+      "pseudocode": [
+        "groups = map<string, list>",
+        "for w in strs:",
+        "  key = sort(chars of w)",
+        "  groups[key].add(w)",
+        "return groups.values()"
+      ],
+      "java": "public List<List<String>> groupAnagrams(String[] strs) {\n    Map<String, List<String>> map = new HashMap<>();\n    for (String w : strs) {\n        char[] c = w.toCharArray();\n        Arrays.sort(c);\n        map.computeIfAbsent(new String(c), x -> new ArrayList<>()).add(w);\n    }\n    return new ArrayList<>(map.values());\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Letter-count key",
+      "idea": "Build a 26-count array per word (as in Valid Anagram) and turn it into a string like \"1#0#2#…\" with # as delimiter. No sorting needed.",
+      "time": "O(n · k)",
+      "space": "O(n · k)",
+      "pseudocode": [
+        "groups = map<string, list>",
+        "for w in strs:",
+        "  count = int[26]; for c in w: count[c-'a']++",
+        "  key = join(count, \"#\")",
+        "  groups[key].add(w)",
+        "return groups.values()"
+      ],
+      "java": "public List<List<String>> groupAnagrams(String[] strs) {\n    Map<String, List<String>> map = new HashMap<>();\n    for (String w : strs) {\n        int[] count = new int[26];\n        for (char c : w.toCharArray()) count[c - 'a']++;\n        StringBuilder key = new StringBuilder();\n        for (int x : count) key.append(x).append('#');\n        map.computeIfAbsent(key.toString(), k -> new ArrayList<>()).add(w);\n    }\n    return new ArrayList<>(map.values());\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Without a delimiter, counts like [1,11] and [11,1] produce the same key \"111\".",
+    "k is the maximum word length; say what n and k are when stating complexity."
+  ]
+}

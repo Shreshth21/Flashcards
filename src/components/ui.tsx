@@ -1,0 +1,110 @@
+import { useEffect, type ReactNode } from 'react'
+import type { Difficulty } from '../content/types'
+
+export const diffText: Record<Difficulty, string> = {
+  Easy: 'text-easy',
+  Medium: 'text-medium',
+  Hard: 'text-hard',
+}
+const diffBg: Record<Difficulty, string> = {
+  Easy: 'bg-[#143326] text-easy',
+  Medium: 'bg-[#3A2E14] text-medium',
+  Hard: 'bg-[#3A1A1C] text-hard',
+}
+
+export function DifficultyBadge({ d }: { d: Difficulty }) {
+  return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${diffBg[d]}`}>{d}</span>
+}
+
+export function Chip({ children, active, onClick }: { children: ReactNode; active?: boolean; onClick?: () => void }) {
+  const cls = active
+    ? 'bg-accent text-bg font-semibold border-accent'
+    : 'border-line-2 text-ink-2'
+  if (!onClick)
+    return <span className={`rounded-full border px-2.5 py-1 text-xs ${cls}`}>{children}</span>
+  return (
+    <button type="button" onClick={onClick} aria-pressed={active} className={`min-h-9 rounded-full border px-3 text-xs ${cls}`}>
+      {children}
+    </button>
+  )
+}
+
+export function PatternChip({ children }: { children: ReactNode }) {
+  return <span className="rounded-full bg-accent-soft px-3 py-1 text-[13px] font-semibold text-[#B7C5FF]">{children}</span>
+}
+
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (v: T) => void
+  label: string
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex rounded-[10px] border border-line bg-surface p-[3px]">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`h-9 flex-1 rounded-lg text-[13px] font-semibold ${value === o.value ? 'bg-line-2 text-ink' : 'text-muted'}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <section className={`rounded-[18px] border border-line bg-surface p-4 ${className}`}>{children}</section>
+}
+
+export function SectionLabel({ children }: { children: ReactNode }) {
+  return <h3 className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{children}</h3>
+}
+
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  useEffect(() => {
+    if (!open) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [open])
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className="pb-safe w-full max-w-[480px] rounded-t-3xl border-t border-line bg-surface px-5 pt-5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-2" />
+        <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export function Page({ children, className = '' }: { children: ReactNode; className?: string }) {
+  return <div className={`pt-safe mx-auto flex w-full max-w-[480px] flex-col gap-4 px-4 pb-6 ${className}`}>{children}</div>
+}
+
+export function ProgressBar({ value, color = 'bg-accent', className = 'h-2' }: { value: number; color?: string; className?: string }) {
+  return (
+    <div className={`overflow-hidden rounded-full bg-line ${className}`}>
+      <div className={`h-full rounded-full ${color}`} style={{ width: `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%` }} />
+    </div>
+  )
+}

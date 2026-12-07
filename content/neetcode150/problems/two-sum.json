@@ -1,0 +1,62 @@
+{
+  "slug": "two-sum",
+  "tags": [
+    "hashing"
+  ],
+  "summary": "Given an integer array nums and a target, return the indices of the two numbers that add up to target. Exactly one answer exists, and you can't use the same element twice. Return the indices in any order.",
+  "examples": [
+    {
+      "input": "nums = [2,7,11,15], target = 9",
+      "output": "[0,1]",
+      "explanation": "nums[0] + nums[1] = 9"
+    },
+    {
+      "input": "nums = [3,2,4], target = 6",
+      "output": "[1,2]"
+    }
+  ],
+  "constraints": [
+    "2 ≤ nums.length ≤ 10⁴",
+    "Exactly one valid answer"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing"
+    ],
+    "insight": "For each number, the partner you need is target − x. Store what you need (or what you have) in a map and look it up in O(1)."
+  },
+  "approaches": [
+    {
+      "name": "Brute force",
+      "idea": "Try every pair.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i in 0..n-1:",
+        "  for j in i+1..n-1:",
+        "    if nums[i] + nums[j] == target: return [i, j]"
+      ],
+      "java": "public int[] twoSum(int[] nums, int target) {\n    for (int i = 0; i < nums.length; i++)\n        for (int j = i + 1; j < nums.length; j++)\n            if (nums[i] + nums[j] == target) return new int[]{i, j};\n    return new int[0];\n}",
+      "source": "notes"
+    },
+    {
+      "name": "One-pass HashMap",
+      "idea": "Map each needed complement (target − nums[i]) to its index. When a later number is a key, the pair is found.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "need = map  // complement -> index",
+        "for i in 0..n-1:",
+        "  if nums[i] in need: return [need[nums[i]], i]",
+        "  need[target - nums[i]] = i"
+      ],
+      "java": "public int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> need = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        if (need.containsKey(nums[i])) return new int[]{need.get(nums[i]), i};\n        need.put(target - nums[i], i);\n    }\n    return new int[0];\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Check the map before inserting the current index, or a number can pair with itself (e.g. target 6, x = 3).",
+    "Sorting + two pointers loses the original indices; this version of the problem wants indices."
+  ]
+}

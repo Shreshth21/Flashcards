@@ -1,0 +1,84 @@
+{
+  "slug": "top-k-frequent-elements",
+  "tags": [
+    "hashing",
+    "heap",
+    "bucket-sort"
+  ],
+  "summary": "Given an integer array nums and an integer k, return the k most frequent elements, in any order. The answer is guaranteed to be unique.",
+  "examples": [
+    {
+      "input": "nums = [1,1,1,2,2,3], k = 2",
+      "output": "[1,2]"
+    },
+    {
+      "input": "nums = [1], k = 1",
+      "output": "[1]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 10⁵",
+    "k is in [1, number of distinct elements]",
+    "Follow-up: better than O(n log n)"
+  ],
+  "pattern": {
+    "names": [
+      "Hashing",
+      "Bucket sort"
+    ],
+    "insight": "A frequency can't exceed n, so use frequency itself as an array index: bucket[f] holds the numbers seen f times, then read buckets from high to low."
+  },
+  "approaches": [
+    {
+      "name": "Sort by frequency",
+      "idea": "Count with a map, sort the entries by count descending, take the first k.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "count = map num -> freq",
+        "entries = sort count entries by freq desc",
+        "return first k keys"
+      ],
+      "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    List<Map.Entry<Integer, Integer>> list = new ArrayList<>(count.entrySet());\n    list.sort((a, b) -> b.getValue() - a.getValue());\n    int[] res = new int[k];\n    for (int i = 0; i < k; i++) res[i] = list.get(i).getKey();\n    return res;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Min-heap of size k",
+      "idea": "Count with a map, push entries into a min-heap ordered by count; pop whenever it grows past k. The heap ends with the k most frequent.",
+      "time": "O(n log k)",
+      "space": "O(n)",
+      "pseudocode": [
+        "count = map num -> freq",
+        "heap = min-heap by freq",
+        "for (num, f) in count:",
+        "  heap.push(num)",
+        "  if heap.size > k: heap.pop()",
+        "return heap contents"
+      ],
+      "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    PriorityQueue<Integer> heap = new PriorityQueue<>((a, b) -> count.get(a) - count.get(b));\n    for (int num : count.keySet()) {\n        heap.add(num);\n        if (heap.size() > k) heap.poll();\n    }\n    int[] res = new int[k];\n    for (int i = 0; i < k; i++) res[i] = heap.poll();\n    return res;\n}",
+      "source": "notes"
+    },
+    {
+      "name": "Bucket sort",
+      "idea": "Count with a map. Make n+1 buckets; put each number in bucket[its frequency]. Walk buckets from the right until k numbers are collected.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "count = map num -> freq",
+        "buckets = list of n+1 empty lists",
+        "for (num, f) in count: buckets[f].add(num)",
+        "res = []",
+        "for f from n down to 1:",
+        "  for num in buckets[f]:",
+        "    res.add(num); if len(res) == k: return res"
+      ],
+      "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    List<List<Integer>> buckets = new ArrayList<>();\n    for (int i = 0; i <= nums.length; i++) buckets.add(new ArrayList<>());\n    for (int num : count.keySet()) buckets.get(count.get(num)).add(num);\n    int[] res = new int[k];\n    int idx = 0;\n    for (int f = nums.length; f > 0 && idx < k; f--)\n        for (int num : buckets.get(f))\n            if (idx < k) res[idx++] = num;\n    return res;\n}",
+      "source": "notes",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Bucket array needs size n + 1 because a frequency can equal n.",
+    "With the heap, keep a MIN-heap of size k (pop the least frequent), not a max-heap of everything."
+  ]
+}

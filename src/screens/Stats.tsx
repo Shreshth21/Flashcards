@@ -1,0 +1,163 @@
+import { Link } from 'react-router-dom'
+import { Card, Page, ProgressBar } from '../components/ui'
+import { categories, problemBySlug } from '../content'
+import { useReviews, useSettings } from '../data/hooks'
+import type { ReviewLog } from '../data/types'
+import { addDays, dayKey } from '../srs/day'
+
+const recalled = (r: ReviewLog) => r.rating === 'good' || r.rating === 'easy'
+const SHADES = ['bg-surface-2', 'bg-[#2B3A6B]', 'bg-[#4E66C2]', 'bg-accent']
+
+export default function Stats() {
+  const reviews = useReviews()
+  const settings = useSettings()
+  const today = dayKey(Date.now(), settings.dayStartHour)
+
+  if (!reviews) return <Page><p className="text-muted">Loading…</p></Page>
+
+  const byDay = new Map<string, ReviewLog[]>()
+  for (const r of reviews) byDay.set(r.day, [...(byDay.get(r.day) ?? []), r])
+
+  // Streak: consecutive days with a review, ending today (or yesterday if today isn't done yet).
+  let streak = 0
+  let d = byDay.has(today) ? today : addDays(today, -1)
+  while (byDay.has(d)) {
+    streak++
+    d = addDays(d, -1)
+  }
+
+  const since30 = addDays(today, -29)
+  const last30 = reviews.filter((r) => r.day >= since30)
+  const recall30 = last30.length ? Math.round((last30.filter(recalled).length / last30.length) * 100) : null
+
+  // Calendar: 16 weeks, columns are weeks (Mon-first), rows are weekdays.
+  const weeks = 16
+  const todayDate = new Date(`${today}T12:00:00`)
+  const dow = (todayDate.getDay() + 6) % 7 // 0 = Monday
+  const start = addDays(today, -(weeks - 1) * 7 - dow)
+  const cells = Array.from({ length: weeks * 7 }, (_, i) => {
+    const day = addDays(start, i)
+    const n = byDay.get(day)?.length ?? 0
+    const future = day > today
+    const shade = future ? 'opacity-0' : SHADES[n === 0 ? 0 : n < 3 ? 1 : n < 6 ? 2 : 3]
+    return { day, n, shade }
+  })
+
+  const last14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13))
+  const bars = last14.map((day) => {
+    const rs = byDay.get(day) ?? []
+    return { day, got: rs.filter(recalled).length, miss: rs.filter((r) => !recalled(r)).length }
+  })
+  const maxBar = Math.max(5, ...bars.map((b) => b.got + b.miss))
+
+  const catStats = categories
+    .map((c) => {
+      const rs = reviews.filter((r) => problemBySlug.get(r.slug)?.category === c.id)
+      return { c, n: rs.length, rate: rs.length ? rs.filter(recalled).length / rs.length : 1 }
+    })
+    .filter((x) => x.n >= 3)
+    .sort((a, b) => a.rate - b.rate)
+    .slice(0, 4)
+
+  const weekAgo = addDays(today, -6)
+  const missCounts = new Map<string, number>()
+  for (const r of reviews) if (r.day >= weekAgo && !recalled(r)) missCounts.set(r.slug, (missCounts.get(r.slug) ?? 0) + 1)
+  const missed = [...missCounts].sort((a, b) => b[1] - a[1])
+
+  const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+
+  return (
+    <Page>
+      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight">Stats</h1>
+
+      <div className="grid grid-cols-3 gap-2">
+        {[
+          [String(streak), streak === 1 ? 'day streak' : 'day streak', 'text-ink'],
+          [recall30 === null ? '–' : `${recall30}%`, 'recall, 30 days', 'text-easy'],
+          [String(reviews.length), 'reviews total', 'text-ink'],
+        ].map(([v, k, cls]) => (
+          <div key={k} className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface p-3">
+            <span className={`text-2xl font-bold ${cls}`}>{v}</span>
+            <span className="text-xs text-muted">{k}</span>
+          </div>
+        ))}
+      </div>
+
+      {reviews.length === 0 && (
+        <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
+      )}
+
+      <Card className="flex flex-col gap-2.5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="m-0 text-[15px] font-semibold">Days you showed up</h2>
+          <span className="text-xs text-muted">last {weeks} weeks</span>
+        </div>
+        <div className="grid grid-flow-col grid-rows-7 gap-1" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
+          {cells.map((c) => (
+            <span key={c.day} title={`${fmt(c.day)}: ${c.n}`} className={`aspect-square rounded-[3px] ${c.shade}`} />
+          ))}
+        </div>
+        <div className="flex items-center justify-end gap-1 text-[11px] text-muted">
+          Less {SHADES.map((s) => <span key={s} className={`h-2.5 w-2.5 rounded-sm ${s}`} />)} More
+        </div>
+      </Card>
+
+      <Card className="flex flex-col gap-2.5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="m-0 text-[15px] font-semibold">Reviews per day</h2>
+          <div className="flex gap-2.5 text-[11px] text-muted">
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-easy" />Recalled</span>
+            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-hard" />Missed</span>
+          </div>
+        </div>
+        <div className="flex h-[110px] items-end gap-[5px]" role="img" aria-label="Reviews per day for the last 14 days">
+          {bars.map((b) => (
+            <div key={b.day} className="flex h-full flex-1 flex-col justify-end gap-[2px]">
+              {b.miss > 0 && <div className="rounded-t-[3px] bg-hard" style={{ height: `${(b.miss / maxBar) * 100}%` }} />}
+              {b.got > 0 && <div className={`bg-easy ${b.miss ? '' : 'rounded-t-[3px]'}`} style={{ height: `${(b.got / maxBar) * 100}%` }} />}
+              {b.got + b.miss === 0 && <div className="h-[2px] bg-line" />}
+            </div>
+          ))}
+        </div>
+        <div className="flex justify-between text-[11px] text-muted">
+          <span>{fmt(last14[0])}</span>
+          <span>Today</span>
+        </div>
+      </Card>
+
+      {catStats.length > 0 && (
+        <Card className="flex flex-col gap-2.5">
+          <h2 className="m-0 text-[15px] font-semibold">Weakest categories</h2>
+          {catStats.map(({ c, rate }) => (
+            <div key={c.id} className="flex items-center gap-2.5 text-sm">
+              <span className="flex-1 text-ink-2">{c.name}</span>
+              <ProgressBar value={rate} color={rate < 0.65 ? 'bg-hard' : rate < 0.8 ? 'bg-medium' : 'bg-easy'} className="h-1.5 w-[100px]" />
+              <span className="w-9 text-right font-mono text-xs text-muted">{Math.round(rate * 100)}%</span>
+            </div>
+          ))}
+        </Card>
+      )}
+
+      {missed.length > 0 && (
+        <Card className="flex flex-col gap-1">
+          <div className="flex items-baseline justify-between">
+            <h2 className="m-0 text-[15px] font-semibold">Couldn't recall this week</h2>
+            <span className="text-xs text-muted">{missed.length}</span>
+          </div>
+          {missed.map(([slug, n]) => (
+            <Link key={slug} to={`/p/${slug}?tab=algorithm`} className="flex min-h-10 items-center justify-between gap-2 text-sm text-ink">
+              <span className="truncate">{problemBySlug.get(slug)?.title}</span>
+              <span className="flex-none text-xs text-muted">missed {n}×</span>
+            </Link>
+          ))}
+          <Link
+            to={`/review?slugs=${missed.map(([s]) => s).join(',')}`}
+            className="mt-1 flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent"
+          >
+            Drill these {missed.length} now
+          </Link>
+        </Card>
+      )}
+    </Page>
+  )
+}
