@@ -1,0 +1,269 @@
+{
+  "slug": "merge-intervals",
+  "tags": [
+    "intervals",
+    "sorting"
+  ],
+  "summary": "Given a list of intervals, merge all overlapping ones and return the non-overlapping result.",
+  "examples": [
+    {
+      "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
+      "output": "[[1,6],[8,10],[15,18]]"
+    },
+    {
+      "input": "intervals = [[1,4],[4,5]]",
+      "output": "[[1,5]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ intervals.length ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Sort, then merge"
+    ],
+    "insight": "After sorting by start, overlapping intervals are adjacent. Each interval either extends the last merged one or starts a new one."
+  },
+  "approaches": [
+    {
+      "name": "Merge pairs until stable",
+      "idea": "Repeatedly look for any two overlapping intervals and replace them with their union, until none overlap.",
+      "time": "O(n³)",
+      "space": "O(n)",
+      "pseudocode": [
+        "repeat:",
+        "  find i, j that overlap; if none: break",
+        "  replace them with [min start, max end]"
+      ],
+      "java": "public int[][] merge(int[][] intervals) {\n    List<int[]> list = new ArrayList<>();\n    for (int[] iv : intervals) list.add(new int[]{iv[0], iv[1]});\n    boolean changed = true;\n    while (changed) {\n        changed = false;\n        outer:\n        for (int i = 0; i < list.size(); i++)\n            for (int j = i + 1; j < list.size(); j++) {\n                int[] a = list.get(i), b = list.get(j);\n                if (a[0] <= b[1] && b[0] <= a[1]) {\n                    a[0] = Math.min(a[0], b[0]);\n                    a[1] = Math.max(a[1], b[1]);\n                    list.remove(j);\n                    changed = true;\n                    break outer;\n                }\n            }\n    }\n    list.sort((a, b) -> a[0] - b[0]);\n    return list.toArray(new int[0][]);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sweep line with a TreeMap",
+      "idea": "Add +1 at each start and −1 at each end (starts before ends at the same point). Sweep in order: when the running count rises from 0 a block opens, when it falls to 0 it closes.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "for [s, e]: delta[s] += 1 (start events), delta[e] -= 1 (end events)",
+        "sweep points in order, starts before ends at equal points:",
+        "  count 0 → >0: open at p;  count → 0: close at p"
+      ],
+      "java": "public int[][] merge(int[][] intervals) {\n    TreeMap<Integer, int[]> events = new TreeMap<>();\n    for (int[] iv : intervals) {\n        events.computeIfAbsent(iv[0], k -> new int[2])[0]++;\n        events.computeIfAbsent(iv[1], k -> new int[2])[1]++;\n    }\n    List<int[]> res = new ArrayList<>();\n    int count = 0, open = 0;\n    for (Map.Entry<Integer, int[]> e : events.entrySet()) {\n        int p = e.getKey();\n        if (count == 0 && e.getValue()[0] > 0) open = p;\n        count += e.getValue()[0];\n        count -= e.getValue()[1];\n        if (count == 0) res.add(new int[]{open, p});\n    }\n    return res.toArray(new int[0][]);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sort by start, then merge",
+      "idea": "Sort. For each interval, if it starts at or before the last merged end, extend that end; otherwise append it.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "sort by start",
+        "for iv in intervals:",
+        "  if res and res.last.end >= iv.start: res.last.end = max(res.last.end, iv.end)",
+        "  else: res.add(iv)"
+      ],
+      "java": "public int[][] merge(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] iv : intervals) {\n        if (!res.isEmpty() && res.get(res.size() - 1)[1] >= iv[0])\n            res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], iv[1]);\n        else res.add(new int[]{iv[0], iv[1]});\n    }\n    return res.toArray(new int[0][]);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Use max for the new end: [1,10] then [2,3] must stay [1,10]."
+  ],
+  "visual": {
+    "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
+    "steps": [
+      {
+        "caption": "Sorted by start. Walk them in order.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 3
+              },
+              {
+                "start": 2,
+                "end": 6
+              },
+              {
+                "start": 8,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 18
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "[1,3] does not overlap: start a new block.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 3
+              },
+              {
+                "start": 2,
+                "end": 6
+              },
+              {
+                "start": 8,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 18
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "merged",
+            "text": "[[1,3]]"
+          }
+        ]
+      },
+      {
+        "caption": "[2,6] starts before the last merged end: extend to [1,6].",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 3
+              },
+              {
+                "start": 2,
+                "end": 6
+              },
+              {
+                "start": 8,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 18
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "0": "window"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "merged",
+            "text": "[[1,6]]"
+          }
+        ]
+      },
+      {
+        "caption": "[8,10] does not overlap: start a new block.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 3
+              },
+              {
+                "start": 2,
+                "end": 6
+              },
+              {
+                "start": 8,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 18
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "merged",
+            "text": "[[1,6],[8,10]]"
+          }
+        ]
+      },
+      {
+        "caption": "[15,18] does not overlap: start a new block.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 3
+              },
+              {
+                "start": 2,
+                "end": 6
+              },
+              {
+                "start": 8,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 18
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "merged",
+            "text": "[[1,6],[8,10],[15,18]]"
+          }
+        ]
+      },
+      {
+        "caption": "Merged: [[1,6],[8,10],[15,18]].",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 6
+              },
+              {
+                "start": 8,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 18
+              }
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found"
+            },
+            "label": "result"
+          }
+        ]
+      }
+    ]
+  }
+}

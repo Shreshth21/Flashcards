@@ -1,0 +1,115 @@
+{
+  "slug": "meeting-rooms",
+  "tags": [
+    "intervals",
+    "sorting"
+  ],
+  "summary": "Given meeting time intervals [start, end], return true if one person could attend all of them (no two overlap; a meeting ending at t and another starting at t is fine).",
+  "examples": [
+    {
+      "input": "intervals = [[0,30],[5,10],[15,20]]",
+      "output": "false"
+    },
+    {
+      "input": "intervals = [[7,10],[2,4]]",
+      "output": "true"
+    }
+  ],
+  "constraints": [
+    "0 ≤ intervals.length ≤ 10⁴"
+  ],
+  "pattern": {
+    "names": [
+      "Sort by start"
+    ],
+    "insight": "After sorting by start, any overlap must be between neighbours."
+  },
+  "approaches": [
+    {
+      "name": "Compare every pair",
+      "idea": "Two meetings overlap if each starts before the other ends.",
+      "time": "O(n²)",
+      "space": "O(1)",
+      "pseudocode": [
+        "for i < j: if a[i].start < a[j].end and a[j].start < a[i].end: return false",
+        "return true"
+      ],
+      "java": "public boolean canAttendMeetings(int[][] intervals) {\n    for (int i = 0; i < intervals.length; i++)\n        for (int j = i + 1; j < intervals.length; j++)\n            if (intervals[i][0] < intervals[j][1] && intervals[j][0] < intervals[i][1]) return false;\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sort, check neighbours",
+      "idea": "Sort by start; fail if any meeting starts before the previous one ends.",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort by start",
+        "for i in 1..n-1: if a[i].start < a[i-1].end: return false",
+        "return true"
+      ],
+      "java": "public boolean canAttendMeetings(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    for (int i = 1; i < intervals.length; i++)\n        if (intervals[i][0] < intervals[i - 1][1]) return false;\n    return true;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Strict < : back-to-back meetings are allowed."
+  ],
+  "visual": {
+    "input": "intervals = [[0,30],[5,10],[15,20]]",
+    "steps": [
+      {
+        "caption": "Sorted by start. Each meeting must start after the previous one ends.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 0,
+                "end": 30
+              },
+              {
+                "start": 5,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 20
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "[5,10] starts at 5, but [0,30] ends at 30: overlap → false.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 0,
+                "end": 30
+              },
+              {
+                "start": 5,
+                "end": 10
+              },
+              {
+                "start": 15,
+                "end": 20
+              }
+            ],
+            "marks": {
+              "0": "bad",
+              "1": "bad"
+            },
+            "cursor": 5
+          }
+        ],
+        "vars": {
+          "answer": "false"
+        }
+      }
+    ]
+  }
+}

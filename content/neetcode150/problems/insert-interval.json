@@ -1,0 +1,323 @@
+{
+  "slug": "insert-interval",
+  "tags": [
+    "intervals",
+    "array"
+  ],
+  "summary": "intervals is sorted by start and non-overlapping. Insert newInterval so the list stays sorted and non-overlapping (merge where needed). Return the new list.",
+  "examples": [
+    {
+      "input": "intervals = [[1,3],[6,9]], newInterval = [2,5]",
+      "output": "[[1,5],[6,9]]"
+    },
+    {
+      "input": "intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]",
+      "output": "[[1,2],[3,10],[12,16]]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ intervals.length ≤ 10⁴",
+    "Sorted by start, non-overlapping"
+  ],
+  "pattern": {
+    "names": [
+      "Three-phase scan"
+    ],
+    "insight": "Three groups: intervals entirely before the new one, intervals overlapping it (merge into it), intervals entirely after. One pass handles all three."
+  },
+  "approaches": [
+    {
+      "name": "Append, sort, merge",
+      "idea": "Add newInterval to the list, sort by start, then run the standard merge.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "all = intervals + [newInterval]; sort by start",
+        "merge overlapping neighbours as in Merge Intervals"
+      ],
+      "java": "public int[][] insert(int[][] intervals, int[] newInterval) {\n    List<int[]> all = new ArrayList<>(Arrays.asList(intervals));\n    all.add(newInterval);\n    all.sort((a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] iv : all) {\n        if (!res.isEmpty() && res.get(res.size() - 1)[1] >= iv[0])\n            res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], iv[1]);\n        else res.add(new int[]{iv[0], iv[1]});\n    }\n    return res.toArray(new int[0][]);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Linear scan",
+      "idea": "Copy intervals ending before new starts; merge all that overlap (min start, max end); copy the rest.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "i = 0",
+        "while i < n and iv[i].end < new.start: res.add(iv[i]); i++",
+        "while i < n and iv[i].start <= new.end:",
+        "  new = [min(starts), max(ends)]; i++",
+        "res.add(new)",
+        "while i < n: res.add(iv[i]); i++"
+      ],
+      "java": "public int[][] insert(int[][] intervals, int[] newInterval) {\n    List<int[]> res = new ArrayList<>();\n    int i = 0, n = intervals.length;\n    int start = newInterval[0], end = newInterval[1];\n    while (i < n && intervals[i][1] < start) res.add(intervals[i++]);\n    while (i < n && intervals[i][0] <= end) {\n        start = Math.min(start, intervals[i][0]);\n        end = Math.max(end, intervals[i][1]);\n        i++;\n    }\n    res.add(new int[]{start, end});\n    while (i < n) res.add(intervals[i++]);\n    return res.toArray(new int[0][]);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Touching counts as overlapping: [1,2] and [2,3] merge.",
+    "An empty input list just returns [newInterval]."
+  ],
+  "visual": {
+    "input": "intervals = [[1,2],[3,5],[6,7],[8,10],[12,16]], newInterval = [4,8]",
+    "steps": [
+      {
+        "caption": "Insert [4,8]. Phase 1: copy intervals that end before 4.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 2,
+                "label": "1-2"
+              },
+              {
+                "start": 3,
+                "end": 5,
+                "label": "3-5"
+              },
+              {
+                "start": 6,
+                "end": 7,
+                "label": "6-7"
+              },
+              {
+                "start": 8,
+                "end": 10,
+                "label": "8-10"
+              },
+              {
+                "start": 12,
+                "end": 16,
+                "label": "12-16"
+              },
+              {
+                "start": 4,
+                "end": 8,
+                "label": "new"
+              }
+            ],
+            "marks": {
+              "5": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "[1,2] ends before 4: copy it unchanged.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 2,
+                "label": "1-2"
+              },
+              {
+                "start": 3,
+                "end": 5,
+                "label": "3-5"
+              },
+              {
+                "start": 6,
+                "end": 7,
+                "label": "6-7"
+              },
+              {
+                "start": 8,
+                "end": 10,
+                "label": "8-10"
+              },
+              {
+                "start": 12,
+                "end": 16,
+                "label": "12-16"
+              },
+              {
+                "start": 4,
+                "end": 8,
+                "label": "new"
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "5": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "[3,5] overlaps [4,8]: merge → [3,8].",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 2,
+                "label": "1-2"
+              },
+              {
+                "start": 3,
+                "end": 5,
+                "label": "3-5"
+              },
+              {
+                "start": 6,
+                "end": 7,
+                "label": "6-7"
+              },
+              {
+                "start": 8,
+                "end": 10,
+                "label": "8-10"
+              },
+              {
+                "start": 12,
+                "end": 16,
+                "label": "12-16"
+              },
+              {
+                "start": 4,
+                "end": 8,
+                "label": "new"
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "window",
+              "5": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "[6,7] overlaps: still [3,8]. [8,10] starts at 8 ≤ 8: merge → [3,10].",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 2,
+                "label": "1-2"
+              },
+              {
+                "start": 3,
+                "end": 5,
+                "label": "3-5"
+              },
+              {
+                "start": 6,
+                "end": 7,
+                "label": "6-7"
+              },
+              {
+                "start": 8,
+                "end": 10,
+                "label": "8-10"
+              },
+              {
+                "start": 12,
+                "end": 16,
+                "label": "12-16"
+              },
+              {
+                "start": 4,
+                "end": 8,
+                "label": "new"
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "window",
+              "2": "window",
+              "3": "window",
+              "5": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "[12,16] starts after 10: phase 3, copy the rest.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 2,
+                "label": "1-2"
+              },
+              {
+                "start": 3,
+                "end": 5,
+                "label": "3-5"
+              },
+              {
+                "start": 6,
+                "end": 7,
+                "label": "6-7"
+              },
+              {
+                "start": 8,
+                "end": 10,
+                "label": "8-10"
+              },
+              {
+                "start": 12,
+                "end": 16,
+                "label": "12-16"
+              },
+              {
+                "start": 4,
+                "end": 8,
+                "label": "new"
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "window",
+              "2": "window",
+              "3": "window",
+              "4": "done",
+              "5": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Result: [[1,2],[3,10],[12,16]].",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 2
+              },
+              {
+                "start": 3,
+                "end": 10
+              },
+              {
+                "start": 12,
+                "end": 16
+              }
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found"
+            },
+            "label": "result"
+          }
+        ]
+      }
+    ]
+  }
+}

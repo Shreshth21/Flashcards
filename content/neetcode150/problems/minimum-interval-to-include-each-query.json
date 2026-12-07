@@ -1,0 +1,318 @@
+{
+  "slug": "minimum-interval-to-include-each-query",
+  "tags": [
+    "intervals",
+    "heap",
+    "sorting"
+  ],
+  "summary": "intervals[i] = [left, right] has size right − left + 1. For each query q, return the size of the smallest interval with left ≤ q ≤ right, or −1 if none contains it.",
+  "examples": [
+    {
+      "input": "intervals = [[1,4],[2,4],[3,6],[4,4]], queries = [2,3,4,5]",
+      "output": "[3,3,1,4]"
+    },
+    {
+      "input": "intervals = [[2,3],[2,5],[1,8],[20,25]], queries = [2,19,5,22]",
+      "output": "[2,-1,4,6]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ intervals.length, queries.length ≤ 10⁵"
+  ],
+  "pattern": {
+    "names": [
+      "Sort + min-heap (offline queries)"
+    ],
+    "insight": "Answer queries in increasing order. Push every interval that has started (left ≤ q) into a heap keyed by size; pop the ones that already ended (right < q). The heap top is the answer."
+  },
+  "approaches": [
+    {
+      "name": "Check every interval per query",
+      "idea": "For each query, scan all intervals.",
+      "time": "O(n · q)",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "for q: best = ∞",
+        "  for [l, r]: if l <= q <= r: best = min(best, r - l + 1)",
+        "  ans = best or -1"
+      ],
+      "java": "public int[] minInterval(int[][] intervals, int[] queries) {\n    int[] res = new int[queries.length];\n    for (int k = 0; k < queries.length; k++) {\n        int q = queries[k], best = Integer.MAX_VALUE;\n        for (int[] iv : intervals)\n            if (iv[0] <= q && q <= iv[1]) best = Math.min(best, iv[1] - iv[0] + 1);\n        res[k] = best == Integer.MAX_VALUE ? -1 : best;\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sort both + min-heap",
+      "idea": "Sort intervals by left and query indices by value. For each query: push intervals with left ≤ q as (size, right); pop while top.right < q; answer = top.size or −1.",
+      "time": "O(n log n + q log q)",
+      "space": "O(n + q)",
+      "pseudocode": [
+        "sort intervals by left; order = query indices sorted by value; i = 0",
+        "for idx in order: q = queries[idx]",
+        "  while i < n and iv[i].left <= q: push (size, right); i++",
+        "  while heap and heap.top.right < q: pop",
+        "  res[idx] = heap ? heap.top.size : -1"
+      ],
+      "java": "public int[] minInterval(int[][] intervals, int[] queries) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    Integer[] order = new Integer[queries.length];\n    for (int k = 0; k < order.length; k++) order[k] = k;\n    Arrays.sort(order, (a, b) -> queries[a] - queries[b]);\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    int[] res = new int[queries.length];\n    int i = 0;\n    for (int idx : order) {\n        int q = queries[idx];\n        while (i < intervals.length && intervals[i][0] <= q) {\n            heap.add(new int[]{intervals[i][1] - intervals[i][0] + 1, intervals[i][1]});\n            i++;\n        }\n        while (!heap.isEmpty() && heap.peek()[1] < q) heap.poll();\n        res[idx] = heap.isEmpty() ? -1 : heap.peek()[0];\n    }\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Answer in the ORIGINAL query order: sort query indices, not the queries themselves.",
+    "Lazy removal is safe: an interval ending before q also ends before every later (larger) query."
+  ],
+  "visual": {
+    "input": "intervals = [[1,4],[2,4],[3,6],[4,4]], queries = [2,3,4,5]",
+    "steps": [
+      {
+        "caption": "Sorted by left. Answer queries in increasing order with a min-heap of (size, right).",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 4
+              },
+              {
+                "start": 2,
+                "end": 4
+              },
+              {
+                "start": 3,
+                "end": 6
+              },
+              {
+                "start": 4,
+                "end": 4
+              }
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "label": "queries"
+          }
+        ]
+      },
+      {
+        "caption": "q = 2: push ['[1,4]', '[2,4]']. Smallest containing = 3.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 4
+              },
+              {
+                "start": 2,
+                "end": 4
+              },
+              {
+                "start": 3,
+                "end": 6
+              },
+              {
+                "start": 4,
+                "end": 4
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "0": "window"
+            },
+            "cursor": 2
+          },
+          {
+            "kind": "stack",
+            "label": "heap (size, right)",
+            "items": [
+              "(3,4)",
+              "(4,4)"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "answers",
+            "text": "[3]"
+          }
+        ]
+      },
+      {
+        "caption": "q = 3: push ['[3,6]']. Smallest containing = 3.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 4
+              },
+              {
+                "start": 2,
+                "end": 4
+              },
+              {
+                "start": 3,
+                "end": 6
+              },
+              {
+                "start": 4,
+                "end": 4
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "0": "window",
+              "2": "window"
+            },
+            "cursor": 3
+          },
+          {
+            "kind": "stack",
+            "label": "heap (size, right)",
+            "items": [
+              "(3,4)",
+              "(4,4)",
+              "(4,6)"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "answers",
+            "text": "[3,3]"
+          }
+        ]
+      },
+      {
+        "caption": "q = 4: push ['[4,4]']. Smallest containing = 1.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 4
+              },
+              {
+                "start": 2,
+                "end": 4
+              },
+              {
+                "start": 3,
+                "end": 6
+              },
+              {
+                "start": 4,
+                "end": 4
+              }
+            ],
+            "marks": {
+              "3": "active",
+              "1": "window",
+              "2": "window",
+              "0": "window"
+            },
+            "cursor": 4
+          },
+          {
+            "kind": "stack",
+            "label": "heap (size, right)",
+            "items": [
+              "(1,4)",
+              "(3,4)",
+              "(4,4)",
+              "(4,6)"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "answers",
+            "text": "[3,3,1]"
+          }
+        ]
+      },
+      {
+        "caption": "q = 5: push nothing, drop ended ['[4,4]', '[2,4]', '[1,4]']. Smallest containing = 4.",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 4
+              },
+              {
+                "start": 2,
+                "end": 4
+              },
+              {
+                "start": 3,
+                "end": 6
+              },
+              {
+                "start": 4,
+                "end": 4
+              }
+            ],
+            "marks": {
+              "2": "active",
+              "3": "muted",
+              "1": "muted",
+              "0": "muted"
+            },
+            "cursor": 5
+          },
+          {
+            "kind": "stack",
+            "label": "heap (size, right)",
+            "items": [
+              "(4,6)"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "answers",
+            "text": "[3,3,1,4]"
+          }
+        ]
+      },
+      {
+        "caption": "Answers: [3, 3, 1, 4].",
+        "panels": [
+          {
+            "kind": "intervals",
+            "items": [
+              {
+                "start": 1,
+                "end": 4
+              },
+              {
+                "start": 2,
+                "end": 4
+              },
+              {
+                "start": 3,
+                "end": 6
+              },
+              {
+                "start": 4,
+                "end": 4
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "answers",
+            "text": "[3,3,1,4]"
+          }
+        ]
+      }
+    ]
+  }
+}
