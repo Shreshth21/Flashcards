@@ -30,6 +30,19 @@
   },
   "approaches": [
     {
+      "name": "Collect and sort",
+      "idea": "Put every value in an array, sort it, and build a new list.",
+      "time": "O(N log N)",
+      "space": "O(N)",
+      "pseudocode": [
+        "vals = all values from all lists",
+        "sort(vals)",
+        "build a list from vals"
+      ],
+      "java": "public ListNode mergeKLists(ListNode[] lists) {\n    List<Integer> vals = new ArrayList<>();\n    for (ListNode l : lists) for (ListNode p = l; p != null; p = p.next) vals.add(p.val);\n    Collections.sort(vals);\n    ListNode dummy = new ListNode(0), t = dummy;\n    for (int v : vals) { t.next = new ListNode(v); t = t.next; }\n    return dummy.next;\n}",
+      "source": "added"
+    },
+    {
       "name": "Merge one by one",
       "idea": "Merge list 1 with list 2, the result with list 3, and so on.",
       "time": "O(N · k)",

@@ -1,0 +1,14 @@
+[
+ [
+  "new C().removeNthFromEnd(ll(1,2,3,4,5),2)",
+  "[1,2,3,5]"
+ ],
+ [
+  "new C().removeNthFromEnd(ll(1),1)",
+  "null"
+ ],
+ [
+  "new C().removeNthFromEnd(ll(1,2),2)",
+  "[2]"
+ ]
+]

@@ -1,0 +1,14 @@
+[
+ [
+  "C c = new C(); return c.deserialize(c.serialize(tr(1,2,3,null,null,4,5)));",
+  "[1,2,3,null,null,4,5]"
+ ],
+ [
+  "C c = new C(); return c.deserialize(c.serialize(tr()));",
+  "null"
+ ],
+ [
+  "C c = new C(); return c.deserialize(c.serialize(tr(-1,null,-20)));",
+  "[-1,null,-20]"
+ ]
+]

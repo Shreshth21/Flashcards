@@ -54,6 +54,25 @@
       "source": "notes"
     },
     {
+      "name": "Monotonic stack",
+      "idea": "Keep a decreasing stack of indices. A taller bar closes a \"bowl\": pop the bottom, and the water above it is (min(left wall, right wall) − bottom) × width between the walls.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "stack = []; res = 0",
+        "for i in 0..n-1:",
+        "  while stack and h[i] > h[stack.top]:",
+        "    bottom = pop()",
+        "    if stack empty: break",
+        "    left = stack.top",
+        "    res += (min(h[left], h[i]) - h[bottom]) * (i - left - 1)",
+        "  push(i)",
+        "return res"
+      ],
+      "java": "public int trap(int[] height) {\n    Deque<Integer> st = new ArrayDeque<>();\n    int res = 0;\n    for (int i = 0; i < height.length; i++) {\n        while (!st.isEmpty() && height[i] > height[st.peek()]) {\n            int bottom = st.pop();\n            if (st.isEmpty()) break;\n            int left = st.peek();\n            res += (Math.min(height[left], height[i]) - height[bottom]) * (i - left - 1);\n        }\n        st.push(i);\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
       "name": "Two pointers",
       "idea": "left = 1, right = n−2, with leftMax/rightMax from the ends. If leftMax ≤ rightMax, the left bar's water is decided by leftMax: update it, add leftMax − h[left], move left. Otherwise do the same on the right.",
       "time": "O(n)",

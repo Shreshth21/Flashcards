@@ -22,6 +22,41 @@ P('implement-trie-prefix-tree', ['trie', 'design', 'string'],
           public boolean search(String w) { return words.contains(w); }
           public boolean startsWith(String p) { return prefixes.contains(p); }
       }''', source=S),
+    A('Trie nodes with HashMap children', 'Same trie, but each node keeps a Map<Character, Node>. Uses less memory when the alphabet is large or sparse; slightly slower than an array.', 'O(L) per op', 'O(total chars)', '''
+      node = { children: map char -> node, end: bool }
+      insert/search/startsWith walk the map exactly like the array version''', '''
+      class Trie {
+          private static class Node {
+              Map<Character, Node> child = new HashMap<>();
+              boolean end;
+          }
+
+          private final Node root = new Node();
+
+          public void insert(String word) {
+              Node n = root;
+              for (char c : word.toCharArray()) n = n.child.computeIfAbsent(c, k -> new Node());
+              n.end = true;
+          }
+
+          public boolean search(String word) {
+              Node n = find(word);
+              return n != null && n.end;
+          }
+
+          public boolean startsWith(String prefix) {
+              return find(prefix) != null;
+          }
+
+          private Node find(String s) {
+              Node n = root;
+              for (char c : s.toCharArray()) {
+                  n = n.child.get(c);
+                  if (n == null) return null;
+              }
+              return n;
+          }
+      }''', source=S),
     A('Trie nodes with child arrays', 'Node = children[26] + isEnd. insert creates missing nodes and marks the last; search needs the path AND isEnd; startsWith needs only the path.', 'O(L) per op', 'O(total chars · 26)', '''
       insert(w): node = root; for c in w: node = node.child[c] (create if missing); node.end = true
       find(s): node = root; for c in s: node = node.child[c]; if null: return null

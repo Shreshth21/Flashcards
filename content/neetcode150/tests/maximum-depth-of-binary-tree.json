@@ -1,0 +1,14 @@
+[
+ [
+  "new C().maxDepth(tr(3,9,20,null,null,15,7))",
+  "3"
+ ],
+ [
+  "new C().maxDepth(tr(1,null,2))",
+  "2"
+ ],
+ [
+  "new C().maxDepth(tr())",
+  "0"
+ ]
+]

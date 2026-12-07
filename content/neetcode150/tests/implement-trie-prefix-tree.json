@@ -1,0 +1,6 @@
+[
+ [
+  "C t = new C(); t.insert(\"apple\"); boolean a = t.search(\"apple\"), b = t.search(\"app\"), c = t.startsWith(\"app\"); t.insert(\"app\"); return List.of(a, b, c, t.search(\"app\"));",
+  "[true,false,true,true]"
+ ]
+]

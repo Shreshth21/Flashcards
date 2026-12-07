@@ -1,0 +1,14 @@
+[
+ [
+  "new C().minWindow(\"ADOBECODEBANC\",\"ABC\")",
+  "BANC"
+ ],
+ [
+  "new C().minWindow(\"a\",\"a\")",
+  "a"
+ ],
+ [
+  "new C().minWindow(\"a\",\"aa\")",
+  ""
+ ]
+]

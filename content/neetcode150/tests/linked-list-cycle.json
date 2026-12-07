@@ -1,0 +1,18 @@
+[
+ [
+  "ListNode h = ll(3,2,0,-4); h.next.next.next.next = h.next; return new C().hasCycle(h);",
+  "true"
+ ],
+ [
+  "ListNode h = ll(1,2); h.next.next = h; return new C().hasCycle(h);",
+  "true"
+ ],
+ [
+  "new C().hasCycle(ll(1))",
+  "false"
+ ],
+ [
+  "new C().hasCycle(ll())",
+  "false"
+ ]
+]

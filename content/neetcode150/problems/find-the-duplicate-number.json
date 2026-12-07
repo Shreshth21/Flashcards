@@ -40,6 +40,18 @@
       "source": "notes"
     },
     {
+      "name": "Sorting",
+      "idea": "Sort, then the duplicate sits next to itself. Modifies the array.",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort(nums)",
+        "for i in 1..n: if nums[i] == nums[i-1]: return nums[i]"
+      ],
+      "java": "public int findDuplicate(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 1; i < nums.length; i++) if (nums[i] == nums[i - 1]) return nums[i];\n    return -1;\n}",
+      "source": "added"
+    },
+    {
       "name": "HashSet",
       "idea": "Return the first value already in the set.",
       "time": "O(n)",
@@ -50,6 +62,22 @@
       ],
       "java": "public int findDuplicate(int[] nums) {\n    Set<Integer> seen = new HashSet<>();\n    for (int x : nums) if (!seen.add(x)) return x;\n    return -1;\n}",
       "source": "notes"
+    },
+    {
+      "name": "Binary search on the value range",
+      "idea": "Pigeonhole: if more than mid numbers are ≤ mid, the duplicate is in [1, mid]. Binary-search the value, counting each time. Does not modify the array.",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "lo = 1, hi = n",
+        "while lo < hi:",
+        "  mid = (lo + hi) / 2",
+        "  cnt = count of x in nums with x <= mid",
+        "  if cnt > mid: hi = mid else: lo = mid + 1",
+        "return lo"
+      ],
+      "java": "public int findDuplicate(int[] nums) {\n    int lo = 1, hi = nums.length - 1;\n    while (lo < hi) {\n        int mid = (lo + hi) / 2, cnt = 0;\n        for (int x : nums) if (x <= mid) cnt++;\n        if (cnt > mid) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}",
+      "source": "added"
     },
     {
       "name": "Mark visited by negating",

@@ -1,0 +1,14 @@
+[
+ [
+  "new C().levelOrder(tr(3,9,20,null,null,15,7))",
+  "[[3],[9,20],[15,7]]"
+ ],
+ [
+  "new C().levelOrder(tr(1))",
+  "[[1]]"
+ ],
+ [
+  "new C().levelOrder(tr())",
+  "[]"
+ ]
+]

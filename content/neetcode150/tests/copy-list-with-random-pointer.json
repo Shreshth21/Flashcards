@@ -1,0 +1,14 @@
+[
+ [
+  "Node h = rl(new int[][]{{7,-1},{13,0},{11,4},{10,2},{1,0}}); Node c = new C().copyRandomList(h); return (c != h && c.next != h.next ? \"new \" : \"same \") + H.s(c);",
+  "new [[7,null],[13,0],[11,4],[10,2],[1,0]]"
+ ],
+ [
+  "new C().copyRandomList(rl(new int[][]{{3,-1},{3,0},{3,-1}}))",
+  "[[3,null],[3,0],[3,null]]"
+ ],
+ [
+  "new C().copyRandomList(null)",
+  "null"
+ ]
+]

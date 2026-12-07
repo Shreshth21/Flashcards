@@ -27,6 +27,22 @@
   },
   "approaches": [
     {
+      "name": "BFS carrying the path max",
+      "idea": "Queue of (node, max so far on its path). Same check, level by level.",
+      "time": "O(n)",
+      "space": "O(w)",
+      "pseudocode": [
+        "queue = [(root, root.val)]; good = 0",
+        "while queue:",
+        "  (n, mx) = pop()",
+        "  if n.val >= mx: good++",
+        "  push children with max(mx, n.val)",
+        "return good"
+      ],
+      "java": "public int goodNodes(TreeNode root) {\n    Deque<Object[]> q = new ArrayDeque<>();\n    q.add(new Object[]{root, root.val});\n    int good = 0;\n    while (!q.isEmpty()) {\n        Object[] top = q.poll();\n        TreeNode n = (TreeNode) top[0];\n        int mx = (int) top[1];\n        if (n.val >= mx) good++;\n        int next = Math.max(mx, n.val);\n        if (n.left != null) q.add(new Object[]{n.left, next});\n        if (n.right != null) q.add(new Object[]{n.right, next});\n    }\n    return good;\n}",
+      "source": "added"
+    },
+    {
       "name": "DFS with running max",
       "idea": "dfs(node, maxSoFar): count 1 if node.val ≥ maxSoFar, then recurse with max(maxSoFar, node.val).",
       "time": "O(n)",

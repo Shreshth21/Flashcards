@@ -26,6 +26,23 @@
   },
   "approaches": [
     {
+      "name": "Iterative with a queue",
+      "idea": "Push pairs (p, q); pop a pair, compare, and push their left pair and right pair.",
+      "time": "O(n)",
+      "space": "O(w)",
+      "pseudocode": [
+        "queue = [(p, q)]",
+        "while queue:",
+        "  (a, b) = pop()",
+        "  if a null and b null: continue",
+        "  if a null or b null or a.val != b.val: return false",
+        "  push (a.left, b.left), (a.right, b.right)",
+        "return true"
+      ],
+      "java": "public boolean isSameTree(TreeNode p, TreeNode q) {\n    Deque<TreeNode[]> queue = new LinkedList<>();\n    queue.add(new TreeNode[]{p, q});\n    while (!queue.isEmpty()) {\n        TreeNode[] pair = queue.poll();\n        TreeNode a = pair[0], b = pair[1];\n        if (a == null && b == null) continue;\n        if (a == null || b == null || a.val != b.val) return false;\n        queue.add(new TreeNode[]{a.left, b.left});\n        queue.add(new TreeNode[]{a.right, b.right});\n    }\n    return true;\n}",
+      "source": "added"
+    },
+    {
       "name": "Recursive comparison",
       "idea": "Both null → true; one null or values differ → false; otherwise compare children.",
       "time": "O(n)",

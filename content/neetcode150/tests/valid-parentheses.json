@@ -1,0 +1,26 @@
+[
+ [
+  "new C().isValid(\"()[]{}\")",
+  "true"
+ ],
+ [
+  "new C().isValid(\"(]\")",
+  "false"
+ ],
+ [
+  "new C().isValid(\"([)]\")",
+  "false"
+ ],
+ [
+  "new C().isValid(\"{[]}\")",
+  "true"
+ ],
+ [
+  "new C().isValid(\"((\")",
+  "false"
+ ],
+ [
+  "new C().isValid(\")\")",
+  "false"
+ ]
+]

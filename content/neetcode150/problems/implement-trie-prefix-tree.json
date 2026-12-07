@@ -38,6 +38,18 @@
       "source": "added"
     },
     {
+      "name": "Trie nodes with HashMap children",
+      "idea": "Same trie, but each node keeps a Map<Character, Node>. Uses less memory when the alphabet is large or sparse; slightly slower than an array.",
+      "time": "O(L) per op",
+      "space": "O(total chars)",
+      "pseudocode": [
+        "node = { children: map char -> node, end: bool }",
+        "insert/search/startsWith walk the map exactly like the array version"
+      ],
+      "java": "class Trie {\n    private static class Node {\n        Map<Character, Node> child = new HashMap<>();\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void insert(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) n = n.child.computeIfAbsent(c, k -> new Node());\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        Node n = find(word);\n        return n != null && n.end;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Node find(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.child.get(c);\n            if (n == null) return null;\n        }\n        return n;\n    }\n}",
+      "source": "added"
+    },
+    {
       "name": "Trie nodes with child arrays",
       "idea": "Node = children[26] + isEnd. insert creates missing nodes and marks the last; search needs the path AND isEnd; startsWith needs only the path.",
       "time": "O(L) per op",

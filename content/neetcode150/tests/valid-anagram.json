@@ -1,0 +1,14 @@
+[
+ [
+  "new C().isAnagram(\"anagram\",\"nagaram\")",
+  "true"
+ ],
+ [
+  "new C().isAnagram(\"rat\",\"car\")",
+  "false"
+ ],
+ [
+  "new C().isAnagram(\"ab\",\"abc\")",
+  "false"
+ ]
+]

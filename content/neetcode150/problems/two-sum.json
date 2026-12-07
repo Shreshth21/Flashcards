@@ -40,6 +40,22 @@
       "source": "notes"
     },
     {
+      "name": "Sort indices + two pointers",
+      "idea": "Sort the indices by value (so original positions survive), then move two pointers inward like Two Sum II.",
+      "time": "O(n log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "idx = indices 0..n-1 sorted by nums[idx]",
+        "l = 0, r = n - 1",
+        "while l < r:",
+        "  sum = nums[idx[l]] + nums[idx[r]]",
+        "  if sum == target: return [idx[l], idx[r]]",
+        "  if sum < target: l++ else: r--"
+      ],
+      "java": "public int[] twoSum(int[] nums, int target) {\n    Integer[] idx = new Integer[nums.length];\n    for (int i = 0; i < nums.length; i++) idx[i] = i;\n    Arrays.sort(idx, (x, y) -> Integer.compare(nums[x], nums[y]));\n    int l = 0, r = nums.length - 1;\n    while (l < r) {\n        int sum = nums[idx[l]] + nums[idx[r]];\n        if (sum == target) return new int[]{idx[l], idx[r]};\n        if (sum < target) l++;\n        else r--;\n    }\n    return new int[0];\n}",
+      "source": "added"
+    },
+    {
       "name": "One-pass HashMap",
       "idea": "Map each needed complement (target − nums[i]) to its index. When a later number is a key, the pair is found.",
       "time": "O(n)",

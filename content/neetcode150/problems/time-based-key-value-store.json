@@ -40,6 +40,19 @@
       "source": "added"
     },
     {
+      "name": "Map of TreeMaps",
+      "idea": "Store each key's history in a TreeMap<time, value>; floorEntry(t) returns the latest entry at or before t. Works even if set times are not increasing.",
+      "time": "set O(log n), get O(log n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "set(key, v, t): map[key].put(t, v)",
+        "get(key, t): e = map[key].floorEntry(t)",
+        "             return e ? e.value : \"\""
+      ],
+      "java": "class TimeMap {\n    private final Map<String, TreeMap<Integer, String>> map = new HashMap<>();\n\n    public void set(String key, String value, int timestamp) {\n        map.computeIfAbsent(key, k -> new TreeMap<>()).put(timestamp, value);\n    }\n\n    public String get(String key, int timestamp) {\n        TreeMap<Integer, String> t = map.get(key);\n        if (t == null) return \"\";\n        Map.Entry<Integer, String> e = t.floorEntry(timestamp);\n        return e == null ? \"\" : e.getValue();\n    }\n}",
+      "source": "added"
+    },
+    {
       "name": "Map + binary search for the floor",
       "idea": "Binary-search the key's list: exact match returns; a smaller timestamp is a candidate (record it, go right); a bigger one goes left.",
       "time": "set O(1), get O(log n)",

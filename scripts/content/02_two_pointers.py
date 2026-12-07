@@ -115,6 +115,28 @@ P('3sum', ['two-pointers', 'sorting'],
                       }
           return new ArrayList<>(res);
       }'''),
+    A('Fix one, hash set for the third', 'For each i, walk j > i and look up −(nums[i] + nums[j]) in a set of values seen between i and j. Sort first and store sorted triplets in a set to drop duplicates.', 'O(n²)', 'O(n)', '''
+      sort(nums); res = set
+      for i in 0..n-1:
+        seen = empty set
+        for j in i+1..n-1:
+          need = -(nums[i] + nums[j])
+          if need in seen: res.add([nums[i], need, nums[j]])
+          seen.add(nums[j])
+      return list(res)''', '''
+      public List<List<Integer>> threeSum(int[] nums) {
+          Arrays.sort(nums);
+          Set<List<Integer>> res = new HashSet<>();
+          for (int i = 0; i < nums.length; i++) {
+              Set<Integer> seen = new HashSet<>();
+              for (int j = i + 1; j < nums.length; j++) {
+                  int need = -(nums[i] + nums[j]);
+                  if (seen.contains(need)) res.add(Arrays.asList(nums[i], need, nums[j]));
+                  seen.add(nums[j]);
+              }
+          }
+          return new ArrayList<>(res);
+      }''', source='added'),
     A('Sort + fixed pointer + two pointers', 'Sort. For each i (skip if nums[i] == nums[i−1]), set lo = i+1, hi = n−1 and move them by comparing the sum to 0. On a match, record it, then skip duplicates on both sides.', 'O(n²)', 'O(1) extra (sort aside)', '''
       sort(nums)
       for i in 0..n-3:
@@ -239,6 +261,30 @@ P('trapping-rain-water', ['two-pointers', 'prefix-sum'],
           for (int i = 0; i < n; i++) res += Math.min(maxL[i], maxR[i]) - height[i];
           return res;
       }'''),
+    A('Monotonic stack', 'Keep a decreasing stack of indices. A taller bar closes a "bowl": pop the bottom, and the water above it is (min(left wall, right wall) − bottom) × width between the walls.', 'O(n)', 'O(n)', '''
+      stack = []; res = 0
+      for i in 0..n-1:
+        while stack and h[i] > h[stack.top]:
+          bottom = pop()
+          if stack empty: break
+          left = stack.top
+          res += (min(h[left], h[i]) - h[bottom]) * (i - left - 1)
+        push(i)
+      return res''', '''
+      public int trap(int[] height) {
+          Deque<Integer> st = new ArrayDeque<>();
+          int res = 0;
+          for (int i = 0; i < height.length; i++) {
+              while (!st.isEmpty() && height[i] > height[st.peek()]) {
+                  int bottom = st.pop();
+                  if (st.isEmpty()) break;
+                  int left = st.peek();
+                  res += (Math.min(height[left], height[i]) - height[bottom]) * (i - left - 1);
+              }
+              st.push(i);
+          }
+          return res;
+      }''', source='added'),
     A('Two pointers', 'left = 1, right = n−2, with leftMax/rightMax from the ends. If leftMax ≤ rightMax, the left bar\'s water is decided by leftMax: update it, add leftMax − h[left], move left. Otherwise do the same on the right.', 'O(n)', 'O(1)', '''
       if n <= 2: return 0
       lmax = h[0], rmax = h[n-1], l = 1, r = n-2, res = 0

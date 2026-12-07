@@ -1,0 +1,14 @@
+[
+ [
+  "new C().maxPathSum(tr(1,2,3))",
+  "6"
+ ],
+ [
+  "new C().maxPathSum(tr(-10,9,20,null,null,15,7))",
+  "42"
+ ],
+ [
+  "new C().maxPathSum(tr(-3))",
+  "-3"
+ ]
+]

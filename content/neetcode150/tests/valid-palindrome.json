@@ -1,0 +1,18 @@
+[
+ [
+  "new C().isPalindrome(\"A man, a plan, a canal: Panama\")",
+  "true"
+ ],
+ [
+  "new C().isPalindrome(\"race a car\")",
+  "false"
+ ],
+ [
+  "new C().isPalindrome(\" \")",
+  "true"
+ ],
+ [
+  "new C().isPalindrome(\"0P\")",
+  "false"
+ ]
+]

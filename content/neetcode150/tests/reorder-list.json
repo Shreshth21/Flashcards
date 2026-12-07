@@ -1,0 +1,14 @@
+[
+ [
+  "ListNode h = ll(1,2,3,4); new C().reorderList(h); return h;",
+  "[1,4,2,3]"
+ ],
+ [
+  "ListNode h = ll(1,2,3,4,5); new C().reorderList(h); return h;",
+  "[1,5,2,4,3]"
+ ],
+ [
+  "ListNode h = ll(1); new C().reorderList(h); return h;",
+  "[1]"
+ ]
+]

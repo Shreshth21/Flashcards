@@ -1,0 +1,10 @@
+[
+ [
+  "C s = new C(); s.push(-2); s.push(0); s.push(-3); int a = s.getMin(); s.pop(); int b = s.top(); int c = s.getMin(); return List.of(a, b, c);",
+  "[-3,0,-2]"
+ ],
+ [
+  "C s = new C(); s.push(1); s.push(1); s.pop(); return s.getMin();",
+  "1"
+ ]
+]

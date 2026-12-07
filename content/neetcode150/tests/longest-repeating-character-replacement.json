@@ -1,0 +1,10 @@
+[
+ [
+  "new C().characterReplacement(\"ABAB\",2)",
+  "4"
+ ],
+ [
+  "new C().characterReplacement(\"AABABBA\",1)",
+  "4"
+ ]
+]

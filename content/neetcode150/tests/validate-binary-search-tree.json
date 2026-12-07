@@ -1,0 +1,22 @@
+[
+ [
+  "new C().isValidBST(tr(2,1,3))",
+  "true"
+ ],
+ [
+  "new C().isValidBST(tr(5,1,4,null,null,3,6))",
+  "false"
+ ],
+ [
+  "new C().isValidBST(tr(5,4,6,null,null,3,7))",
+  "false"
+ ],
+ [
+  "new C().isValidBST(tr(2147483647))",
+  "true"
+ ],
+ [
+  "new C().isValidBST(tr(1,1))",
+  "false"
+ ]
+]

@@ -1,0 +1,10 @@
+[
+ [
+  "C c = new C(2); c.put(1,1); c.put(2,2); int a = c.get(1); c.put(3,3); int b = c.get(2); c.put(4,4); return List.of(a, b, c.get(1), c.get(3), c.get(4));",
+  "[1,-1,-1,3,4]"
+ ],
+ [
+  "C c = new C(1); c.put(2,1); c.put(2,2); int a = c.get(2); c.put(1,1); return List.of(a, c.get(2), c.get(1));",
+  "[2,-1,1]"
+ ]
+]

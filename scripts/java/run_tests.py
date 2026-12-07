@@ -1,0 +1,97 @@
+"""Compile every Java approach in the content and run it against the problem's tests.
+
+Tests live in content/neetcode150/tests/<slug>.json as [[javaExpr, expected], ...].
+  * javaExpr is an expression using C (the solution class), or a block of statements that returns a value.
+  * expected is compared with H.s(result); a leading "~" compares order-insensitively with H.ss(result).
+Approach code is either the body of a solution class (methods) or a full `class X {...}` (design problems),
+which is renamed to C. Usage: python3 scripts/java/run_tests.py [slug ...]
+"""
+import glob, json, os, re, subprocess, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..', '..', 'content', 'neetcode150')
+IMPORTS = 'import java.util.*;\nimport java.util.function.*;\nimport java.math.BigInteger;\nimport static java.lang.Math.*;\n'
+
+def class_name(code):
+    m = re.match(r'^\s*(?:public\s+)?class\s+(\w+)', code)
+    return m.group(1) if m else None
+
+def main():
+    only = set(sys.argv[1:])
+    files = sorted(glob.glob(os.path.join(ROOT, 'problems', '*.json')))
+    jobs = []  # (slug, approach name, class id)
+    missing_tests = []
+    with tempfile.TemporaryDirectory() as tmp:
+        srcs = [os.path.join(HERE, 'H.java')]
+        k = 0
+        for f in files:
+            data = json.load(open(f)); slug = data['slug']
+            if only and slug not in only: continue
+            tpath = os.path.join(ROOT, 'tests', slug + '.json')
+            if not os.path.exists(tpath):
+                missing_tests.append(slug); continue
+            tests = json.load(open(tpath))
+            for a in data['approaches']:
+                k += 1; cid = f'C{k}'
+                code = a['java']
+                name = class_name(code)
+                if name:
+                    # design problem: one top-level class (maybe with nested ones). Rename it to cid.
+                    body = re.sub(rf'\b{name}\b', cid, code)
+                    sol = body
+                else:
+                    sol = f'class {cid} {{\n{code}\n}}'
+                methods = []
+                for i, (expr, exp) in enumerate(tests):
+                    e = re.sub(r'\bC\b', cid, expr)
+                    block = e if ';' in e.strip().rstrip(';') or e.strip().startswith('{') else f'return {e};'
+                    if not block.strip().startswith('{'): block = '{ ' + block + ' }'
+                    methods.append(f'  static Object t{i}() throws Exception {block}')
+                runner = (f'class T{k} {{\n' + '\n'.join(methods) +
+                          f'\n  static Object[] run() throws Exception {{ return new Object[]{{' + ','.join(f'(Callable<Object>) T{k}::t{i}' for i in range(len(tests))) + '}; }\n}\n')
+                runner = re.sub(r'(?<![\w.])(ll|tr|a|sa|cg|li|ls|lls|rl|graph|find)\(', r'H.\1(', runner)
+                src = IMPORTS + 'import java.util.concurrent.Callable;\n' + sol + '\n' + runner
+                path = os.path.join(tmp, f'F{k}.java')
+                open(path, 'w').write(src)
+                srcs.append(path)
+                jobs.append((slug, a['name'], k, tests))
+        # Runner
+        lines = ['import java.util.*;', 'import java.util.concurrent.*;', 'public class Main { public static void main(String[] x) throws Exception {',
+                 'ExecutorService ex = Executors.newCachedThreadPool(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });']
+        for slug, name, k, tests in jobs:
+            lines.append(f'try {{ Object[] cs = T{k}.run(); for (int i = 0; i < cs.length; i++) {{ final Callable<Object> c = (Callable<Object>) cs[i]; String out; '
+                         f'try {{ Future<Object> f = ex.submit(c); Object r = f.get(3, TimeUnit.SECONDS); out = H.s(r) + "\\u0001" + H.ss(r); }} '
+                         f'catch (TimeoutException e) {{ out = "TIMEOUT\\u0001TIMEOUT"; }} catch (ExecutionException e) {{ out = "EXC " + e.getCause() + "\\u0001"; }} '
+                         f'System.out.println("{k}\\u0002" + i + "\\u0002" + out.replace("\\n", " ")); }} }} catch (Throwable e) {{ System.out.println("{k}\\u0002-1\\u0002ERR " + e); }}')
+        lines.append('System.exit(0); } }')
+        main_path = os.path.join(tmp, 'Main.java'); open(main_path, 'w').write('\n'.join(lines)); srcs.append(main_path)
+        out_dir = os.path.join(tmp, 'out'); os.makedirs(out_dir)
+        r = subprocess.run(['javac', '-nowarn', '-Xlint:none', '-encoding', 'UTF-8', '-d', out_dir] + srcs, capture_output=True, text=True)
+        if r.returncode != 0:
+            err = '\n'.join(l for l in r.stderr.splitlines() if 'Picked up' not in l)
+            # map file names to problems
+            for slug, name, k, _ in jobs:
+                err = err.replace(f'F{k}.java', f'[{slug} / {name}]')
+            print(err[:6000]); print('COMPILE FAILED'); sys.exit(1)
+        r = subprocess.run(['java', '-Xss64m', '-cp', out_dir, 'Main'], capture_output=True, text=True, timeout=600)
+        results = {}
+        for line in r.stdout.splitlines():
+            parts = line.split('\u0002')
+            if len(parts) == 3: results[(int(parts[0]), int(parts[1]))] = parts[2]
+        fails = 0; total = 0
+        for slug, name, k, tests in jobs:
+            if (k, -1) in results:
+                fails += 1; print(f'FAIL {slug} / {name}: {results[(k, -1)]}'); continue
+            for i, (expr, exp) in enumerate(tests):
+                total += 1
+                got = results.get((k, i), 'NO RESULT\u0001')
+                plain, unordered = (got.split('\u0001') + [''])[:2]
+                ok = (unordered == exp[1:]) if exp.startswith('~') else (plain == exp)
+                if not ok:
+                    fails += 1
+                    print(f'FAIL {slug} / {name} / test {i}: expected {exp} got {plain}')
+        print(f'{total - fails}/{total} test runs passed across {len(jobs)} approaches.')
+        if missing_tests: print('No tests yet for:', ', '.join(missing_tests))
+        sys.exit(1 if fails else 0)
+
+main()

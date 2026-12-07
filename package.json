@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "check:java": "python3 scripts/check-java.py"
+    "check:java": "python3 scripts/java/run_tests.py"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

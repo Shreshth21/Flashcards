@@ -1,0 +1,6 @@
+[
+ [
+  "C d = new C(); d.addWord(\"bad\"); d.addWord(\"dad\"); d.addWord(\"mad\"); return List.of(d.search(\"pad\"), d.search(\"bad\"), d.search(\".ad\"), d.search(\"b..\"), d.search(\"b...\"));",
+  "[false,true,true,true,false]"
+ ]
+]

@@ -61,6 +61,24 @@ P('maximum-depth-of-binary-tree', ['tree', 'dfs', 'bfs'],
           }
           return depth;
       }''', source=S),
+    A('Iterative DFS with a stack', 'Push (node, depth) pairs; track the largest depth popped.', 'O(n)', 'O(h)', '''
+      stack = [(root, 1)]; best = 0
+      while stack: (n, d) = pop(); if n: best = max(best, d); push (n.left, d+1), (n.right, d+1)''', '''
+      public int maxDepth(TreeNode root) {
+          Deque<Object[]> st = new ArrayDeque<>();
+          st.push(new Object[]{root, 1});
+          int best = 0;
+          while (!st.isEmpty()) {
+              Object[] top = st.pop();
+              TreeNode n = (TreeNode) top[0];
+              int d = (int) top[1];
+              if (n == null) continue;
+              best = Math.max(best, d);
+              st.push(new Object[]{n.left, d + 1});
+              st.push(new Object[]{n.right, d + 1});
+          }
+          return best;
+      }''', source=S),
     A('Recursive DFS', 'Return 0 for null, else 1 + max of the children.', 'O(n)', 'O(h)', '''
       depth(node) = node null ? 0 : 1 + max(depth(left), depth(right))''', '''
       public int maxDepth(TreeNode root) {
@@ -156,6 +174,27 @@ P('same-tree', ['tree', 'dfs'],
   ['0 ≤ nodes ≤ 100'],
   ['Tree DFS'], 'Two trees are equal if their roots match and their left subtrees and right subtrees are equal.',
   [
+    A('Iterative with a queue', 'Push pairs (p, q); pop a pair, compare, and push their left pair and right pair.', 'O(n)', 'O(w)', '''
+      queue = [(p, q)]
+      while queue:
+        (a, b) = pop()
+        if a null and b null: continue
+        if a null or b null or a.val != b.val: return false
+        push (a.left, b.left), (a.right, b.right)
+      return true''', '''
+      public boolean isSameTree(TreeNode p, TreeNode q) {
+          Deque<TreeNode[]> queue = new LinkedList<>();
+          queue.add(new TreeNode[]{p, q});
+          while (!queue.isEmpty()) {
+              TreeNode[] pair = queue.poll();
+              TreeNode a = pair[0], b = pair[1];
+              if (a == null && b == null) continue;
+              if (a == null || b == null || a.val != b.val) return false;
+              queue.add(new TreeNode[]{a.left, b.left});
+              queue.add(new TreeNode[]{a.right, b.right});
+          }
+          return true;
+      }''', source=S),
     A('Recursive comparison', 'Both null → true; one null or values differ → false; otherwise compare children.', 'O(n)', 'O(h)', '''
       same(p, q):
         if p null and q null: return true
@@ -339,6 +378,28 @@ P('count-good-nodes-in-binary-tree', ['tree', 'dfs'],
   ['1 ≤ nodes ≤ 10⁵'],
   ['Tree DFS with path state'], 'Carry the maximum value seen so far down the path; a node is good when its value ≥ that maximum.',
   [
+    A('BFS carrying the path max', 'Queue of (node, max so far on its path). Same check, level by level.', 'O(n)', 'O(w)', '''
+      queue = [(root, root.val)]; good = 0
+      while queue:
+        (n, mx) = pop()
+        if n.val >= mx: good++
+        push children with max(mx, n.val)
+      return good''', '''
+      public int goodNodes(TreeNode root) {
+          Deque<Object[]> q = new ArrayDeque<>();
+          q.add(new Object[]{root, root.val});
+          int good = 0;
+          while (!q.isEmpty()) {
+              Object[] top = q.poll();
+              TreeNode n = (TreeNode) top[0];
+              int mx = (int) top[1];
+              if (n.val >= mx) good++;
+              int next = Math.max(mx, n.val);
+              if (n.left != null) q.add(new Object[]{n.left, next});
+              if (n.right != null) q.add(new Object[]{n.right, next});
+          }
+          return good;
+      }''', source=S),
     A('DFS with running max', 'dfs(node, maxSoFar): count 1 if node.val ≥ maxSoFar, then recurse with max(maxSoFar, node.val).', 'O(n)', 'O(h)', '''
       dfs(node, mx):
         if null: return 0
@@ -441,6 +502,37 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
               cur = cur.right;
           }
       }''', source=S, optimal=True),
+    A('Morris traversal', 'In-order traversal with no stack: temporarily thread each node\'s in-order predecessor back to it, and remove the thread when you return.', 'O(n)', 'O(1)', '''
+      cur = root
+      while cur:
+        if cur.left is null: visit(cur); cur = cur.right
+        else:
+          pre = rightmost node of cur.left (stop if pre.right == cur)
+          if pre.right is null: pre.right = cur; cur = cur.left
+          else: pre.right = null; visit(cur); cur = cur.right
+      visit counts down k and returns the k-th value''', '''
+      public int kthSmallest(TreeNode root, int k) {
+          TreeNode cur = root;
+          int ans = -1;
+          while (cur != null) {
+              if (cur.left == null) {
+                  if (--k == 0) ans = cur.val;
+                  cur = cur.right;
+              } else {
+                  TreeNode pre = cur.left;
+                  while (pre.right != null && pre.right != cur) pre = pre.right;
+                  if (pre.right == null) {
+                      pre.right = cur;
+                      cur = cur.left;
+                  } else {
+                      pre.right = null;
+                      if (--k == 0) ans = cur.val;
+                      cur = cur.right;
+                  }
+              }
+          }
+          return ans; // finishes the walk so every temporary thread is removed
+      }''', source=S),
   ],
   ['Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h).'])
 

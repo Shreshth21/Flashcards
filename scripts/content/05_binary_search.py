@@ -49,6 +49,22 @@ P('search-a-2d-matrix', ['binary-search', 'matrix'],
               for (int x : row) if (x == target) return true;
           return false;
       }'''),
+    A('Staircase from the top-right', 'Start at the top-right corner. Too big → move left (the whole column below is bigger); too small → move down (the whole row to the left is smaller).', 'O(m + n)', 'O(1)', '''
+      r = 0, c = n - 1
+      while r < m and c >= 0:
+        if matrix[r][c] == target: return true
+        if matrix[r][c] > target: c--
+        else: r++
+      return false''', '''
+      public boolean searchMatrix(int[][] matrix, int target) {
+          int r = 0, c = matrix[0].length - 1;
+          while (r < matrix.length && c >= 0) {
+              if (matrix[r][c] == target) return true;
+              if (matrix[r][c] > target) c--;
+              else r++;
+          }
+          return false;
+      }''', source='added'),
     A('Binary search twice', 'First binary-search the first column to find the row whose range contains target (target ≤ last element of the row), then binary-search inside that row.', 'O(log m + log n)', 'O(1)', '''
       // find the row
       low = 0, high = m-1, row = -1
@@ -203,6 +219,35 @@ P('search-in-rotated-sorted-array', ['binary-search'],
           for (int i = 0; i < nums.length; i++) if (nums[i] == target) return i;
           return -1;
       }''', source='added'),
+    A('Find the pivot, then binary search', 'First binary-search the index of the minimum (the rotation point). Both sides of it are sorted: pick the side whose range holds the target and run a normal binary search there.', 'O(log n)', 'O(1)', '''
+      lo = 0, hi = n - 1
+      while lo < hi:                 // find the minimum's index
+        mid = (lo + hi) / 2
+        if nums[mid] > nums[hi]: lo = mid + 1 else: hi = mid
+      pivot = lo
+      if target in nums[pivot .. n-1] range: search there
+      else: search nums[0 .. pivot-1]''', '''
+      public int search(int[] nums, int target) {
+          int n = nums.length, lo = 0, hi = n - 1;
+          while (lo < hi) {
+              int mid = (lo + hi) / 2;
+              if (nums[mid] > nums[hi]) lo = mid + 1;
+              else hi = mid;
+          }
+          int pivot = lo;
+          if (target >= nums[pivot] && target <= nums[n - 1]) return bs(nums, pivot, n - 1, target);
+          return bs(nums, 0, pivot - 1, target);
+      }
+
+      private int bs(int[] nums, int lo, int hi, int target) {
+          while (lo <= hi) {
+              int mid = lo + (hi - lo) / 2;
+              if (nums[mid] == target) return mid;
+              if (nums[mid] < target) lo = mid + 1;
+              else hi = mid - 1;
+          }
+          return -1;
+      }''', source='added'),
     A('Binary search on the sorted half', 'If nums[low] ≤ nums[mid], the left half is sorted: go left when nums[low] ≤ target < nums[mid], else right. Otherwise the right half is sorted: go right when nums[mid] < target ≤ nums[high], else left.', 'O(log n)', 'O(1)', '''
       low = 0, high = n - 1
       while low <= high:
@@ -256,6 +301,24 @@ P('time-based-key-value-store', ['binary-search', 'design', 'hashing'],
               for (int i = list.size() - 1; i >= 0; i--)
                   if ((int) list.get(i)[0] <= timestamp) return (String) list.get(i)[1];
               return "";
+          }
+      }''', source='added'),
+    A('Map of TreeMaps', 'Store each key\'s history in a TreeMap<time, value>; floorEntry(t) returns the latest entry at or before t. Works even if set times are not increasing.', 'set O(log n), get O(log n)', 'O(n)', '''
+      set(key, v, t): map[key].put(t, v)
+      get(key, t): e = map[key].floorEntry(t)
+                   return e ? e.value : ""''', '''
+      class TimeMap {
+          private final Map<String, TreeMap<Integer, String>> map = new HashMap<>();
+
+          public void set(String key, String value, int timestamp) {
+              map.computeIfAbsent(key, k -> new TreeMap<>()).put(timestamp, value);
+          }
+
+          public String get(String key, int timestamp) {
+              TreeMap<Integer, String> t = map.get(key);
+              if (t == null) return "";
+              Map.Entry<Integer, String> e = t.floorEntry(timestamp);
+              return e == null ? "" : e.getValue();
           }
       }''', source='added'),
     A('Map + binary search for the floor', 'Binary-search the key\'s list: exact match returns; a smaller timestamp is a candidate (record it, go right); a bigger one goes left.', 'set O(1), get O(log n)', 'O(n)', '''

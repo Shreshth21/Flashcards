@@ -54,6 +54,24 @@
       "java": "public int kthSmallest(TreeNode root, int k) {\n    Deque<TreeNode> st = new ArrayDeque<>();\n    TreeNode cur = root;\n    while (true) {\n        while (cur != null) {\n            st.push(cur);\n            cur = cur.left;\n        }\n        cur = st.pop();\n        if (--k == 0) return cur.val;\n        cur = cur.right;\n    }\n}",
       "source": "added",
       "optimal": true
+    },
+    {
+      "name": "Morris traversal",
+      "idea": "In-order traversal with no stack: temporarily thread each node's in-order predecessor back to it, and remove the thread when you return.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "cur = root",
+        "while cur:",
+        "  if cur.left is null: visit(cur); cur = cur.right",
+        "  else:",
+        "    pre = rightmost node of cur.left (stop if pre.right == cur)",
+        "    if pre.right is null: pre.right = cur; cur = cur.left",
+        "    else: pre.right = null; visit(cur); cur = cur.right",
+        "visit counts down k and returns the k-th value"
+      ],
+      "java": "public int kthSmallest(TreeNode root, int k) {\n    TreeNode cur = root;\n    int ans = -1;\n    while (cur != null) {\n        if (cur.left == null) {\n            if (--k == 0) ans = cur.val;\n            cur = cur.right;\n        } else {\n            TreeNode pre = cur.left;\n            while (pre.right != null && pre.right != cur) pre = pre.right;\n            if (pre.right == null) {\n                pre.right = cur;\n                cur = cur.left;\n            } else {\n                pre.right = null;\n                if (--k == 0) ans = cur.val;\n                cur = cur.right;\n            }\n        }\n    }\n    return ans; // finishes the walk so every temporary thread is removed\n}",
+      "source": "added"
     }
   ],
   "pitfalls": [

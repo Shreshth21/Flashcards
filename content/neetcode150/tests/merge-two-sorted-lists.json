@@ -1,0 +1,14 @@
+[
+ [
+  "new C().mergeTwoLists(ll(1,2,4),ll(1,3,4))",
+  "[1,1,2,3,4,4]"
+ ],
+ [
+  "new C().mergeTwoLists(ll(),ll(0))",
+  "[0]"
+ ],
+ [
+  "new C().mergeTwoLists(ll(),ll())",
+  "null"
+ ]
+]

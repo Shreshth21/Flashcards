@@ -1,0 +1,10 @@
+[
+ [
+  "new C().generateParenthesis(3)",
+  "~[((())),(()()),(())(),()(()),()()()]"
+ ],
+ [
+  "new C().generateParenthesis(1)",
+  "~[()]"
+ ]
+]

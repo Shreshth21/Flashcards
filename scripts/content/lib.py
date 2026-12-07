@@ -33,3 +33,13 @@ def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, 
     with open(path, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write('\n')
+
+
+TESTS = os.path.join(os.path.dirname(__file__), '..', '..', 'content', 'neetcode150', 'tests')
+
+def T(slug, tests):
+    """Example tests run against every approach's Java (see scripts/java/run_tests.py)."""
+    os.makedirs(TESTS, exist_ok=True)
+    with open(os.path.join(TESTS, slug + '.json'), 'w') as f:
+        json.dump([list(t) for t in tests], f, indent=1, ensure_ascii=False)
+        f.write('\n')

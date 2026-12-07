@@ -1,0 +1,6 @@
+[
+ [
+  "C t = new C(); t.set(\"foo\",\"bar\",1); String a = t.get(\"foo\",1); String b = t.get(\"foo\",3); t.set(\"foo\",\"bar2\",4); return List.of(a, b, t.get(\"foo\",4), t.get(\"foo\",5), t.get(\"foo\",0), t.get(\"x\",9));",
+  "[bar,bar,bar2,bar2,,]"
+ ]
+]

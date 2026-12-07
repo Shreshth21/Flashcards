@@ -114,6 +114,26 @@ P('two-sum', ['hashing'],
                   if (nums[i] + nums[j] == target) return new int[]{i, j};
           return new int[0];
       }'''),
+    A('Sort indices + two pointers', 'Sort the indices by value (so original positions survive), then move two pointers inward like Two Sum II.', 'O(n log n)', 'O(n)', '''
+      idx = indices 0..n-1 sorted by nums[idx]
+      l = 0, r = n - 1
+      while l < r:
+        sum = nums[idx[l]] + nums[idx[r]]
+        if sum == target: return [idx[l], idx[r]]
+        if sum < target: l++ else: r--''', '''
+      public int[] twoSum(int[] nums, int target) {
+          Integer[] idx = new Integer[nums.length];
+          for (int i = 0; i < nums.length; i++) idx[i] = i;
+          Arrays.sort(idx, (x, y) -> Integer.compare(nums[x], nums[y]));
+          int l = 0, r = nums.length - 1;
+          while (l < r) {
+              int sum = nums[idx[l]] + nums[idx[r]];
+              if (sum == target) return new int[]{idx[l], idx[r]};
+              if (sum < target) l++;
+              else r--;
+          }
+          return new int[0];
+      }''', source='added'),
     A('One-pass HashMap', 'Map each needed complement (target − nums[i]) to its index. When a later number is a key, the pair is found.', 'O(n)', 'O(n)', '''
       need = map  // complement -> index
       for i in 0..n-1:
@@ -210,6 +230,36 @@ P('top-k-frequent-elements', ['hashing', 'heap', 'bucket-sort'],
           for (int i = 0; i < k; i++) res[i] = heap.poll();
           return res;
       }'''),
+    A('Quickselect', 'Count, then partition the distinct numbers by frequency (like quicksort) until the k most frequent sit at the end. One side is discarded each round.', 'O(n) average, O(n²) worst', 'O(n)', '''
+      count = map num -> freq; u = distinct nums
+      target = len(u) - k
+      quickselect on u by count until pivot index == target
+      return u[target ..]''', '''
+      public int[] topKFrequent(int[] nums, int k) {
+          Map<Integer, Integer> count = new HashMap<>();
+          for (int x : nums) count.merge(x, 1, Integer::sum);
+          int[] u = count.keySet().stream().mapToInt(Integer::intValue).toArray();
+          int target = u.length - k, lo = 0, hi = u.length - 1;
+          Random rnd = new Random(7);
+          while (lo < hi) {
+              int p = partition(u, lo, hi, lo + rnd.nextInt(hi - lo + 1), count);
+              if (p == target) break;
+              if (p < target) lo = p + 1;
+              else hi = p - 1;
+          }
+          return Arrays.copyOfRange(u, target, u.length);
+      }
+
+      private int partition(int[] u, int lo, int hi, int pivotIdx, Map<Integer, Integer> count) {
+          int pf = count.get(u[pivotIdx]);
+          swap(u, pivotIdx, hi);
+          int store = lo;
+          for (int i = lo; i < hi; i++) if (count.get(u[i]) < pf) swap(u, store++, i);
+          swap(u, store, hi);
+          return store;
+      }
+
+      private void swap(int[] u, int i, int j) { int t = u[i]; u[i] = u[j]; u[j] = t; }''', source='added'),
     A('Bucket sort', 'Count with a map. Make n+1 buckets; put each number in bucket[its frequency]. Walk buckets from the right until k numbers are collected.', 'O(n)', 'O(n)', '''
       count = map num -> freq
       buckets = list of n+1 empty lists
@@ -240,6 +290,27 @@ P('encode-and-decode-strings', ['string', 'design'],
   ['0 ≤ strs.length < 100', '0 ≤ strs[i].length < 200', 'Any ASCII characters allowed'],
   ['String', 'Length prefix'], "Prefix each string with its length and a '#'. The decoder reads digits up to '#', then takes exactly that many characters, so content can never be mistaken for a separator.",
   [
+    A('Fixed-width length header', 'Write every length as exactly 4 digits (e.g. "0005Hello"), so the decoder always reads 4 chars of length and then that many chars. Works because lengths are < 10000.', 'O(n)', 'O(n)', '''
+      encode: for s in strs: out += pad4(len(s)) + s
+      decode: i = 0
+        while i < len(s):
+          len = int(s[i..i+4)); res.add(s[i+4 .. i+4+len)); i += 4 + len''', '''
+      public String encode(List<String> strs) {
+          StringBuilder sb = new StringBuilder();
+          for (String s : strs) sb.append(String.format("%04d", s.length())).append(s);
+          return sb.toString();
+      }
+
+      public List<String> decode(String s) {
+          List<String> res = new ArrayList<>();
+          int i = 0;
+          while (i < s.length()) {
+              int len = Integer.parseInt(s.substring(i, i + 4));
+              res.add(s.substring(i + 4, i + 4 + len));
+              i += 4 + len;
+          }
+          return res;
+      }''', source='added'),
     A('Length + # prefix', "Encode as len + '#' + str for each string. Decode: read digits up to '#', parse the length, slice that many chars, repeat.", 'O(n)', 'O(n)', '''
       encode(strs):
         return join(len(s) + "#" + s for s in strs)

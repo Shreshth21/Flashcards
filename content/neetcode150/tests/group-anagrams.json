@@ -1,0 +1,14 @@
+[
+ [
+  "new C().groupAnagrams(sa(\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"))",
+  "~[[ate,eat,tea],[bat],[nat,tan]]"
+ ],
+ [
+  "new C().groupAnagrams(sa(\"\"))",
+  "~[[]]"
+ ],
+ [
+  "new C().groupAnagrams(sa(\"a\"))",
+  "~[[a]]"
+ ]
+]

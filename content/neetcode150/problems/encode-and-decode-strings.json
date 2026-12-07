@@ -25,6 +25,20 @@
   },
   "approaches": [
     {
+      "name": "Fixed-width length header",
+      "idea": "Write every length as exactly 4 digits (e.g. \"0005Hello\"), so the decoder always reads 4 chars of length and then that many chars. Works because lengths are < 10000.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "encode: for s in strs: out += pad4(len(s)) + s",
+        "decode: i = 0",
+        "  while i < len(s):",
+        "    len = int(s[i..i+4)); res.add(s[i+4 .. i+4+len)); i += 4 + len"
+      ],
+      "java": "public String encode(List<String> strs) {\n    StringBuilder sb = new StringBuilder();\n    for (String s : strs) sb.append(String.format(\"%04d\", s.length())).append(s);\n    return sb.toString();\n}\n\npublic List<String> decode(String s) {\n    List<String> res = new ArrayList<>();\n    int i = 0;\n    while (i < s.length()) {\n        int len = Integer.parseInt(s.substring(i, i + 4));\n        res.add(s.substring(i + 4, i + 4 + len));\n        i += 4 + len;\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
       "name": "Length + # prefix",
       "idea": "Encode as len + '#' + str for each string. Decode: read digits up to '#', parse the length, slice that many chars, repeat.",
       "time": "O(n)",

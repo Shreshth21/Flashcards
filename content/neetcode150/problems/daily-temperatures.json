@@ -55,6 +55,22 @@
       "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length;\n    int[] res = new int[n];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!st.isEmpty() && t[st.peek()] < t[i]) {\n            int idx = st.pop();\n            res[idx] = i - idx;\n        }\n        st.push(i);\n    }\n    return res;\n}",
       "source": "notes",
       "optimal": true
+    },
+    {
+      "name": "Right to left with jumps",
+      "idea": "Walk from the right. To find the next warmer day for i, start at j = i + 1 and jump j += res[j] (skipping days already known to be colder). No stack needed.",
+      "time": "O(n)",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "hottest = 0",
+        "for i from n-1 down to 0:",
+        "  if t[i] >= hottest: hottest = t[i]; continue   // nothing warmer ahead",
+        "  j = i + 1",
+        "  while t[j] <= t[i]: j += res[j]",
+        "  res[i] = j - i"
+      ],
+      "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length, hottest = 0;\n    int[] res = new int[n];\n    for (int i = n - 1; i >= 0; i--) {\n        if (t[i] >= hottest) {\n            hottest = t[i];\n            continue;\n        }\n        int j = i + 1;\n        while (t[j] <= t[i]) j += res[j];\n        res[i] = j - i;\n    }\n    return res;\n}",
+      "source": "added"
     }
   ],
   "pitfalls": [

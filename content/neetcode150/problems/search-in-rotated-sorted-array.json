@@ -42,6 +42,23 @@
       "source": "added"
     },
     {
+      "name": "Find the pivot, then binary search",
+      "idea": "First binary-search the index of the minimum (the rotation point). Both sides of it are sorted: pick the side whose range holds the target and run a normal binary search there.",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "lo = 0, hi = n - 1",
+        "while lo < hi:                 // find the minimum's index",
+        "  mid = (lo + hi) / 2",
+        "  if nums[mid] > nums[hi]: lo = mid + 1 else: hi = mid",
+        "pivot = lo",
+        "if target in nums[pivot .. n-1] range: search there",
+        "else: search nums[0 .. pivot-1]"
+      ],
+      "java": "public int search(int[] nums, int target) {\n    int n = nums.length, lo = 0, hi = n - 1;\n    while (lo < hi) {\n        int mid = (lo + hi) / 2;\n        if (nums[mid] > nums[hi]) lo = mid + 1;\n        else hi = mid;\n    }\n    int pivot = lo;\n    if (target >= nums[pivot] && target <= nums[n - 1]) return bs(nums, pivot, n - 1, target);\n    return bs(nums, 0, pivot - 1, target);\n}\n\nprivate int bs(int[] nums, int lo, int hi, int target) {\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}",
+      "source": "added"
+    },
+    {
       "name": "Binary search on the sorted half",
       "idea": "If nums[low] ≤ nums[mid], the left half is sorted: go left when nums[low] ≤ target < nums[mid], else right. Otherwise the right half is sorted: go right when nums[mid] < target ≤ nums[high], else left.",
       "time": "O(log n)",

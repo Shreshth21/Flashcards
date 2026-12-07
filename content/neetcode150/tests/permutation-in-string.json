@@ -1,0 +1,14 @@
+[
+ [
+  "new C().checkInclusion(\"ab\",\"eidbaooo\")",
+  "true"
+ ],
+ [
+  "new C().checkInclusion(\"ab\",\"eidboaoo\")",
+  "false"
+ ],
+ [
+  "new C().checkInclusion(\"abc\",\"ab\")",
+  "false"
+ ]
+]

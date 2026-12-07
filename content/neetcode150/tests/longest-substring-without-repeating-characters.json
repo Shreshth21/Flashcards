@@ -1,0 +1,22 @@
+[
+ [
+  "new C().lengthOfLongestSubstring(\"abcabcbb\")",
+  "3"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"bbbbb\")",
+  "1"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"pwwkew\")",
+  "3"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"abba\")",
+  "2"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"\")",
+  "0"
+ ]
+]

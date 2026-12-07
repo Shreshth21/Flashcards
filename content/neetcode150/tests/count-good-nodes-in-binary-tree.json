@@ -1,0 +1,14 @@
+[
+ [
+  "new C().goodNodes(tr(3,1,4,3,null,1,5))",
+  "4"
+ ],
+ [
+  "new C().goodNodes(tr(3,3,null,4,2))",
+  "3"
+ ],
+ [
+  "new C().goodNodes(tr(1))",
+  "1"
+ ]
+]

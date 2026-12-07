@@ -243,6 +243,27 @@ P('daily-temperatures', ['stack', 'monotonic-stack'],
           }
           return res;
       }''', optimal=True),
+    A('Right to left with jumps', 'Walk from the right. To find the next warmer day for i, start at j = i + 1 and jump j += res[j] (skipping days already known to be colder). No stack needed.', 'O(n)', 'O(1) extra', '''
+      hottest = 0
+      for i from n-1 down to 0:
+        if t[i] >= hottest: hottest = t[i]; continue   // nothing warmer ahead
+        j = i + 1
+        while t[j] <= t[i]: j += res[j]
+        res[i] = j - i''', '''
+      public int[] dailyTemperatures(int[] t) {
+          int n = t.length, hottest = 0;
+          int[] res = new int[n];
+          for (int i = n - 1; i >= 0; i--) {
+              if (t[i] >= hottest) {
+                  hottest = t[i];
+                  continue;
+              }
+              int j = i + 1;
+              while (t[j] <= t[i]) j += res[j];
+              res[i] = j - i;
+          }
+          return res;
+      }''', source='added'),
   ],
   ['Store indices, not temperatures, so you can compute the gap.', 'Days left on the stack at the end keep answer 0.'])
 

@@ -1,0 +1,14 @@
+[
+ [
+  "new C().findWords(cg(\"oaan\",\"etae\",\"ihkr\",\"iflv\"), sa(\"oath\",\"pea\",\"eat\",\"rain\"))",
+  "~[eat,oath]"
+ ],
+ [
+  "new C().findWords(cg(\"ab\",\"cd\"), sa(\"abcb\"))",
+  "~[]"
+ ],
+ [
+  "new C().findWords(cg(\"a\",\"a\"), sa(\"aaa\"))",
+  "~[]"
+ ]
+]

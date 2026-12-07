@@ -362,6 +362,14 @@ P('find-the-duplicate-number', ['fast-slow-pointers', 'binary-search', 'linked-l
                   if (nums[i] == nums[j]) return nums[i];
           return -1;
       }'''),
+    A('Sorting', 'Sort, then the duplicate sits next to itself. Modifies the array.', 'O(n log n)', 'O(1)', '''
+      sort(nums)
+      for i in 1..n: if nums[i] == nums[i-1]: return nums[i]''', '''
+      public int findDuplicate(int[] nums) {
+          Arrays.sort(nums);
+          for (int i = 1; i < nums.length; i++) if (nums[i] == nums[i - 1]) return nums[i];
+          return -1;
+      }''', source='added'),
     A('HashSet', 'Return the first value already in the set.', 'O(n)', 'O(n)', '''
       seen = set
       for x in nums: if x in seen: return x; seen.add(x)''', '''
@@ -370,6 +378,23 @@ P('find-the-duplicate-number', ['fast-slow-pointers', 'binary-search', 'linked-l
           for (int x : nums) if (!seen.add(x)) return x;
           return -1;
       }'''),
+    A('Binary search on the value range', 'Pigeonhole: if more than mid numbers are ≤ mid, the duplicate is in [1, mid]. Binary-search the value, counting each time. Does not modify the array.', 'O(n log n)', 'O(1)', '''
+      lo = 1, hi = n
+      while lo < hi:
+        mid = (lo + hi) / 2
+        cnt = count of x in nums with x <= mid
+        if cnt > mid: hi = mid else: lo = mid + 1
+      return lo''', '''
+      public int findDuplicate(int[] nums) {
+          int lo = 1, hi = nums.length - 1;
+          while (lo < hi) {
+              int mid = (lo + hi) / 2, cnt = 0;
+              for (int x : nums) if (x <= mid) cnt++;
+              if (cnt > mid) hi = mid;
+              else lo = mid + 1;
+          }
+          return lo;
+      }''', source='added'),
     A('Mark visited by negating', 'Values are in [1, n], so use index |x| − 1 as a flag: negate it the first time; if it is already negative, |x| is the duplicate. Modifies the array.', 'O(n)', 'O(1)', '''
       for x in nums:
         idx = |x| - 1
@@ -503,6 +528,18 @@ P('merge-k-sorted-lists', ['linked-list', 'heap', 'divide-and-conquer'],
   ['0 ≤ k ≤ 10⁴', 'Total nodes N ≤ 10⁴', 'Each list sorted ascending'],
   ['Min-heap', 'Divide and conquer'], 'Always take the smallest current head among k lists. A min-heap of the k heads does this in O(log k) per node; pairwise merging does the same total work.',
   [
+    A('Collect and sort', 'Put every value in an array, sort it, and build a new list.', 'O(N log N)', 'O(N)', '''
+      vals = all values from all lists
+      sort(vals)
+      build a list from vals''', '''
+      public ListNode mergeKLists(ListNode[] lists) {
+          List<Integer> vals = new ArrayList<>();
+          for (ListNode l : lists) for (ListNode p = l; p != null; p = p.next) vals.add(p.val);
+          Collections.sort(vals);
+          ListNode dummy = new ListNode(0), t = dummy;
+          for (int v : vals) { t.next = new ListNode(v); t = t.next; }
+          return dummy.next;
+      }''', source='added'),
     A('Merge one by one', 'Merge list 1 with list 2, the result with list 3, and so on.', 'O(N · k)', 'O(1)', '''
       res = null
       for list in lists: res = mergeTwo(res, list)

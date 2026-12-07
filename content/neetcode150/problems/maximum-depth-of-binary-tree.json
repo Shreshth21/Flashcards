@@ -39,6 +39,18 @@
       "source": "added"
     },
     {
+      "name": "Iterative DFS with a stack",
+      "idea": "Push (node, depth) pairs; track the largest depth popped.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "stack = [(root, 1)]; best = 0",
+        "while stack: (n, d) = pop(); if n: best = max(best, d); push (n.left, d+1), (n.right, d+1)"
+      ],
+      "java": "public int maxDepth(TreeNode root) {\n    Deque<Object[]> st = new ArrayDeque<>();\n    st.push(new Object[]{root, 1});\n    int best = 0;\n    while (!st.isEmpty()) {\n        Object[] top = st.pop();\n        TreeNode n = (TreeNode) top[0];\n        int d = (int) top[1];\n        if (n == null) continue;\n        best = Math.max(best, d);\n        st.push(new Object[]{n.left, d + 1});\n        st.push(new Object[]{n.right, d + 1});\n    }\n    return best;\n}",
+      "source": "added"
+    },
+    {
       "name": "Recursive DFS",
       "idea": "Return 0 for null, else 1 + max of the children.",
       "time": "O(n)",
