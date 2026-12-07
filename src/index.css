@@ -66,3 +66,89 @@ code,
 .font-mono {
   font-variant-ligatures: none;
 }
+
+/* Editor-style code blocks (One Dark-inspired palette on the app's dark surface). */
+.code-editor {
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: #0b0d11;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  font-variant-ligatures: none;
+}
+.code-editor pre,
+.code-editor code {
+  font: inherit;
+  background: none;
+}
+.code-editor code {
+  display: block;
+  min-width: max-content;
+}
+.code-editor-wrap code {
+  min-width: 0;
+}
+.code-line {
+  display: flex;
+}
+.code-ln {
+  flex: none;
+  width: 2.6em;
+  padding-right: 0.9em;
+  text-align: right;
+  color: #3e4451;
+  user-select: none;
+}
+.code-text {
+  flex: 1;
+  padding-right: 14px;
+  white-space: pre;
+  color: #abb2bf;
+}
+.code-editor-wrap .code-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hljs-keyword,
+.hljs-meta .hljs-keyword {
+  color: #c678dd;
+}
+.hljs-type,
+.hljs-title.class_,
+.hljs-class .hljs-title {
+  color: #e5c07b;
+}
+.hljs-title.function_,
+.hljs-title {
+  color: #61afef;
+}
+.hljs-built_in {
+  color: #56b6c2;
+}
+.hljs-string,
+.hljs-char {
+  color: #98c379;
+}
+.hljs-number,
+.hljs-literal {
+  color: #d19a66;
+}
+.hljs-comment {
+  color: #7f848e;
+  font-style: italic;
+}
+.hljs-meta,
+.hljs-annotation {
+  color: #e5c07b;
+}
+.hljs-params,
+.hljs-variable {
+  color: #abb2bf;
+}
+.hljs-operator {
+  color: #56b6c2;
+}

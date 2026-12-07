@@ -4,6 +4,7 @@ import type { Approach, Problem, ProblemContent } from '../content/types'
 import { saveSettings, setNote } from '../data/actions'
 import { useSettings } from '../data/hooks'
 import type { CodeView, SolveQuality } from '../data/types'
+import { CodeBlock } from './code'
 import { IconDown, IconExternal, IconPencil, IconWarn } from './icons'
 import { PatternChip, SectionLabel, Segmented, Sheet } from './ui'
 
@@ -92,11 +93,7 @@ export function CodeToggle({ a }: { a: Approach }) {
           { value: 'java', label: 'Java' },
         ]}
       />
-      <pre
-        className={`m-0 rounded-xl border border-line bg-bg px-3.5 py-3 font-mono text-[12.5px] leading-[1.65] text-[#D6DAE4] ${current === 'pseudo' ? 'code-wrap' : 'code-block'}`}
-      >
-        {current === 'pseudo' ? a.pseudocode.join('\n') : a.java}
-      </pre>
+      <CodeBlock lang={current} code={current === 'pseudo' ? a.pseudocode.join('\n') : a.java} />
     </div>
   )
 }
