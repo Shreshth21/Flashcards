@@ -10,13 +10,13 @@ A mobile-first, dark-only web app for revising the NeetCode 150 as flashcards wi
 
 The deck catalog (`content/neetcode150/catalog.json`) lists all 150 problems with LeetCode number, title, difficulty, category and roadmap order, across NeetCode's 18 categories.
 
-Write-ups exist for 63 problems: every problem from Arrays & Hashing through Tries. Each write-up (`content/neetcode150/problems/<slug>.json`) has an original problem summary, examples, key constraints, technique tags, the pattern with a one-line key insight, pitfalls, and a list of approaches ordered worst to best. Each approach has a name, a one-line idea, time and space complexity, pseudocode, a Java solution, and a source: `notes` (transcribed from the owner's handwritten notes) or `added` (written to fill a gap). Exactly one approach per problem is marked optimal.
+All 150 problems have a write-up. Each write-up (`content/neetcode150/problems/<slug>.json`) has an original problem summary, examples, key constraints, technique tags, the pattern with a one-line key insight, pitfalls, and a list of approaches ordered worst to best. Each approach has a name, a one-line idea, time and space complexity, pseudocode, a Java solution, and a source: `notes` (transcribed from the owner's handwritten notes) or `added` (written to fill a gap). Exactly one approach per problem is marked optimal.
 
-Problems without a write-up still appear everywhere for tracking, show a "write-up coming" label, and can be marked solved, but they never enter review.
+A problem added to the catalog without a write-up still appears for tracking with a "write-up coming" label and can be marked solved, but never enters review.
 
 Every problem links to its LeetCode page and to a YouTube search for the NeetCode video.
 
-All 63 write-ups also include a visual walkthrough of the optimal approach (see below).
+Every write-up also includes a visual walkthrough (see below), and every approach's Java is checked against test cases (see Development).
 
 ## Layout and navigation
 
@@ -63,13 +63,15 @@ A status bar shows **Solved · next review in N days** with an Unmark option, or
 - **Visual:** the walkthrough player (when the problem has one).
 - **Algorithm:** a comparison table of all approaches (optimal row highlighted), then each approach as an expandable section (optimal open by default) with its idea and Pseudocode | Java toggle. Approaches not from the owner's notes carry an "added" badge. Pattern, pitfalls and the gotcha note follow.
 
+While **Hide solutions until solved** is on (the default) and the problem is not marked solved, the Algorithm and Visual tabs show a short note with a **Show solution anyway** button instead of the content, so an unsolved problem is not spoiled. The Problem tab is always visible.
+
 When the problem has been reviewed, a review history (date and rating) appears at the bottom.
 
 ## Visual walkthroughs
 
-Each written problem has a step-by-step animation of its optimal approach on a small example (e.g. Trapping Rain Water on `[0,1,0,2,1,0,1,3,2,1,2,1]`). Every step is a full snapshot with a caption and the key variables at that moment (`lmax = 2 · rmax = 2 · water = 1`).
+Each problem has a step-by-step animation of its key approach on a small example (e.g. Trapping Rain Water on `[0,1,0,2,1,0,1,3,2,1,2,1]`). Every step is a full snapshot with a caption and the key variables at that moment (`lmax = 2 · rmax = 2 · water = 1`).
 
-Steps can show arrays (as boxes or bar charts, with named pointers, a highlighted window and water fill), maps and sets, stacks, queues and deques, linked lists (with forward and backward arrows and labels for pointers like `prev`/`curr`), binary trees and tries (with per-node notes like heights or bounds), grids and plain values. Cells and nodes are coloured by role: active, comparing, good, bad, done or muted.
+Steps can show arrays (as boxes or bar charts, with named pointers, a highlighted window and water fill), maps and sets, stacks, queues and deques, linked lists (with forward and backward arrows and labels for pointers like `prev`/`curr`), binary trees and tries (with per-node notes like heights or bounds), grids (including DP tables), graphs (positioned nodes, directed or undirected edges with optional weights, per-node notes like distances or in-degrees), intervals on a timeline (with a cursor for the current time), heaps drawn as trees, and plain values. Cells and nodes are coloured by role: active, comparing, good, bad, done or muted.
 
 Controls: Back, Play/Pause (auto-advances every 1.4 s), Next, a step counter and a slider. With the player focused, the left and right arrow keys step through it.
 
@@ -117,6 +119,7 @@ In NeetCode order the list is grouped by category under sticky headers showing t
 - **Day starts at** (12–6 am, default 4 am); reviews before then count for the previous day.
 - **Session order:** Warm-up mix (default), Weakest first, or Shuffle.
 - **Default code view:** Pseudocode or Java.
+- **Hide solutions until solved** (on by default): hides the Algorithm and Visual tabs on problems not yet marked solved.
 - An account note explaining that progress lives in this browser and sign-in is not available yet.
 - **Export** downloads all progress as JSON; **Import** merges a JSON export (newest card state wins, review logs are unioned); **Reset all progress** deletes everything after confirmation.
 - App version and write-up count.
@@ -143,5 +146,5 @@ The app is a PWA: it can be added to the home screen and opens full-screen. The 
 
 - `npm run dev` / `npm run build` / `npm run preview`.
 - `npm test` runs the scheduling and queue tests and validates every content file against the catalog and required fields.
-- `npm run check:java` compiles every Java solution in the content files.
+- `npm run check:java` compiles every Java approach and runs it against the test cases in `content/neetcode150/tests/<slug>.json` (a slug list limits the run). Tests compare printed results exactly, ignoring order at every level (`~`) or only at the top level (`≈`); design problems are driven by small scripts. Approaches with exponential complexity may time out on the large inputs; those are reported as expected rather than as failures.
 - Content is generated by the Python scripts in `scripts/content/` (one per category batch); `vercel.json` rewrites all routes to the app for client-side routing.
