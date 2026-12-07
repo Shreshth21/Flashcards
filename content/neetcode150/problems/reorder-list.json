@@ -67,5 +67,410 @@
   "pitfalls": [
     "Cut the list at the middle (slow.next = null) or you create a cycle.",
     "The second half is never longer than the first, so loop while second != null."
-  ]
+  ],
+  "visual": {
+    "input": "head = [1,2,3,4,5]",
+    "steps": [
+      {
+        "caption": "Step 1: find the middle with slow (1 step) and fast (2 steps).",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "slow",
+                "node": "n0"
+              },
+              {
+                "name": "fast",
+                "node": "n0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "slow → 2, fast → 3.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "slow",
+                "node": "n1"
+              },
+              {
+                "name": "fast",
+                "node": "n2"
+              }
+            ],
+            "marks": {
+              "n1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "slow → 3, fast → 5.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "slow",
+                "node": "n2"
+              },
+              {
+                "name": "fast",
+                "node": "n4"
+              }
+            ],
+            "marks": {
+              "n2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Step 2: cut after the middle (3) and reverse the second half.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": null
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "slow",
+                "node": "n2"
+              }
+            ],
+            "marks": {
+              "n2": "compare"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Second half reversed: 5 → 4. First half: 1 → 2 → 3.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": null
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": null
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": "n3"
+              }
+            ],
+            "order": [
+              "n0",
+              "n1",
+              "n2",
+              "n4",
+              "n3"
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "n0"
+              },
+              {
+                "name": "second",
+                "node": "n4"
+              }
+            ],
+            "marks": {
+              "n4": "window",
+              "n3": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Step 3: weave 5 in after 1.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n4"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": null
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": null
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": "n1"
+              }
+            ],
+            "order": [
+              "n0",
+              "n1",
+              "n2",
+              "n4",
+              "n3"
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "n1"
+              },
+              {
+                "name": "second",
+                "node": "n3"
+              }
+            ],
+            "marks": {
+              "n4": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Step 3: weave 4 in after 2.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n4"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n3"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": null
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n2"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": "n1"
+              }
+            ],
+            "order": [
+              "n0",
+              "n1",
+              "n2",
+              "n4",
+              "n3"
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "n2"
+              },
+              {
+                "name": "second",
+                "node": null
+              }
+            ],
+            "marks": {
+              "n3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Result: 1 → 5 → 2 → 4 → 3.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n4"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n3"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": null
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n2"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": "n1"
+              }
+            ],
+            "order": [
+              "n0",
+              "n4",
+              "n1",
+              "n3",
+              "n2"
+            ],
+            "marks": {
+              "n0": "good",
+              "n1": "good",
+              "n2": "good",
+              "n3": "good",
+              "n4": "good"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -73,5 +73,338 @@
   "pitfalls": [
     "map.get(null) returns null, which handles null next/random for free.",
     "In the interweave split, restore the original list too; the grader checks it was not modified."
-  ]
+  ],
+  "visual": {
+    "input": "head = [[7,null],[13,0],[11,4],[10,2],[1,0]]",
+    "steps": [
+      {
+        "caption": "Original list. Each node also has a random pointer (shown on the right).",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "7",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "13",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "11",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "10",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "1",
+                "next": null
+              }
+            ]
+          },
+          {
+            "kind": "map",
+            "label": "random",
+            "entries": [
+              [
+                "7",
+                "null"
+              ],
+              [
+                "13",
+                "7"
+              ],
+              [
+                "11",
+                "1"
+              ],
+              [
+                "10",
+                "11"
+              ],
+              [
+                "1",
+                "7"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "1) Insert a copy right after each original: 7 → 7' → 13 → 13' → …",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "7",
+                "next": "c0"
+              },
+              {
+                "id": "c0",
+                "val": "7'",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "13",
+                "next": "c1"
+              },
+              {
+                "id": "c1",
+                "val": "13'",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "11",
+                "next": "c2"
+              },
+              {
+                "id": "c2",
+                "val": "11'",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "10",
+                "next": "c3"
+              },
+              {
+                "id": "c3",
+                "val": "10'",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "1",
+                "next": "c4"
+              },
+              {
+                "id": "c4",
+                "val": "1'",
+                "next": null
+              }
+            ],
+            "marks": {
+              "c0": "active",
+              "c1": "active",
+              "c2": "active",
+              "c3": "active",
+              "c4": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "random",
+            "entries": [
+              [
+                "7",
+                "null"
+              ],
+              [
+                "13",
+                "7"
+              ],
+              [
+                "11",
+                "1"
+              ],
+              [
+                "10",
+                "11"
+              ],
+              [
+                "1",
+                "7"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "2) copy.random = original.random.next, because the copy of any node sits right after it.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "7",
+                "next": "c0"
+              },
+              {
+                "id": "c0",
+                "val": "7'",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "13",
+                "next": "c1"
+              },
+              {
+                "id": "c1",
+                "val": "13'",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "11",
+                "next": "c2"
+              },
+              {
+                "id": "c2",
+                "val": "11'",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "10",
+                "next": "c3"
+              },
+              {
+                "id": "c3",
+                "val": "10'",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "1",
+                "next": "c4"
+              },
+              {
+                "id": "c4",
+                "val": "1'",
+                "next": null
+              }
+            ],
+            "marks": {
+              "c0": "active",
+              "c1": "active",
+              "c2": "active",
+              "c3": "active",
+              "c4": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "copy's random",
+            "entries": [
+              [
+                "7'",
+                "null"
+              ],
+              [
+                "13'",
+                "7'"
+              ],
+              [
+                "11'",
+                "1'"
+              ],
+              [
+                "10'",
+                "11'"
+              ],
+              [
+                "1'",
+                "7'"
+              ]
+            ],
+            "marks": {
+              "7'": "good",
+              "13'": "good",
+              "11'": "good",
+              "10'": "good",
+              "1'": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3) Split: restore the original next pointers and chain the copies together.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "n0",
+                "val": "7",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "13",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "11",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "10",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "1",
+                "next": null
+              }
+            ],
+            "label": "original"
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "c0",
+                "val": "7'",
+                "next": "c1"
+              },
+              {
+                "id": "c1",
+                "val": "13'",
+                "next": "c2"
+              },
+              {
+                "id": "c2",
+                "val": "11'",
+                "next": "c3"
+              },
+              {
+                "id": "c3",
+                "val": "10'",
+                "next": "c4"
+              },
+              {
+                "id": "c4",
+                "val": "1'",
+                "next": null
+              }
+            ],
+            "label": "copy",
+            "marks": {
+              "c0": "good",
+              "c1": "good",
+              "c2": "good",
+              "c3": "good",
+              "c4": "good"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

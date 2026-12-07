@@ -62,5 +62,659 @@
   "pitfalls": [
     "Return dummy.next, not dummy.",
     "Leftovers are already sorted, so attach them in one step instead of looping."
-  ]
+  ],
+  "visual": {
+    "input": "list1 = [1,2,4], list2 = [1,3,4]",
+    "steps": [
+      {
+        "caption": "A dummy head and a tail pointer. Always attach the smaller front node.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a0"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b0"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "d"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "1 ≤ 1: attach 1 from list1.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a1"
+              }
+            ],
+            "marks": {
+              "a0": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b0"
+              }
+            ]
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "m0",
+                "val": "1",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "m0"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "1 < 2: attach 1 from list2.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a1"
+              }
+            ],
+            "marks": {
+              "a0": "done"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b1"
+              }
+            ],
+            "marks": {
+              "b0": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "m0",
+                "val": "1",
+                "next": "m1"
+              },
+              {
+                "id": "m1",
+                "val": "1",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "m1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "2 ≤ 3: attach 2 from list1.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a2"
+              }
+            ],
+            "marks": {
+              "a0": "done",
+              "a1": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b1"
+              }
+            ],
+            "marks": {
+              "b0": "done"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "m0",
+                "val": "1",
+                "next": "m1"
+              },
+              {
+                "id": "m1",
+                "val": "1",
+                "next": "m2"
+              },
+              {
+                "id": "m2",
+                "val": "2",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "m2"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "3 < 4: attach 3 from list2.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a2"
+              }
+            ],
+            "marks": {
+              "a0": "done",
+              "a1": "done"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b2"
+              }
+            ],
+            "marks": {
+              "b0": "done",
+              "b1": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "m0",
+                "val": "1",
+                "next": "m1"
+              },
+              {
+                "id": "m1",
+                "val": "1",
+                "next": "m2"
+              },
+              {
+                "id": "m2",
+                "val": "2",
+                "next": "m3"
+              },
+              {
+                "id": "m3",
+                "val": "3",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "m3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "4 ≤ 4: attach 4 from list1.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": null
+              }
+            ],
+            "marks": {
+              "a0": "done",
+              "a1": "done",
+              "a2": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b2"
+              }
+            ],
+            "marks": {
+              "b0": "done",
+              "b1": "done"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "m0",
+                "val": "1",
+                "next": "m1"
+              },
+              {
+                "id": "m1",
+                "val": "1",
+                "next": "m2"
+              },
+              {
+                "id": "m2",
+                "val": "2",
+                "next": "m3"
+              },
+              {
+                "id": "m3",
+                "val": "3",
+                "next": "m4"
+              },
+              {
+                "id": "m4",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "m4"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "One list is empty: attach the rest ([4]) in one step.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "1",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "2",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": null
+              }
+            ],
+            "marks": {
+              "a0": "done",
+              "a1": "done",
+              "a2": "done"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "1",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "3",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "list2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b2"
+              }
+            ],
+            "marks": {
+              "b0": "done",
+              "b1": "done"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "m0",
+                "val": "1",
+                "next": "m1"
+              },
+              {
+                "id": "m1",
+                "val": "1",
+                "next": "m2"
+              },
+              {
+                "id": "m2",
+                "val": "2",
+                "next": "m3"
+              },
+              {
+                "id": "m3",
+                "val": "3",
+                "next": "m4"
+              },
+              {
+                "id": "m4",
+                "val": "4",
+                "next": "m5"
+              },
+              {
+                "id": "m5",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "merged",
+            "pointers": [
+              {
+                "name": "tail",
+                "node": "m5"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

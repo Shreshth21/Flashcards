@@ -60,5 +60,283 @@
   "pitfalls": [
     "If node equals p or q, it is the answer (a node is its own descendant).",
     "This only works for a BST; a general binary tree needs the post-order version."
-  ]
+  ],
+  "visual": {
+    "input": "root = [6,2,8,0,4,7,9,null,null,3,5], p = 3, q = 5",
+    "steps": [
+      {
+        "caption": "Walk down from the root: both values smaller → go left, both bigger → go right, otherwise this is the split point. p = 3, q = 5.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "6",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "8",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t3",
+                "val": "0",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": "t9",
+                "right": "t10"
+              },
+              {
+                "id": "t5",
+                "val": "7",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t9",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t10",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t9": "compare",
+              "t10": "compare"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 and 5 are both < 6: go left.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "6",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "8",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t3",
+                "val": "0",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": "t9",
+                "right": "t10"
+              },
+              {
+                "id": "t5",
+                "val": "7",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t9",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t10",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 and 5 are both > 2: go right.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "6",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "8",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t3",
+                "val": "0",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": "t9",
+                "right": "t10"
+              },
+              {
+                "id": "t5",
+                "val": "7",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t9",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t10",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 ≤ 4 ≤ 5: the paths split here. LCA = 4.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "6",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "8",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t3",
+                "val": "0",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": "t9",
+                "right": "t10"
+              },
+              {
+                "id": "t5",
+                "val": "7",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t9",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t10",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t4": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

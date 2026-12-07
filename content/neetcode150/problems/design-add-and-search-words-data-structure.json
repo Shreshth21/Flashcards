@@ -57,5 +57,614 @@
   ],
   "pitfalls": [
     "At the end of the pattern, return the end flag, not just true."
-  ]
+  ],
+  "visual": {
+    "input": "addWord bad, dad, mad; search \".ad\", \"b..\"",
+    "steps": [
+      {
+        "caption": "addWord(\"bad\"), (\"dad\"), (\"mad\"): a normal trie.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "r",
+            "nodes": [
+              {
+                "id": "r",
+                "val": "•",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x1",
+                  "x4",
+                  "x7"
+                ]
+              },
+              {
+                "id": "x1",
+                "val": "b",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x2"
+                ]
+              },
+              {
+                "id": "x2",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x3"
+                ]
+              },
+              {
+                "id": "x3",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x4",
+                "val": "d",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x5"
+                ]
+              },
+              {
+                "id": "x5",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x6"
+                ]
+              },
+              {
+                "id": "x6",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x7",
+                "val": "m",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x8"
+                ]
+              },
+              {
+                "id": "x8",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x9"
+                ]
+              },
+              {
+                "id": "x9",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "\".ad\": \".\" at position 0 tries every child; trying \"b\".",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "r",
+            "nodes": [
+              {
+                "id": "r",
+                "val": "•",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x1",
+                  "x4",
+                  "x7"
+                ]
+              },
+              {
+                "id": "x1",
+                "val": "b",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x2"
+                ]
+              },
+              {
+                "id": "x2",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x3"
+                ]
+              },
+              {
+                "id": "x3",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x4",
+                "val": "d",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x5"
+                ]
+              },
+              {
+                "id": "x5",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x6"
+                ]
+              },
+              {
+                "id": "x6",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x7",
+                "val": "m",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x8"
+                ]
+              },
+              {
+                "id": "x8",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x9"
+                ]
+              },
+              {
+                "id": "x9",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              }
+            ],
+            "marks": {
+              "x1": "compare"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\".ad\" matched \"bad\" (the first branch worked) → true.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "r",
+            "nodes": [
+              {
+                "id": "r",
+                "val": "•",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x1",
+                  "x4",
+                  "x7"
+                ]
+              },
+              {
+                "id": "x1",
+                "val": "b",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x2"
+                ]
+              },
+              {
+                "id": "x2",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x3"
+                ]
+              },
+              {
+                "id": "x3",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x4",
+                "val": "d",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x5"
+                ]
+              },
+              {
+                "id": "x5",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x6"
+                ]
+              },
+              {
+                "id": "x6",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x7",
+                "val": "m",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x8"
+                ]
+              },
+              {
+                "id": "x8",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x9"
+                ]
+              },
+              {
+                "id": "x9",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              }
+            ],
+            "marks": {
+              "x1": "good",
+              "x2": "found",
+              "x3": "found"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"b..\": \".\" at position 1 tries every child; trying \"a\".",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "r",
+            "nodes": [
+              {
+                "id": "r",
+                "val": "•",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x1",
+                  "x4",
+                  "x7"
+                ]
+              },
+              {
+                "id": "x1",
+                "val": "b",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x2"
+                ]
+              },
+              {
+                "id": "x2",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x3"
+                ]
+              },
+              {
+                "id": "x3",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x4",
+                "val": "d",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x5"
+                ]
+              },
+              {
+                "id": "x5",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x6"
+                ]
+              },
+              {
+                "id": "x6",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x7",
+                "val": "m",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x8"
+                ]
+              },
+              {
+                "id": "x8",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x9"
+                ]
+              },
+              {
+                "id": "x9",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              }
+            ],
+            "marks": {
+              "x1": "compare",
+              "x2": "compare"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"b..\": \".\" at position 2 tries every child; trying \"d\".",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "r",
+            "nodes": [
+              {
+                "id": "r",
+                "val": "•",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x1",
+                  "x4",
+                  "x7"
+                ]
+              },
+              {
+                "id": "x1",
+                "val": "b",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x2"
+                ]
+              },
+              {
+                "id": "x2",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x3"
+                ]
+              },
+              {
+                "id": "x3",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x4",
+                "val": "d",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x5"
+                ]
+              },
+              {
+                "id": "x5",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x6"
+                ]
+              },
+              {
+                "id": "x6",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x7",
+                "val": "m",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x8"
+                ]
+              },
+              {
+                "id": "x8",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x9"
+                ]
+              },
+              {
+                "id": "x9",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              }
+            ],
+            "marks": {
+              "x1": "compare",
+              "x2": "compare",
+              "x3": "compare"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"b..\" → follow b, then any letter twice → \"bad\" → true.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "r",
+            "nodes": [
+              {
+                "id": "r",
+                "val": "•",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x1",
+                  "x4",
+                  "x7"
+                ]
+              },
+              {
+                "id": "x1",
+                "val": "b",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x2"
+                ]
+              },
+              {
+                "id": "x2",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x3"
+                ]
+              },
+              {
+                "id": "x3",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x4",
+                "val": "d",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x5"
+                ]
+              },
+              {
+                "id": "x5",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x6"
+                ]
+              },
+              {
+                "id": "x6",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              },
+              {
+                "id": "x7",
+                "val": "m",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x8"
+                ]
+              },
+              {
+                "id": "x8",
+                "val": "a",
+                "left": null,
+                "right": null,
+                "children": [
+                  "x9"
+                ]
+              },
+              {
+                "id": "x9",
+                "val": "d*",
+                "left": null,
+                "right": null,
+                "children": []
+              }
+            ],
+            "marks": {
+              "x1": "found",
+              "x2": "found",
+              "x3": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

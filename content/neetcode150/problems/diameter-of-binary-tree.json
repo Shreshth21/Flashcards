@@ -58,5 +58,371 @@
   "pitfalls": [
     "Diameter counts edges, so it is l + r, not l + r + 1.",
     "The best path may skip the root entirely."
-  ]
+  ],
+  "visual": {
+    "input": "root = [1,2,3,4,5]",
+    "steps": [
+      {
+        "caption": "Return each node's height; the longest path through a node is left height + right height.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "best": 0
+        }
+      },
+      {
+        "caption": "4: left 0 + right 0 = 0 edges through it. Best = 0.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t3": "active"
+            },
+            "notes": {
+              "t3": "h=1"
+            }
+          }
+        ],
+        "vars": {
+          "best": 0
+        }
+      },
+      {
+        "caption": "5: left 0 + right 0 = 0 edges through it. Best = 0.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t4": "active"
+            },
+            "notes": {
+              "t3": "h=1",
+              "t4": "h=1"
+            }
+          }
+        ],
+        "vars": {
+          "best": 0
+        }
+      },
+      {
+        "caption": "2: left 1 + right 1 = 2 edges through it. Best = 2.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t1": "active"
+            },
+            "notes": {
+              "t3": "h=1",
+              "t4": "h=1",
+              "t1": "h=2"
+            }
+          }
+        ],
+        "vars": {
+          "best": 2
+        }
+      },
+      {
+        "caption": "3: left 0 + right 0 = 0 edges through it. Best = 2.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t2": "active"
+            },
+            "notes": {
+              "t3": "h=1",
+              "t4": "h=1",
+              "t1": "h=2",
+              "t2": "h=1"
+            }
+          }
+        ],
+        "vars": {
+          "best": 2
+        }
+      },
+      {
+        "caption": "1: left 2 + right 1 = 3 edges through it. Best = 3.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "active"
+            },
+            "notes": {
+              "t3": "h=1",
+              "t4": "h=1",
+              "t1": "h=2",
+              "t2": "h=1",
+              "t0": "h=3"
+            }
+          }
+        ],
+        "vars": {
+          "best": 3
+        }
+      },
+      {
+        "caption": "Diameter = 3 (path 4 → 2 → 1 → 3).",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t3": "found",
+              "t1": "found",
+              "t0": "found",
+              "t2": "found"
+            },
+            "notes": {
+              "t3": "h=1",
+              "t4": "h=1",
+              "t1": "h=2",
+              "t2": "h=1",
+              "t0": "h=3"
+            }
+          }
+        ],
+        "vars": {
+          "best": 3
+        }
+      }
+    ]
+  }
 }

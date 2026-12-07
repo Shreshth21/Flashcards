@@ -64,5 +64,352 @@
   "pitfalls": [
     "Do not forget the final carry: 5 + 5 = [0,1].",
     "Lists up to 100 digits overflow long, which is why the conversion approach needs BigInteger."
-  ]
+  ],
+  "visual": {
+    "input": "l1 = [2,4,3], l2 = [5,6,4]",
+    "steps": [
+      {
+        "caption": "Digits are stored ones-first, so add left to right with a carry (342 + 465).",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "2",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "4",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "3",
+                "next": null
+              }
+            ],
+            "label": "l1"
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "5",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "6",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "l2"
+          }
+        ],
+        "vars": {
+          "carry": 0
+        }
+      },
+      {
+        "caption": "2 + 5 + carry 0 = 7: write 7, carry 0.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "2",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "4",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "3",
+                "next": null
+              }
+            ],
+            "label": "l1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a0"
+              }
+            ],
+            "marks": {
+              "a0": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "5",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "6",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "l2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b0"
+              }
+            ],
+            "marks": {
+              "b0": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "r0",
+                "val": "7",
+                "next": null
+              }
+            ],
+            "label": "result",
+            "marks": {
+              "r0": "good"
+            }
+          }
+        ],
+        "vars": {
+          "carry": 0
+        }
+      },
+      {
+        "caption": "4 + 6 + carry 0 = 10: write 0, carry 1.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "2",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "4",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "3",
+                "next": null
+              }
+            ],
+            "label": "l1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a1"
+              }
+            ],
+            "marks": {
+              "a1": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "5",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "6",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "l2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b1"
+              }
+            ],
+            "marks": {
+              "b1": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "r0",
+                "val": "7",
+                "next": "r1"
+              },
+              {
+                "id": "r1",
+                "val": "0",
+                "next": null
+              }
+            ],
+            "label": "result",
+            "marks": {
+              "r1": "good"
+            }
+          }
+        ],
+        "vars": {
+          "carry": 1
+        }
+      },
+      {
+        "caption": "3 + 4 + carry 1 = 8: write 8, carry 0.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "a0",
+                "val": "2",
+                "next": "a1"
+              },
+              {
+                "id": "a1",
+                "val": "4",
+                "next": "a2"
+              },
+              {
+                "id": "a2",
+                "val": "3",
+                "next": null
+              }
+            ],
+            "label": "l1",
+            "pointers": [
+              {
+                "name": "l1",
+                "node": "a2"
+              }
+            ],
+            "marks": {
+              "a2": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "b0",
+                "val": "5",
+                "next": "b1"
+              },
+              {
+                "id": "b1",
+                "val": "6",
+                "next": "b2"
+              },
+              {
+                "id": "b2",
+                "val": "4",
+                "next": null
+              }
+            ],
+            "label": "l2",
+            "pointers": [
+              {
+                "name": "l2",
+                "node": "b2"
+              }
+            ],
+            "marks": {
+              "b2": "active"
+            }
+          },
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "r0",
+                "val": "7",
+                "next": "r1"
+              },
+              {
+                "id": "r1",
+                "val": "0",
+                "next": "r2"
+              },
+              {
+                "id": "r2",
+                "val": "8",
+                "next": null
+              }
+            ],
+            "label": "result",
+            "marks": {
+              "r2": "good"
+            }
+          }
+        ],
+        "vars": {
+          "carry": 0
+        }
+      },
+      {
+        "caption": "Both lists and the carry are used up: 342 + 465 = 807, stored as [7,0,8].",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "r0",
+                "val": "7",
+                "next": "r1"
+              },
+              {
+                "id": "r1",
+                "val": "0",
+                "next": "r2"
+              },
+              {
+                "id": "r2",
+                "val": "8",
+                "next": null
+              }
+            ],
+            "label": "result",
+            "marks": {
+              "r0": "good",
+              "r1": "good",
+              "r2": "good"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

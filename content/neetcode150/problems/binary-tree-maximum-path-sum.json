@@ -49,5 +49,367 @@
   "pitfalls": [
     "Initialize best to MIN_VALUE, not 0: an all-negative tree must return its largest single value.",
     "Return only ONE branch upward; a path cannot fork."
-  ]
+  ],
+  "visual": {
+    "input": "root = [-10,9,20,null,null,15,7]",
+    "steps": [
+      {
+        "caption": "gain(node) = best downward path from it (negative branches dropped). The best path bending at a node = val + left gain + right gain.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "9: path through it = 9 + 0 + 0 = 9. Best = 9. Pass up gain 9.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t1": "active"
+            },
+            "notes": {
+              "t1": "gain 9"
+            }
+          }
+        ],
+        "vars": {
+          "best": 9
+        }
+      },
+      {
+        "caption": "15: path through it = 15 + 0 + 0 = 15. Best = 15. Pass up gain 15.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t5": "active"
+            },
+            "notes": {
+              "t1": "gain 9",
+              "t5": "gain 15"
+            }
+          }
+        ],
+        "vars": {
+          "best": 15
+        }
+      },
+      {
+        "caption": "7: path through it = 7 + 0 + 0 = 7. Best = 15. Pass up gain 7.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t6": "active"
+            },
+            "notes": {
+              "t1": "gain 9",
+              "t5": "gain 15",
+              "t6": "gain 7"
+            }
+          }
+        ],
+        "vars": {
+          "best": 15
+        }
+      },
+      {
+        "caption": "20: path through it = 20 + 15 + 7 = 42. Best = 42. Pass up gain 35.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t2": "active"
+            },
+            "notes": {
+              "t1": "gain 9",
+              "t5": "gain 15",
+              "t6": "gain 7",
+              "t2": "gain 35"
+            }
+          }
+        ],
+        "vars": {
+          "best": 42
+        }
+      },
+      {
+        "caption": "-10: path through it = -10 + 9 + 35 = 34. Best = 42. Pass up gain 25.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "active"
+            },
+            "notes": {
+              "t1": "gain 9",
+              "t5": "gain 15",
+              "t6": "gain 7",
+              "t2": "gain 35",
+              "t0": "gain 25"
+            }
+          }
+        ],
+        "vars": {
+          "best": 42
+        }
+      },
+      {
+        "caption": "Maximum path sum = 42 (15 → 20 → 7).",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "-10",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t2": "found",
+              "t5": "found",
+              "t6": "found"
+            },
+            "notes": {
+              "t1": "gain 9",
+              "t5": "gain 15",
+              "t6": "gain 7",
+              "t2": "gain 35",
+              "t0": "gain 25"
+            }
+          }
+        ],
+        "vars": {
+          "best": 42
+        }
+      }
+    ]
+  }
 }

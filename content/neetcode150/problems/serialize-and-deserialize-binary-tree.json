@@ -56,5 +56,808 @@
   "pitfalls": [
     "Null markers are required; pre-order alone cannot tell left from right children.",
     "Values can be negative, so use a delimiter instead of fixed-width tokens."
-  ]
+  ],
+  "visual": {
+    "input": "root = [1,2,3,null,null,4,5]",
+    "steps": [
+      {
+        "caption": "Serialize in pre-order: value, then left, then right; write N for every null.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [],
+            "label": "tokens"
+          }
+        ]
+      },
+      {
+        "caption": "Write 1, then its left and right.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1
+            ],
+            "label": "tokens",
+            "marks": {
+              "0": "active"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "Write 2, then its left and right.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2
+            ],
+            "label": "tokens",
+            "marks": {
+              "1": "active"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "null → write N.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N"
+            ],
+            "label": "tokens",
+            "marks": {
+              "2": "muted"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "null → write N.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N"
+            ],
+            "label": "tokens",
+            "marks": {
+              "3": "muted"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "Write 3, then its left and right.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3
+            ],
+            "label": "tokens",
+            "marks": {
+              "4": "active"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "Write 4, then its left and right.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "done",
+              "t5": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4
+            ],
+            "label": "tokens",
+            "marks": {
+              "5": "active"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "null → write N.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "done",
+              "t5": "done"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4,
+              "N"
+            ],
+            "label": "tokens",
+            "marks": {
+              "6": "muted"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "null → write N.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "done",
+              "t5": "done"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4,
+              "N",
+              "N"
+            ],
+            "label": "tokens",
+            "marks": {
+              "7": "muted"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "Write 5, then its left and right.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "done",
+              "t5": "done",
+              "t6": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4,
+              "N",
+              "N",
+              5
+            ],
+            "label": "tokens",
+            "marks": {
+              "8": "active"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "null → write N.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "done",
+              "t5": "done",
+              "t6": "done"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4,
+              "N",
+              "N",
+              5,
+              "N"
+            ],
+            "label": "tokens",
+            "marks": {
+              "9": "muted"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "null → write N.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "done",
+              "t1": "done",
+              "t2": "done",
+              "t5": "done",
+              "t6": "done"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4,
+              "N",
+              "N",
+              5,
+              "N",
+              "N"
+            ],
+            "label": "tokens",
+            "marks": {
+              "10": "muted"
+            },
+            "indices": false
+          }
+        ]
+      },
+      {
+        "caption": "String: \"1,2,N,N,3,4,N,N,5,N,N\". Deserialize reads the tokens in the same order: a number makes a node and recurses left then right; N returns null.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "5",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good",
+              "t2": "good",
+              "t5": "good",
+              "t6": "good"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              "N",
+              "N",
+              3,
+              4,
+              "N",
+              "N",
+              5,
+              "N",
+              "N"
+            ],
+            "label": "tokens",
+            "indices": false
+          }
+        ]
+      }
+    ]
+  }
 }

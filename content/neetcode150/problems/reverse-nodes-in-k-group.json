@@ -65,5 +65,289 @@
   "pitfalls": [
     "Start the reversal with prev = groupNext so the group's new tail already points onward.",
     "Count k nodes before reversing; never reverse a short final group."
-  ]
+  ],
+  "visual": {
+    "input": "head = [1,2,3,4,5], k = 2",
+    "steps": [
+      {
+        "caption": "Reverse k = 2 nodes at a time; a final group shorter than k stays as it is.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "1",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "2",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "3",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "4",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Group [1, 2] has k nodes: reverse it.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "1",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "2",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "3",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "4",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "marks": {
+              "v0": "active",
+              "v1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Now [2, 1]; link the previous group to it and move on.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "2",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "1",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "3",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "4",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "marks": {
+              "v0": "good",
+              "v1": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Group [3, 4] has k nodes: reverse it.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "2",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "1",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "3",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "4",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "marks": {
+              "v2": "active",
+              "v3": "active",
+              "v0": "good",
+              "v1": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Now [4, 3]; link the previous group to it and move on.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "2",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "1",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "4",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "3",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "marks": {
+              "v0": "good",
+              "v1": "good",
+              "v2": "good",
+              "v3": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Only 1 node left ([5]), fewer than k: leave it.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "2",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "1",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "4",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "3",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "marks": {
+              "v0": "good",
+              "v1": "good",
+              "v2": "good",
+              "v3": "good",
+              "v4": "muted"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Result: [2, 1, 4, 3, 5].",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "v0",
+                "val": "2",
+                "next": "v1"
+              },
+              {
+                "id": "v1",
+                "val": "1",
+                "next": "v2"
+              },
+              {
+                "id": "v2",
+                "val": "4",
+                "next": "v3"
+              },
+              {
+                "id": "v3",
+                "val": "3",
+                "next": "v4"
+              },
+              {
+                "id": "v4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "marks": {
+              "v0": "good",
+              "v1": "good",
+              "v2": "good",
+              "v3": "good",
+              "v4": "good"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

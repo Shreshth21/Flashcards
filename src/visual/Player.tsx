@@ -231,7 +231,7 @@ function TreeView({ p }: { p: TreePanel }) {
       {p.root === null ? (
         <span className="font-mono text-xs text-[#5a6070]">empty tree</span>
       ) : (
-        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" style={{ maxWidth: width * 1.25, maxHeight: 260 }} role="img" aria-label="Tree">
+        <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: width * 1.25, maxHeight: 260 }} role="img" aria-label="Tree">
           {[...pos.keys()].map((id) => {
             const n = byId.get(id)!
             return (n.children ?? [n.left, n.right])

@@ -61,5 +61,389 @@
   "pitfalls": [
     "The dummy node handles removing the head itself (n == size).",
     "The gap is n + 1 so that second stops one node BEFORE the one to delete."
-  ]
+  ],
+  "visual": {
+    "input": "head = [1,2,3,4,5], n = 2",
+    "steps": [
+      {
+        "caption": "Both pointers start at a dummy node before head. First gets a head start of n + 1 steps.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "d"
+              },
+              {
+                "name": "second",
+                "node": "d"
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      },
+      {
+        "caption": "first moved 3 steps.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "n2"
+              },
+              {
+                "name": "second",
+                "node": "d"
+              }
+            ],
+            "marks": {
+              "n2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      },
+      {
+        "caption": "Move both together until first falls off the end.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "n3"
+              },
+              {
+                "name": "second",
+                "node": "n0"
+              }
+            ],
+            "marks": {
+              "n0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      },
+      {
+        "caption": "Move both together until first falls off the end.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": "n4"
+              },
+              {
+                "name": "second",
+                "node": "n1"
+              }
+            ],
+            "marks": {
+              "n1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      },
+      {
+        "caption": "Move both together until first falls off the end.",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "first",
+                "node": null
+              },
+              {
+                "name": "second",
+                "node": "n2"
+              }
+            ],
+            "marks": {
+              "n2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      },
+      {
+        "caption": "second is just before the target (4).",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n3"
+              },
+              {
+                "id": "n3",
+                "val": "4",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "second",
+                "node": "n2"
+              }
+            ],
+            "marks": {
+              "n3": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      },
+      {
+        "caption": "second.next = second.next.next: 4 is skipped. Return dummy.next → [1,2,3,5].",
+        "panels": [
+          {
+            "kind": "list",
+            "nodes": [
+              {
+                "id": "d",
+                "val": "dummy",
+                "next": "n0"
+              },
+              {
+                "id": "n0",
+                "val": "1",
+                "next": "n1"
+              },
+              {
+                "id": "n1",
+                "val": "2",
+                "next": "n2"
+              },
+              {
+                "id": "n2",
+                "val": "3",
+                "next": "n4"
+              },
+              {
+                "id": "n4",
+                "val": "5",
+                "next": null
+              }
+            ],
+            "pointers": [
+              {
+                "name": "second",
+                "node": "n2"
+              }
+            ],
+            "marks": {
+              "n0": "good",
+              "n1": "good",
+              "n2": "good",
+              "n4": "good"
+            }
+          }
+        ],
+        "vars": {
+          "n": 2
+        }
+      }
+    ]
+  }
 }

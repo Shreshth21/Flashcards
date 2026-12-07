@@ -43,5 +43,319 @@
   ],
   "pitfalls": [
     "Check the null cases before reading .val."
-  ]
+  ],
+  "visual": {
+    "input": "p = [1,2,3], q = [1,2,3]",
+    "steps": [
+      {
+        "caption": "Compare node by node: both null → same; one null or different values → not same.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "label": "p"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "label": "q"
+          }
+        ]
+      },
+      {
+        "caption": "Both nodes are 1: compare their left and right subtrees.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good"
+            },
+            "label": "p"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good"
+            },
+            "label": "q"
+          }
+        ]
+      },
+      {
+        "caption": "Both nodes are 2: compare their left and right subtrees.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good"
+            },
+            "label": "p"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good"
+            },
+            "label": "q"
+          }
+        ]
+      },
+      {
+        "caption": "Both nodes are 3: compare their left and right subtrees.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good",
+              "t2": "good"
+            },
+            "label": "p"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good",
+              "t2": "good"
+            },
+            "label": "q"
+          }
+        ]
+      },
+      {
+        "caption": "Every pair matched: the trees are the same.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good",
+              "t2": "good"
+            },
+            "label": "p"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "1",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "2",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "3",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "good",
+              "t1": "good",
+              "t2": "good"
+            },
+            "label": "q"
+          }
+        ]
+      }
+    ]
+  }
 }

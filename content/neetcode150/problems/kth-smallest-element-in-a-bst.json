@@ -58,5 +58,452 @@
   ],
   "pitfalls": [
     "Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h)."
-  ]
+  ],
+  "visual": {
+    "input": "root = [5,3,6,2,4,null,null,1], k = 3",
+    "steps": [
+      {
+        "caption": "In-order traversal visits a BST in sorted order. Stop at the k-th visit.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ]
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": []
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "Go left as far as possible, pushing nodes.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "compare",
+              "t1": "compare",
+              "t3": "compare",
+              "t7": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": [
+              "5",
+              "3",
+              "2",
+              "1"
+            ]
+          }
+        ],
+        "vars": {
+          "k": 3,
+          "count": 0
+        }
+      },
+      {
+        "caption": "Pop 1: visit #1. Move to its right child.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t7": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": [
+              "5",
+              "3",
+              "2"
+            ]
+          }
+        ],
+        "vars": {
+          "k": 3,
+          "count": 1
+        }
+      },
+      {
+        "caption": "Go left as far as possible, pushing nodes.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t7": "done",
+              "t0": "compare",
+              "t1": "compare",
+              "t3": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": [
+              "5",
+              "3",
+              "2"
+            ]
+          }
+        ],
+        "vars": {
+          "k": 3,
+          "count": 1
+        }
+      },
+      {
+        "caption": "Pop 2: visit #2. Move to its right child.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t7": "done",
+              "t3": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": [
+              "5",
+              "3"
+            ]
+          }
+        ],
+        "vars": {
+          "k": 3,
+          "count": 2
+        }
+      },
+      {
+        "caption": "Go left as far as possible, pushing nodes.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t7": "done",
+              "t3": "done",
+              "t0": "compare",
+              "t1": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": [
+              "5",
+              "3"
+            ]
+          }
+        ],
+        "vars": {
+          "k": 3,
+          "count": 2
+        }
+      },
+      {
+        "caption": "Pop 3: visit #3 = k. Answer 3.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "5",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "3",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "6",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "2",
+                "left": "t7",
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "4",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t7",
+                "val": "1",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t7": "done",
+              "t3": "done",
+              "t1": "found"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack",
+            "items": [
+              "5"
+            ]
+          }
+        ],
+        "vars": {
+          "k": 3,
+          "count": 3
+        }
+      }
+    ]
+  }
 }

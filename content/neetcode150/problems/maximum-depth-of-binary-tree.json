@@ -53,5 +53,347 @@
   ],
   "pitfalls": [
     "h can be n for a skewed tree, so recursion depth is O(n) worst case."
-  ]
+  ],
+  "visual": {
+    "input": "root = [3,9,20,null,null,15,7]",
+    "steps": [
+      {
+        "caption": "depth(node) = 1 + max(depth(left), depth(right)); empty = 0. Work bottom-up.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "9: 1 + max(0, 0) = 1.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t1": "active"
+            },
+            "notes": {
+              "t1": "d=1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "15: 1 + max(0, 0) = 1.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t5": "active"
+            },
+            "notes": {
+              "t1": "d=1",
+              "t5": "d=1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "7: 1 + max(0, 0) = 1.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t6": "active"
+            },
+            "notes": {
+              "t1": "d=1",
+              "t5": "d=1",
+              "t6": "d=1"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "20: 1 + max(1, 1) = 2.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t2": "active"
+            },
+            "notes": {
+              "t1": "d=1",
+              "t5": "d=1",
+              "t6": "d=1",
+              "t2": "d=2"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3: 1 + max(1, 2) = 3.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "active"
+            },
+            "notes": {
+              "t1": "d=1",
+              "t5": "d=1",
+              "t6": "d=1",
+              "t2": "d=2",
+              "t0": "d=3"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Maximum depth = 3.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "9",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "20",
+                "left": "t5",
+                "right": "t6"
+              },
+              {
+                "id": "t5",
+                "val": "15",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t6",
+                "val": "7",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "found"
+            },
+            "notes": {
+              "t1": "d=1",
+              "t5": "d=1",
+              "t6": "d=1",
+              "t2": "d=2",
+              "t0": "d=3"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

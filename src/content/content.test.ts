@@ -27,6 +27,16 @@ describe.each(files)('%s', (file) => {
     expect(c.pattern.names.length).toBeGreaterThan(0)
     expect(c.tags.length).toBeGreaterThan(0)
   })
+  it('has a well-formed visual walkthrough', () => {
+    if (!c.visual) return
+    const kinds = ['array', 'map', 'stack', 'list', 'tree', 'grid', 'text']
+    expect(c.visual.steps.length).toBeGreaterThan(1)
+    for (const s of c.visual.steps) {
+      expect(s.caption.length).toBeGreaterThan(3)
+      expect(s.panels.length).toBeGreaterThan(0)
+      for (const p of s.panels) expect(kinds).toContain(p.kind)
+    }
+  })
   it('has approaches with exactly one optimal', () => {
     expect(c.approaches.length).toBeGreaterThan(0)
     expect(c.approaches.filter((a) => a.optimal)).toHaveLength(1)

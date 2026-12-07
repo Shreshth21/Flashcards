@@ -59,5 +59,217 @@
   "pitfalls": [
     "Leading delimiter matters: without it, value 2 would match inside 12.",
     "Include null markers, or different shapes serialize identically."
-  ]
+  ],
+  "visual": {
+    "input": "root = [3,4,5,1,2], subRoot = [4,1,2]",
+    "steps": [
+      {
+        "caption": "At each node of root, run Same Tree against subRoot.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "4",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "5",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "1",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "2",
+                "left": null,
+                "right": null
+              }
+            ],
+            "label": "root"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "4",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "1",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "2",
+                "left": null,
+                "right": null
+              }
+            ],
+            "label": "subRoot"
+          }
+        ]
+      },
+      {
+        "caption": "At 3: not the same as subRoot. Try its children.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "4",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "5",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "1",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "2",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t0": "compare"
+            },
+            "label": "root"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "4",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "1",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "2",
+                "left": null,
+                "right": null
+              }
+            ],
+            "label": "subRoot"
+          }
+        ]
+      },
+      {
+        "caption": "At 4: the subtree here matches subRoot exactly. Return true.",
+        "panels": [
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "3",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "4",
+                "left": "t3",
+                "right": "t4"
+              },
+              {
+                "id": "t2",
+                "val": "5",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t3",
+                "val": "1",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t4",
+                "val": "2",
+                "left": null,
+                "right": null
+              }
+            ],
+            "marks": {
+              "t1": "found"
+            },
+            "label": "root"
+          },
+          {
+            "kind": "tree",
+            "root": "t0",
+            "nodes": [
+              {
+                "id": "t0",
+                "val": "4",
+                "left": "t1",
+                "right": "t2"
+              },
+              {
+                "id": "t1",
+                "val": "1",
+                "left": null,
+                "right": null
+              },
+              {
+                "id": "t2",
+                "val": "2",
+                "left": null,
+                "right": null
+              }
+            ],
+            "label": "subRoot"
+          }
+        ]
+      }
+    ]
+  }
 }
