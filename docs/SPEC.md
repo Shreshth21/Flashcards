@@ -76,13 +76,27 @@ Every problem is one file, `content/neetcode150/<slug>.json`:
 | `summary` | The problem in our own words: 2–4 clear sentences |
 | `examples[]` | 1–2 input → output pairs, with a one-line explanation |
 | `constraints` | The constraints that matter for choosing an approach |
-| `pattern` | 1–3 pattern names + a one-sentence **key insight** |
-| `algorithm` | 3–8 short pseudocode lines (the default view) |
-| `java` | A clean Java solution |
-| `complexity` | Time and space, e.g. `O(n)` / `O(1)` |
+| `pattern` | 1–3 pattern names + a one-sentence **key insight** (for the optimal approach) |
+| `approaches[]` | Every reasonable solution, ordered **worst to best** (see below) |
 | `pitfalls[]` | Common mistakes (edge cases, off-by-ones) |
 | `links` | `leetcode` URL and `neetcode` URL |
 | `visual` | Step data for the visual walkthrough (§6), optional |
+
+Each entry in `approaches[]` has:
+
+| Field | Purpose |
+|---|---|
+| `name` | e.g. "Brute force", "Sorting", "HashSet" |
+| `idea` | One line: what the approach does |
+| `time`, `space` | e.g. `O(n²)` / `O(1)` |
+| `pseudocode` | 3–8 short lines |
+| `java` | A clean Java solution |
+| `optimal` | `true` on exactly one approach, the one shown on the flashcard |
+| `source` | `notes` (from the owner's handwritten notes) or `added` (filled in by Claude) |
+
+Example: Contains Duplicate has Brute force (nested loops, O(n²) / O(1)) → Sorting (compare neighbours, O(n log n) / O(1)) → HashSet (O(n) / O(n), optimal).
+
+**Content source for solved problems:** the owner's handwritten NeetCode notes (a 100-page PDF of notes plus Java screenshots) are transcribed into `approaches[]`. Gaps the notes leave (a missing complexity, pseudocode, or a better approach that isn't written down) are filled and marked `source: "added"`, so the app can show which approaches are the owner's own. Problems not yet solved are written from scratch. The original handwritten pages are not shown in the app; the typed version is the reference.
 
 The user's own notes ("my gotchas") are **not** content. They're user data (§8) so they sync and never get overwritten by a content update.
 
@@ -115,8 +129,8 @@ All screens are designed for a 390 px wide phone first, with 44 px minimum tap t
 Revealing happens in steps, so you can stop as soon as you know you remember:
 
 1. **Pattern:** pattern chips + key insight sentence.
-2. **Algorithm:** a **Pseudocode | Java** toggle (pseudocode by default; the choice is remembered).
-3. **Complexity:** time and space tiles.
+2. **Algorithm:** the **optimal approach only**, with a **Pseudocode | Java** toggle (pseudocode by default; the choice is remembered). Below it, a "See all 3 approaches" link opens the problem page's Algorithm tab.
+3. **Complexity:** time and space tiles for the optimal approach.
 4. **My gotcha:** your note for this problem, if any (editable inline).
 5. **Visual:** a "Watch it run" link opening the walkthrough (§6), when the problem has one.
 
@@ -127,6 +141,8 @@ The session ends on a summary: cards reviewed, how many recalled (Good/Easy) vs 
 ### 3.4 Problem page
 
 Opened by tapping any problem in Browse, Stats or Today. Three tabs: **Problem · Algorithm · Visual**, with the LeetCode link in the header.
+
+The **Algorithm** tab opens with a comparison table of every approach (name, time, space; the optimal row highlighted), e.g. `Brute force O(n²)/O(1) → Sorting O(n log n)/O(1) → HashSet O(n)/O(n)`. Below it, each approach is an expandable section, worst to best, with its idea, complexity, and a Pseudocode | Java toggle. Approaches filled in by Claude rather than taken from the owner's notes carry a small "added" marker. Pattern, pitfalls and the user's gotcha note sit at the bottom.
 
 - **Solved problems:** all tabs available, plus the review history for this card (dates and ratings) and its next due date.
 - **Unsolved problems:** all tabs are readable too (so you can study a problem before or after attempting it), but the card **never enters review** until it's marked solved. The page has a prominent **Mark as solved** button.
@@ -153,7 +169,8 @@ Opened by tapping any problem in Browse, Stats or Today. Three tabs: **Problem �
 
 ### 3.7 Settings
 
-- Daily review limit (default **15**), new cards per day (default **3**).
+- **Cards per day** (default **5**, any number from 1 to 50). This is the total, new cards included.
+- New cards per day (default **1**, counted within the cards-per-day total).
 - Session order: **Warm-up mix** (default), **Weakest first**, **Shuffle**.
 - Default code view: Pseudocode / Java.
 - Day starts at (default 4:00 am), so a late-night session counts for the previous day.
@@ -193,8 +210,8 @@ Built once at the start of each day (per the "day starts at" setting) and refres
    1. cards rated **Again** last time
    2. most overdue (in days, relative to their interval)
    3. lowest FSRS retrievability (the ones you're likeliest to have forgotten)
-3. **Cap** at the daily review limit. Anything that doesn't fit carries to tomorrow, so a missed day never turns into a 60-card pile.
-4. **Add new cards** (solved but never reviewed) up to the new-cards limit, oldest-solved first.
+3. **Reserve room for new cards:** take up to the new-cards limit (default 1) of solved-but-never-reviewed cards, oldest-solved first. If none exist, the slot goes to due reviews instead.
+4. **Fill the rest** with the prioritised due cards, up to the cards-per-day total (default **5**). Anything that doesn't fit carries to tomorrow, so a missed day never turns into a 60-card pile. After finishing, **Keep going** offers 5 more of the next-most-due cards.
 5. **Again** cards from today's session come back later in the same session (~10 min later, or at the end).
 
 ### 5.3 Ordering within a session
@@ -216,7 +233,7 @@ Priority decides **which** cards; the order is separate, to keep motivation up.
 
 ## 6. Visual walkthroughs
 
-Each problem can have a step-by-step animation of its solution, shown on the problem page's **Visual** tab and linked from the revealed card.
+Each problem can have a step-by-step animation of its optimal solution, shown on the problem page's **Visual** tab and linked from the revealed card.
 
 There aren't 150 hand-built animations. The app ships about **six reusable players**, and each problem's visual is data:
 
@@ -378,7 +395,7 @@ Each release is usable on its own.
 
 | Release | Scope |
 |---|---|
-| **0.1 — Revise on the shuttle** | PWA shell, Today, Review (problem + reveal + rating), Problem page (Problem + Algorithm tabs), Browse with filters and solved toggles, Settings basics, FSRS queue, guest storage. Content for the categories already finished: Arrays & Hashing → Tries (63 problems). |
+| **0.1 — Revise on the shuttle** | PWA shell, Today, Review (problem + reveal + rating), Problem page (Problem + Algorithm tabs), Browse with filters and solved toggles, Settings basics, FSRS queue, guest storage. Content for the categories already finished: Arrays & Hashing → Tries (63 problems), all approaches, transcribed from the owner's handwritten notes. |
 | **0.2 — All content + stats** | Remaining 87 problems. Stats screen. Session summary. JSON export/import. |
 | **0.3 — Visuals** | The six players; visuals for every problem, category by category. |
 | **0.4 — Accounts** | Google sign-in, Supabase sync, first-login merge, sync status strip. Custom domain. |
