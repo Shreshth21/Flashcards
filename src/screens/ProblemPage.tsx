@@ -7,7 +7,7 @@ import { Chip, DifficultyBadge, Page, Segmented, Sheet } from '../components/ui'
 import { categoryById, problemBySlug } from '../content'
 import { markSolved, unmarkSolved } from '../data/actions'
 import { db } from '../data/db'
-import { useCard } from '../data/hooks'
+import { useCard, useSettings } from '../data/hooks'
 import { formatInterval } from '../srs/scheduler'
 import Player from '../visual/Player'
 
@@ -24,6 +24,8 @@ export default function ProblemPage() {
   const history = useLiveQuery(() => db.reviews.where('slug').equals(slug).reverse().sortBy('reviewedAt'), [slug])
   const [solveOpen, setSolveOpen] = useState(false)
   const [unmarkOpen, setUnmarkOpen] = useState(false)
+  const settings = useSettings()
+  const [peek, setPeek] = useState(false)
 
   if (!p)
     return (
@@ -35,6 +37,7 @@ export default function ProblemPage() {
 
   const c = p.content
   const solved = !!card?.solved
+  const hidden = !solved && settings.hideUnsolved && !peek
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))
   const dueIn = card?.fsrs ? (card.fsrs.due - Date.now()) / 86_400_000 : null
 
@@ -120,11 +123,15 @@ export default function ProblemPage() {
             </article>
             {c.visual && (
               <div className={`${tab === 'visual' ? 'block' : 'hidden'} lg:block`}>
-                <Player key={slug} visual={c.visual} />
+                {hidden ? <HiddenSolution onShow={() => setPeek(true)} /> : <Player key={slug} visual={c.visual} />}
               </div>
             )}
             </div>
             <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
+              {hidden ? (
+                <HiddenSolution onShow={() => setPeek(true)} />
+              ) : (
+              <>
               <ApproachTable c={c} />
               <ApproachList c={c} />
               <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
@@ -132,6 +139,8 @@ export default function ProblemPage() {
                 <Pitfalls c={c} />
                 <NoteEditor key={card?.note ?? ''} slug={slug} note={card?.note} />
               </section>
+              </>
+              )}
             </div>
           </div>
         </>
@@ -177,5 +186,21 @@ export default function ProblemPage() {
         </div>
       </Sheet>
     </Page>
+  )
+}
+
+/** Shown instead of solutions on unsolved problems while "Hide solutions until solved" is on. */
+function HiddenSolution({ onShow }: { onShow: () => void }) {
+  return (
+    <section className="flex flex-col items-start gap-3 rounded-[22px] border border-dashed border-line-2 bg-surface p-5">
+      <h2 className="m-0 text-[17px] font-semibold">Solution hidden</h2>
+      <p className="m-0 text-sm leading-relaxed text-muted">
+        You haven't marked this one solved yet. Try it on LeetCode first; the approaches and walkthrough unlock once it's marked solved. You can
+        turn this off in Settings.
+      </p>
+      <button type="button" onClick={onShow} className="h-11 rounded-xl border border-line-2 px-4 text-sm font-semibold text-accent hover:bg-surface-2">
+        Show solution anyway
+      </button>
+    </section>
   )
 }

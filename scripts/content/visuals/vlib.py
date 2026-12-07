@@ -114,3 +114,23 @@ def save(slug, input_desc, steps):
         f.write('\n')
     n = len(data['visual']['steps'])
     print(f'{slug}: {n} steps')
+
+
+def graph(nodes, edges, marks=None, edge_marks=None, notes=None, directed=False, label=None):
+    """nodes: dict id -> (label, x, y); edges: list of (from, to) or (from, to, weight)."""
+    p = {'kind': 'graph', 'nodes': [{'id': str(k), 'label': str(v[0]), 'x': v[1], 'y': v[2]} for k, v in nodes.items()],
+         'edges': [{'from': str(e[0]), 'to': str(e[1]), **({'w': e[2]} if len(e) > 2 else {})} for e in edges]}
+    if directed: p['directed'] = True
+    if marks: p['marks'] = {str(k): v for k, v in marks.items()}
+    if edge_marks: p['edgeMarks'] = {f'{a}-{b}': v for (a, b), v in edge_marks.items()}
+    if notes: p['notes'] = {str(k): str(v) for k, v in notes.items()}
+    if label: p['label'] = label
+    return p
+
+
+def intervals(items, marks=None, cursor=None, label=None):
+    p = {'kind': 'intervals', 'items': [{'start': a, 'end': b, **({'label': l} if l else {})} for a, b, *rest in items for l in [rest[0] if rest else None]]}
+    if marks: p['marks'] = {str(k): v for k, v in marks.items()}
+    if cursor is not None: p['cursor'] = cursor
+    if label: p['label'] = label
+    return p

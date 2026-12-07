@@ -50,6 +50,8 @@ export interface Settings {
   order: SessionOrder
   codeView: CodeView
   dayStartHour: number
+  /** Keep solutions hidden on problems not yet marked solved. */
+  hideUnsolved: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -58,6 +60,7 @@ export const DEFAULT_SETTINGS: Settings = {
   order: 'warmup',
   codeView: 'pseudo',
   dayStartHour: 4,
+  hideUnsolved: true,
 }
 
 /** The fixed list of cards picked for one day. */

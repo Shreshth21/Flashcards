@@ -80,7 +80,30 @@ export interface TextPanel {
   text: string
 }
 
-export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel
+export interface GraphPanel {
+  kind: 'graph'
+  label?: string
+  /** x/y are layout units; the renderer scales them to fit. */
+  nodes: { id: string; label: string; x: number; y: number }[]
+  edges: { from: string; to: string; w?: number | string }[]
+  directed?: boolean
+  marks?: Record<string, Mark>
+  /** Edge marks keyed "from-to". */
+  edgeMarks?: Record<string, Mark>
+  /** Small labels under nodes (distances, colours, in-degrees…). */
+  notes?: Record<string, string>
+}
+
+export interface IntervalsPanel {
+  kind: 'intervals'
+  label?: string
+  items: { start: number; end: number; label?: string }[]
+  marks?: Record<number, Mark>
+  /** Optional vertical marker (e.g. a query point). */
+  cursor?: number
+}
+
+export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel
 
 export interface VisualStep {
   caption: string

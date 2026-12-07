@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { IconBack, IconChevron, IconPlay } from '../components/icons'
-import type { ArrayPanel, GridPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
+import type { ArrayPanel, GraphPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
 
 const MARK: Record<Mark, string> = {
   active: 'border-accent bg-[#24305a] text-ink',
@@ -282,6 +282,118 @@ function GridView({ p }: { p: GridPanel }) {
   )
 }
 
+const EDGE: Record<Mark | 'none', string> = {
+  none: '#3A404D',
+  active: '#8FA6FF',
+  compare: '#F0B45A',
+  good: '#5CD6A8',
+  found: '#5CD6A8',
+  bad: '#FF8A8D',
+  done: '#5a6070',
+  muted: '#242833',
+  window: '#4E66C2',
+}
+
+function GraphView({ p }: { p: GraphPanel }) {
+  const xs = p.nodes.map((n) => n.x)
+  const ys = p.nodes.map((n) => n.y)
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys)
+  const S = 64
+  const pad = 26
+  const width = (maxX - minX) * S + pad * 2
+  const height = (maxY - minY) * S + pad * 2 + 10
+  const pos = new Map(p.nodes.map((n) => [n.id, { x: (n.x - minX) * S + pad, y: (n.y - minY) * S + pad }]))
+  const r = 15
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: width * 1.3, maxHeight: 300 }} role="img" aria-label="Graph">
+        <defs>
+          {Object.entries(EDGE).map(([k, c]) => (
+            <marker key={k} id={`arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill={c} />
+            </marker>
+          ))}
+        </defs>
+        {p.edges.map((e) => {
+          const a = pos.get(e.from), b = pos.get(e.to)
+          if (!a || !b) return null
+          const m = p.edgeMarks?.[`${e.from}-${e.to}`] ?? p.edgeMarks?.[`${e.to}-${e.from}`]
+          const color = EDGE[m ?? 'none']
+          const dx = b.x - a.x, dy = b.y - a.y
+          const len = Math.hypot(dx, dy) || 1
+          const x1 = a.x + (dx / len) * r, y1 = a.y + (dy / len) * r
+          const x2 = b.x - (dx / len) * (r + (p.directed ? 2 : 0)), y2 = b.y - (dy / len) * (r + (p.directed ? 2 : 0))
+          return (
+            <g key={`${e.from}-${e.to}`}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={m ? 2.4 : 1.5} markerEnd={p.directed ? `url(#arrow-${m ?? 'none'})` : undefined} />
+              {e.w !== undefined && (
+                <text x={(a.x + b.x) / 2 + (dy / len) * 8} y={(a.y + b.y) / 2 - (dx / len) * 8 + 3} textAnchor="middle" fontSize={10} fontFamily="JetBrains Mono Variable, monospace" fill="#F0B45A">
+                  {e.w}
+                </text>
+              )}
+            </g>
+          )
+        })}
+        {p.nodes.map((n) => {
+          const q = pos.get(n.id)!
+          const [fill, stroke, text] = SVG_FILL[p.marks?.[n.id] ?? 'none']
+          return (
+            <g key={n.id}>
+              <circle cx={q.x} cy={q.y} r={r} fill={fill} stroke={stroke} strokeWidth={1.5} />
+              <text x={q.x} y={q.y + 4} textAnchor="middle" fontSize={n.label.length > 2 ? 9 : 11} fontFamily="JetBrains Mono Variable, monospace" fill={text}>
+                {n.label}
+              </text>
+              {p.notes?.[n.id] && (
+                <text x={q.x} y={q.y + r + 11} textAnchor="middle" fontSize={9} fontFamily="JetBrains Mono Variable, monospace" fill="#8FA6FF">
+                  {p.notes[n.id]}
+                </text>
+              )}
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
+function IntervalsView({ p }: { p: IntervalsPanel }) {
+  const lo = Math.min(...p.items.map((i) => i.start), p.cursor ?? Infinity)
+  const hi = Math.max(...p.items.map((i) => i.end), p.cursor ?? -Infinity)
+  const span = Math.max(1, hi - lo)
+  const pct = (v: number) => ((v - lo) / span) * 100
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <div className="relative flex flex-col gap-1.5 pt-1">
+        {p.cursor !== undefined && (
+          <div className="absolute top-0 bottom-5 z-10 w-px bg-medium" style={{ left: `${pct(p.cursor)}%` }}>
+            <span className="absolute -top-0.5 left-1 font-mono text-[10px] text-medium">{p.cursor}</span>
+          </div>
+        )}
+        {p.items.length === 0 && <span className="font-mono text-xs text-[#5a6070]">none</span>}
+        {p.items.map((it, i) => {
+          const m = p.marks?.[i]
+          return (
+            <div key={i} className="relative h-6">
+              <div
+                className={`absolute flex h-6 items-center justify-center rounded-md border px-1 font-mono text-[10px] whitespace-nowrap ${m ? MARK[m] : NEUTRAL}`}
+                style={{ left: `${pct(it.start)}%`, width: `max(${pct(it.end) - pct(it.start)}%, 1.5rem)` }}
+              >
+                {it.label ?? `${it.start}–${it.end}`}
+              </div>
+            </div>
+          )
+        })}
+        <div className="flex justify-between border-t border-line-2 pt-0.5 font-mono text-[10px] text-[#5a6070]">
+          <span>{lo}</span>
+          <span>{hi}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function PanelView({ panel }: { panel: Panel }) {
   switch (panel.kind) {
     case 'array':
@@ -296,6 +408,10 @@ function PanelView({ panel }: { panel: Panel }) {
       return <TreeView p={panel} />
     case 'grid':
       return <GridView p={panel} />
+    case 'graph':
+      return <GraphView p={panel} />
+    case 'intervals':
+      return <IntervalsView p={panel} />
     case 'text':
       return (
         <div>

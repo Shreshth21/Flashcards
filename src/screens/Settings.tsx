@@ -109,6 +109,18 @@ export default function SettingsScreen() {
                 : 'Random order.'}
           </span>
         </div>
+        <label className="flex items-center gap-3">
+          <span className="flex flex-1 flex-col">
+            <span className="text-[15px]">Hide solutions until solved</span>
+            <span className="text-xs text-muted">Unsolved problems show only the statement until you tap Show solution</span>
+          </span>
+          <input
+            type="checkbox"
+            checked={s.hideUnsolved}
+            onChange={(e) => saveSettings({ hideUnsolved: e.target.checked })}
+            className="h-6 w-6 accent-[#8FA6FF]"
+          />
+        </label>
         <div className="flex flex-col gap-2">
           <span className="text-[15px]">Default code view</span>
           <Segmented

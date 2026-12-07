@@ -29,7 +29,7 @@ describe.each(files)('%s', (file) => {
   })
   it('has a well-formed visual walkthrough', () => {
     if (!c.visual) return
-    const kinds = ['array', 'map', 'stack', 'list', 'tree', 'grid', 'text']
+    const kinds = ['array', 'map', 'stack', 'list', 'tree', 'grid', 'text', 'graph', 'intervals']
     expect(c.visual.steps.length).toBeGreaterThan(1)
     for (const s of c.visual.steps) {
       expect(s.caption.length).toBeGreaterThan(3)
