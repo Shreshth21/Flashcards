@@ -2,6 +2,8 @@ import { DECK, problemBySlug } from '../content'
 import { addDays, dayKey, endOfDay, startOfDay } from '../srs/day'
 import { buildPlan, spreadDays } from '../srs/queue'
 import { applyRating, initialState } from '../srs/scheduler'
+import { markAllForPush } from '../sync/engine'
+import { emitLocalChange } from './changes'
 import { db } from './db'
 import { DEFAULT_SETTINGS, type CardState, type RatingName, type Settings, type SolveQuality } from './types'
 
@@ -10,17 +12,18 @@ const key = (slug: string) => `${DECK}:${slug}`
 export async function getSettings(): Promise<Settings> {
   const row = await db.settings.get('settings')
   if (!row) return { ...DEFAULT_SETTINGS }
-  const { id: _id, ...rest } = row
+  const { id: _id, updatedAt: _u, ...rest } = row
   return { ...DEFAULT_SETTINGS, ...rest }
 }
 
 export async function saveSettings(patch: Partial<Settings>) {
   const next = { ...(await getSettings()), ...patch }
-  await db.settings.put({ id: 'settings', ...next })
+  await db.settings.put({ id: 'settings', ...next, updatedAt: Date.now() })
   // A different daily size takes effect today: rebuild the remaining plan.
   if (patch.cardsPerDay !== undefined || patch.newPerDay !== undefined || patch.dayStartHour !== undefined) {
     await db.plans.clear()
   }
+  emitLocalChange()
   return next
 }
 
@@ -33,6 +36,7 @@ export async function markSolved(slug: string, quality: SolveQuality, now = Date
   // Re-marking a card that already has history resumes it as it was.
   if (existing?.fsrs) {
     await db.cards.put({ ...existing, solved: true, updatedAt: now })
+    emitLocalChange()
     return
   }
   await db.cards.put({
@@ -46,6 +50,7 @@ export async function markSolved(slug: string, quality: SolveQuality, now = Date
     note: existing?.note,
     updatedAt: now,
   })
+  emitLocalChange()
 }
 
 /** Mark many at once (e.g. a whole category). First reviews are spread so they don't all land today. */
@@ -78,12 +83,14 @@ export async function markSolvedBulk(slugs: string[], now = Date.now()) {
     })
   }
   await db.cards.bulkPut(rows)
+  emitLocalChange()
 }
 
 export async function unmarkSolved(slug: string, now = Date.now()) {
   const c = await getCard(slug)
   if (!c) return
   await db.cards.put({ ...c, solved: false, updatedAt: now })
+  emitLocalChange()
 }
 
 export async function setNote(slug: string, note: string, now = Date.now()) {
@@ -99,6 +106,7 @@ export async function setNote(slug: string, note: string, now = Date.now()) {
       note: trimmed || undefined,
       updatedAt: now,
     })
+  emitLocalChange()
 }
 
 export async function recordReview(slug: string, rating: RatingName, durationMs: number, sessionId: string, now = Date.now()) {
@@ -118,6 +126,7 @@ export async function recordReview(slug: string, rating: RatingName, durationMs:
       sessionId,
     })
   })
+  emitLocalChange()
 }
 
 /** Solved cards that have written content (the only ones that can be reviewed). */
@@ -216,13 +225,16 @@ export async function importData(data: unknown) {
       if (!cur || cur.updatedAt <= c.updatedAt) await db.cards.put({ ...c, solved: c.solved || !!cur?.solved })
     }
     await db.reviews.bulkPut(d.reviews)
-    if (d.settings) await db.settings.put({ id: 'settings', ...DEFAULT_SETTINGS, ...d.settings })
+    if (d.settings) await db.settings.put({ id: 'settings', ...DEFAULT_SETTINGS, ...d.settings, updatedAt: Date.now() })
     await db.plans.clear()
   })
+  // Imported rows may carry older timestamps: make sure the next sync sends them.
+  await markAllForPush(db)
+  emitLocalChange()
 }
 
 export async function resetAll() {
-  await db.transaction('rw', [db.cards, db.reviews, db.plans, db.settings], async () => {
-    await Promise.all([db.cards.clear(), db.reviews.clear(), db.plans.clear(), db.settings.clear()])
+  await db.transaction('rw', [db.cards, db.reviews, db.plans, db.settings, db.meta], async () => {
+    await Promise.all([db.cards.clear(), db.reviews.clear(), db.plans.clear(), db.settings.clear(), db.meta.clear()])
   })
 }

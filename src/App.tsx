@@ -4,6 +4,7 @@ import { IconList, IconSettings, IconStats, IconToday } from './components/icons
 import Browse from './screens/Browse'
 import Import from './screens/Import'
 import ProblemPage from './screens/ProblemPage'
+import { ResetPassword, useSyncLabel } from './screens/Account'
 import Review from './screens/Review'
 import SettingsScreen from './screens/Settings'
 import Stats from './screens/Stats'
@@ -71,11 +72,15 @@ function SideNav() {
         Start review
       </NavLink>
       <p className="mt-auto px-3 text-xs leading-relaxed text-muted">
-        Progress is saved in this browser. Shortcuts in review: <kbd className="font-mono">Space</kbd> reveal,{' '}
+        <SyncNote /> Shortcuts in review: <kbd className="font-mono">Space</kbd> reveal,{' '}
         <kbd className="font-mono">1</kbd>–<kbd className="font-mono">4</kbd> rate.
       </p>
     </nav>
   )
+}
+
+function SyncNote() {
+  return <span className="block pb-2">{useSyncLabel()}</span>
 }
 
 function UpdateBar() {
@@ -111,6 +116,7 @@ function Shell() {
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/import" element={<Import />} />
         <Route path="/review" element={<Review />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/p/:slug" element={<ProblemPage />} />
         <Route path="*" element={<Today />} />
       </Routes>

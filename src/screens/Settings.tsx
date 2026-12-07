@@ -4,6 +4,8 @@ import { Card, Page, Segmented, Sheet } from '../components/ui'
 import { problems } from '../content'
 import { exportData, importData, resetAll, saveSettings } from '../data/actions'
 import { useSettings } from '../data/hooks'
+import { deleteRemoteData, useSyncStatus } from '../sync'
+import { AccountCard } from './Account'
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -38,6 +40,7 @@ export default function SettingsScreen() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
+  const { user } = useSyncStatus()
 
   const doExport = async () => {
     const data = await exportData()
@@ -143,13 +146,7 @@ export default function SettingsScreen() {
         </Link>
       </Card>
 
-      <Card className="flex flex-col gap-2">
-        <span className="text-[15px] font-semibold">Account</span>
-        <p className="m-0 text-sm text-muted">
-          Progress is stored in this browser on this device. Google sign-in and sync across devices arrive in a later release; export a backup
-          below in the meantime. Clearing this site's browser data deletes progress.
-        </p>
-      </Card>
+      <AccountCard />
 
       <Card className="flex flex-col gap-2">
         <span className="text-[15px] font-semibold">Your data</span>
@@ -188,14 +185,22 @@ export default function SettingsScreen() {
       </p>
 
       <Sheet open={resetOpen} onClose={() => setResetOpen(false)} title="Reset all progress?">
-        <p className="mt-0 text-sm text-ink-2">This deletes every solved mark, review and note on this device. It can't be undone; export first if unsure.</p>
+        <p className="mt-0 text-sm text-ink-2">
+          This deletes every solved mark, review and note {user ? 'on this device and in your synced account' : 'on this device'}. It can't be undone; export
+          first if unsure.
+        </p>
         <div className="flex flex-col gap-2 pb-2">
           <button
             type="button"
             onClick={async () => {
-              await resetAll()
+              try {
+                if (user) await deleteRemoteData()
+                await resetAll()
+                setMsg('All progress reset.')
+              } catch (e) {
+                setMsg(`Reset failed: ${e instanceof Error ? e.message : String(e)}`)
+              }
               setResetOpen(false)
-              setMsg('All progress reset.')
             }}
             className="h-12 rounded-xl bg-[#3A1A1C] font-semibold text-[#FFB3B5]"
           >

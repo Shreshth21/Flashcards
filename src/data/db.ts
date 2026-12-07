@@ -1,8 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { CardState, DayPlan, ReviewLog, Settings } from './types'
 
-interface SettingsRow extends Settings {
+export interface SettingsRow extends Settings {
   id: 'settings'
+  /** Time of the last change, for sync (newest wins). */
+  updatedAt?: number
+}
+
+export interface MetaRow {
+  id: string
+  value: unknown
 }
 
 export class FlashcardsDB extends Dexie {
@@ -10,6 +17,7 @@ export class FlashcardsDB extends Dexie {
   reviews!: EntityTable<ReviewLog, 'id'>
   plans!: EntityTable<DayPlan, 'key'>
   settings!: EntityTable<SettingsRow, 'id'>
+  meta!: EntityTable<MetaRow, 'id'>
 
   constructor(name = 'flashcards') {
     super(name)
@@ -19,6 +27,7 @@ export class FlashcardsDB extends Dexie {
       plans: 'key',
       settings: 'id',
     })
+    this.version(2).stores({ meta: 'id' })
   }
 }
 
