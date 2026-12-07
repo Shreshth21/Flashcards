@@ -1,0 +1,10 @@
+[
+ [
+  "C d = new C(); d.add(a(3,10)); d.add(a(11,2)); d.add(a(3,2)); int x = d.count(a(11,10)); int y = d.count(a(14,8)); d.add(a(11,2)); int z = d.count(a(11,10)); return x + \",\" + y + \",\" + z;",
+  "1,0,2"
+ ],
+ [
+  "C d = new C(); d.add(a(0,0)); d.add(a(1,1)); d.add(a(1,0)); d.add(a(0,2)); d.add(a(2,0)); d.add(a(2,2)); return d.count(a(0,1)) + \",\" + d.count(a(2,2)) + \",\" + d.count(a(1,0));",
+  "1,1,0"
+ ]
+]

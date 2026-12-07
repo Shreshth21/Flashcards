@@ -1,0 +1,149 @@
+{
+  "slug": "plus-one",
+  "tags": [
+    "math",
+    "array"
+  ],
+  "summary": "A large non-negative integer is given as an array of digits (most significant first, no leading zeros). Add one and return the resulting digits.",
+  "examples": [
+    {
+      "input": "digits = [1,2,3]",
+      "output": "[1,2,4]"
+    },
+    {
+      "input": "digits = [9,9]",
+      "output": "[1,0,0]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ digits.length ≤ 100"
+  ],
+  "pattern": {
+    "names": [
+      "Carry from the right"
+    ],
+    "insight": "Only trailing 9s cause carries. Turn them into 0s; the first non-9 digit gets +1 and you are done. All 9s → a new leading 1."
+  },
+  "approaches": [
+    {
+      "name": "General addition with carry",
+      "idea": "Add 1 at the last digit, then propagate the carry through every digit; prepend if a carry remains.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "carry = 1",
+        "for i from n-1 down: s = digits[i] + carry; digits[i] = s % 10; carry = s / 10",
+        "if carry: return [1] + digits",
+        "return digits"
+      ],
+      "java": "public int[] plusOne(int[] digits) {\n    int carry = 1;\n    for (int i = digits.length - 1; i >= 0; i--) {\n        int s = digits[i] + carry;\n        digits[i] = s % 10;\n        carry = s / 10;\n    }\n    if (carry == 0) return digits;\n    int[] res = new int[digits.length + 1];\n    res[0] = 1;\n    System.arraycopy(digits, 0, res, 1, digits.length);\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Stop at the first non-9",
+      "idea": "From the right: a digit below 9 is incremented and you return. A 9 becomes 0 and you continue. If all were 9s, return 1 followed by zeros.",
+      "time": "O(n)",
+      "space": "O(1) unless all 9s",
+      "pseudocode": [
+        "for i from n-1 down:",
+        "  if digits[i] < 9: digits[i] += 1; return digits",
+        "  digits[i] = 0",
+        "return [1, 0, 0, ..., 0] (length n + 1)"
+      ],
+      "java": "public int[] plusOne(int[] digits) {\n    for (int i = digits.length - 1; i >= 0; i--) {\n        if (digits[i] < 9) {\n            digits[i]++;\n            return digits;\n        }\n        digits[i] = 0;\n    }\n    int[] res = new int[digits.length + 1];\n    res[0] = 1;\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Converting to int/long overflows for 100 digits."
+  ],
+  "visual": {
+    "input": "digits = [4,3,9,9]",
+    "steps": [
+      {
+        "caption": "Add one at the right end.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              3,
+              9,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "9 + 1 = 10: write 0, carry left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              3,
+              9,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "9 + 1 = 10: write 0, carry left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              3,
+              0,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 < 9: make it 4 and stop.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              4,
+              0,
+              0
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

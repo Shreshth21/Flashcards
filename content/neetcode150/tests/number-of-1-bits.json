@@ -1,0 +1,18 @@
+[
+ [
+  "new C().hammingWeight(11)",
+  "3"
+ ],
+ [
+  "new C().hammingWeight(128)",
+  "1"
+ ],
+ [
+  "new C().hammingWeight(2147483645)",
+  "30"
+ ],
+ [
+  "new C().hammingWeight(-3)",
+  "31"
+ ]
+]

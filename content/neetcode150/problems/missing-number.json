@@ -1,0 +1,201 @@
+{
+  "slug": "missing-number",
+  "tags": [
+    "bit-manipulation",
+    "math",
+    "array"
+  ],
+  "summary": "nums holds n distinct numbers from the range [0, n]. Return the one number in the range that is missing.",
+  "examples": [
+    {
+      "input": "nums = [3,0,1]",
+      "output": "2"
+    },
+    {
+      "input": "nums = [0,1]",
+      "output": "2"
+    },
+    {
+      "input": "nums = [9,6,4,2,3,5,7,0,1]",
+      "output": "8"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 10⁴",
+    "All numbers distinct"
+  ],
+  "pattern": {
+    "names": [
+      "XOR (or Gauss sum)"
+    ],
+    "insight": "XOR all indices 0..n with all values: every present number cancels with its index, leaving the missing one."
+  },
+  "approaches": [
+    {
+      "name": "Sort",
+      "idea": "After sorting, the first i with nums[i] != i is missing; if none, n is missing.",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort",
+        "for i: if nums[i] != i: return i",
+        "return n"
+      ],
+      "java": "public int missingNumber(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 0; i < nums.length; i++) if (nums[i] != i) return i;\n    return nums.length;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Hash set",
+      "idea": "Put all numbers in a set; check 0..n.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "set = nums",
+        "for i in 0..n: if i not in set: return i"
+      ],
+      "java": "public int missingNumber(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) set.add(x);\n    for (int i = 0; i <= nums.length; i++) if (!set.contains(i)) return i;\n    return -1;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Gauss sum",
+      "idea": "Expected sum n(n + 1)/2 minus the actual sum.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "return n*(n+1)/2 - sum(nums)"
+      ],
+      "java": "public int missingNumber(int[] nums) {\n    int n = nums.length, sum = 0;\n    for (int x : nums) sum += x;\n    return n * (n + 1) / 2 - sum;\n}",
+      "source": "added"
+    },
+    {
+      "name": "XOR indices and values",
+      "idea": "res = n; for each i, res ^= i ^ nums[i].",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "res = n",
+        "for i in 0..n-1: res ^= i ^ nums[i]",
+        "return res"
+      ],
+      "java": "public int missingNumber(int[] nums) {\n    int res = nums.length;\n    for (int i = 0; i < nums.length; i++) res ^= i ^ nums[i];\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "The sum version can overflow for large n in other settings; XOR never does.",
+    "Start res at n because indices only go to n − 1."
+  ],
+  "visual": {
+    "input": "nums = [3,0,1]",
+    "steps": [
+      {
+        "caption": "Start with res = n = 3, then XOR in every index and every value.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              0,
+              1
+            ]
+          }
+        ],
+        "vars": {
+          "res": 3
+        }
+      },
+      {
+        "caption": "res ^= index 0 ^ value 3 → 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "res": 0
+        }
+      },
+      {
+        "caption": "res ^= index 1 ^ value 0 → 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "res": 1
+        }
+      },
+      {
+        "caption": "res ^= index 2 ^ value 1 → 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              0,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "res": 2
+        }
+      },
+      {
+        "caption": "0, 1 and 3 each appeared as both an index/n and a value and cancelled. 2 is missing.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              0,
+              1
+            ]
+          }
+        ],
+        "vars": {
+          "res": 2
+        }
+      }
+    ]
+  }
+}

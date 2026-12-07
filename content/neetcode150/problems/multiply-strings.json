@@ -1,0 +1,289 @@
+{
+  "slug": "multiply-strings",
+  "tags": [
+    "math",
+    "string",
+    "simulation"
+  ],
+  "summary": "Multiply two non-negative integers given as strings and return the product as a string, without converting the inputs to integers directly.",
+  "examples": [
+    {
+      "input": "num1 = \"2\", num2 = \"3\"",
+      "output": "\"6\""
+    },
+    {
+      "input": "num1 = \"123\", num2 = \"456\"",
+      "output": "\"56088\""
+    }
+  ],
+  "constraints": [
+    "1 ≤ lengths ≤ 200",
+    "No leading zeros except \"0\" itself"
+  ],
+  "pattern": {
+    "names": [
+      "Grade-school multiplication into a digit array"
+    ],
+    "insight": "Digit i of num1 times digit j of num2 lands at positions i + j and i + j + 1 of the result. Accumulate all products, then carry."
+  },
+  "approaches": [
+    {
+      "name": "Sum of shifted partial products",
+      "idea": "Multiply num1 by each digit of num2 (as a string), append zeros for its place, and add the strings together.",
+      "time": "O(m·n + n·(m + n))",
+      "space": "O(m + n)",
+      "pseudocode": [
+        "total = \"0\"",
+        "for j, digit d of num2 from the right:",
+        "  part = num1 * d (string), followed by j zeros",
+        "  total = addStrings(total, part)"
+      ],
+      "java": "public String multiply(String num1, String num2) {\n    if (num1.equals(\"0\") || num2.equals(\"0\")) return \"0\";\n    String total = \"0\";\n    for (int j = num2.length() - 1, shift = 0; j >= 0; j--, shift++) {\n        StringBuilder part = new StringBuilder();\n        int d = num2.charAt(j) - '0', carry = 0;\n        for (int i = num1.length() - 1; i >= 0; i--) {\n            int p = (num1.charAt(i) - '0') * d + carry;\n            part.append(p % 10);\n            carry = p / 10;\n        }\n        if (carry > 0) part.append(carry);\n        part.reverse();\n        for (int k = 0; k < shift; k++) part.append('0');\n        total = add(total, part.toString());\n    }\n    return total;\n}\n\nprivate String add(String a, String b) {\n    StringBuilder sb = new StringBuilder();\n    int i = a.length() - 1, j = b.length() - 1, carry = 0;\n    while (i >= 0 || j >= 0 || carry > 0) {\n        int s = carry + (i >= 0 ? a.charAt(i--) - '0' : 0) + (j >= 0 ? b.charAt(j--) - '0' : 0);\n        sb.append(s % 10);\n        carry = s / 10;\n    }\n    return sb.reverse().toString();\n}",
+      "source": "added"
+    },
+    {
+      "name": "Position array",
+      "idea": "res has m + n slots. For each pair (i, j) from the right, add the product to res[i + j + 1], push the carry into res[i + j]. Skip leading zeros when building the string.",
+      "time": "O(m·n)",
+      "space": "O(m + n)",
+      "pseudocode": [
+        "res = [0] * (m + n)",
+        "for i from m-1 down, j from n-1 down:",
+        "  sum = d1[i] * d2[j] + res[i+j+1]",
+        "  res[i+j+1] = sum % 10; res[i+j] += sum / 10",
+        "strip leading zeros; return as string (or \"0\")"
+      ],
+      "java": "public String multiply(String num1, String num2) {\n    int m = num1.length(), n = num2.length();\n    int[] res = new int[m + n];\n    for (int i = m - 1; i >= 0; i--)\n        for (int j = n - 1; j >= 0; j--) {\n            int sum = (num1.charAt(i) - '0') * (num2.charAt(j) - '0') + res[i + j + 1];\n            res[i + j + 1] = sum % 10;\n            res[i + j] += sum / 10;\n        }\n    StringBuilder sb = new StringBuilder();\n    for (int d : res) if (!(sb.length() == 0 && d == 0)) sb.append(d);\n    return sb.length() == 0 ? \"0\" : sb.toString();\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Anything times \"0\" is \"0\", not \"000\".",
+    "The product of m- and n-digit numbers has at most m + n digits."
+  ],
+  "visual": {
+    "input": "num1 = \"12\", num2 = \"34\"",
+    "steps": [
+      {
+        "caption": "Digit i of 12 × digit j of 34 adds into slots i + j and i + j + 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "1",
+              "2"
+            ],
+            "label": "num1"
+          },
+          {
+            "kind": "array",
+            "items": [
+              "3",
+              "4"
+            ],
+            "label": "num2"
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "result slots"
+          }
+        ]
+      },
+      {
+        "caption": "2 × 4 = 8: slot 3 = 8, carry 0 into slot 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "1",
+              "2"
+            ],
+            "label": "num1",
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "3",
+              "4"
+            ],
+            "label": "num2",
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              0,
+              0,
+              8
+            ],
+            "label": "result slots",
+            "marks": {
+              "2": "window",
+              "3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "2 × 3 = 6: slot 2 = 6, carry 0 into slot 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "1",
+              "2"
+            ],
+            "label": "num1",
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "3",
+              "4"
+            ],
+            "label": "num2",
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              0,
+              6,
+              8
+            ],
+            "label": "result slots",
+            "marks": {
+              "1": "window",
+              "2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "1 × 4 = 4: slot 2 = 0, carry 1 into slot 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "1",
+              "2"
+            ],
+            "label": "num1",
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "3",
+              "4"
+            ],
+            "label": "num2",
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              0,
+              8
+            ],
+            "label": "result slots",
+            "marks": {
+              "1": "window",
+              "2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "1 × 3 = 3: slot 1 = 4, carry 0 into slot 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "1",
+              "2"
+            ],
+            "label": "num1",
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              "3",
+              "4"
+            ],
+            "label": "num2",
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              4,
+              0,
+              8
+            ],
+            "label": "result slots",
+            "marks": {
+              "0": "window",
+              "1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Strip the leading zero: \"408\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              4,
+              0,
+              8
+            ],
+            "label": "result slots",
+            "marks": {
+              "1": "found",
+              "2": "found",
+              "3": "found",
+              "0": "muted"
+            }
+          }
+        ],
+        "vars": {
+          "answer": "\"408\""
+        }
+      }
+    ]
+  }
+}

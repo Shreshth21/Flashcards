@@ -1,0 +1,140 @@
+{
+  "slug": "happy-number",
+  "tags": [
+    "math",
+    "hash-table",
+    "two-pointers"
+  ],
+  "summary": "Repeatedly replace n by the sum of the squares of its digits. n is happy if this reaches 1; otherwise it loops forever. Return whether n is happy.",
+  "examples": [
+    {
+      "input": "n = 19",
+      "output": "true (1+81=82 → 68 → 100 → 1)"
+    },
+    {
+      "input": "n = 2",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 2³¹ − 1"
+  ],
+  "pattern": {
+    "names": [
+      "Cycle detection"
+    ],
+    "insight": "The sequence either reaches 1 or enters a cycle (values quickly drop below 243). Detect the cycle like a linked list: a set, or slow/fast pointers."
+  },
+  "approaches": [
+    {
+      "name": "Hash set of seen values",
+      "idea": "Step until you hit 1 (happy) or a value you have seen (cycle).",
+      "time": "O(log n)",
+      "space": "O(log n)",
+      "pseudocode": [
+        "seen = {}",
+        "while n != 1 and n not in seen: seen.add(n); n = next(n)",
+        "return n == 1"
+      ],
+      "java": "public boolean isHappy(int n) {\n    Set<Integer> seen = new HashSet<>();\n    while (n != 1 && seen.add(n)) n = next(n);\n    return n == 1;\n}\n\nprivate int next(int n) {\n    int sum = 0;\n    for (; n > 0; n /= 10) sum += (n % 10) * (n % 10);\n    return sum;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Floyd's slow and fast",
+      "idea": "slow = next(n), fast = next(next(n)) until they meet. Happy if they meet at 1.",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "slow = n; fast = next(n)",
+        "while fast != 1 and slow != fast: slow = next(slow); fast = next(next(fast))",
+        "return fast == 1"
+      ],
+      "java": "public boolean isHappy(int n) {\n    int slow = n, fast = next(n);\n    while (fast != 1 && slow != fast) {\n        slow = next(slow);\n        fast = next(next(fast));\n    }\n    return fast == 1;\n}\n\nprivate int next(int n) {\n    int sum = 0;\n    for (; n > 0; n /= 10) sum += (n % 10) * (n % 10);\n    return sum;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "1 maps to 1, so once fast hits 1 it stays there."
+  ],
+  "visual": {
+    "input": "n = 19",
+    "steps": [
+      {
+        "caption": "Replace n with the sum of squares of its digits until 1 or a repeat.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "sequence",
+            "text": "[19]"
+          }
+        ]
+      },
+      {
+        "caption": "1² + 9² = 82.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "sequence",
+            "text": "[19,82]"
+          }
+        ],
+        "vars": {
+          "n": 82
+        }
+      },
+      {
+        "caption": "8² + 2² = 68.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "sequence",
+            "text": "[19,82,68]"
+          }
+        ],
+        "vars": {
+          "n": 68
+        }
+      },
+      {
+        "caption": "6² + 8² = 100.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "sequence",
+            "text": "[19,82,68,100]"
+          }
+        ],
+        "vars": {
+          "n": 100
+        }
+      },
+      {
+        "caption": "1² + 0² + 0² = 1.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "sequence",
+            "text": "[19,82,68,100,1]"
+          }
+        ],
+        "vars": {
+          "n": 1
+        }
+      },
+      {
+        "caption": "Reached 1: 19 is happy.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "sequence",
+            "text": "[19,82,68,100,1]"
+          }
+        ],
+        "vars": {
+          "answer": "true"
+        }
+      }
+    ]
+  }
+}

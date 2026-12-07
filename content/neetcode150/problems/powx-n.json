@@ -1,0 +1,218 @@
+{
+  "slug": "powx-n",
+  "tags": [
+    "math",
+    "recursion"
+  ],
+  "summary": "Implement pow(x, n): x raised to the integer power n (n can be negative).",
+  "examples": [
+    {
+      "input": "x = 2.0, n = 10",
+      "output": "1024.0"
+    },
+    {
+      "input": "x = 2.1, n = 3",
+      "output": "9.261"
+    },
+    {
+      "input": "x = 2.0, n = -2",
+      "output": "0.25"
+    }
+  ],
+  "constraints": [
+    "−100 < x < 100",
+    "−2³¹ ≤ n ≤ 2³¹ − 1"
+  ],
+  "pattern": {
+    "names": [
+      "Fast exponentiation"
+    ],
+    "insight": "x^n = (x²)^(n/2), times one more x if n is odd. Halving n each step gives O(log n)."
+  },
+  "approaches": [
+    {
+      "name": "Multiply n times",
+      "idea": "Multiply x into the result |n| times; invert for negative n.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "res = 1; repeat |n| times: res *= x",
+        "return n < 0 ? 1 / res : res"
+      ],
+      "java": "public double myPow(double x, int n) {\n    long N = Math.abs((long) n);\n    double res = 1;\n    for (long i = 0; i < N; i++) res *= x;\n    return n < 0 ? 1 / res : res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Recursive halving",
+      "idea": "half = pow(x, n / 2); return half² (times x if n is odd).",
+      "time": "O(log n)",
+      "space": "O(log n)",
+      "pseudocode": [
+        "pow(x, N): if N == 0: return 1",
+        "  half = pow(x, N / 2)",
+        "  return N odd ? half * half * x : half * half",
+        "return n < 0 ? 1 / pow(x, -n) : pow(x, n)"
+      ],
+      "java": "public double myPow(double x, int n) {\n    long N = n;\n    double r = pow(x, Math.abs(N));\n    return N < 0 ? 1 / r : r;\n}\n\nprivate double pow(double x, long n) {\n    if (n == 0) return 1;\n    double half = pow(x, n / 2);\n    return n % 2 == 0 ? half * half : half * half * x;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Iterative binary exponentiation",
+      "idea": "Walk the bits of |n|: when the low bit is 1, multiply the result by the current x; then square x and shift n.",
+      "time": "O(log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "N = |n| (as long); res = 1",
+        "while N > 0:",
+        "  if N & 1: res *= x",
+        "  x *= x; N >>= 1",
+        "return n < 0 ? 1 / res : res"
+      ],
+      "java": "public double myPow(double x, int n) {\n    long N = Math.abs((long) n);\n    double res = 1;\n    while (N > 0) {\n        if ((N & 1) == 1) res *= x;\n        x *= x;\n        N >>= 1;\n    }\n    return n < 0 ? 1 / res : res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "−2³¹ cannot be negated as an int: widen to long first."
+  ],
+  "visual": {
+    "input": "x = 2, n = 10",
+    "steps": [
+      {
+        "caption": "2^10: walk the bits of 10 = 1010₂. Square x each step; multiply into the result when the bit is 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "label": "bits of n"
+          }
+        ],
+        "vars": {
+          "res": 1,
+          "x": 2,
+          "n": 10
+        }
+      },
+      {
+        "caption": "Low bit 0: skip. Square x → 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "label": "bits of n",
+            "marks": {
+              "3": "muted"
+            }
+          }
+        ],
+        "vars": {
+          "res": 1,
+          "x": 4,
+          "n": 5
+        }
+      },
+      {
+        "caption": "Low bit 1: result ×= 4 → 4. Square x → 16.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "label": "bits of n",
+            "marks": {
+              "2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "res": 4,
+          "x": 16,
+          "n": 2
+        }
+      },
+      {
+        "caption": "Low bit 0: skip. Square x → 256.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "label": "bits of n",
+            "marks": {
+              "1": "muted"
+            }
+          }
+        ],
+        "vars": {
+          "res": 4,
+          "x": 256,
+          "n": 1
+        }
+      },
+      {
+        "caption": "Low bit 1: result ×= 256 → 1024. Square x → 65536.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "label": "bits of n",
+            "marks": {
+              "0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "res": 1024,
+          "x": 65536,
+          "n": 0
+        }
+      },
+      {
+        "caption": "2^10 = 1024 in 4 steps instead of 10.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "label": "bits of n",
+            "marks": {
+              "0": "found",
+              "2": "found"
+            }
+          }
+        ],
+        "vars": {
+          "res": 1024
+        }
+      }
+    ]
+  }
+}

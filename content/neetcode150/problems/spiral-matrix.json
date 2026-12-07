@@ -1,0 +1,454 @@
+{
+  "slug": "spiral-matrix",
+  "tags": [
+    "matrix",
+    "simulation"
+  ],
+  "summary": "Return all elements of an m×n matrix in spiral order (clockwise from the top-left).",
+  "examples": [
+    {
+      "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+      "output": "[1,2,3,6,9,8,7,4,5]"
+    },
+    {
+      "input": "matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]",
+      "output": "[1,2,3,4,8,12,11,10,9,5,6,7]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 10"
+  ],
+  "pattern": {
+    "names": [
+      "Shrinking boundaries"
+    ],
+    "insight": "Keep top, bottom, left, right walls. Walk the top row, right column, bottom row, left column, shrinking the matching wall after each."
+  },
+  "approaches": [
+    {
+      "name": "Walk with a direction and visited grid",
+      "idea": "Move in the current direction; turn right when the next cell is out of bounds or visited.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "dirs = right, down, left, up; d = 0; (r, c) = (0, 0)",
+        "repeat m·n times:",
+        "  add m[r][c]; seen[r][c] = true",
+        "  if next cell invalid or seen: d = (d + 1) % 4",
+        "  step"
+      ],
+      "java": "public List<Integer> spiralOrder(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    int[][] dirs = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};\n    boolean[][] seen = new boolean[m][n];\n    List<Integer> res = new ArrayList<>();\n    int r = 0, c = 0, d = 0;\n    for (int k = 0; k < m * n; k++) {\n        res.add(matrix[r][c]);\n        seen[r][c] = true;\n        int nr = r + dirs[d][0], nc = c + dirs[d][1];\n        if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc]) {\n            d = (d + 1) % 4;\n            nr = r + dirs[d][0];\n            nc = c + dirs[d][1];\n        }\n        r = nr;\n        c = nc;\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Shrinking boundaries",
+      "idea": "top row (left→right), right column (top→bottom), bottom row (right→left), left column (bottom→top). Check the bounds again before the last two, for single rows or columns.",
+      "time": "O(m·n)",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "top, bottom, left, right = 0, m-1, 0, n-1",
+        "while top <= bottom and left <= right:",
+        "  top row left→right; top++",
+        "  right col top→bottom; right--",
+        "  if top <= bottom: bottom row right→left; bottom--",
+        "  if left <= right: left col bottom→top; left++"
+      ],
+      "java": "public List<Integer> spiralOrder(int[][] matrix) {\n    List<Integer> res = new ArrayList<>();\n    int top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; c++) res.add(matrix[top][c]);\n        top++;\n        for (int r = top; r <= bottom; r++) res.add(matrix[r][right]);\n        right--;\n        if (top <= bottom) {\n            for (int c = right; c >= left; c--) res.add(matrix[bottom][c]);\n            bottom--;\n        }\n        if (left <= right) {\n            for (int r = bottom; r >= top; r--) res.add(matrix[r][left]);\n            left++;\n        }\n    }\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Without the two inner checks, a single remaining row or column is visited twice."
+  ],
+  "visual": {
+    "input": "3×4 matrix",
+    "steps": [
+      {
+        "caption": "Walls: top, bottom, left, right. Peel one edge at a time.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Top row 0, left → right.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "active",
+              "0,2": "active",
+              "0,3": "active",
+              "0,0": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4]"
+          }
+        ]
+      },
+      {
+        "caption": "Right column 3, top → bottom.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "done",
+              "0,0": "done",
+              "0,3": "done",
+              "2,3": "active",
+              "0,2": "done",
+              "1,3": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12]"
+          }
+        ]
+      },
+      {
+        "caption": "Bottom row 2, right → left.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "done",
+              "2,1": "active",
+              "0,0": "done",
+              "0,3": "done",
+              "2,0": "active",
+              "2,3": "done",
+              "0,2": "done",
+              "2,2": "active",
+              "1,3": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12,11,10,9]"
+          }
+        ]
+      },
+      {
+        "caption": "Left column 0, bottom → top.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "done",
+              "2,1": "done",
+              "0,0": "done",
+              "0,3": "done",
+              "2,0": "done",
+              "2,3": "done",
+              "0,2": "done",
+              "2,2": "done",
+              "1,0": "active",
+              "1,3": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12,11,10,9,5]"
+          }
+        ]
+      },
+      {
+        "caption": "Top row 1, left → right.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "done",
+              "1,2": "active",
+              "2,1": "done",
+              "0,0": "done",
+              "1,1": "active",
+              "0,3": "done",
+              "2,0": "done",
+              "2,3": "done",
+              "0,2": "done",
+              "2,2": "done",
+              "1,0": "done",
+              "1,3": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12,11,10,9,5,6,7]"
+          }
+        ]
+      },
+      {
+        "caption": "Right column 2, top → bottom.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "done",
+              "1,2": "done",
+              "2,1": "done",
+              "0,0": "done",
+              "1,1": "done",
+              "0,3": "done",
+              "2,0": "done",
+              "2,3": "done",
+              "0,2": "done",
+              "2,2": "done",
+              "1,0": "done",
+              "1,3": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12,11,10,9,5,6,7]"
+          }
+        ]
+      },
+      {
+        "caption": "Left column 1, bottom → top.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "done",
+              "1,2": "done",
+              "2,1": "done",
+              "0,0": "done",
+              "1,1": "done",
+              "0,3": "done",
+              "2,0": "done",
+              "2,3": "done",
+              "0,2": "done",
+              "2,2": "done",
+              "1,0": "done",
+              "1,3": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12,11,10,9,5,6,7]"
+          }
+        ]
+      },
+      {
+        "caption": "Every cell visited once.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ],
+            "marks": {
+              "0,1": "found",
+              "1,2": "found",
+              "2,1": "found",
+              "0,0": "found",
+              "1,1": "found",
+              "0,3": "found",
+              "2,0": "found",
+              "2,3": "found",
+              "0,2": "found",
+              "2,2": "found",
+              "1,0": "found",
+              "1,3": "found"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "output",
+            "text": "[1,2,3,4,8,12,11,10,9,5,6,7]"
+          }
+        ]
+      }
+    ]
+  }
+}

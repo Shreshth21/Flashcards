@@ -1,0 +1,312 @@
+{
+  "slug": "counting-bits",
+  "tags": [
+    "bit-manipulation",
+    "dynamic-programming"
+  ],
+  "summary": "For every i from 0 to n, return the number of 1s in the binary representation of i.",
+  "examples": [
+    {
+      "input": "n = 2",
+      "output": "[0,1,1]"
+    },
+    {
+      "input": "n = 5",
+      "output": "[0,1,1,2,1,2]"
+    }
+  ],
+  "constraints": [
+    "0 ≤ n ≤ 10⁵"
+  ],
+  "pattern": {
+    "names": [
+      "DP on bits"
+    ],
+    "insight": "i >> 1 drops the last bit, and that number is already computed: bits[i] = bits[i >> 1] + (i & 1)."
+  },
+  "approaches": [
+    {
+      "name": "Count each number separately",
+      "idea": "Run the n & (n − 1) loop for every i.",
+      "time": "O(n log n)",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "for i in 0..n: res[i] = popcount(i)"
+      ],
+      "java": "public int[] countBits(int n) {\n    int[] res = new int[n + 1];\n    for (int i = 0; i <= n; i++) {\n        int x = i, c = 0;\n        while (x != 0) {\n            x &= x - 1;\n            c++;\n        }\n        res[i] = c;\n    }\n    return res;\n}",
+      "source": "added"
+    },
+    {
+      "name": "DP: drop the last bit",
+      "idea": "res[i] = res[i >> 1] + (i & 1).",
+      "time": "O(n)",
+      "space": "O(1) extra",
+      "pseudocode": [
+        "res[0] = 0",
+        "for i in 1..n: res[i] = res[i >> 1] + (i & 1)"
+      ],
+      "java": "public int[] countBits(int n) {\n    int[] res = new int[n + 1];\n    for (int i = 1; i <= n; i++) res[i] = res[i >> 1] + (i & 1);\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "An equivalent rule: res[i] = res[i & (i − 1)] + 1."
+  ],
+  "visual": {
+    "input": "n = 7",
+    "steps": [
+      {
+        "caption": "res[i] = res[i >> 1] + (i & 1): reuse the answer for i without its last bit.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "res"
+          }
+        ]
+      },
+      {
+        "caption": "i = 1 (1): res[0] + 1 = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              "·",
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "0": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 2 (10): res[1] + 0 = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              "·",
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active",
+              "1": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 3 (11): res[1] + 1 = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              2,
+              "·",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active",
+              "1": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 4 (100): res[2] + 0 = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              2,
+              1,
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "active",
+              "2": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 5 (101): res[2] + 1 = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              2,
+              1,
+              2,
+              "·",
+              "·"
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "5": "active",
+              "2": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 6 (110): res[3] + 0 = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              2,
+              1,
+              2,
+              2,
+              "·"
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "marks": {
+              "6": "active",
+              "3": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "i = 7 (111): res[3] + 1 = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              2,
+              1,
+              2,
+              2,
+              3
+            ],
+            "label": "res",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "marks": {
+              "7": "active",
+              "3": "window"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Done in one pass.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              0,
+              1,
+              1,
+              2,
+              1,
+              2,
+              2,
+              3
+            ],
+            "label": "res",
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found",
+              "4": "found",
+              "5": "found",
+              "6": "found",
+              "7": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

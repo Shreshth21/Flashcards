@@ -1,0 +1,22 @@
+[
+ [
+  "new C().isHappy(19)",
+  "true"
+ ],
+ [
+  "new C().isHappy(2)",
+  "false"
+ ],
+ [
+  "new C().isHappy(1)",
+  "true"
+ ],
+ [
+  "new C().isHappy(7)",
+  "true"
+ ],
+ [
+  "new C().isHappy(2147483647)",
+  "false"
+ ]
+]

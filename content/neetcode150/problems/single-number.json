@@ -1,0 +1,313 @@
+{
+  "slug": "single-number",
+  "tags": [
+    "bit-manipulation",
+    "array"
+  ],
+  "summary": "Every element appears twice except one, which appears once. Find it in linear time and constant extra space.",
+  "examples": [
+    {
+      "input": "nums = [2,2,1]",
+      "output": "1"
+    },
+    {
+      "input": "nums = [4,1,2,1,2]",
+      "output": "4"
+    }
+  ],
+  "constraints": [
+    "1 ≤ nums.length ≤ 3·10⁴",
+    "Exactly one element appears once"
+  ],
+  "pattern": {
+    "names": [
+      "XOR"
+    ],
+    "insight": "x ^ x = 0 and x ^ 0 = x, and XOR is order-independent. XOR everything: pairs cancel and the single number remains."
+  },
+  "approaches": [
+    {
+      "name": "Hash set",
+      "idea": "Add a number the first time, remove it the second time; the set ends with the single one.",
+      "time": "O(n)",
+      "space": "O(n)",
+      "pseudocode": [
+        "for x in nums: if x in set: remove x else add x",
+        "return the only element"
+      ],
+      "java": "public int singleNumber(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) if (!set.remove(x)) set.add(x);\n    return set.iterator().next();\n}",
+      "source": "added"
+    },
+    {
+      "name": "Sort and compare pairs",
+      "idea": "After sorting, pairs sit together; the first index where nums[i] != nums[i + 1] (stepping by 2) is the answer.",
+      "time": "O(n log n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "sort",
+        "for i = 0, 2, 4, ...: if i == n-1 or nums[i] != nums[i+1]: return nums[i]"
+      ],
+      "java": "public int singleNumber(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 0; i < nums.length - 1; i += 2)\n        if (nums[i] != nums[i + 1]) return nums[i];\n    return nums[nums.length - 1];\n}",
+      "source": "added"
+    },
+    {
+      "name": "XOR everything",
+      "idea": "res = 0; res ^= x for every x.",
+      "time": "O(n)",
+      "space": "O(1)",
+      "pseudocode": [
+        "res = 0",
+        "for x in nums: res ^= x",
+        "return res"
+      ],
+      "java": "public int singleNumber(int[] nums) {\n    int res = 0;\n    for (int x : nums) res ^= x;\n    return res;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Works for negative numbers too: XOR is bitwise."
+  ],
+  "visual": {
+    "input": "nums = [4,1,2,1,2]",
+    "steps": [
+      {
+        "caption": "XOR all numbers. Equal pairs cancel to 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              0,
+              0
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 0
+        }
+      },
+      {
+        "caption": "res ^= 4 (100) → 4 (100).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              0
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 4
+        }
+      },
+      {
+        "caption": "res ^= 1 (001) → 5 (101).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              1
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 5
+        }
+      },
+      {
+        "caption": "res ^= 2 (010) → 7 (111).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              1
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 7
+        }
+      },
+      {
+        "caption": "res ^= 1 (001) → 6 (110).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              0
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 6
+        }
+      },
+      {
+        "caption": "res ^= 2 (010) → 4 (100).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "active"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              0
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 4
+        }
+      },
+      {
+        "caption": "The 1s and 2s cancelled; 4 is left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              1,
+              2,
+              1,
+              2
+            ],
+            "marks": {
+              "0": "found"
+            }
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              0
+            ],
+            "label": "res (binary)"
+          }
+        ],
+        "vars": {
+          "res": 4
+        }
+      }
+    ]
+  }
+}
