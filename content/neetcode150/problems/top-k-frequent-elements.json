@@ -80,5 +80,182 @@
   "pitfalls": [
     "Bucket array needs size n + 1 because a frequency can equal n.",
     "With the heap, keep a MIN-heap of size k (pop the least frequent), not a max-heap of everything."
-  ]
+  ],
+  "visual": {
+    "input": "nums = [1,1,1,2,2,3], k = 2",
+    "steps": [
+      {
+        "caption": "Count each number.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "map",
+            "label": "count",
+            "entries": [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "2"
+              ],
+              [
+                "3",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "k": 2
+        }
+      },
+      {
+        "caption": "bucket[f] holds the numbers seen f times. A frequency is at most n, so n + 1 buckets are enough.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              "3",
+              "2",
+              "1",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "bucket (index = frequency)"
+          },
+          {
+            "kind": "map",
+            "label": "count",
+            "entries": [
+              [
+                "1",
+                "3"
+              ],
+              [
+                "2",
+                "2"
+              ],
+              [
+                "3",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "k": 2
+        }
+      },
+      {
+        "caption": "Bucket 3 has [1]: take them. Result so far [1].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              "3",
+              "2",
+              "1",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "bucket (index = frequency)",
+            "pointers": [
+              {
+                "name": "f",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[1]"
+          }
+        ],
+        "vars": {
+          "k": 2
+        }
+      },
+      {
+        "caption": "Bucket 2 has [2]: take them. Result so far [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              "3",
+              "2",
+              "1",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "bucket (index = frequency)",
+            "pointers": [
+              {
+                "name": "f",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[1,2]"
+          }
+        ],
+        "vars": {
+          "k": 2
+        }
+      },
+      {
+        "caption": "Collected k = 2 numbers from the highest buckets: [1, 2].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "·",
+              "3",
+              "2",
+              "1",
+              "·",
+              "·",
+              "·"
+            ],
+            "label": "bucket (index = frequency)"
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[1,2]"
+          }
+        ],
+        "vars": {
+          "k": 2
+        }
+      }
+    ]
+  }
 }

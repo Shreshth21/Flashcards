@@ -24,6 +24,12 @@ def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, 
         'approaches': approaches, 'pitfalls': pitfalls,
     }
     os.makedirs(OUT, exist_ok=True)
-    with open(os.path.join(OUT, slug + '.json'), 'w') as f:
+    path = os.path.join(OUT, slug + '.json')
+    # Keep a visual walkthrough generated separately (scripts/content/visuals).
+    if os.path.exists(path):
+        old = json.load(open(path))
+        if 'visual' in old:
+            data['visual'] = old['visual']
+    with open(path, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write('\n')

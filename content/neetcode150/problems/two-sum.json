@@ -58,5 +58,209 @@
   "pitfalls": [
     "Check the map before inserting the current index, or a number can pair with itself (e.g. target 6, x = 3).",
     "Sorting + two pointers loses the original indices; this version of the problem wants indices."
-  ]
+  ],
+  "visual": {
+    "input": "nums = [3,2,4,7], target = 9",
+    "steps": [
+      {
+        "caption": "For each number, check if an earlier number needs it; otherwise record what this one needs (target − x).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              4,
+              7
+            ]
+          },
+          {
+            "kind": "map",
+            "label": "need → index",
+            "entries": []
+          }
+        ],
+        "vars": {
+          "target": 9
+        }
+      },
+      {
+        "caption": "3 is not needed yet. Record that index 0 needs 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              4,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "need → index",
+            "entries": [
+              [
+                "6",
+                "0"
+              ]
+            ],
+            "marks": {
+              "6": "active"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9
+        }
+      },
+      {
+        "caption": "2 is not needed yet. Record that index 1 needs 7.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              4,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "need → index",
+            "entries": [
+              [
+                "6",
+                "0"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "marks": {
+              "7": "active"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9
+        }
+      },
+      {
+        "caption": "4 is not needed yet. Record that index 2 needs 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              4,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "need → index",
+            "entries": [
+              [
+                "5",
+                "2"
+              ],
+              [
+                "6",
+                "0"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "marks": {
+              "5": "active"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9
+        }
+      },
+      {
+        "caption": "7 is in the map: index 1 needed it. Answer [1, 3].",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              3,
+              2,
+              4,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "found",
+              "1": "found"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "need → index",
+            "entries": [
+              [
+                "5",
+                "2"
+              ],
+              [
+                "6",
+                "0"
+              ],
+              [
+                "7",
+                "1"
+              ]
+            ],
+            "marks": {
+              "7": "found"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9
+        }
+      }
+    ]
+  }
 }

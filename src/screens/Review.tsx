@@ -8,6 +8,7 @@ import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } fr
 import { useCard } from '../data/hooks'
 import type { RatingName } from '../data/types'
 import { orderSession } from '../srs/queue'
+import Player from '../visual/Player'
 import { formatInterval, previewIntervals } from '../srs/scheduler'
 
 interface Result {
@@ -31,6 +32,7 @@ export default function Review() {
   const [index, setIndex] = useState(0)
   const [stage, setStage] = useState(0) // 0 problem, 1 pattern, 2 algorithm
   const [results, setResults] = useState<Result[]>([])
+  const [showVisual, setShowVisual] = useState(false)
   const shownAt = useRef(Date.now())
   const sessionId = useMemo(() => crypto.randomUUID(), [])
 
@@ -95,6 +97,7 @@ export default function Review() {
     if (r === 'again') setQueue([...queue, slug])
     setIndex((i) => i + 1)
     setStage(0)
+    setShowVisual(false)
     shownAt.current = Date.now()
   }
 
@@ -129,7 +132,7 @@ export default function Review() {
         </span>
       </div>
 
-      <div className="grid gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
       <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:p-6">
         <div className="flex items-center justify-between">
           <DifficultyBadge d={problem.difficulty} />
@@ -177,6 +180,17 @@ export default function Review() {
               </div>
               <Complexity a={best} />
               <NoteEditor key={slug} slug={slug!} note={card.note} />
+              {c.visual && (
+                <button
+                  type="button"
+                  onClick={() => setShowVisual((v) => !v)}
+                  aria-expanded={showVisual}
+                  className="flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent transition-colors hover:bg-surface-2"
+                >
+                  {showVisual ? 'Hide walkthrough' : 'Watch it run'}
+                </button>
+              )}
+              {c.visual && showVisual && <Player key={slug} visual={c.visual} />}
               {c.approaches.length > 1 && (
                 <Link to={`/p/${slug}?tab=algorithm`} className="flex items-center gap-1.5 text-sm font-semibold text-accent">
                   See all {c.approaches.length} approaches <IconExternal size={14} />

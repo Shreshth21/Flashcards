@@ -48,5 +48,209 @@
   "pitfalls": [
     "A plain separator (e.g. join with ',') breaks when a string contains that character. The length prefix is what makes it safe.",
     "Lengths can have several digits, so read up to '#' instead of taking one character."
-  ]
+  ],
+  "visual": {
+    "input": "strs = [\"ab\",\"c#d\"]",
+    "steps": [
+      {
+        "caption": "Encode: write each string as length + \"#\" + string. Result: \"2#ab3#c#d\".",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "strings",
+            "text": "[\"ab\",\"c#d\"]"
+          },
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "#",
+              "a",
+              "b",
+              "3",
+              "#",
+              "c",
+              "#",
+              "d"
+            ],
+            "label": "encoded"
+          }
+        ]
+      },
+      {
+        "caption": "Decode: read digits from i = 0 up to \"#\" at j = 1: length 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "#",
+              "a",
+              "b",
+              "3",
+              "#",
+              "c",
+              "#",
+              "d"
+            ],
+            "label": "encoded",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              },
+              {
+                "name": "j",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "0": "compare",
+              "1": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "decoded",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Take exactly 2 chars after \"#\": \"ab\". The \"#\" inside it is just content.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "#",
+              "a",
+              "b",
+              "3",
+              "#",
+              "c",
+              "#",
+              "d"
+            ],
+            "label": "encoded",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "2": "good",
+              "3": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "decoded",
+            "text": "[\"ab\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Decode: read digits from i = 4 up to \"#\" at j = 5: length 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "#",
+              "a",
+              "b",
+              "3",
+              "#",
+              "c",
+              "#",
+              "d"
+            ],
+            "label": "encoded",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              },
+              {
+                "name": "j",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "4": "compare",
+              "5": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "decoded",
+            "text": "[\"ab\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Take exactly 3 chars after \"#\": \"c#d\". The \"#\" inside it is just content.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "#",
+              "a",
+              "b",
+              "3",
+              "#",
+              "c",
+              "#",
+              "d"
+            ],
+            "label": "encoded",
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "6": "good",
+              "7": "good",
+              "8": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "decoded",
+            "text": "[\"ab\",\"c#d\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Done: both strings recovered exactly.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "2",
+              "#",
+              "a",
+              "b",
+              "3",
+              "#",
+              "c",
+              "#",
+              "d"
+            ],
+            "label": "encoded"
+          },
+          {
+            "kind": "text",
+            "label": "decoded",
+            "text": "[\"ab\",\"c#d\"]"
+          }
+        ]
+      }
+    ]
+  }
 }

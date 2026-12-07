@@ -60,5 +60,488 @@
   "pitfalls": [
     "Store indices, not temperatures, so you can compute the gap.",
     "Days left on the stack at the end keep answer 0."
-  ]
+  ],
+  "visual": {
+    "input": "temperatures = [73,74,75,71,69,72,76,73]",
+    "steps": [
+      {
+        "caption": "The stack is a waiting list of colder days. A warmer day resolves everyone colder than it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ]
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": []
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "answer"
+          }
+        ]
+      },
+      {
+        "caption": "73 resolves nobody. Push day 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "0:73"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "answer"
+          }
+        ]
+      },
+      {
+        "caption": "74 is warmer than day(s) [0]: their wait = 1 − index. Push day 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "0": "good",
+              "1": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1:74"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "answer",
+            "marks": {
+              "0": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "75 is warmer than day(s) [1]: their wait = 2 − index. Push day 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "1": "good",
+              "2": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "2:75"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "answer",
+            "marks": {
+              "1": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "71 resolves nobody. Push day 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "2:75",
+              "3:71"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "answer"
+          }
+        ]
+      },
+      {
+        "caption": "69 resolves nobody. Push day 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "2:75",
+              "3:71",
+              "4:69"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "label": "answer"
+          }
+        ]
+      },
+      {
+        "caption": "72 is warmer than day(s) [4, 3]: their wait = 5 − index. Push day 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "4": "good",
+              "3": "good",
+              "5": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "2:75",
+              "5:72"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              0,
+              2,
+              1,
+              0,
+              0,
+              0
+            ],
+            "label": "answer",
+            "marks": {
+              "4": "good",
+              "3": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "76 is warmer than day(s) [5, 2]: their wait = 6 − index. Push day 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "marks": {
+              "5": "good",
+              "2": "good",
+              "6": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "6:76"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              4,
+              2,
+              1,
+              1,
+              0,
+              0
+            ],
+            "label": "answer",
+            "marks": {
+              "5": "good",
+              "2": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "73 resolves nobody. Push day 7.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "marks": {
+              "7": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "6:76",
+              "7:73"
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              4,
+              2,
+              1,
+              1,
+              0,
+              0
+            ],
+            "label": "answer"
+          }
+        ]
+      },
+      {
+        "caption": "Days still waiting never get warmer: they stay 0.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              73,
+              74,
+              75,
+              71,
+              69,
+              72,
+              76,
+              73
+            ]
+          },
+          {
+            "kind": "array",
+            "items": [
+              1,
+              1,
+              4,
+              2,
+              1,
+              1,
+              0,
+              0
+            ],
+            "label": "answer"
+          }
+        ]
+      }
+    ]
+  }
 }

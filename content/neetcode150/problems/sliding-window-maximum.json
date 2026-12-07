@@ -76,5 +76,444 @@
   "pitfalls": [
     "Store indices, not values, so you can tell when the front has left the window.",
     "Each index is pushed and popped at most once, which is why it is O(n) despite the inner while."
-  ]
+  ],
+  "visual": {
+    "input": "nums = [1,3,-1,-3,5,3,6,7], k = 3",
+    "steps": [
+      {
+        "caption": "Deque holds indices with decreasing values. The front is always the window max.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ]
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [],
+            "horizontal": true
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "Push 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "range": [
+              0,
+              0
+            ],
+            "marks": {
+              "0": "good"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "1"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "3 evicts smaller [1] from the back. Push 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "range": [
+              0,
+              1
+            ],
+            "marks": {
+              "1": "good"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "3"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "Push -1. Window max = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "range": [
+              0,
+              2
+            ],
+            "marks": {
+              "1": "good",
+              "2": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "3",
+              "-1"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[3]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "Push -3. Window max = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "range": [
+              1,
+              3
+            ],
+            "marks": {
+              "1": "good",
+              "3": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "3",
+              "-1",
+              "-3"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[3,3]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "5 evicts smaller [-3, -1, 3] from the back. Push 5. Window max = 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "range": [
+              2,
+              4
+            ],
+            "marks": {
+              "4": "good"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "5"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[3,3,5]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "Push 3. Window max = 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "range": [
+              3,
+              5
+            ],
+            "marks": {
+              "4": "good",
+              "5": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "5",
+              "3"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[3,3,5,5]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "6 evicts smaller [3, 5] from the back. Push 6. Window max = 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 6
+              }
+            ],
+            "range": [
+              4,
+              6
+            ],
+            "marks": {
+              "6": "good"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "6"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[3,3,5,5,6]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      },
+      {
+        "caption": "7 evicts smaller [6] from the back. Push 7. Window max = 7.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              3,
+              -1,
+              -3,
+              5,
+              3,
+              6,
+              7
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 7
+              }
+            ],
+            "range": [
+              5,
+              7
+            ],
+            "marks": {
+              "7": "good"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "deque (values)",
+            "items": [
+              "7"
+            ],
+            "marks": {
+              "0": "good"
+            },
+            "horizontal": true
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[3,3,5,5,6,7]"
+          }
+        ],
+        "vars": {
+          "k": 3
+        }
+      }
+    ]
+  }
 }

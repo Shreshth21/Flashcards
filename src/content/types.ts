@@ -1,3 +1,5 @@
+import type { Visual } from '../visual/types'
+
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
 export interface Category {
@@ -44,6 +46,8 @@ export interface ProblemContent {
   pattern: { names: string[]; insight: string }
   approaches: Approach[]
   pitfalls: string[]
+  /** Step-by-step walkthrough of the optimal approach. */
+  visual?: Visual
 }
 
 export type Problem = CatalogEntry & {

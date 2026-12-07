@@ -62,5 +62,194 @@
     "Sum the hours in a long: piles up to 10⁹ with k = 1 overflows int.",
     "Return low: when the loop ends, low is the first speed that works.",
     "Ceil trick: (p + k − 1) / k."
-  ]
+  ],
+  "visual": {
+    "input": "piles = [3,6,7,11], h = 8",
+    "steps": [
+      {
+        "caption": "Binary-search the speed k between 1 and the biggest pile (11). Faster speed → fewer hours.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "label": "speed k",
+            "range": [
+              0,
+              10
+            ],
+            "indices": false
+          }
+        ],
+        "vars": {
+          "h": 8
+        }
+      },
+      {
+        "caption": "k = 6: 1 + 1 + 2 + 2 = 6 h ≤ 8. It works, so try slower: high = 5.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "label": "speed k",
+            "pointers": [
+              {
+                "name": "mid",
+                "index": 5
+              }
+            ],
+            "range": [
+              0,
+              10
+            ],
+            "marks": {
+              "5": "good"
+            },
+            "indices": false
+          }
+        ],
+        "vars": {
+          "h": 8,
+          "low": 1,
+          "high": 11
+        }
+      },
+      {
+        "caption": "k = 3: 1 + 2 + 3 + 4 = 10 h > 8. Too slow: low = 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "label": "speed k",
+            "pointers": [
+              {
+                "name": "mid",
+                "index": 2
+              }
+            ],
+            "range": [
+              0,
+              4
+            ],
+            "marks": {
+              "2": "bad"
+            },
+            "indices": false
+          }
+        ],
+        "vars": {
+          "h": 8,
+          "low": 1,
+          "high": 5
+        }
+      },
+      {
+        "caption": "k = 4: 1 + 2 + 2 + 3 = 8 h ≤ 8. It works, so try slower: high = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "label": "speed k",
+            "pointers": [
+              {
+                "name": "mid",
+                "index": 3
+              }
+            ],
+            "range": [
+              3,
+              4
+            ],
+            "marks": {
+              "3": "good"
+            },
+            "indices": false
+          }
+        ],
+        "vars": {
+          "h": 8,
+          "low": 4,
+          "high": 5
+        }
+      },
+      {
+        "caption": "low = 4 is the smallest speed that works.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ],
+            "label": "speed k",
+            "marks": {
+              "3": "found"
+            },
+            "indices": false
+          },
+          {
+            "kind": "text",
+            "label": "answer",
+            "text": "4"
+          }
+        ]
+      }
+    ]
+  }
 }

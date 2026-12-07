@@ -9,15 +9,17 @@ import { markSolved, unmarkSolved } from '../data/actions'
 import { db } from '../data/db'
 import { useCard } from '../data/hooks'
 import { formatInterval } from '../srs/scheduler'
+import Player from '../visual/Player'
 
-type Tab = 'problem' | 'algorithm'
+type Tab = 'problem' | 'algorithm' | 'visual'
 
 export default function ProblemPage() {
   const { slug = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const tab: Tab = params.get('tab') === 'algorithm' ? 'algorithm' : 'problem'
   const p = problemBySlug.get(slug)
+  const tabParam = params.get('tab')
+  const tab: Tab = tabParam === 'algorithm' ? 'algorithm' : tabParam === 'visual' && p?.content?.visual ? 'visual' : 'problem'
   const card = useCard(slug)
   const history = useLiveQuery(() => db.reviews.where('slug').equals(slug).reverse().sortBy('reviewedAt'), [slug])
   const [solveOpen, setSolveOpen] = useState(false)
@@ -94,13 +96,15 @@ export default function ProblemPage() {
               options={[
                 { value: 'problem', label: 'Problem' },
                 { value: 'algorithm', label: `Algorithm · ${c.approaches.length}` },
+                ...(c.visual ? [{ value: 'visual' as const, label: 'Visual' }] : []),
               ]}
             />
           </div>
           {/* Phone: one tab at a time. Laptop: statement on the left, approaches on the right. */}
-          <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
+            <div className={`${tab === 'algorithm' ? 'hidden' : 'flex'} flex-col gap-4 lg:flex`}>
             <article
-              className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:flex lg:p-6`}
+              className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:flex lg:p-6`}
             >
               <div className="flex items-center gap-2">
                 <DifficultyBadge d={p.difficulty} />
@@ -114,6 +118,12 @@ export default function ProblemPage() {
               <Statement c={c} />
               <ProblemLinks p={p} />
             </article>
+            {c.visual && (
+              <div className={`${tab === 'visual' ? 'block' : 'hidden'} lg:block`}>
+                <Player key={slug} visual={c.visual} />
+              </div>
+            )}
+            </div>
             <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
               <ApproachTable c={c} />
               <ApproachList c={c} />

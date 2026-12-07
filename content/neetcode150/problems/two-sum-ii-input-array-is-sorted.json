@@ -74,5 +74,141 @@
   "pitfalls": [
     "Indices are 1-based in the answer.",
     "Use if / else if: with three separate ifs, the pointers can move twice in one iteration."
-  ]
+  ],
+  "visual": {
+    "input": "numbers = [2,3,4,7,11,15], target = 9",
+    "steps": [
+      {
+        "caption": "Sorted array: start at both ends.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              4,
+              7,
+              11,
+              15
+            ],
+            "pointers": [
+              {
+                "name": "l",
+                "index": 0
+              },
+              {
+                "name": "r",
+                "index": 5
+              }
+            ]
+          }
+        ],
+        "vars": {
+          "target": 9
+        }
+      },
+      {
+        "caption": "2 + 15 = 17 > 9: too big, so move r left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              4,
+              7,
+              11,
+              15
+            ],
+            "pointers": [
+              {
+                "name": "l",
+                "index": 0
+              },
+              {
+                "name": "r",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "0": "compare",
+              "5": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9,
+          "sum": 17
+        }
+      },
+      {
+        "caption": "2 + 11 = 13 > 9: too big, so move r left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              4,
+              7,
+              11,
+              15
+            ],
+            "pointers": [
+              {
+                "name": "l",
+                "index": 0
+              },
+              {
+                "name": "r",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "0": "compare",
+              "4": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9,
+          "sum": 13
+        }
+      },
+      {
+        "caption": "2 + 7 = 9: found. Return [1, 4] (1-indexed).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              3,
+              4,
+              7,
+              11,
+              15
+            ],
+            "pointers": [
+              {
+                "name": "l",
+                "index": 0
+              },
+              {
+                "name": "r",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "0": "found",
+              "3": "found"
+            }
+          }
+        ],
+        "vars": {
+          "target": 9,
+          "sum": 9
+        }
+      }
+    ]
+  }
 }

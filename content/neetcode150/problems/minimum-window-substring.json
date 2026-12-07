@@ -70,5 +70,1085 @@
   "pitfalls": [
     "Count have on distinct characters, not total characters; increment only when the count becomes exactly equal.",
     "Use a 128-size array: the strings mix upper- and lowercase."
-  ]
+  ],
+  "visual": {
+    "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+    "steps": [
+      {
+        "caption": "Grow right until the window has every char of t (have == need), then shrink from the left while it stays valid.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ]
+          },
+          {
+            "kind": "map",
+            "label": "need",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 0,
+          "need": 3
+        }
+      },
+      {
+        "caption": "Add \"A\": now have enough \"A\", have = 1.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 0
+              }
+            ],
+            "range": [
+              0,
+              0
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 1,
+          "need": 3,
+          "best": ""
+        }
+      },
+      {
+        "caption": "Add \"B\": now have enough \"B\", have = 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 3
+              }
+            ],
+            "range": [
+              0,
+              3
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 2,
+          "need": 3,
+          "best": ""
+        }
+      },
+      {
+        "caption": "Add \"C\": now have enough \"C\", have = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 5
+              }
+            ],
+            "range": [
+              0,
+              5
+            ],
+            "marks": {
+              "5": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": ""
+        }
+      },
+      {
+        "caption": "Valid window \"ADOBEC\" (length 6). Best = \"ADOBEC\". Shrink: drop \"A\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 0
+              },
+              {
+                "name": "right",
+                "index": 5
+              }
+            ],
+            "range": [
+              0,
+              5
+            ],
+            "marks": {
+              "0": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Add \"B\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 9
+              }
+            ],
+            "range": [
+              1,
+              9
+            ],
+            "marks": {
+              "9": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "0"
+              ],
+              [
+                "B",
+                "2"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 2,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Add \"A\": now have enough \"A\", have = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 10
+              }
+            ],
+            "range": [
+              1,
+              10
+            ],
+            "marks": {
+              "10": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "2"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"DOBECODEBA\" (length 10). Best = \"ADOBEC\". Shrink: drop \"D\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 1
+              },
+              {
+                "name": "right",
+                "index": 10
+              }
+            ],
+            "range": [
+              1,
+              10
+            ],
+            "marks": {
+              "1": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "2"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"OBECODEBA\" (length 9). Best = \"ADOBEC\". Shrink: drop \"O\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 2
+              },
+              {
+                "name": "right",
+                "index": 10
+              }
+            ],
+            "range": [
+              2,
+              10
+            ],
+            "marks": {
+              "2": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "2"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"BECODEBA\" (length 8). Best = \"ADOBEC\". Shrink: drop \"B\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 3
+              },
+              {
+                "name": "right",
+                "index": 10
+              }
+            ],
+            "range": [
+              3,
+              10
+            ],
+            "marks": {
+              "3": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "2"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"ECODEBA\" (length 7). Best = \"ADOBEC\". Shrink: drop \"E\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 4
+              },
+              {
+                "name": "right",
+                "index": 10
+              }
+            ],
+            "range": [
+              4,
+              10
+            ],
+            "marks": {
+              "4": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"CODEBA\" (length 6). Best = \"ADOBEC\". Shrink: drop \"C\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 5
+              },
+              {
+                "name": "right",
+                "index": 10
+              }
+            ],
+            "range": [
+              5,
+              10
+            ],
+            "marks": {
+              "5": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Add \"C\": now have enough \"C\", have = 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 6
+              },
+              {
+                "name": "right",
+                "index": 12
+              }
+            ],
+            "range": [
+              6,
+              12
+            ],
+            "marks": {
+              "12": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"ODEBANC\" (length 7). Best = \"ADOBEC\". Shrink: drop \"O\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 6
+              },
+              {
+                "name": "right",
+                "index": 12
+              }
+            ],
+            "range": [
+              6,
+              12
+            ],
+            "marks": {
+              "6": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"DEBANC\" (length 6). Best = \"ADOBEC\". Shrink: drop \"D\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 7
+              },
+              {
+                "name": "right",
+                "index": 12
+              }
+            ],
+            "range": [
+              7,
+              12
+            ],
+            "marks": {
+              "7": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "ADOBEC"
+        }
+      },
+      {
+        "caption": "Valid window \"EBANC\" (length 5). Best = \"EBANC\". Shrink: drop \"E\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 8
+              },
+              {
+                "name": "right",
+                "index": 12
+              }
+            ],
+            "range": [
+              8,
+              12
+            ],
+            "marks": {
+              "8": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "EBANC"
+        }
+      },
+      {
+        "caption": "Valid window \"BANC\" (length 4). Best = \"BANC\". Shrink: drop \"B\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "pointers": [
+              {
+                "name": "left",
+                "index": 9
+              },
+              {
+                "name": "right",
+                "index": 12
+              }
+            ],
+            "range": [
+              9,
+              12
+            ],
+            "marks": {
+              "9": "compare"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "window (t chars)",
+            "entries": [
+              [
+                "A",
+                "1"
+              ],
+              [
+                "B",
+                "1"
+              ],
+              [
+                "C",
+                "1"
+              ]
+            ]
+          }
+        ],
+        "vars": {
+          "have": 3,
+          "need": 3,
+          "best": "BANC"
+        }
+      },
+      {
+        "caption": "Smallest window = \"BANC\".",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "A",
+              "D",
+              "O",
+              "B",
+              "E",
+              "C",
+              "O",
+              "D",
+              "E",
+              "B",
+              "A",
+              "N",
+              "C"
+            ],
+            "marks": {
+              "9": "found",
+              "10": "found",
+              "11": "found",
+              "12": "found"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "answer",
+            "text": "BANC"
+          }
+        ]
+      }
+    ]
+  }
 }

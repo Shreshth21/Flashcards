@@ -93,5 +93,503 @@
   "pitfalls": [
     "Width is nse − pse − 1 (both boundaries are excluded).",
     "Don't forget the bars still on the stack at the end; using i == n with height 0 flushes them."
-  ]
+  ],
+  "visual": {
+    "input": "heights = [2,1,5,6,2,3]",
+    "steps": [
+      {
+        "caption": "Keep an increasing stack. When a bar is shorter, it is the \"next smaller\" for the bars it pops.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": []
+          }
+        ],
+        "vars": {
+          "best": 0
+        }
+      },
+      {
+        "caption": "Push bar 0 (2).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "0"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 0
+        }
+      },
+      {
+        "caption": "Bar 1 (1) ≤ bar 0 (2): pop 0. Width = 1 − -1 − 1 = 1, area 2.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "range": [
+              0,
+              0
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": []
+          }
+        ],
+        "vars": {
+          "best": 2
+        }
+      },
+      {
+        "caption": "Push bar 1 (1).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 2
+        }
+      },
+      {
+        "caption": "Push bar 2 (5).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 2
+        }
+      },
+      {
+        "caption": "Push bar 3 (6).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1",
+              "2",
+              "3"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 2
+        }
+      },
+      {
+        "caption": "Bar 4 (2) ≤ bar 3 (6): pop 3. Width = 4 − 2 − 1 = 1, area 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "range": [
+              3,
+              3
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 6
+        }
+      },
+      {
+        "caption": "Bar 4 (2) ≤ bar 2 (5): pop 2. Width = 4 − 1 − 1 = 2, area 10.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "range": [
+              2,
+              3
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 10
+        }
+      },
+      {
+        "caption": "Push bar 4 (2).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1",
+              "4"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 10
+        }
+      },
+      {
+        "caption": "Push bar 5 (3).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "5": "compare"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1",
+              "4",
+              "5"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 10
+        }
+      },
+      {
+        "caption": "End of array ≤ bar 5 (3): pop 5. Width = 6 − 4 − 1 = 1, area 3.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "range": [
+              5,
+              5
+            ],
+            "marks": {
+              "5": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1",
+              "4"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 10
+        }
+      },
+      {
+        "caption": "End of array ≤ bar 4 (2): pop 4. Width = 6 − 1 − 1 = 4, area 8.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "range": [
+              2,
+              5
+            ],
+            "marks": {
+              "4": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": [
+              "1"
+            ]
+          }
+        ],
+        "vars": {
+          "best": 10
+        }
+      },
+      {
+        "caption": "End of array ≤ bar 1 (1): pop 1. Width = 6 − -1 − 1 = 6, area 6.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "range": [
+              0,
+              5
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "stack (indices)",
+            "items": []
+          }
+        ],
+        "vars": {
+          "best": 10
+        }
+      },
+      {
+        "caption": "Largest rectangle = 10.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              2,
+              1,
+              5,
+              6,
+              2,
+              3
+            ],
+            "bars": true,
+            "range": [
+              2,
+              3
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "answer",
+            "text": "10"
+          }
+        ]
+      }
+    ]
+  }
 }

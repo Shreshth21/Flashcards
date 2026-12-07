@@ -1,0 +1,425 @@
+import { useEffect, useState } from 'react'
+import { IconBack, IconChevron, IconPlay } from '../components/icons'
+import type { ArrayPanel, GridPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
+
+const MARK: Record<Mark, string> = {
+  active: 'border-accent bg-[#24305a] text-ink',
+  compare: 'border-medium bg-[#3a2e14] text-[#F6CF8A]',
+  good: 'border-easy bg-[#143326] text-[#9FE6C6]',
+  found: 'border-easy bg-easy text-bg font-bold',
+  bad: 'border-hard bg-[#3a1a1c] text-[#FFB3B5]',
+  done: 'border-line-2 bg-surface-2 text-muted',
+  muted: 'border-line bg-transparent text-muted opacity-40',
+  window: 'border-[#4E66C2] bg-accent-soft text-ink',
+}
+const NEUTRAL = 'border-line-2 bg-bg text-ink-2'
+
+const SVG_FILL: Record<Mark | 'none', [string, string, string]> = {
+  // [fill, stroke, text]
+  none: ['#0F1115', '#2A2F3A', '#C9CEDA'],
+  active: ['#24305a', '#8FA6FF', '#E8EAF0'],
+  compare: ['#3a2e14', '#F0B45A', '#F6CF8A'],
+  good: ['#143326', '#5CD6A8', '#9FE6C6'],
+  found: ['#5CD6A8', '#5CD6A8', '#0F1115'],
+  bad: ['#3a1a1c', '#FF8A8D', '#FFB3B5'],
+  done: ['#1F2430', '#2A2F3A', '#9AA1B2'],
+  muted: ['#0F1115', '#242833', '#5a6070'],
+  window: ['#1E2540', '#4E66C2', '#E8EAF0'],
+}
+
+function Label({ children }: { children: string }) {
+  return <div className="mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">{children}</div>
+}
+
+function ArrayView({ p }: { p: ArrayPanel }) {
+  const n = p.items.length
+  const max = Math.max(1, ...p.items.map((v) => (typeof v === 'number' ? v : 0)), ...(p.fill ?? []))
+  const pointersAt = (i: number) => (p.pointers ?? []).filter((x) => x.index === i).map((x) => x.name)
+  const inRange = (i: number) => !!p.range && i >= p.range[0] && i <= p.range[1]
+  const pointerOff = (p.pointers ?? []).filter((x) => x.index < 0 || x.index >= n)
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <div className="flex gap-1" style={{ maxWidth: n * 52 }}>
+        {p.items.map((v, i) => {
+          const mark = p.marks?.[i] ?? (inRange(i) ? 'window' : undefined)
+          const ptrs = pointersAt(i)
+          return (
+            <div key={i} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+              {p.bars ? (
+                <div className="relative flex h-28 w-full items-end justify-center">
+                  {p.fill && p.fill[i] > (v as number) && (
+                    <div
+                      className="absolute right-0 left-0 bg-[#4E66C2]/35"
+                      style={{ bottom: `${((v as number) / max) * 100}%`, height: `${((p.fill[i] - (v as number)) / max) * 100}%` }}
+                    />
+                  )}
+                  <div
+                    className={`relative w-[70%] rounded-t-[4px] border ${mark ? MARK[mark] : 'border-[#3A404D] bg-[#3A404D]'}`}
+                    style={{ height: `${Math.max(2, ((v as number) / max) * 100)}%` }}
+                  />
+                </div>
+              ) : null}
+              <div
+                className={`flex h-9 w-full items-center justify-center rounded-lg border font-mono text-[13px] transition-colors ${mark ? MARK[mark] : NEUTRAL} ${
+                  inRange(i) && p.marks?.[i] ? 'ring-1 ring-[#4E66C2]' : ''
+                }`}
+              >
+                <span className="truncate px-0.5">{String(v)}</span>
+              </div>
+              {p.indices !== false && <span className="font-mono text-[10px] text-[#5a6070]">{i}</span>}
+              <div className="flex min-h-4 flex-col items-center">
+                {ptrs.map((name) => (
+                  <span key={name} className="font-mono text-[11px] leading-tight font-bold text-accent">
+                    ↑{name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {pointerOff.length > 0 && (
+        <div className="mt-1 font-mono text-[11px] text-muted">
+          {pointerOff.map((x) => `${x.name} = ${x.index}`).join(' · ')} (outside the array)
+        </div>
+      )}
+    </div>
+  )
+}
+
+function MapView({ p }: { p: MapPanel }) {
+  return (
+    <div>
+      <Label>{p.label}</Label>
+      <div className="flex flex-wrap gap-1.5">
+        {p.entries.length === 0 && <span className="font-mono text-xs text-[#5a6070]">empty</span>}
+        {p.entries.map(([k, v]) => {
+          const m = p.marks?.[k]
+          return (
+            <span key={k} className={`rounded-lg border px-2 py-1 font-mono text-xs transition-colors ${m ? MARK[m] : NEUTRAL}`}>
+              {k}
+              {v !== undefined && v !== null && <span className="text-muted"> → </span>}
+              {v}
+            </span>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+function StackView({ p }: { p: StackPanel }) {
+  if (p.horizontal)
+    return (
+      <div>
+        <Label>{p.label}</Label>
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="mr-1 font-mono text-[10px] text-[#5a6070]">front</span>
+          {p.items.length === 0 && <span className="font-mono text-xs text-[#5a6070]">empty</span>}
+          {p.items.map((v, i) => (
+            <span key={i} className={`min-w-9 rounded-lg border px-2 py-1.5 text-center font-mono text-xs ${p.marks?.[i] ? MARK[p.marks[i]] : NEUTRAL}`}>
+              {v}
+            </span>
+          ))}
+          <span className="ml-1 font-mono text-[10px] text-[#5a6070]">back</span>
+        </div>
+      </div>
+    )
+  return (
+    <div className="flex flex-col items-start">
+      <Label>{p.label}</Label>
+      <div className="flex min-h-10 w-24 flex-col-reverse gap-1 rounded-b-xl border-x-2 border-b-2 border-line-2 p-1">
+        {p.items.length === 0 && <span className="py-1 text-center font-mono text-xs text-[#5a6070]">empty</span>}
+        {p.items.map((v, i) => (
+          <span key={i} className={`rounded-md border px-2 py-1 text-center font-mono text-xs ${p.marks?.[i] ? MARK[p.marks[i]] : NEUTRAL}`}>
+            {v}
+          </span>
+        ))}
+      </div>
+      {p.items.length > 0 && <span className="mt-0.5 font-mono text-[10px] text-[#5a6070]">top ↑ is last</span>}
+    </div>
+  )
+}
+
+function ListView({ p }: { p: ListPanel }) {
+  const byId = new Map(p.nodes.map((n) => [n.id, n]))
+  const order = p.order ?? p.nodes.map((n) => n.id)
+  const ptrs = (id: string) => (p.pointers ?? []).filter((x) => x.node === id).map((x) => x.name)
+  const nullPtrs = (p.pointers ?? []).filter((x) => x.node === null).map((x) => x.name)
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <div className="flex flex-wrap items-start gap-y-2">
+        {order.map((id, idx) => {
+          const n = byId.get(id)!
+          const nextId = n.next ?? null
+          const after = order[idx + 1]
+          const before = order[idx - 1]
+          const afterNode = after ? byId.get(after) : undefined
+          // Connector to the right-hand neighbour: → if this points to it, ← if it points back, ⇄ both.
+          const fwd = after !== undefined && nextId === after
+          const back = afterNode?.next === id
+          const connector = after === undefined ? '' : fwd && back ? '⇄' : fwd ? '→' : back ? '←' : ' '
+          // A next pointer that isn't drawn by a neighbouring connector gets a small label.
+          const drawn = fwd || (before !== undefined && before === nextId)
+          const m = p.marks?.[id]
+          return (
+            <div key={id} className="flex items-start">
+              <div className="flex flex-col items-center gap-0.5">
+                <span className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 font-mono text-[13px] ${m ? MARK[m] : NEUTRAL}`}>
+                  {n.val}
+                </span>
+                {!drawn && (
+                  <span className="font-mono text-[10px] leading-tight text-muted">
+                    next: {nextId === null ? '∅' : (byId.get(nextId)?.val ?? '?')}
+                  </span>
+                )}
+                <div className="flex min-h-4 flex-col items-center">
+                  {ptrs(id).map((name) => (
+                    <span key={name} className="font-mono text-[11px] leading-tight font-bold text-accent">
+                      ↑{name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              {connector && <span className="mt-2 w-5 text-center font-mono text-[13px] text-muted">{connector}</span>}
+            </div>
+          )
+        })}
+        {nullPtrs.length > 0 && (
+          <span className="mt-2 ml-1 font-mono text-[11px] font-bold text-accent">{nullPtrs.join(', ')} = null</span>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function TreeView({ p }: { p: TreePanel }) {
+  const byId = new Map(p.nodes.map((n) => [n.id, n]))
+  const pos = new Map<string, { x: number; y: number }>()
+  let counter = 0
+  let maxDepth = 0
+  const nary = p.nodes.some((n) => n.children)
+  // Binary: x = in-order position. N-ary: leaves take the next slot, parents sit over their children.
+  const walk = (id: string | null | undefined, depth: number): number | undefined => {
+    if (!id || !byId.has(id)) return undefined
+    const n = byId.get(id)!
+    maxDepth = Math.max(maxDepth, depth)
+    if (nary) {
+      const xs = (n.children ?? []).map((c) => walk(c, depth + 1)).filter((x): x is number => x !== undefined)
+      const x = xs.length ? (xs[0] + xs[xs.length - 1]) / 2 : counter++
+      pos.set(id, { x, y: depth })
+      return x
+    }
+    walk(n.left, depth + 1)
+    const x = counter++
+    pos.set(id, { x, y: depth })
+    walk(n.right, depth + 1)
+    return x
+  }
+  walk(p.root, 0)
+  const W = 40
+  const H = 52
+  const width = Math.max(1, counter) * W
+  const height = (maxDepth + 1) * H + 14
+  const cx = (id: string) => pos.get(id)!.x * W + W / 2
+  const cy = (id: string) => pos.get(id)!.y * H + 20
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      {p.root === null ? (
+        <span className="font-mono text-xs text-[#5a6070]">empty tree</span>
+      ) : (
+        <svg viewBox={`0 0 ${width} ${height}`} className="h-auto w-full" style={{ maxWidth: width * 1.25, maxHeight: 260 }} role="img" aria-label="Tree">
+          {[...pos.keys()].map((id) => {
+            const n = byId.get(id)!
+            return (n.children ?? [n.left, n.right])
+              .filter((c): c is string => !!c && pos.has(c))
+              .map((c) => <line key={`${id}-${c}`} x1={cx(id)} y1={cy(id)} x2={cx(c)} y2={cy(c)} stroke="#3A404D" strokeWidth={1.5} />)
+          })}
+          {[...pos.keys()].map((id) => {
+            const [fill, stroke, text] = SVG_FILL[p.marks?.[id] ?? 'none']
+            const val = byId.get(id)!.val
+            return (
+              <g key={id}>
+                <circle cx={cx(id)} cy={cy(id)} r={14} fill={fill} stroke={stroke} strokeWidth={1.5} />
+                <text x={cx(id)} y={cy(id) + 4} textAnchor="middle" fontSize={val.length > 2 ? 9 : 11} fontFamily="JetBrains Mono Variable, monospace" fill={text}>
+                  {val}
+                </text>
+                {p.notes?.[id] && (
+                  <text x={cx(id)} y={cy(id) + 27} textAnchor="middle" fontSize={8.5} fontFamily="JetBrains Mono Variable, monospace" fill="#8FA6FF">
+                    {p.notes[id]}
+                  </text>
+                )}
+              </g>
+            )
+          })}
+        </svg>
+      )}
+    </div>
+  )
+}
+
+function GridView({ p }: { p: GridPanel }) {
+  const cols = p.cells[0]?.length ?? 0
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <div className="grid w-full gap-1" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 2.25rem))` }}>
+        {p.cells.flatMap((row, r) =>
+          row.map((v, c) => {
+            const m = p.marks?.[`${r},${c}`]
+            return (
+              <span key={`${r},${c}`} className={`flex aspect-square min-w-0 items-center justify-center rounded-md border font-mono text-xs ${m ? MARK[m] : NEUTRAL}`}>
+                {String(v)}
+              </span>
+            )
+          }),
+        )}
+      </div>
+    </div>
+  )
+}
+
+function PanelView({ panel }: { panel: Panel }) {
+  switch (panel.kind) {
+    case 'array':
+      return <ArrayView p={panel} />
+    case 'map':
+      return <MapView p={panel} />
+    case 'stack':
+      return <StackView p={panel} />
+    case 'list':
+      return <ListView p={panel} />
+    case 'tree':
+      return <TreeView p={panel} />
+    case 'grid':
+      return <GridView p={panel} />
+    case 'text':
+      return (
+        <div>
+          <Label>{panel.label}</Label>
+          <div className="font-mono text-[13px] break-words text-ink">{panel.text}</div>
+        </div>
+      )
+  }
+}
+
+/** Step-through player: Back / Play / Next, a caption per step and the variables at that moment. */
+export default function Player({ visual }: { visual: Visual }) {
+  const [i, setI] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const n = visual.steps.length
+  const step = visual.steps[Math.min(i, n - 1)]
+
+  useEffect(() => {
+    if (!playing) return
+    if (i >= n - 1) {
+      setPlaying(false)
+      return
+    }
+    const t = setTimeout(() => setI((x) => Math.min(n - 1, x + 1)), 1400)
+    return () => clearTimeout(t)
+  }, [playing, i, n])
+
+  const go = (d: number) => {
+    setPlaying(false)
+    setI((x) => Math.max(0, Math.min(n - 1, x + d)))
+  }
+
+  return (
+    <div
+      className="flex min-w-0 flex-col gap-4 rounded-[22px] border border-line bg-surface p-4 outline-none md:p-5"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowRight') {
+          e.preventDefault()
+          go(1)
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault()
+          go(-1)
+        }
+      }}
+      aria-label="Visual walkthrough. Use the left and right arrow keys to step."
+    >
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="flex-none text-xs font-semibold tracking-[0.06em] text-muted uppercase">Walkthrough</span>
+        <span className="min-w-0 truncate font-mono text-xs text-muted" title={visual.input}>{visual.input}</span>
+      </div>
+
+      <div className="flex min-h-[120px] flex-col gap-4 overflow-x-auto">
+        {step.panels.map((p, k) => (
+          <PanelView key={k} panel={p} />
+        ))}
+      </div>
+
+      {step.vars && Object.keys(step.vars).length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {Object.entries(step.vars).map(([k, v]) => (
+            <span key={k} className="rounded-md bg-surface-2 px-2 py-1 font-mono text-xs text-ink-2">
+              <span className="text-muted">{k} = </span>
+              {String(v)}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <p className="m-0 min-h-[3.2em] rounded-xl bg-bg px-3.5 py-2.5 text-sm leading-relaxed text-ink" aria-live="polite">
+        {step.caption}
+      </p>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => go(-1)}
+          disabled={i === 0}
+          aria-label="Previous step"
+          className="flex h-11 w-12 items-center justify-center rounded-xl border border-line-2 text-ink-2 hover:bg-surface-2 disabled:opacity-30"
+        >
+          <IconBack size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            if (i >= n - 1) setI(0)
+            setPlaying((x) => !x || i >= n - 1)
+          }}
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-bg transition hover:brightness-110"
+        >
+          {playing ? (
+            'Pause'
+          ) : (
+            <>
+              <IconPlay size={16} /> {i >= n - 1 ? 'Replay' : i === 0 ? 'Play' : 'Resume'}
+            </>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => go(1)}
+          disabled={i >= n - 1}
+          aria-label="Next step"
+          className="flex h-11 w-12 items-center justify-center rounded-xl border border-line-2 text-ink-2 hover:bg-surface-2 disabled:opacity-30"
+        >
+          <IconChevron size={18} />
+        </button>
+        <span className="w-14 text-right font-mono text-xs text-muted">
+          {i + 1}/{n}
+        </span>
+      </div>
+      <input
+        type="range"
+        min={0}
+        max={n - 1}
+        value={i}
+        onChange={(e) => {
+          setPlaying(false)
+          setI(Number(e.target.value))
+        }}
+        aria-label="Step"
+        className="w-full accent-[#8FA6FF]"
+      />
+    </div>
+  )
+}

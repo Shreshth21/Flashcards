@@ -75,5 +75,210 @@
   "pitfalls": [
     "The condition for \")\" is close < open, not close < n.",
     "The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from."
-  ]
+  ],
+  "visual": {
+    "input": "n = 2",
+    "steps": [
+      {
+        "caption": "Build the string one char at a time; only make moves that keep it valid.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "\"\""
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "open": 0,
+          "close": 0
+        }
+      },
+      {
+        "caption": "open < n: add \"(\" → \"(\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "("
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "open": 1,
+          "close": 0
+        }
+      },
+      {
+        "caption": "open < n: add \"(\" → \"((\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "(("
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 0
+        }
+      },
+      {
+        "caption": "close < open: add \")\" → \"(()\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "(()"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 1
+        }
+      },
+      {
+        "caption": "close < open: add \")\" → \"(())\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "(())"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 2
+        }
+      },
+      {
+        "caption": "\"(())\" uses all 2 pairs: add it to the results.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "(())"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[\"(())\"]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 2
+        }
+      },
+      {
+        "caption": "close < open: add \")\" → \"()\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "()"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[\"(())\"]"
+          }
+        ],
+        "vars": {
+          "open": 1,
+          "close": 1
+        }
+      },
+      {
+        "caption": "open < n: add \"(\" → \"()(\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "()("
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[\"(())\"]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 1
+        }
+      },
+      {
+        "caption": "close < open: add \")\" → \"()()\"",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "()()"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[\"(())\"]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 2
+        }
+      },
+      {
+        "caption": "\"()()\" uses all 2 pairs: add it to the results.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "current",
+            "text": "()()"
+          },
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[\"(())\",\"()()\"]"
+          }
+        ],
+        "vars": {
+          "open": 2,
+          "close": 2
+        }
+      },
+      {
+        "caption": "All 2 valid strings found.",
+        "panels": [
+          {
+            "kind": "text",
+            "label": "results",
+            "text": "[\"(())\",\"()()\"]"
+          }
+        ]
+      }
+    ]
+  }
 }

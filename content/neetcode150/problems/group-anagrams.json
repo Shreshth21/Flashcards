@@ -60,5 +60,326 @@
   "pitfalls": [
     "Without a delimiter, counts like [1,11] and [11,1] produce the same key \"111\".",
     "k is the maximum word length; say what n and k are when stating complexity."
-  ]
+  ],
+  "visual": {
+    "input": "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]",
+    "steps": [
+      {
+        "caption": "Give each word a key from its letter counts (shown compactly, e.g. a1e1t1). Anagrams share a key.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ]
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": []
+          }
+        ]
+      },
+      {
+        "caption": "\"eat\" has key a1e1t1. New key: start a group.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat"
+              ]
+            ],
+            "marks": {
+              "a1e1t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"tea\" has key a1e1t1. Key exists: add it to that group.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat, tea"
+              ]
+            ],
+            "marks": {
+              "a1e1t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"tan\" has key a1n1t1. New key: start a group.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat, tea"
+              ],
+              [
+                "a1n1t1",
+                "tan"
+              ]
+            ],
+            "marks": {
+              "a1n1t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"ate\" has key a1e1t1. Key exists: add it to that group.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat, tea, ate"
+              ],
+              [
+                "a1n1t1",
+                "tan"
+              ]
+            ],
+            "marks": {
+              "a1e1t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"nat\" has key a1n1t1. Key exists: add it to that group.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat, tea, ate"
+              ],
+              [
+                "a1n1t1",
+                "tan, nat"
+              ]
+            ],
+            "marks": {
+              "a1n1t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"bat\" has key a1b1t1. New key: start a group.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 5
+              }
+            ],
+            "marks": {
+              "5": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat, tea, ate"
+              ],
+              [
+                "a1n1t1",
+                "tan, nat"
+              ],
+              [
+                "a1b1t1",
+                "bat"
+              ]
+            ],
+            "marks": {
+              "a1b1t1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Return the groups (the map values).",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ],
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "2": "done",
+              "3": "done",
+              "4": "done",
+              "5": "done"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "key → words",
+            "entries": [
+              [
+                "a1e1t1",
+                "eat, tea, ate"
+              ],
+              [
+                "a1n1t1",
+                "tan, nat"
+              ],
+              [
+                "a1b1t1",
+                "bat"
+              ]
+            ],
+            "marks": {
+              "a1e1t1": "good",
+              "a1n1t1": "good",
+              "a1b1t1": "good"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

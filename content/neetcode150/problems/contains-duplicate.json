@@ -75,5 +75,194 @@
   "pitfalls": [
     "Sorting changes the input array; say so if the interviewer cares.",
     "set.add(x) returns false when x is already present, so the check and insert can be one call."
-  ]
+  ],
+  "visual": {
+    "input": "nums = [1,2,3,1]",
+    "steps": [
+      {
+        "caption": "Walk the array, remembering every value in a set.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              1
+            ]
+          },
+          {
+            "kind": "map",
+            "label": "seen (set)",
+            "entries": []
+          }
+        ]
+      },
+      {
+        "caption": "1 is new: add it to the set.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 0
+              }
+            ],
+            "marks": {
+              "0": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "seen (set)",
+            "entries": [
+              [
+                "1",
+                null
+              ]
+            ],
+            "marks": {
+              "1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "2 is new: add it to the set.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 1
+              }
+            ],
+            "marks": {
+              "1": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "seen (set)",
+            "entries": [
+              [
+                "1",
+                null
+              ],
+              [
+                "2",
+                null
+              ]
+            ],
+            "marks": {
+              "2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "3 is new: add it to the set.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 2
+              }
+            ],
+            "marks": {
+              "2": "active"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "seen (set)",
+            "entries": [
+              [
+                "1",
+                null
+              ],
+              [
+                "2",
+                null
+              ],
+              [
+                "3",
+                null
+              ]
+            ],
+            "marks": {
+              "3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "1 is already in the set, so it is a duplicate. Return true.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              1,
+              2,
+              3,
+              1
+            ],
+            "pointers": [
+              {
+                "name": "i",
+                "index": 3
+              }
+            ],
+            "marks": {
+              "3": "found",
+              "0": "found"
+            }
+          },
+          {
+            "kind": "map",
+            "label": "seen (set)",
+            "entries": [
+              [
+                "1",
+                null
+              ],
+              [
+                "2",
+                null
+              ],
+              [
+                "3",
+                null
+              ]
+            ],
+            "marks": {
+              "1": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
 }

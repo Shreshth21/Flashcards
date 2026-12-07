@@ -67,5 +67,159 @@
   "pitfalls": [
     "The range checks must include the sorted half's outer boundary (nums[low] or nums[high]).",
     "Decide which half is sorted first, then ask whether the target is inside it."
-  ]
+  ],
+  "visual": {
+    "input": "nums = [4,5,6,7,0,1,2], target = 0",
+    "steps": [
+      {
+        "caption": "Find the sorted half, then check whether the target lies inside it.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "low",
+                "index": 0
+              },
+              {
+                "name": "high",
+                "index": 6
+              }
+            ],
+            "range": [
+              0,
+              6
+            ]
+          }
+        ],
+        "vars": {
+          "target": 0
+        }
+      },
+      {
+        "caption": "Left half [4..7] is sorted. Target is not inside it: search right.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "low",
+                "index": 0
+              },
+              {
+                "name": "mid",
+                "index": 3
+              },
+              {
+                "name": "high",
+                "index": 6
+              }
+            ],
+            "range": [
+              0,
+              6
+            ],
+            "marks": {
+              "0": "muted",
+              "1": "muted",
+              "2": "muted",
+              "3": "compare"
+            }
+          }
+        ],
+        "vars": {
+          "target": 0
+        }
+      },
+      {
+        "caption": "Left half [0..1] is sorted. Target is inside it: search left.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "low",
+                "index": 4
+              },
+              {
+                "name": "mid",
+                "index": 5
+              },
+              {
+                "name": "high",
+                "index": 6
+              }
+            ],
+            "range": [
+              4,
+              6
+            ],
+            "marks": {
+              "4": "window",
+              "5": "compare"
+            }
+          }
+        ],
+        "vars": {
+          "target": 0
+        }
+      },
+      {
+        "caption": "nums[4] = 0. Found at 4.",
+        "panels": [
+          {
+            "kind": "array",
+            "items": [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ],
+            "pointers": [
+              {
+                "name": "mid",
+                "index": 4
+              }
+            ],
+            "marks": {
+              "4": "found"
+            }
+          }
+        ],
+        "vars": {
+          "target": 0
+        }
+      }
+    ]
+  }
 }
