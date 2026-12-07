@@ -1,0 +1,22 @@
+[
+ [
+  "int n = 2; int[][] pr = new int[][]{{1,0}}; int[] o = new C().findOrder(n, pr); if (o.length != n) return \"len \" + o.length; int[] pos = new int[n]; for (int i = 0; i < n; i++) pos[o[i]] = i; for (int[] p : pr) if (pos[p[1]] > pos[p[0]]) return \"bad\"; return \"ok\";",
+  "ok"
+ ],
+ [
+  "int n = 4; int[][] pr = new int[][]{{1,0},{2,0},{3,1},{3,2}}; int[] o = new C().findOrder(n, pr); if (o.length != n) return \"len \" + o.length; int[] pos = new int[n]; for (int i = 0; i < n; i++) pos[o[i]] = i; for (int[] p : pr) if (pos[p[1]] > pos[p[0]]) return \"bad\"; return \"ok\";",
+  "ok"
+ ],
+ [
+  "int n = 1; int[][] pr = new int[][]{}; int[] o = new C().findOrder(n, pr); if (o.length != n) return \"len \" + o.length; int[] pos = new int[n]; for (int i = 0; i < n; i++) pos[o[i]] = i; for (int[] p : pr) if (pos[p[1]] > pos[p[0]]) return \"bad\"; return \"ok\";",
+  "ok"
+ ],
+ [
+  "new C().findOrder(2,new int[][]{{1,0},{0,1}})",
+  "[]"
+ ],
+ [
+  "int n = 6; int[][] pr = new int[][]{{5,4},{4,3},{3,2},{2,1},{1,0}}; int[] o = new C().findOrder(n, pr); if (o.length != n) return \"len \" + o.length; int[] pos = new int[n]; for (int i = 0; i < n; i++) pos[o[i]] = i; for (int[] p : pr) if (pos[p[1]] > pos[p[0]]) return \"bad\"; return \"ok\";",
+  "ok"
+ ]
+]

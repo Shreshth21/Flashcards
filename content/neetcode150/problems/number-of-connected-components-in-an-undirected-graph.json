@@ -1,0 +1,355 @@
+{
+  "slug": "number-of-connected-components-in-an-undirected-graph",
+  "tags": [
+    "graph",
+    "union-find",
+    "dfs"
+  ],
+  "summary": "Given n nodes labelled 0..n−1 and a list of undirected edges, return the number of connected components.",
+  "examples": [
+    {
+      "input": "n = 5, edges = [[0,1],[1,2],[3,4]]",
+      "output": "2"
+    },
+    {
+      "input": "n = 5, edges = [[0,1],[1,2],[2,3],[3,4]]",
+      "output": "1"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 2000",
+    "No repeated edges"
+  ],
+  "pattern": {
+    "names": [
+      "Union-Find",
+      "DFS"
+    ],
+    "insight": "Start with n components. Every edge that joins two different components reduces the count by one."
+  },
+  "approaches": [
+    {
+      "name": "DFS from each unvisited node",
+      "idea": "Build an adjacency list. Each DFS started from an unvisited node marks one whole component.",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pseudocode": [
+        "for u in 0..n-1:",
+        "  if not seen[u]: count += 1; dfs(u) marking everything reachable",
+        "return count"
+      ],
+      "java": "public int countComponents(int n, int[][] edges) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    for (int[] e : edges) {\n        adj.get(e[0]).add(e[1]);\n        adj.get(e[1]).add(e[0]);\n    }\n    boolean[] seen = new boolean[n];\n    int count = 0;\n    for (int u = 0; u < n; u++)\n        if (!seen[u]) {\n            count++;\n            dfs(u, adj, seen);\n        }\n    return count;\n}\n\nprivate void dfs(int u, List<List<Integer>> adj, boolean[] seen) {\n    seen[u] = true;\n    for (int v : adj.get(u)) if (!seen[v]) dfs(v, adj, seen);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Union-Find",
+      "idea": "count = n; for each edge, if union succeeds (different roots), count −= 1.",
+      "time": "O(E · α(n))",
+      "space": "O(n)",
+      "pseudocode": [
+        "parent[i] = i; count = n",
+        "for (a, b) in edges: if union(a, b): count -= 1",
+        "return count"
+      ],
+      "java": "private int[] parent;\n\npublic int countComponents(int n, int[][] edges) {\n    parent = new int[n];\n    for (int i = 0; i < n; i++) parent[i] = i;\n    int count = n;\n    for (int[] e : edges) {\n        int a = find(e[0]), b = find(e[1]);\n        if (a != b) {\n            parent[a] = b;\n            count--;\n        }\n    }\n    return count;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Isolated nodes (no edges) each count as a component."
+  ],
+  "visual": {
+    "input": "n = 5, edges = [[0,1],[1,2],[3,4]]",
+    "steps": [
+      {
+        "caption": "Start: 5 nodes, 5 separate components.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 0.75,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 3,
+                "y": 1.3
+              }
+            ],
+            "edges": []
+          }
+        ],
+        "vars": {
+          "count": 5
+        }
+      },
+      {
+        "caption": "Edge 0–1 joins two different components. Count → 4.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 0.75,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 3,
+                "y": 1.3
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              }
+            ],
+            "marks": {
+              "0": "active",
+              "1": "active"
+            },
+            "edgeMarks": {
+              "0-1": "active"
+            }
+          }
+        ],
+        "vars": {
+          "count": 4
+        }
+      },
+      {
+        "caption": "Edge 1–2 joins two different components. Count → 3.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 0.75,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 3,
+                "y": 1.3
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "1",
+                "to": "2"
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "2": "active"
+            },
+            "edgeMarks": {
+              "1-2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "count": 3
+        }
+      },
+      {
+        "caption": "Edge 3–4 joins two different components. Count → 2.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 0.75,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 3,
+                "y": 1.3
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "1",
+                "to": "2"
+              },
+              {
+                "from": "3",
+                "to": "4"
+              }
+            ],
+            "marks": {
+              "3": "active",
+              "4": "active"
+            },
+            "edgeMarks": {
+              "3-4": "active"
+            }
+          }
+        ],
+        "vars": {
+          "count": 2
+        }
+      },
+      {
+        "caption": "Done: 2 components.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 0.75,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 3,
+                "y": 1.3
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "1",
+                "to": "2"
+              },
+              {
+                "from": "3",
+                "to": "4"
+              }
+            ],
+            "marks": {
+              "0": "good",
+              "1": "good",
+              "2": "good",
+              "3": "window",
+              "4": "window"
+            }
+          }
+        ],
+        "vars": {
+          "count": 2
+        }
+      }
+    ]
+  }
+}

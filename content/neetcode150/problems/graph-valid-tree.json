@@ -1,0 +1,415 @@
+{
+  "slug": "graph-valid-tree",
+  "tags": [
+    "graph",
+    "union-find",
+    "dfs"
+  ],
+  "summary": "Given n nodes (0..n−1) and a list of undirected edges, return true if the edges form a valid tree: connected and with no cycle.",
+  "examples": [
+    {
+      "input": "n = 5, edges = [[0,1],[0,2],[0,3],[1,4]]",
+      "output": "true"
+    },
+    {
+      "input": "n = 5, edges = [[0,1],[1,2],[2,3],[1,3],[1,4]]",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ n ≤ 2000",
+    "No repeated edges"
+  ],
+  "pattern": {
+    "names": [
+      "Union-Find",
+      "DFS"
+    ],
+    "insight": "A tree on n nodes has exactly n − 1 edges. With that many edges, \"no cycle\" and \"connected\" are the same thing, so one check is enough."
+  },
+  "approaches": [
+    {
+      "name": "DFS with parent",
+      "idea": "If edges ≠ n − 1 return false. DFS from 0, skipping the edge back to the parent; seeing a visited node means a cycle. Finally all nodes must be visited.",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pseudocode": [
+        "if len(edges) != n - 1: return false",
+        "dfs(u, parent): seen[u] = true",
+        "  for v in adj[u]: if v == parent: continue",
+        "                   if seen[v] or not dfs(v, u): return false",
+        "return dfs(0, -1) and all seen"
+      ],
+      "java": "public boolean validTree(int n, int[][] edges) {\n    if (edges.length != n - 1) return false;\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    for (int[] e : edges) {\n        adj.get(e[0]).add(e[1]);\n        adj.get(e[1]).add(e[0]);\n    }\n    boolean[] seen = new boolean[n];\n    if (!dfs(0, -1, adj, seen)) return false;\n    for (boolean s : seen) if (!s) return false;\n    return true;\n}\n\nprivate boolean dfs(int u, int parent, List<List<Integer>> adj, boolean[] seen) {\n    seen[u] = true;\n    for (int v : adj.get(u)) {\n        if (v == parent) continue;\n        if (seen[v] || !dfs(v, u, adj, seen)) return false;\n    }\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Edge count + Union-Find",
+      "idea": "Need exactly n − 1 edges, and no edge may join two nodes that are already connected.",
+      "time": "O(n · α(n))",
+      "space": "O(n)",
+      "pseudocode": [
+        "if len(edges) != n - 1: return false",
+        "for (a, b) in edges: if find(a) == find(b): return false; union(a, b)",
+        "return true"
+      ],
+      "java": "private int[] parent;\n\npublic boolean validTree(int n, int[][] edges) {\n    if (edges.length != n - 1) return false;\n    parent = new int[n];\n    for (int i = 0; i < n; i++) parent[i] = i;\n    for (int[] e : edges) {\n        int a = find(e[0]), b = find(e[1]);\n        if (a == b) return false;\n        parent[a] = b;\n    }\n    return true;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "n = 1 with no edges is a valid tree.",
+    "Undirected DFS must ignore the edge straight back to its parent."
+  ],
+  "visual": {
+    "input": "n = 5, edges = [[0,1],[0,2],[0,3],[1,4]]",
+    "steps": [
+      {
+        "caption": "5 nodes, 4 edges = n − 1. Now check that no edge closes a cycle.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 0,
+                "y": 1.3
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1.3
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 0,
+                "y": 2.6
+              }
+            ],
+            "edges": []
+          }
+        ],
+        "vars": {
+          "edges": 4
+        }
+      },
+      {
+        "caption": "Edge 0–1 joins two separate pieces. Fine.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 0,
+                "y": 1.3
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1.3
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 0,
+                "y": 2.6
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              }
+            ],
+            "marks": {
+              "0": "active",
+              "1": "active"
+            },
+            "edgeMarks": {
+              "0-1": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Edge 0–2 joins two separate pieces. Fine.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 0,
+                "y": 1.3
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1.3
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 0,
+                "y": 2.6
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              }
+            ],
+            "marks": {
+              "0": "active",
+              "2": "active"
+            },
+            "edgeMarks": {
+              "0-2": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Edge 0–3 joins two separate pieces. Fine.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 0,
+                "y": 1.3
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1.3
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 0,
+                "y": 2.6
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "0",
+                "to": "3"
+              }
+            ],
+            "marks": {
+              "0": "active",
+              "3": "active"
+            },
+            "edgeMarks": {
+              "0-3": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Edge 1–4 joins two separate pieces. Fine.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 0,
+                "y": 1.3
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1.3
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 0,
+                "y": 2.6
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "0",
+                "to": "3"
+              },
+              {
+                "from": "1",
+                "to": "4"
+              }
+            ],
+            "marks": {
+              "1": "active",
+              "4": "active"
+            },
+            "edgeMarks": {
+              "1-4": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "No cycle and n − 1 edges: it is a tree.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 0,
+                "y": 1.3
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 1.3
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1.3
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 0,
+                "y": 2.6
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "0",
+                "to": "3"
+              },
+              {
+                "from": "1",
+                "to": "4"
+              }
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found",
+              "4": "found"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

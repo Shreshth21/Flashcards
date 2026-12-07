@@ -1,0 +1,18 @@
+[
+ [
+  "char[][] b = cg(\"XXXX\",\"XOOX\",\"XXOX\",\"XOXX\"); C s = new C(); s.solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
+  "[XXXX,XXXX,XXXX,XOXX]"
+ ],
+ [
+  "char[][] b = cg(\"X\"); C s = new C(); s.solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
+  "[X]"
+ ],
+ [
+  "char[][] b = cg(\"OOO\",\"OXO\",\"OOO\"); C s = new C(); s.solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
+  "[OOO,OXO,OOO]"
+ ],
+ [
+  "char[][] b = cg(\"XXXXX\",\"XOXOX\",\"XXOXX\",\"XXXXX\"); C s = new C(); s.solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
+  "[XXXXX,XXXXX,XXXXX,XXXXX]"
+ ]
+]

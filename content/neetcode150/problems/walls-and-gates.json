@@ -1,0 +1,300 @@
+{
+  "slug": "walls-and-gates",
+  "tags": [
+    "graph",
+    "bfs",
+    "matrix"
+  ],
+  "summary": "A grid has −1 (wall), 0 (gate) and INF = 2147483647 (empty room). Fill each empty room in place with the distance to its nearest gate (4 directions). Rooms that cannot reach a gate stay INF.",
+  "examples": [
+    {
+      "input": "rooms = [[INF,-1,0,INF],[INF,INF,INF,-1],[INF,-1,INF,-1],[0,-1,INF,INF]]",
+      "output": "[[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 250"
+  ],
+  "pattern": {
+    "names": [
+      "Multi-source BFS"
+    ],
+    "insight": "Start a BFS from all gates at once. The first time BFS reaches a room is its shortest distance to any gate."
+  },
+  "approaches": [
+    {
+      "name": "BFS from each gate",
+      "idea": "Run a separate BFS from every gate, lowering a room's value whenever this gate is closer.",
+      "time": "O(k · m·n) for k gates",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "for each gate:",
+        "  BFS; when reaching a room at distance d:",
+        "    if d < rooms[cell]: rooms[cell] = d; continue spreading",
+        "    else: stop at this cell"
+      ],
+      "java": "public void wallsAndGates(int[][] rooms) {\n    int m = rooms.length, n = rooms[0].length;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (rooms[r][c] != 0) continue;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                int d = rooms[cur[0]][cur[1]] + 1;\n                for (int[] dir : dirs) {\n                    int nr = cur[0] + dir[0], nc = cur[1] + dir[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || rooms[nr][nc] <= d) continue;\n                    rooms[nr][nc] = d;\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Multi-source BFS from all gates",
+      "idea": "Queue every gate. Pop a cell; any neighbour still INF gets distance + 1 and is queued. Each room is set once.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "queue = all gates",
+        "while queue:",
+        "  (r, c) = pop",
+        "  for neighbours == INF: rooms[nb] = rooms[r][c] + 1; push nb"
+      ],
+      "java": "public void wallsAndGates(int[][] rooms) {\n    int m = rooms.length, n = rooms[0].length;\n    Deque<int[]> q = new ArrayDeque<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (rooms[r][c] == 0) q.add(new int[]{r, c});\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!q.isEmpty()) {\n        int[] cur = q.poll();\n        for (int[] d : dirs) {\n            int nr = cur[0] + d[0], nc = cur[1] + d[1];\n            if (nr < 0 || nc < 0 || nr >= m || nc >= n || rooms[nr][nc] != Integer.MAX_VALUE) continue;\n            rooms[nr][nc] = rooms[cur[0]][cur[1]] + 1;\n            q.add(new int[]{nr, nc});\n        }\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Only step into cells that are still INF; walls (−1) and gates (0) are never overwritten."
+  ],
+  "visual": {
+    "input": "4×4 rooms, two gates",
+    "steps": [
+      {
+        "caption": "Queue both gates (0). BFS outward from all of them together.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "INF",
+                -1,
+                0,
+                "INF"
+              ],
+              [
+                "INF",
+                "INF",
+                "INF",
+                -1
+              ],
+              [
+                "INF",
+                -1,
+                "INF",
+                -1
+              ],
+              [
+                0,
+                -1,
+                "INF",
+                "INF"
+              ]
+            ],
+            "marks": {
+              "0,2": "good",
+              "3,0": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Distance 1: rooms first reached at this level get 1.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "INF",
+                -1,
+                0,
+                1
+              ],
+              [
+                "INF",
+                "INF",
+                1,
+                -1
+              ],
+              [
+                1,
+                -1,
+                "INF",
+                -1
+              ],
+              [
+                0,
+                -1,
+                "INF",
+                "INF"
+              ]
+            ],
+            "marks": {
+              "1,2": "active",
+              "0,3": "active",
+              "2,0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "distance": 1
+        }
+      },
+      {
+        "caption": "Distance 2: rooms first reached at this level get 2.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "INF",
+                -1,
+                0,
+                1
+              ],
+              [
+                2,
+                2,
+                1,
+                -1
+              ],
+              [
+                1,
+                -1,
+                2,
+                -1
+              ],
+              [
+                0,
+                -1,
+                "INF",
+                "INF"
+              ]
+            ],
+            "marks": {
+              "2,2": "active",
+              "1,1": "active",
+              "1,0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "distance": 2
+        }
+      },
+      {
+        "caption": "Distance 3: rooms first reached at this level get 3.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                3,
+                -1,
+                0,
+                1
+              ],
+              [
+                2,
+                2,
+                1,
+                -1
+              ],
+              [
+                1,
+                -1,
+                2,
+                -1
+              ],
+              [
+                0,
+                -1,
+                3,
+                "INF"
+              ]
+            ],
+            "marks": {
+              "3,2": "active",
+              "0,0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "distance": 3
+        }
+      },
+      {
+        "caption": "Distance 4: rooms first reached at this level get 4.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                3,
+                -1,
+                0,
+                1
+              ],
+              [
+                2,
+                2,
+                1,
+                -1
+              ],
+              [
+                1,
+                -1,
+                2,
+                -1
+              ],
+              [
+                0,
+                -1,
+                3,
+                4
+              ]
+            ],
+            "marks": {
+              "3,3": "active"
+            }
+          }
+        ],
+        "vars": {
+          "distance": 4
+        }
+      },
+      {
+        "caption": "Every reachable room now holds its distance to the nearest gate.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                3,
+                -1,
+                0,
+                1
+              ],
+              [
+                2,
+                2,
+                1,
+                -1
+              ],
+              [
+                1,
+                -1,
+                2,
+                -1
+              ],
+              [
+                0,
+                -1,
+                3,
+                4
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

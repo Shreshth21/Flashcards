@@ -1,0 +1,504 @@
+{
+  "slug": "course-schedule",
+  "tags": [
+    "graph",
+    "topological-sort",
+    "dfs",
+    "bfs"
+  ],
+  "summary": "There are numCourses courses (0..n−1). prerequisites[i] = [a, b] means you must take b before a. Return true if you can finish every course, i.e. the prerequisite graph has no cycle.",
+  "examples": [
+    {
+      "input": "numCourses = 2, prerequisites = [[1,0]]",
+      "output": "true"
+    },
+    {
+      "input": "numCourses = 2, prerequisites = [[1,0],[0,1]]",
+      "output": "false"
+    }
+  ],
+  "constraints": [
+    "1 ≤ numCourses ≤ 2000",
+    "0 ≤ prerequisites.length ≤ 5000"
+  ],
+  "pattern": {
+    "names": [
+      "Cycle detection / topological sort"
+    ],
+    "insight": "You can finish all courses exactly when the directed graph b → a has no cycle."
+  },
+  "approaches": [
+    {
+      "name": "DFS with three states",
+      "idea": "State 0 = unvisited, 1 = on the current path, 2 = done. Reaching a node in state 1 means a cycle.",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pseudocode": [
+        "build adj: b -> a",
+        "dfs(u):",
+        "  if state[u] == 1: return false        // back edge → cycle",
+        "  if state[u] == 2: return true",
+        "  state[u] = 1",
+        "  for v in adj[u]: if not dfs(v): return false",
+        "  state[u] = 2; return true",
+        "return all dfs(u)"
+      ],
+      "java": "public boolean canFinish(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    for (int[] p : prerequisites) adj.get(p[1]).add(p[0]);\n    int[] state = new int[numCourses];\n    for (int u = 0; u < numCourses; u++) if (!dfs(u, adj, state)) return false;\n    return true;\n}\n\nprivate boolean dfs(int u, List<List<Integer>> adj, int[] state) {\n    if (state[u] == 1) return false;\n    if (state[u] == 2) return true;\n    state[u] = 1;\n    for (int v : adj.get(u)) if (!dfs(v, adj, state)) return false;\n    state[u] = 2;\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Kahn's algorithm (BFS on in-degrees)",
+      "idea": "Count in-degrees. Queue all courses with in-degree 0; taking one lowers its dependants' in-degrees. If every course gets taken, there is no cycle.",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pseudocode": [
+        "build adj b -> a and indeg[a]",
+        "queue = courses with indeg 0; taken = 0",
+        "while queue:",
+        "  u = pop; taken += 1",
+        "  for v in adj[u]: indeg[v] -= 1; if indeg[v] == 0: push v",
+        "return taken == numCourses"
+      ],
+      "java": "public boolean canFinish(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    int[] indeg = new int[numCourses];\n    for (int[] p : prerequisites) {\n        adj.get(p[1]).add(p[0]);\n        indeg[p[0]]++;\n    }\n    Deque<Integer> q = new ArrayDeque<>();\n    for (int i = 0; i < numCourses; i++) if (indeg[i] == 0) q.add(i);\n    int taken = 0;\n    while (!q.isEmpty()) {\n        int u = q.poll();\n        taken++;\n        for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);\n    }\n    return taken == numCourses;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "[a, b] means b → a (b first). Getting the direction backwards still detects cycles, but matters in Course Schedule II.",
+    "A \"visited\" flag alone is not enough for directed graphs: you need \"on the current path\"."
+  ],
+  "visual": {
+    "input": "numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]",
+    "steps": [
+      {
+        "caption": "Prereqs [[1,0],[2,0],[3,1],[3,2]] as edges b → a. In-degree = number of prerequisites left.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "notes": {
+              "0": "in 0",
+              "1": "in 1",
+              "2": "in 1",
+              "3": "in 2"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Take course 0. Its dependants lose a prerequisite; [1, 2] now have none and join the queue.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "active",
+              "1": "window",
+              "2": "window"
+            },
+            "edgeMarks": {
+              "0-1": "active",
+              "0-2": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 2"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "1",
+              "2"
+            ]
+          }
+        ],
+        "vars": {
+          "taken": 1
+        }
+      },
+      {
+        "caption": "Take course 1. Its dependants lose a prerequisite.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "done",
+              "1": "active",
+              "2": "window"
+            },
+            "edgeMarks": {
+              "1-3": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 1"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "2"
+            ]
+          }
+        ],
+        "vars": {
+          "taken": 2
+        }
+      },
+      {
+        "caption": "Take course 2. Its dependants lose a prerequisite; [3] now have none and join the queue.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "2": "active",
+              "3": "window"
+            },
+            "edgeMarks": {
+              "2-3": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 0"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "3"
+            ]
+          }
+        ],
+        "vars": {
+          "taken": 3
+        }
+      },
+      {
+        "caption": "Take course 3. Its dependants lose a prerequisite.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "2": "done",
+              "3": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 0"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": []
+          }
+        ],
+        "vars": {
+          "taken": 4
+        }
+      },
+      {
+        "caption": "All 4 courses taken: no cycle, return true.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found"
+            }
+          }
+        ],
+        "vars": {
+          "taken": 4
+        }
+      }
+    ]
+  }
+}

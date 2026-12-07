@@ -1,0 +1,216 @@
+{
+  "slug": "surrounded-regions",
+  "tags": [
+    "graph",
+    "dfs",
+    "bfs",
+    "matrix"
+  ],
+  "summary": "Given a board of 'X' and 'O', capture every region of 'O's that is fully surrounded by 'X' by flipping it to 'X'. A region touching the border cannot be captured. Modify the board in place.",
+  "examples": [
+    {
+      "input": "board = [\"XXXX\",\"XOOX\",\"XXOX\",\"XOXX\"]",
+      "output": "[\"XXXX\",\"XXXX\",\"XXXX\",\"XOXX\"]"
+    },
+    {
+      "input": "board = [\"X\"]",
+      "output": "[\"X\"]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 200"
+  ],
+  "pattern": {
+    "names": [
+      "Flood fill from the border"
+    ],
+    "insight": "The O's that survive are exactly those connected to a border O. Mark them first; flip everything else."
+  },
+  "approaches": [
+    {
+      "name": "Check each region",
+      "idea": "For every unvisited O region, BFS it and note whether any cell is on the border. If not, flip the region.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "for each unvisited 'O':",
+        "  BFS the region, collecting cells; border = any cell on the edge",
+        "  if not border: flip all collected cells to 'X'"
+      ],
+      "java": "public void solve(char[][] board) {\n    int m = board.length, n = board[0].length;\n    boolean[][] seen = new boolean[m][n];\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (board[r][c] != 'O' || seen[r][c]) continue;\n            List<int[]> region = new ArrayList<>();\n            boolean border = false;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            seen[r][c] = true;\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                region.add(cur);\n                if (cur[0] == 0 || cur[1] == 0 || cur[0] == m - 1 || cur[1] == n - 1) border = true;\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc] || board[nr][nc] != 'O') continue;\n                    seen[nr][nc] = true;\n                    q.add(new int[]{nr, nc});\n                }\n            }\n            if (!border) for (int[] p : region) board[p[0]][p[1]] = 'X';\n        }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Mark safe cells from the border",
+      "idea": "DFS from every border O, turning it into a temporary \"T\". Then flip remaining O → X and T → O.",
+      "time": "O(m·n)",
+      "space": "O(m·n) recursion worst case",
+      "pseudocode": [
+        "for each border cell == 'O': mark(cell)      // O → T, spreads",
+        "for each cell: 'O' → 'X', 'T' → 'O'"
+      ],
+      "java": "public void solve(char[][] board) {\n    int m = board.length, n = board[0].length;\n    for (int r = 0; r < m; r++) {\n        mark(board, r, 0);\n        mark(board, r, n - 1);\n    }\n    for (int c = 0; c < n; c++) {\n        mark(board, 0, c);\n        mark(board, m - 1, c);\n    }\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            board[r][c] = board[r][c] == 'T' ? 'O' : 'X';\n}\n\nprivate void mark(char[][] b, int r, int c) {\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != 'O') return;\n    b[r][c] = 'T';\n    mark(b, r + 1, c);\n    mark(b, r - 1, c);\n    mark(b, r, c + 1);\n    mark(b, r, c - 1);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Do not flip while you are still discovering which cells are safe."
+  ],
+  "visual": {
+    "input": "board 4×4",
+    "steps": [
+      {
+        "caption": "Only O regions touching the border survive. Start from the border O cells.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "X",
+                "X",
+                "X",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "O",
+                "X"
+              ],
+              [
+                "X",
+                "X",
+                "O",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "X",
+                "X"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Border O at (3,1): mark it safe. It has no O neighbours.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "X",
+                "X",
+                "X",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "O",
+                "X"
+              ],
+              [
+                "X",
+                "X",
+                "O",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "X",
+                "X"
+              ]
+            ],
+            "marks": {
+              "3,1": "good"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "The other O's (middle) were never reached from the border: they are surrounded.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "X",
+                "X",
+                "X",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "O",
+                "X"
+              ],
+              [
+                "X",
+                "X",
+                "O",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "X",
+                "X"
+              ]
+            ],
+            "marks": {
+              "3,1": "good",
+              "1,1": "bad",
+              "1,2": "bad",
+              "2,2": "bad"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Flip the surrounded O's to X; restore the safe ones.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "X",
+                "X",
+                "X",
+                "X"
+              ],
+              [
+                "X",
+                "X",
+                "X",
+                "X"
+              ],
+              [
+                "X",
+                "X",
+                "X",
+                "X"
+              ],
+              [
+                "X",
+                "O",
+                "X",
+                "X"
+              ]
+            ],
+            "marks": {
+              "3,1": "good",
+              "1,1": "done",
+              "1,2": "done",
+              "2,2": "done"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

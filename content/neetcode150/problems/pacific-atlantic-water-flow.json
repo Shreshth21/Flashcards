@@ -1,0 +1,302 @@
+{
+  "slug": "pacific-atlantic-water-flow",
+  "tags": [
+    "graph",
+    "dfs",
+    "bfs",
+    "matrix"
+  ],
+  "summary": "An m×n island has heights. The Pacific touches the top and left edges, the Atlantic the bottom and right edges. Rain flows to a neighbour (4 directions) with height ≤ the current cell. Return all cells from which water can reach both oceans.",
+  "examples": [
+    {
+      "input": "heights = [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]",
+      "output": "[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]"
+    },
+    {
+      "input": "heights = [[1]]",
+      "output": "[[0,0]]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 200"
+  ],
+  "pattern": {
+    "names": [
+      "Reverse multi-source DFS"
+    ],
+    "insight": "Instead of asking \"where does this cell drain?\", start from each ocean and climb uphill (to neighbours with height ≥ current). The answer is the cells both oceans reach."
+  },
+  "approaches": [
+    {
+      "name": "DFS from every cell",
+      "idea": "For each cell, run a DFS downhill and check whether it touches a Pacific edge and an Atlantic edge.",
+      "time": "O((m·n)²)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "for each cell:",
+        "  pac = atl = false; dfs downhill from cell (fresh visited set)",
+        "  touching row 0 / col 0 → pac; last row / last col → atl",
+        "  if pac and atl: add cell"
+      ],
+      "java": "private int m, n;\nprivate boolean pac, atl;\n\npublic List<List<Integer>> pacificAtlantic(int[][] heights) {\n    m = heights.length;\n    n = heights[0].length;\n    List<List<Integer>> res = new ArrayList<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            pac = atl = false;\n            flow(heights, r, c, new boolean[m][n]);\n            if (pac && atl) res.add(List.of(r, c));\n        }\n    return res;\n}\n\nprivate void flow(int[][] h, int r, int c, boolean[][] seen) {\n    seen[r][c] = true;\n    if (r == 0 || c == 0) pac = true;\n    if (r == m - 1 || c == n - 1) atl = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int[] d : dirs) {\n        int nr = r + d[0], nc = c + d[1];\n        if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc] || h[nr][nc] > h[r][c]) continue;\n        flow(h, nr, nc, seen);\n    }\n}",
+      "source": "added"
+    },
+    {
+      "name": "Reverse DFS from both oceans",
+      "idea": "DFS from every Pacific edge cell, moving only to neighbours that are at least as high; same for the Atlantic. Return cells marked by both.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "for each top-row and left-col cell: dfs(cell, pac)",
+        "for each bottom-row and right-col cell: dfs(cell, atl)",
+        "dfs(r, c, ocean): ocean[r][c] = true",
+        "  for neighbours not in ocean with height >= h[r][c]: dfs",
+        "return cells with pac and atl"
+      ],
+      "java": "private int[][] h;\n\npublic List<List<Integer>> pacificAtlantic(int[][] heights) {\n    h = heights;\n    int m = h.length, n = h[0].length;\n    boolean[][] pac = new boolean[m][n], atl = new boolean[m][n];\n    for (int r = 0; r < m; r++) {\n        climb(r, 0, pac);\n        climb(r, n - 1, atl);\n    }\n    for (int c = 0; c < n; c++) {\n        climb(0, c, pac);\n        climb(m - 1, c, atl);\n    }\n    List<List<Integer>> res = new ArrayList<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (pac[r][c] && atl[r][c]) res.add(List.of(r, c));\n    return res;\n}\n\nprivate void climb(int r, int c, boolean[][] ocean) {\n    if (ocean[r][c]) return;\n    ocean[r][c] = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int[] d : dirs) {\n        int nr = r + d[0], nc = c + d[1];\n        if (nr < 0 || nc < 0 || nr >= h.length || nc >= h[0].length) continue;\n        if (h[nr][nc] >= h[r][c]) climb(nr, nc, ocean);\n    }\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "In the reverse search you move to HIGHER or equal neighbours.",
+    "Corners touch both oceans directly."
+  ],
+  "visual": {
+    "input": "5×5 heights",
+    "steps": [
+      {
+        "caption": "Pacific = top and left edges, Atlantic = bottom and right. Search backwards from each ocean, only stepping uphill (or level).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                2,
+                3,
+                4,
+                4
+              ],
+              [
+                2,
+                4,
+                5,
+                3,
+                1
+              ],
+              [
+                6,
+                7,
+                1,
+                4,
+                5
+              ],
+              [
+                5,
+                1,
+                1,
+                2,
+                4
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Cells the Pacific can climb to: 16.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                2,
+                3,
+                4,
+                4
+              ],
+              [
+                2,
+                4,
+                5,
+                3,
+                1
+              ],
+              [
+                6,
+                7,
+                1,
+                4,
+                5
+              ],
+              [
+                5,
+                1,
+                1,
+                2,
+                4
+              ]
+            ],
+            "marks": {
+              "0,1": "window",
+              "1,2": "window",
+              "0,4": "window",
+              "2,1": "window",
+              "4,0": "window",
+              "0,0": "window",
+              "3,1": "window",
+              "1,1": "window",
+              "0,3": "window",
+              "2,0": "window",
+              "1,4": "window",
+              "3,0": "window",
+              "0,2": "window",
+              "2,2": "window",
+              "1,0": "window",
+              "1,3": "window"
+            },
+            "label": "reached from Pacific"
+          }
+        ]
+      },
+      {
+        "caption": "Cells the Atlantic can climb to: 16.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                2,
+                3,
+                4,
+                4
+              ],
+              [
+                2,
+                4,
+                5,
+                3,
+                1
+              ],
+              [
+                6,
+                7,
+                1,
+                4,
+                5
+              ],
+              [
+                5,
+                1,
+                1,
+                2,
+                4
+              ]
+            ],
+            "marks": {
+              "4,4": "active",
+              "1,3": "active",
+              "2,4": "active",
+              "4,0": "active",
+              "0,4": "active",
+              "3,4": "active",
+              "4,3": "active",
+              "3,1": "active",
+              "4,2": "active",
+              "3,0": "active",
+              "2,3": "active",
+              "1,4": "active",
+              "3,3": "active",
+              "2,2": "active",
+              "3,2": "active",
+              "4,1": "active"
+            },
+            "label": "reached from Atlantic"
+          }
+        ]
+      },
+      {
+        "caption": "Answer: the 7 cells in both sets.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                1,
+                2,
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                2,
+                3,
+                4,
+                4
+              ],
+              [
+                2,
+                4,
+                5,
+                3,
+                1
+              ],
+              [
+                6,
+                7,
+                1,
+                4,
+                5
+              ],
+              [
+                5,
+                1,
+                1,
+                2,
+                4
+              ]
+            ],
+            "marks": {
+              "0,4": "found",
+              "1,3": "found",
+              "1,4": "found",
+              "2,2": "found",
+              "3,0": "found",
+              "3,1": "found",
+              "4,0": "found"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "result",
+            "text": "[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]"
+          }
+        ]
+      }
+    ]
+  }
+}

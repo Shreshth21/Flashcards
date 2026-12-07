@@ -1,0 +1,508 @@
+{
+  "slug": "course-schedule-ii",
+  "tags": [
+    "graph",
+    "topological-sort",
+    "dfs",
+    "bfs"
+  ],
+  "summary": "Same setup as Course Schedule. Return one valid order in which to take all courses, or an empty array if it is impossible.",
+  "examples": [
+    {
+      "input": "numCourses = 2, prerequisites = [[1,0]]",
+      "output": "[0,1]"
+    },
+    {
+      "input": "numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]",
+      "output": "[0,1,2,3] or [0,2,1,3]"
+    },
+    {
+      "input": "numCourses = 1, prerequisites = []",
+      "output": "[0]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ numCourses ≤ 2000"
+  ],
+  "pattern": {
+    "names": [
+      "Topological sort"
+    ],
+    "insight": "Kahn's algorithm already takes courses in a valid order; record that order. If fewer than n are taken, there is a cycle."
+  },
+  "approaches": [
+    {
+      "name": "DFS post-order",
+      "idea": "Three-state DFS. When a course finishes (all its dependants done), push it; the reversed finish order is a valid schedule.",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pseudocode": [
+        "dfs(u): state 1; for v in adj[u]: if state 1 → cycle; if 0 → dfs(v)",
+        "        state 2; order.add(u)",
+        "run dfs from every unvisited course",
+        "return cycle ? [] : reverse(order)"
+      ],
+      "java": "private boolean cycle;\n\npublic int[] findOrder(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    for (int[] p : prerequisites) adj.get(p[1]).add(p[0]);\n    int[] state = new int[numCourses];\n    List<Integer> order = new ArrayList<>();\n    for (int u = 0; u < numCourses && !cycle; u++) if (state[u] == 0) dfs(u, adj, state, order);\n    if (cycle) return new int[0];\n    int[] res = new int[numCourses];\n    for (int i = 0; i < numCourses; i++) res[i] = order.get(numCourses - 1 - i);\n    return res;\n}\n\nprivate void dfs(int u, List<List<Integer>> adj, int[] state, List<Integer> order) {\n    state[u] = 1;\n    for (int v : adj.get(u)) {\n        if (state[v] == 1) { cycle = true; return; }\n        if (state[v] == 0) dfs(v, adj, state, order);\n        if (cycle) return;\n    }\n    state[u] = 2;\n    order.add(u);\n}",
+      "source": "added"
+    },
+    {
+      "name": "Kahn's algorithm",
+      "idea": "BFS over in-degree-0 courses, appending each to the order as it is taken.",
+      "time": "O(V + E)",
+      "space": "O(V + E)",
+      "pseudocode": [
+        "queue = courses with indeg 0",
+        "while queue: u = pop; order.add(u); for v in adj[u]: if --indeg[v] == 0: push v",
+        "return len(order) == n ? order : []"
+      ],
+      "java": "public int[] findOrder(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    int[] indeg = new int[numCourses];\n    for (int[] p : prerequisites) {\n        adj.get(p[1]).add(p[0]);\n        indeg[p[0]]++;\n    }\n    Deque<Integer> q = new ArrayDeque<>();\n    for (int i = 0; i < numCourses; i++) if (indeg[i] == 0) q.add(i);\n    int[] order = new int[numCourses];\n    int k = 0;\n    while (!q.isEmpty()) {\n        int u = q.poll();\n        order[k++] = u;\n        for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);\n    }\n    return k == numCourses ? order : new int[0];\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Return an EMPTY array on a cycle, not a partial order.",
+    "Edge direction matters here: b must come before a."
+  ],
+  "visual": {
+    "input": "numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]",
+    "steps": [
+      {
+        "caption": "Same graph. Courses with no prerequisites go first.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "notes": {
+              "0": "in 0",
+              "1": "in 1",
+              "2": "in 1",
+              "3": "in 2"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "0"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "Take 0; append it to the order.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 2"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "[0]"
+          }
+        ]
+      },
+      {
+        "caption": "Take 1; append it to the order.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "done",
+              "1": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 1"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "2"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "[0,1]"
+          }
+        ]
+      },
+      {
+        "caption": "Take 2; append it to the order.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "2": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 0"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": [
+              "3"
+            ]
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "[0,1,2]"
+          }
+        ]
+      },
+      {
+        "caption": "Take 3; append it to the order.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "2": "done",
+              "3": "active"
+            },
+            "notes": {
+              "0": "in 0",
+              "1": "in 0",
+              "2": "in 0",
+              "3": "in 0"
+            }
+          },
+          {
+            "kind": "stack",
+            "label": "queue",
+            "items": []
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "[0,1,2,3]"
+          }
+        ]
+      },
+      {
+        "caption": "All courses placed: [0, 1, 2, 3].",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0,
+                "y": 1
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.5,
+                "y": 2
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3,
+                "y": 1
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1"
+              },
+              {
+                "from": "0",
+                "to": "2"
+              },
+              {
+                "from": "1",
+                "to": "3"
+              },
+              {
+                "from": "2",
+                "to": "3"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "2": "found",
+              "3": "found"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "[0,1,2,3]"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "slug": "rotting-oranges",
+  "tags": [
+    "graph",
+    "bfs",
+    "matrix"
+  ],
+  "summary": "In a grid, 0 = empty, 1 = fresh orange, 2 = rotten orange. Every minute, fresh oranges next to (4 directions) a rotten one become rotten. Return the minutes until no fresh orange is left, or −1 if that never happens.",
+  "examples": [
+    {
+      "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
+      "output": "4"
+    },
+    {
+      "input": "grid = [[2,1,1],[0,1,1],[1,0,1]]",
+      "output": "-1"
+    },
+    {
+      "input": "grid = [[0,2]]",
+      "output": "0"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 10"
+  ],
+  "pattern": {
+    "names": [
+      "Multi-source BFS"
+    ],
+    "insight": "Put every rotten orange in the queue at once and BFS level by level; each level is one minute."
+  },
+  "approaches": [
+    {
+      "name": "Simulate minute by minute",
+      "idea": "Each minute, scan the grid and rot every fresh orange next to a rotten one (using a copy so new rot does not spread in the same minute). Stop when nothing changes.",
+      "time": "O((m·n)²)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "loop:",
+        "  next = copy(grid); changed = false",
+        "  for each fresh cell with a rotten neighbour in grid: next = 2; changed = true",
+        "  if not changed: break",
+        "  grid = next; minutes += 1",
+        "return any fresh left ? -1 : minutes"
+      ],
+      "java": "public int orangesRotting(int[][] grid) {\n    int m = grid.length, n = grid[0].length, minutes = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (true) {\n        int[][] next = new int[m][];\n        for (int r = 0; r < m; r++) next[r] = grid[r].clone();\n        boolean changed = false;\n        for (int r = 0; r < m; r++)\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] != 1) continue;\n                for (int[] d : dirs) {\n                    int nr = r + d[0], nc = c + d[1];\n                    if (nr >= 0 && nc >= 0 && nr < m && nc < n && grid[nr][nc] == 2) {\n                        next[r][c] = 2;\n                        changed = true;\n                        break;\n                    }\n                }\n            }\n        if (!changed) break;\n        grid = next;\n        minutes++;\n    }\n    for (int[] row : grid) for (int v : row) if (v == 1) return -1;\n    return minutes;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Multi-source BFS",
+      "idea": "Queue all rotten oranges and count fresh ones. Process one level per minute, rotting fresh neighbours. If fresh remains at the end, return −1.",
+      "time": "O(m·n)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "queue = all rotten cells; fresh = count of 1s",
+        "while queue and fresh > 0:",
+        "  for each cell in current level:",
+        "    for fresh neighbours: set 2, fresh -= 1, push",
+        "  minutes += 1",
+        "return fresh == 0 ? minutes : -1"
+      ],
+      "java": "public int orangesRotting(int[][] grid) {\n    int m = grid.length, n = grid[0].length, fresh = 0, minutes = 0;\n    Deque<int[]> q = new ArrayDeque<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] == 2) q.add(new int[]{r, c});\n            else if (grid[r][c] == 1) fresh++;\n        }\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!q.isEmpty() && fresh > 0) {\n        for (int size = q.size(); size > 0; size--) {\n            int[] cur = q.poll();\n            for (int[] d : dirs) {\n                int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != 1) continue;\n                grid[nr][nc] = 2;\n                fresh--;\n                q.add(new int[]{nr, nc});\n            }\n        }\n        minutes++;\n    }\n    return fresh == 0 ? minutes : -1;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Loop while fresh > 0, or you count one extra minute after the last orange rots.",
+    "No fresh oranges at the start → 0."
+  ],
+  "visual": {
+    "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
+    "steps": [
+      {
+        "caption": "Start: all rotten oranges go in the queue together (minute 0).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                2,
+                1,
+                1
+              ],
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            "marks": {
+              "0,0": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "minute": 0
+        }
+      },
+      {
+        "caption": "Minute 1: 2 orange(s) next to rot turn rotten.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                2,
+                2,
+                1
+              ],
+              [
+                2,
+                1,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            "marks": {
+              "0,0": "muted",
+              "0,1": "bad",
+              "1,0": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "minute": 1
+        }
+      },
+      {
+        "caption": "Minute 2: 2 orange(s) next to rot turn rotten.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            "marks": {
+              "0,0": "muted",
+              "0,1": "muted",
+              "0,2": "bad",
+              "1,0": "muted",
+              "1,1": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "minute": 2
+        }
+      },
+      {
+        "caption": "Minute 3: 1 orange(s) next to rot turn rotten.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                1
+              ]
+            ],
+            "marks": {
+              "0,0": "muted",
+              "0,1": "muted",
+              "0,2": "muted",
+              "1,0": "muted",
+              "1,1": "muted",
+              "2,1": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "minute": 3
+        }
+      },
+      {
+        "caption": "Minute 4: 1 orange(s) next to rot turn rotten.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                2
+              ]
+            ],
+            "marks": {
+              "0,0": "muted",
+              "0,1": "muted",
+              "0,2": "muted",
+              "1,0": "muted",
+              "1,1": "muted",
+              "2,1": "muted",
+              "2,2": "bad"
+            }
+          }
+        ],
+        "vars": {
+          "minute": 4
+        }
+      },
+      {
+        "caption": "No fresh oranges left after 4 minutes.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                0
+              ],
+              [
+                0,
+                2,
+                2
+              ]
+            ],
+            "marks": {
+              "0,0": "muted",
+              "0,1": "muted",
+              "0,2": "muted",
+              "1,0": "muted",
+              "1,1": "muted",
+              "2,1": "muted",
+              "2,2": "muted"
+            }
+          }
+        ],
+        "vars": {
+          "minute": 4
+        }
+      }
+    ]
+  }
+}

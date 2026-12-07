@@ -1,0 +1,317 @@
+{
+  "slug": "number-of-islands",
+  "tags": [
+    "graph",
+    "dfs",
+    "bfs",
+    "union-find",
+    "matrix"
+  ],
+  "summary": "Given a grid of '1' (land) and '0' (water), count the islands. An island is a group of land cells connected up, down, left or right; the grid is surrounded by water.",
+  "examples": [
+    {
+      "input": "grid = [\"11110\",\"11010\",\"11000\",\"00000\"]",
+      "output": "1"
+    },
+    {
+      "input": "grid = [\"11000\",\"11000\",\"00100\",\"00011\"]",
+      "output": "3"
+    }
+  ],
+  "constraints": [
+    "1 ≤ m, n ≤ 300"
+  ],
+  "pattern": {
+    "names": [
+      "Flood fill (DFS / BFS)"
+    ],
+    "insight": "Each time you find unvisited land, that is a new island; flood fill it so none of its cells is counted again."
+  },
+  "approaches": [
+    {
+      "name": "Union-Find",
+      "idea": "Every land cell starts as its own set; union it with land to the right and below. Count = land cells − successful unions.",
+      "time": "O(m·n · α)",
+      "space": "O(m·n)",
+      "pseudocode": [
+        "count = number of '1' cells",
+        "for each land cell: for right and down neighbour that is land:",
+        "  if union(cell, neighbour): count -= 1",
+        "return count"
+      ],
+      "java": "private int[] parent;\n\npublic int numIslands(char[][] grid) {\n    int m = grid.length, n = grid[0].length, count = 0;\n    parent = new int[m * n];\n    for (int i = 0; i < m * n; i++) parent[i] = i;\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] != '1') continue;\n            count++;\n            if (r + 1 < m && grid[r + 1][c] == '1' && union(r * n + c, (r + 1) * n + c)) count--;\n            if (c + 1 < n && grid[r][c + 1] == '1' && union(r * n + c, r * n + c + 1)) count--;\n        }\n    return count;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}\n\nprivate boolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    parent[ra] = rb;\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "BFS flood fill",
+      "idea": "On each unvisited land cell, count an island and BFS outward, turning land into water as it is queued.",
+      "time": "O(m·n)",
+      "space": "O(min(m, n)) queue",
+      "pseudocode": [
+        "for each cell == '1':",
+        "  count += 1; grid[cell] = '0'; queue = [cell]",
+        "  while queue: pop; for 4 neighbours == '1': set '0', push",
+        "return count"
+      ],
+      "java": "public int numIslands(char[][] grid) {\n    int m = grid.length, n = grid[0].length, count = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] != '1') continue;\n            count++;\n            grid[r][c] = '0';\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != '1') continue;\n                    grid[nr][nc] = '0';\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n    return count;\n}",
+      "source": "added"
+    },
+    {
+      "name": "DFS flood fill",
+      "idea": "On each land cell, count an island and recursively sink it (set to \"0\") in all four directions.",
+      "time": "O(m·n)",
+      "space": "O(m·n) recursion worst case",
+      "pseudocode": [
+        "for each cell == '1': count += 1; sink(cell)",
+        "sink(r, c):",
+        "  if out of bounds or grid[r][c] != '1': return",
+        "  grid[r][c] = '0'; sink 4 neighbours"
+      ],
+      "java": "public int numIslands(char[][] grid) {\n    int count = 0;\n    for (int r = 0; r < grid.length; r++)\n        for (int c = 0; c < grid[0].length; c++)\n            if (grid[r][c] == '1') {\n                count++;\n                sink(grid, r, c);\n            }\n    return count;\n}\n\nprivate void sink(char[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != '1') return;\n    g[r][c] = '0';\n    sink(g, r + 1, c);\n    sink(g, r - 1, c);\n    sink(g, r, c + 1);\n    sink(g, r, c - 1);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Mark cells visited when you push them (BFS), not when you pop, or they get queued many times.",
+    "Diagonals do not connect."
+  ],
+  "visual": {
+    "input": "grid 4×5, three islands",
+    "steps": [
+      {
+        "caption": "Scan the grid. Every time we hit land we have not seen, that is a new island.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "caption": "Land at (0,0) is new: island #1. Flood fill sinks its 4 cell(s).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ],
+            "marks": {
+              "0,0": "active",
+              "0,1": "active",
+              "1,1": "active",
+              "1,0": "active"
+            }
+          }
+        ],
+        "vars": {
+          "islands": 1
+        }
+      },
+      {
+        "caption": "Land at (2,2) is new: island #2. Flood fill sinks its 1 cell(s).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "1,1": "done",
+              "1,0": "done",
+              "2,2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "islands": 2
+        }
+      },
+      {
+        "caption": "Land at (3,3) is new: island #3. Flood fill sinks its 2 cell(s).",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ],
+            "marks": {
+              "0,0": "done",
+              "0,1": "done",
+              "1,1": "done",
+              "1,0": "done",
+              "2,2": "done",
+              "3,3": "active",
+              "3,4": "active"
+            }
+          }
+        ],
+        "vars": {
+          "islands": 3
+        }
+      },
+      {
+        "caption": "Scan finished: 3 islands.",
+        "panels": [
+          {
+            "kind": "grid",
+            "cells": [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ],
+            "marks": {
+              "0,0": "found",
+              "0,1": "found",
+              "1,1": "found",
+              "1,0": "found",
+              "2,2": "found",
+              "3,3": "found",
+              "3,4": "found"
+            }
+          }
+        ],
+        "vars": {
+          "islands": 3
+        }
+      }
+    ]
+  }
+}
