@@ -1,0 +1,781 @@
+{
+  "slug": "alien-dictionary",
+  "tags": [
+    "graph",
+    "topological-sort",
+    "string"
+  ],
+  "summary": "You get a list of words sorted in an alien language's alphabetical order. Return a string with the alien letters in a valid order. If the order is invalid (contradictory, or a word comes before its own prefix), return \"\". Any valid order is accepted.",
+  "examples": [
+    {
+      "input": "words = [\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"]",
+      "output": "\"wertf\""
+    },
+    {
+      "input": "words = [\"z\",\"x\"]",
+      "output": "\"zx\""
+    },
+    {
+      "input": "words = [\"z\",\"x\",\"z\"]",
+      "output": "\"\" (cycle)"
+    }
+  ],
+  "constraints": [
+    "1 ≤ words.length ≤ 100",
+    "1 ≤ words[i].length ≤ 100",
+    "Lowercase letters"
+  ],
+  "pattern": {
+    "names": [
+      "Topological sort"
+    ],
+    "insight": "Only adjacent words give information: their first differing letter says a < b. Build those edges, then topologically sort all letters."
+  },
+  "approaches": [
+    {
+      "name": "DFS post-order",
+      "idea": "Build edges from adjacent words. Three-state DFS over letters; a node on the current path means a cycle. Reverse post-order is the alphabet.",
+      "time": "O(C) total characters",
+      "space": "O(1) (26 letters)",
+      "pseudocode": [
+        "for adjacent (w1, w2):",
+        "  if w1 longer and w2 is its prefix: return \"\"",
+        "  first differing position: edge w1[j] -> w2[j]",
+        "dfs(c): state 1; for nb: if state 1 → cycle; if 0 → dfs",
+        "        state 2; out.add(c)",
+        "return reverse(out)"
+      ],
+      "java": "private final Map<Character, Set<Character>> adj = new HashMap<>();\nprivate final Map<Character, Integer> state = new HashMap<>();\nprivate final StringBuilder out = new StringBuilder();\n\npublic String alienOrder(String[] words) {\n    for (String w : words) for (char c : w.toCharArray()) adj.putIfAbsent(c, new HashSet<>());\n    for (int i = 0; i + 1 < words.length; i++) {\n        String a = words[i], b = words[i + 1];\n        if (a.length() > b.length() && a.startsWith(b)) return \"\";\n        for (int j = 0; j < Math.min(a.length(), b.length()); j++)\n            if (a.charAt(j) != b.charAt(j)) {\n                adj.get(a.charAt(j)).add(b.charAt(j));\n                break;\n            }\n    }\n    for (char c : adj.keySet()) if (!dfs(c)) return \"\";\n    return out.reverse().toString();\n}\n\nprivate boolean dfs(char c) {\n    int s = state.getOrDefault(c, 0);\n    if (s == 1) return false;\n    if (s == 2) return true;\n    state.put(c, 1);\n    for (char nb : adj.get(c)) if (!dfs(nb)) return false;\n    state.put(c, 2);\n    out.append(c);\n    return true;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Kahn's algorithm",
+      "idea": "Same edges, plus in-degrees. Repeatedly take a letter with in-degree 0. If not every letter gets taken, there is a cycle.",
+      "time": "O(C)",
+      "space": "O(1) (26 letters)",
+      "pseudocode": [
+        "build edges and indeg from adjacent words (prefix check → \"\")",
+        "queue = letters with indeg 0",
+        "while queue: c = pop; out += c; for nb: if --indeg[nb] == 0: push",
+        "return len(out) == letters ? out : \"\""
+      ],
+      "java": "public String alienOrder(String[] words) {\n    Map<Character, Set<Character>> adj = new HashMap<>();\n    Map<Character, Integer> indeg = new HashMap<>();\n    for (String w : words)\n        for (char c : w.toCharArray()) {\n            adj.putIfAbsent(c, new HashSet<>());\n            indeg.putIfAbsent(c, 0);\n        }\n    for (int i = 0; i + 1 < words.length; i++) {\n        String a = words[i], b = words[i + 1];\n        if (a.length() > b.length() && a.startsWith(b)) return \"\";\n        for (int j = 0; j < Math.min(a.length(), b.length()); j++) {\n            char x = a.charAt(j), y = b.charAt(j);\n            if (x == y) continue;\n            if (adj.get(x).add(y)) indeg.merge(y, 1, Integer::sum);\n            break;\n        }\n    }\n    Deque<Character> q = new ArrayDeque<>();\n    for (char c : indeg.keySet()) if (indeg.get(c) == 0) q.add(c);\n    StringBuilder out = new StringBuilder();\n    while (!q.isEmpty()) {\n        char c = q.poll();\n        out.append(c);\n        for (char nb : adj.get(c)) if (indeg.merge(nb, -1, Integer::sum) == 0) q.add(nb);\n    }\n    return out.length() == indeg.size() ? out.toString() : \"\";\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Only the FIRST differing letter of adjacent words matters; stop there.",
+    "[\"abc\",\"ab\"] is invalid: a longer word cannot come before its own prefix.",
+    "Include letters that never appear in any comparison.",
+    "Do not count a duplicate edge twice in the in-degree."
+  ],
+  "visual": {
+    "input": "words = [\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"]",
+    "steps": [
+      {
+        "caption": "Compare each pair of neighbouring words; the first differing letter gives an ordering rule.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [],
+            "directed": true
+          },
+          {
+            "kind": "text",
+            "label": "words",
+            "text": "[\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"]"
+          }
+        ]
+      },
+      {
+        "caption": "\"wrt\" vs \"wrf\": first difference t vs f, so t comes before f.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "t": "active",
+              "f": "active"
+            },
+            "edgeMarks": {
+              "t-f": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"wrf\" vs \"er\": first difference w vs e, so w comes before e.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "active",
+              "e": "active"
+            },
+            "edgeMarks": {
+              "w-e": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"er\" vs \"ett\": first difference r vs t, so r comes before t.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "r": "active",
+              "t": "active"
+            },
+            "edgeMarks": {
+              "r-t": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "\"ett\" vs \"rftt\": first difference e vs r, so e comes before r.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "e": "active",
+              "r": "active"
+            },
+            "edgeMarks": {
+              "e-r": "active"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Kahn: take \"w\" (no letters left before it).",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "\"w\""
+          }
+        ]
+      },
+      {
+        "caption": "Kahn: take \"e\" (no letters left before it).",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "done",
+              "e": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "\"we\""
+          }
+        ]
+      },
+      {
+        "caption": "Kahn: take \"r\" (no letters left before it).",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "done",
+              "e": "done",
+              "r": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "\"wer\""
+          }
+        ]
+      },
+      {
+        "caption": "Kahn: take \"t\" (no letters left before it).",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "done",
+              "e": "done",
+              "r": "done",
+              "t": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "\"wert\""
+          }
+        ]
+      },
+      {
+        "caption": "Kahn: take \"f\" (no letters left before it).",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "done",
+              "e": "done",
+              "r": "done",
+              "t": "done",
+              "f": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "\"wertf\""
+          }
+        ]
+      },
+      {
+        "caption": "Alphabet: \"wertf\".",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "w",
+                "label": "w",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "e",
+                "label": "e",
+                "x": 1.5,
+                "y": 0
+              },
+              {
+                "id": "r",
+                "label": "r",
+                "x": 3,
+                "y": 0
+              },
+              {
+                "id": "t",
+                "label": "t",
+                "x": 4.5,
+                "y": 0
+              },
+              {
+                "id": "f",
+                "label": "f",
+                "x": 6,
+                "y": 0
+              }
+            ],
+            "edges": [
+              {
+                "from": "t",
+                "to": "f"
+              },
+              {
+                "from": "w",
+                "to": "e"
+              },
+              {
+                "from": "r",
+                "to": "t"
+              },
+              {
+                "from": "e",
+                "to": "r"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "w": "found",
+              "e": "found",
+              "r": "found",
+              "t": "found",
+              "f": "found"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "order",
+            "text": "\"wertf\""
+          }
+        ]
+      }
+    ]
+  }
+}

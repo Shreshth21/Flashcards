@@ -1,0 +1,540 @@
+{
+  "slug": "min-cost-to-connect-all-points",
+  "tags": [
+    "graph",
+    "minimum-spanning-tree",
+    "heap"
+  ],
+  "summary": "Given points on a 2D plane, the cost to connect two points is their Manhattan distance |x1 − x2| + |y1 − y2|. Return the minimum total cost so that every point is connected (directly or indirectly).",
+  "examples": [
+    {
+      "input": "points = [[0,0],[2,2],[3,10],[5,2],[7,0]]",
+      "output": "20"
+    },
+    {
+      "input": "points = [[3,12],[-2,5],[-4,1]]",
+      "output": "18"
+    }
+  ],
+  "constraints": [
+    "1 ≤ points.length ≤ 1000",
+    "Coordinates within ±10⁶, all distinct"
+  ],
+  "pattern": {
+    "names": [
+      "Minimum spanning tree"
+    ],
+    "insight": "This is a minimum spanning tree on a complete graph. Prim's algorithm grows the tree one cheapest point at a time."
+  },
+  "approaches": [
+    {
+      "name": "Kruskal's algorithm",
+      "idea": "Build all n² edges, sort by cost, and add each edge whose ends are in different Union-Find sets until n − 1 edges are used.",
+      "time": "O(n² log n)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "edges = all pairs (cost, i, j); sort",
+        "for (cost, i, j) in edges:",
+        "  if union(i, j): total += cost; used += 1; if used == n-1: break",
+        "return total"
+      ],
+      "java": "private int[] parent;\n\npublic int minCostConnectPoints(int[][] points) {\n    int n = points.length;\n    List<int[]> edges = new ArrayList<>();\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            edges.add(new int[]{Math.abs(points[i][0] - points[j][0]) + Math.abs(points[i][1] - points[j][1]), i, j});\n    edges.sort((a, b) -> a[0] - b[0]);\n    parent = new int[n];\n    for (int i = 0; i < n; i++) parent[i] = i;\n    int total = 0, used = 0;\n    for (int[] e : edges) {\n        if (used == n - 1) break;\n        int a = find(e[1]), b = find(e[2]);\n        if (a == b) continue;\n        parent[a] = b;\n        total += e[0];\n        used++;\n    }\n    return total;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Prim's with a min-heap",
+      "idea": "Start from point 0. Heap holds (cost, point). Pop the cheapest point not yet in the tree, add its cost, and push its distance to every point not in the tree.",
+      "time": "O(n² log n)",
+      "space": "O(n²)",
+      "pseudocode": [
+        "heap = [(0, 0)]; inTree = {}",
+        "while len(inTree) < n:",
+        "  (cost, i) = pop",
+        "  if i in inTree: continue",
+        "  inTree.add(i); total += cost",
+        "  for j not in inTree: push (dist(i, j), j)",
+        "return total"
+      ],
+      "java": "public int minCostConnectPoints(int[][] points) {\n    int n = points.length, total = 0, count = 0;\n    boolean[] inTree = new boolean[n];\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    heap.add(new int[]{0, 0});\n    while (count < n) {\n        int[] top = heap.poll();\n        int i = top[1];\n        if (inTree[i]) continue;\n        inTree[i] = true;\n        total += top[0];\n        count++;\n        for (int j = 0; j < n; j++)\n            if (!inTree[j]) heap.add(new int[]{Math.abs(points[i][0] - points[j][0]) + Math.abs(points[i][1] - points[j][1]), j});\n    }\n    return total;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Prim's with an array (dense graph)",
+      "idea": "Keep dist[j] = cheapest edge from the tree to j. Each round, scan for the closest point outside the tree, add it, and relax dist from it. No heap needed on a complete graph.",
+      "time": "O(n²)",
+      "space": "O(n)",
+      "pseudocode": [
+        "dist = [∞] * n; dist[0] = 0",
+        "repeat n times:",
+        "  i = point not in tree with smallest dist",
+        "  add i; total += dist[i]",
+        "  for j not in tree: dist[j] = min(dist[j], cost(i, j))",
+        "return total"
+      ],
+      "java": "public int minCostConnectPoints(int[][] points) {\n    int n = points.length, total = 0;\n    int[] dist = new int[n];\n    Arrays.fill(dist, Integer.MAX_VALUE);\n    dist[0] = 0;\n    boolean[] inTree = new boolean[n];\n    for (int round = 0; round < n; round++) {\n        int i = -1;\n        for (int j = 0; j < n; j++) if (!inTree[j] && (i == -1 || dist[j] < dist[i])) i = j;\n        inTree[i] = true;\n        total += dist[i];\n        for (int j = 0; j < n; j++) {\n            if (inTree[j]) continue;\n            int cost = Math.abs(points[i][0] - points[j][0]) + Math.abs(points[i][1] - points[j][1]);\n            if (cost < dist[j]) dist[j] = cost;\n        }\n    }\n    return total;\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "With every pair connected, E ≈ n²/2, so the plain O(n²) Prim beats heap versions.",
+    "One point → cost 0."
+  ],
+  "visual": {
+    "input": "points = [[0,0],[2,2],[3,10],[5,2],[7,0]]",
+    "steps": [
+      {
+        "caption": "Points (0,0) (2,2) (3,10) (5,2) (7,0). Grow a tree from point 0, always adding the cheapest point to reach.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [],
+            "marks": {
+              "0": "active"
+            },
+            "notes": {
+              "0": "(0,0)",
+              "1": "(2,2)",
+              "2": "(3,10)",
+              "3": "(5,2)",
+              "4": "(7,0)"
+            }
+          }
+        ]
+      },
+      {
+        "caption": "Add point 0. Total 0.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [],
+            "marks": {
+              "0": "active"
+            },
+            "notes": {
+              "1": "d=4",
+              "2": "d=13",
+              "3": "d=7",
+              "4": "d=7"
+            }
+          }
+        ],
+        "vars": {
+          "total": 0
+        }
+      },
+      {
+        "caption": "Add point 1 via edge 0–1 (cost 4). Total 4.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1",
+                "w": 4
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "active"
+            },
+            "edgeMarks": {
+              "0-1": "active"
+            },
+            "notes": {
+              "2": "d=9",
+              "3": "d=3",
+              "4": "d=7"
+            }
+          }
+        ],
+        "vars": {
+          "total": 4
+        }
+      },
+      {
+        "caption": "Add point 3 via edge 1–3 (cost 3). Total 7.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1",
+                "w": 4
+              },
+              {
+                "from": "1",
+                "to": "3",
+                "w": 3
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "3": "active"
+            },
+            "edgeMarks": {
+              "1-3": "active"
+            },
+            "notes": {
+              "2": "d=9",
+              "4": "d=4"
+            }
+          }
+        ],
+        "vars": {
+          "total": 7
+        }
+      },
+      {
+        "caption": "Add point 4 via edge 3–4 (cost 4). Total 11.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1",
+                "w": 4
+              },
+              {
+                "from": "1",
+                "to": "3",
+                "w": 3
+              },
+              {
+                "from": "3",
+                "to": "4",
+                "w": 4
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "3": "done",
+              "4": "active"
+            },
+            "edgeMarks": {
+              "3-4": "active"
+            },
+            "notes": {
+              "2": "d=9"
+            }
+          }
+        ],
+        "vars": {
+          "total": 11
+        }
+      },
+      {
+        "caption": "Add point 2 via edge 1–2 (cost 9). Total 20.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1",
+                "w": 4
+              },
+              {
+                "from": "1",
+                "to": "3",
+                "w": 3
+              },
+              {
+                "from": "3",
+                "to": "4",
+                "w": 4
+              },
+              {
+                "from": "1",
+                "to": "2",
+                "w": 9
+              }
+            ],
+            "marks": {
+              "0": "done",
+              "1": "done",
+              "3": "done",
+              "4": "done",
+              "2": "active"
+            },
+            "edgeMarks": {
+              "1-2": "active"
+            }
+          }
+        ],
+        "vars": {
+          "total": 20
+        }
+      },
+      {
+        "caption": "All points connected. Minimum cost = 20.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "0",
+                "label": "0",
+                "x": 0.0,
+                "y": 0.0
+              },
+              {
+                "id": "1",
+                "label": "1",
+                "x": 1.25,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "2",
+                "label": "2",
+                "x": 1.875,
+                "y": -4.545454545454545
+              },
+              {
+                "id": "3",
+                "label": "3",
+                "x": 3.125,
+                "y": -0.9090909090909091
+              },
+              {
+                "id": "4",
+                "label": "4",
+                "x": 4.375,
+                "y": 0.0
+              }
+            ],
+            "edges": [
+              {
+                "from": "0",
+                "to": "1",
+                "w": 4
+              },
+              {
+                "from": "1",
+                "to": "3",
+                "w": 3
+              },
+              {
+                "from": "3",
+                "to": "4",
+                "w": 4
+              },
+              {
+                "from": "1",
+                "to": "2",
+                "w": 9
+              }
+            ],
+            "marks": {
+              "0": "found",
+              "1": "found",
+              "3": "found",
+              "4": "found",
+              "2": "found"
+            }
+          }
+        ],
+        "vars": {
+          "total": 20
+        }
+      }
+    ]
+  }
+}

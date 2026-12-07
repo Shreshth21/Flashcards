@@ -1,0 +1,462 @@
+{
+  "slug": "reconstruct-itinerary",
+  "tags": [
+    "graph",
+    "dfs",
+    "eulerian-path"
+  ],
+  "summary": "Given airline tickets [from, to], rebuild the trip that starts at \"JFK\" and uses every ticket exactly once. If several trips work, return the one that is smallest in lexical order when read as a single string. At least one valid trip exists.",
+  "examples": [
+    {
+      "input": "tickets = [[\"MUC\",\"LHR\"],[\"JFK\",\"MUC\"],[\"SFO\",\"SJC\"],[\"LHR\",\"SFO\"]]",
+      "output": "[\"JFK\",\"MUC\",\"LHR\",\"SFO\",\"SJC\"]"
+    },
+    {
+      "input": "tickets = [[\"JFK\",\"SFO\"],[\"JFK\",\"ATL\"],[\"SFO\",\"ATL\"],[\"ATL\",\"JFK\"],[\"ATL\",\"SFO\"]]",
+      "output": "[\"JFK\",\"ATL\",\"JFK\",\"SFO\",\"ATL\",\"SFO\"]"
+    }
+  ],
+  "constraints": [
+    "1 ≤ tickets.length ≤ 300",
+    "Airport codes are 3 uppercase letters"
+  ],
+  "pattern": {
+    "names": [
+      "Eulerian path (Hierholzer)"
+    ],
+    "insight": "Using every edge exactly once is an Eulerian path. Always fly to the smallest destination first; when an airport has no tickets left, it is placed at the END of the route (post-order), which fixes dead ends automatically."
+  },
+  "approaches": [
+    {
+      "name": "Backtracking over sorted tickets",
+      "idea": "Sort each airport's destinations. DFS trying them in order; if the route gets stuck before using all tickets, undo the last ticket and try the next.",
+      "time": "O(E^d) worst case",
+      "space": "O(E)",
+      "pseudocode": [
+        "sort destinations of each airport",
+        "dfs(airport):",
+        "  if len(route) == tickets + 1: return true",
+        "  for i, next in adj[airport]:",
+        "    remove adj[airport][i]; route.add(next)",
+        "    if dfs(next): return true",
+        "    route.removeLast(); insert next back at i",
+        "  return false"
+      ],
+      "java": "public List<String> findItinerary(List<List<String>> tickets) {\n    Map<String, List<String>> adj = new HashMap<>();\n    for (List<String> t : tickets) adj.computeIfAbsent(t.get(0), k -> new ArrayList<>()).add(t.get(1));\n    for (List<String> l : adj.values()) Collections.sort(l);\n    List<String> route = new ArrayList<>(List.of(\"JFK\"));\n    dfs(\"JFK\", adj, route, tickets.size() + 1);\n    return route;\n}\n\nprivate boolean dfs(String at, Map<String, List<String>> adj, List<String> route, int target) {\n    if (route.size() == target) return true;\n    List<String> next = adj.getOrDefault(at, new ArrayList<>());\n    for (int i = 0; i < next.size(); i++) {\n        String to = next.remove(i);\n        route.add(to);\n        if (dfs(to, adj, route, target)) return true;\n        route.remove(route.size() - 1);\n        next.add(i, to);\n    }\n    return false;\n}",
+      "source": "added"
+    },
+    {
+      "name": "Hierholzer's algorithm",
+      "idea": "Keep each airport's destinations in a min-heap. DFS: while the current airport has tickets, pop the smallest and recurse. After the loop, add the airport to the route. Reverse at the end.",
+      "time": "O(E log E)",
+      "space": "O(E)",
+      "pseudocode": [
+        "adj[from] = min-heap of destinations",
+        "visit(a):",
+        "  while adj[a] not empty: visit(adj[a].pop())",
+        "  route.add(a)",
+        "visit(\"JFK\"); return reverse(route)"
+      ],
+      "java": "private final Map<String, PriorityQueue<String>> adj = new HashMap<>();\nprivate final LinkedList<String> route = new LinkedList<>();\n\npublic List<String> findItinerary(List<List<String>> tickets) {\n    for (List<String> t : tickets) adj.computeIfAbsent(t.get(0), k -> new PriorityQueue<>()).add(t.get(1));\n    visit(\"JFK\");\n    return route;\n}\n\nprivate void visit(String a) {\n    PriorityQueue<String> next = adj.get(a);\n    while (next != null && !next.isEmpty()) visit(next.poll());\n    route.addFirst(a);\n}",
+      "source": "added",
+      "optimal": true
+    }
+  ],
+  "pitfalls": [
+    "Greedy \"always the smallest\" alone can get stuck; adding airports in post-order is what repairs that.",
+    "Duplicate tickets are allowed: use a heap or list, not a set."
+  ],
+  "visual": {
+    "input": "tickets = [[JFK,KUL],[JFK,NRT],[NRT,JFK]]",
+    "steps": [
+      {
+        "caption": "Tickets JFK→KUL, JFK→NRT, NRT→JFK. Always try the smallest destination first.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "JFK": "active"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route (built backwards)",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "From JFK the smallest is KUL. Fly there.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "KUL": "active"
+            },
+            "edgeMarks": {
+              "JFK-KUL": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route (built backwards)",
+            "text": "[]"
+          }
+        ]
+      },
+      {
+        "caption": "KUL has no tickets left: it must be the END of the trip. Add it.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "KUL": "found"
+            },
+            "edgeMarks": {
+              "JFK-KUL": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route (built backwards)",
+            "text": "[\"KUL\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Back at JFK, one ticket left: JFK → NRT.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "KUL": "found",
+              "NRT": "active"
+            },
+            "edgeMarks": {
+              "JFK-KUL": "done",
+              "JFK-NRT": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route (built backwards)",
+            "text": "[\"KUL\"]"
+          }
+        ]
+      },
+      {
+        "caption": "NRT → JFK. Now JFK has no tickets: add JFK.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "KUL": "found",
+              "JFK": "found"
+            },
+            "edgeMarks": {
+              "JFK-KUL": "done",
+              "JFK-NRT": "done",
+              "NRT-JFK": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route (built backwards)",
+            "text": "[\"KUL\",\"JFK\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Unwind: add NRT, then the starting JFK.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "JFK": "found",
+              "KUL": "found",
+              "NRT": "found"
+            },
+            "edgeMarks": {
+              "JFK-KUL": "done",
+              "JFK-NRT": "done",
+              "NRT-JFK": "done"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route (built backwards)",
+            "text": "[\"KUL\",\"JFK\",\"NRT\",\"JFK\"]"
+          }
+        ]
+      },
+      {
+        "caption": "Reverse: JFK → NRT → JFK → KUL. Every ticket used once.",
+        "panels": [
+          {
+            "kind": "graph",
+            "nodes": [
+              {
+                "id": "JFK",
+                "label": "JFK",
+                "x": 0,
+                "y": 0
+              },
+              {
+                "id": "KUL",
+                "label": "KUL",
+                "x": 2,
+                "y": 1.5
+              },
+              {
+                "id": "NRT",
+                "label": "NRT",
+                "x": 2,
+                "y": -1
+              }
+            ],
+            "edges": [
+              {
+                "from": "JFK",
+                "to": "KUL"
+              },
+              {
+                "from": "JFK",
+                "to": "NRT"
+              },
+              {
+                "from": "NRT",
+                "to": "JFK"
+              }
+            ],
+            "directed": true,
+            "marks": {
+              "JFK": "found",
+              "KUL": "found",
+              "NRT": "found"
+            },
+            "edgeMarks": {
+              "JFK-KUL": "good",
+              "JFK-NRT": "good",
+              "NRT-JFK": "good"
+            }
+          },
+          {
+            "kind": "text",
+            "label": "route",
+            "text": "[\"JFK\",\"NRT\",\"JFK\",\"KUL\"]"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+[
+ [
+  "new C().findItinerary(lls(sa(\"MUC\",\"LHR\"),sa(\"JFK\",\"MUC\"),sa(\"SFO\",\"SJC\"),sa(\"LHR\",\"SFO\")))",
+  "[JFK,MUC,LHR,SFO,SJC]"
+ ],
+ [
+  "new C().findItinerary(lls(sa(\"JFK\",\"SFO\"),sa(\"JFK\",\"ATL\"),sa(\"SFO\",\"ATL\"),sa(\"ATL\",\"JFK\"),sa(\"ATL\",\"SFO\")))",
+  "[JFK,ATL,JFK,SFO,ATL,SFO]"
+ ],
+ [
+  "new C().findItinerary(lls(sa(\"JFK\",\"KUL\"),sa(\"JFK\",\"NRT\"),sa(\"NRT\",\"JFK\")))",
+  "[JFK,NRT,JFK,KUL]"
+ ]
+]

@@ -1,0 +1,26 @@
+[
+ [
+  "String[] w = sa(\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"); String o = new C().alienOrder(w); java.util.Set<Character> all = new java.util.HashSet<>(); for (String x : w) for (char ch : x.toCharArray()) all.add(ch); if (o.length() != all.size()) return \"len\"; for (int i = 0; i + 1 < w.length; i++) for (int j = 0; j < Math.min(w[i].length(), w[i + 1].length()); j++) if (w[i].charAt(j) != w[i + 1].charAt(j)) { if (o.indexOf(w[i].charAt(j)) > o.indexOf(w[i + 1].charAt(j))) return \"bad\"; break; } return \"ok\";",
+  "ok"
+ ],
+ [
+  "String[] w = sa(\"z\",\"x\"); String o = new C().alienOrder(w); java.util.Set<Character> all = new java.util.HashSet<>(); for (String x : w) for (char ch : x.toCharArray()) all.add(ch); if (o.length() != all.size()) return \"len\"; for (int i = 0; i + 1 < w.length; i++) for (int j = 0; j < Math.min(w[i].length(), w[i + 1].length()); j++) if (w[i].charAt(j) != w[i + 1].charAt(j)) { if (o.indexOf(w[i].charAt(j)) > o.indexOf(w[i + 1].charAt(j))) return \"bad\"; break; } return \"ok\";",
+  "ok"
+ ],
+ [
+  "new C().alienOrder(sa(\"z\",\"x\",\"z\"))",
+  ""
+ ],
+ [
+  "new C().alienOrder(sa(\"abc\",\"ab\"))",
+  ""
+ ],
+ [
+  "String[] w = sa(\"z\",\"z\"); String o = new C().alienOrder(w); java.util.Set<Character> all = new java.util.HashSet<>(); for (String x : w) for (char ch : x.toCharArray()) all.add(ch); if (o.length() != all.size()) return \"len\"; for (int i = 0; i + 1 < w.length; i++) for (int j = 0; j < Math.min(w[i].length(), w[i + 1].length()); j++) if (w[i].charAt(j) != w[i + 1].charAt(j)) { if (o.indexOf(w[i].charAt(j)) > o.indexOf(w[i + 1].charAt(j))) return \"bad\"; break; } return \"ok\";",
+  "ok"
+ ],
+ [
+  "new C().alienOrder(sa(\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"))",
+  "wertf"
+ ]
+]
