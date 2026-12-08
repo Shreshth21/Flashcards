@@ -11,13 +11,12 @@ import { CatchUpOffer } from '../components/CatchUp'
 import { ForecastCard } from '../components/Forecast'
 import { GoalCard } from '../components/GoalCard'
 import { DeckSwitcher } from '../components/DeckSwitcher'
-import { SD_DECK } from '../content/sd'
-import { useDeck } from '../data/deck'
+import { DeckPanes } from '../components/DeckPanes'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
 
 export default function Today() {
-  return useDeck() === SD_DECK ? <TodaySD /> : <TodayDSA />
+  return <DeckPanes dsa={() => <TodayDSA />} sd={() => <TodaySD />} />
 }
 
 function TodayDSA() {

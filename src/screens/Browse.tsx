@@ -2,9 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconCheck, IconExternal, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
+import { DeckPanes } from '../components/DeckPanes'
 import { DeckSwitcher } from '../components/DeckSwitcher'
-import { SD_DECK } from '../content/sd'
-import { useDeck } from '../data/deck'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
 import { Chip, Page, Segmented, Sheet } from '../components/ui'
@@ -42,7 +41,7 @@ const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !=
 const DIFF_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 }
 
 export default function Browse() {
-  return useDeck() === SD_DECK ? <Chapters /> : <BrowseDSA />
+  return <DeckPanes dsa={() => <BrowseDSA />} sd={() => <Chapters />} />
 }
 
 function BrowseDSA() {
