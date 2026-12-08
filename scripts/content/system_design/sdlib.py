@@ -21,6 +21,7 @@ CATALOG = [
     {'slug': 'news-feed', 'title': 'Design a News Feed System', 'number': 11, 'kind': 'design'},
     {'slug': 'chat-system', 'title': 'Design a Chat System', 'number': 12, 'kind': 'design'},
     {'slug': 'search-autocomplete', 'title': 'Design a Search Autocomplete System', 'number': 13, 'kind': 'design'},
+    {'slug': 'youtube', 'title': 'Design YouTube', 'number': 14, 'kind': 'design'},
     {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
     {'slug': 'interview-framework', 'title': 'A Framework for System Design Interviews', 'number': 3, 'kind': 'concept'},
     {'slug': 'scale-from-zero', 'title': 'Scale From Zero to Millions of Users', 'number': 1, 'kind': 'concept'},

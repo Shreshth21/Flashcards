@@ -1,0 +1,2425 @@
+{
+ "slug": "youtube",
+ "title": "Design YouTube",
+ "kind": "design",
+ "blurb": "Upload, transcode and stream video to millions: blob storage, a transcoding DAG, CDNs, and keeping CDN costs sane.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Creators upload videos; viewers stream them smoothly on any device and network. Two flows: upload (with transcoding) and streaming."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "8M daily users; 5% upload a ~250 MB video a day → ≈ 100 TB of new originals daily.",
+    "6 views a day each at ~150 MB → ≈ 7,200 TB served daily; at $0.02/GB from a CDN ≈ $144,000 a day."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Metadata (title, owner, status) in a database + cache via API servers; video files in blob storage.",
+    "Upload: pre-signed URL → direct chunked upload → transcoding DAG → transcoded storage → CDN → completion queue updates metadata.",
+    "Stream: from the nearest CDN edge using adaptive bitrate (HLS/DASH)."
+   ]
+  },
+  {
+   "heading": "Cost and safety",
+   "bullets": [
+    "Serve popular videos from CDNs, long-tail videos from your own servers; encode rarely watched videos on demand.",
+    "Pre-signed URLs and DRM/encryption/watermarks protect content."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Why transcode uploaded videos at all?",
+   "a": "Raw videos are huge, devices support different formats, and networks vary. Transcoding makes several compressed versions (codecs and resolutions) so every viewer gets something that plays well.",
+   "diagram": "dag"
+  },
+  {
+   "id": "c02",
+   "q": "Why model transcoding as a DAG?",
+   "a": "Each video needs different processing steps with dependencies (split → encode → merge). A DAG lets creators customise steps and lets independent tasks run in parallel on many workers.",
+   "diagram": "dag"
+  },
+  {
+   "id": "c03",
+   "q": "Walk through the upload flow.",
+   "a": "Get a pre-signed URL from the API → upload directly to original storage (chunked) → transcoders process it → transcoded files saved and pushed to the CDN → a completion event updates the metadata so the video becomes visible.",
+   "diagram": "upload"
+  },
+  {
+   "id": "c04",
+   "q": "What is a pre-signed URL and why use one?",
+   "a": "A time-limited URL with a signature that lets the client write one object to blob storage. Only authorised users can upload, and the large file never passes through your API servers.",
+   "diagram": "upload"
+  },
+  {
+   "id": "c05",
+   "q": "Why upload in chunks (GOPs or byte ranges)?",
+   "a": "If the connection drops, only the failed chunk is resent; chunks can upload in parallel; and transcoding can start before the whole file arrives."
+  },
+  {
+   "id": "c06",
+   "q": "How does adaptive bitrate streaming work?",
+   "a": "Videos are split into short segments, each available at several bitrates. The player measures bandwidth and picks the best rendition for each next segment, so quality adapts instead of buffering.",
+   "diagram": "abr"
+  },
+  {
+   "id": "c07",
+   "q": "How can you cut CDN costs?",
+   "a": "Serve only popular videos (and popular regions) from the CDN; serve the long tail from your own servers; encode rarely watched videos on demand; partner with ISPs for local caches."
+  },
+  {
+   "id": "c08",
+   "q": "How do you make transcoding fast and robust?",
+   "a": "Parallelise tasks across workers, use message queues between stages so they scale independently, place upload centres near users, and retry failed tasks."
+  },
+  {
+   "id": "c09",
+   "q": "Where do metadata and video files live?",
+   "a": "Metadata (video info, users, status) in a sharded, replicated database with a cache. Video files in blob storage (originals and transcoded versions)."
+  },
+  {
+   "id": "c10",
+   "q": "How do you protect copyrighted content?",
+   "a": "DRM systems (like FairPlay, Widevine), AES encryption of segments with key exchange at play time, and visible watermarks."
+  }
+ ],
+ "design": {
+  "prompt": "Design a video sharing platform like YouTube.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "Features and numbers.",
+    "bullets": [
+     "Upload quickly; smooth streaming; change quality; mobile, web, TV; low cost; reliable.",
+     "≈ 100 TB of new originals a day; ≈ 7,200 TB served a day (≈ $144,000/day on a CDN)."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "What is stored where?",
+    "bullets": [
+     "POST /videos → {upload_url}; PUT chunks to blob storage; GET /videos/{id} → metadata + manifest URL.",
+     "videos (id, owner, title, status, renditions), users; files in blob storage keyed by video and rendition."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Upload and stream paths.",
+    "bullets": [
+     "Upload: API → pre-signed URL → original storage → transcoders → transcoded storage → CDN; completion queue → metadata.",
+     "Stream: player fetches the manifest, then segments from the nearest CDN."
+    ],
+    "diagram": "upload"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Transcoding, speed, cost.",
+    "bullets": [
+     "DAG model: preprocessor, scheduler, resource manager, task workers, temp storage.",
+     "Parallelism with queues; chunked uploads; upload centres near users.",
+     "Adaptive bitrate (HLS/DASH).",
+     "CDN cost control; DRM and encryption; retries for failures."
+    ],
+    "diagram": "dag"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "upload",
+   "title": "Uploading a video",
+   "visual": {
+    "input": "250 MB upload → ready to stream",
+    "steps": [
+     {
+      "caption": "A creator uploads a 250 MB video. The file and its metadata travel separately; the video goes straight to blob storage, not through the API servers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 0,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The app asks the API servers for an upload URL (and sends title, description).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 1,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "2 · It gets back a pre-signed URL for blob storage, valid for a short time.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 2,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The app uploads the file directly to original storage, in chunks, so a dropped connection only resends the missing chunk.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 3,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Transcoders pick up the new file.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 4,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "5 · They encode it into several formats and resolutions (a DAG of tasks) and save the results.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 5,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Popular renditions are pushed to the CDN, close to viewers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 6,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "7 · When transcoding finishes, an event goes onto the completion queue.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 7,
+        "label": "upload a video"
+       }
+      ]
+     },
+     {
+      "caption": "8 · A completion handler marks the video ready in the metadata DB (and its cache). Viewers can now find and play it.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 406.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Creator",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "orig",
+          "label": "Original storage",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "trans",
+          "label": "Transcoders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "queue",
+          "label": "Completion queue",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "tstore",
+          "label": "Transcoded storage",
+          "x": 70,
+          "y": 370,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "orig"
+         },
+         {
+          "n": 4,
+          "from": "orig",
+          "to": "trans"
+         },
+         {
+          "n": 5,
+          "from": "trans",
+          "to": "tstore"
+         },
+         {
+          "n": 6,
+          "from": "tstore",
+          "to": "cdn"
+         },
+         {
+          "n": 7,
+          "from": "trans",
+          "to": "queue"
+         },
+         {
+          "n": 8,
+          "from": "queue",
+          "to": "meta"
+         }
+        ],
+        "current": 8,
+        "label": "upload a video"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "dag",
+   "title": "Transcoding as a DAG",
+   "visual": {
+    "input": "one upload",
+    "steps": [
+     {
+      "caption": "Transcoding as a DAG (directed acyclic graph): each node is a task, and an edge means \"needs the output of\".",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "label": "transcoding tasks"
+       }
+      ]
+     },
+     {
+      "caption": "The original file arrives.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "orig": "active"
+        },
+        "label": "transcoding tasks"
+       }
+      ]
+     },
+     {
+      "caption": "The preprocessor splits it into video, audio and metadata (and into short GOP chunks so work runs in parallel).",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "orig": "done",
+         "split": "active"
+        },
+        "edgeMarks": {
+         "orig-split": "active"
+        },
+        "label": "transcoding tasks"
+       }
+      ]
+     },
+     {
+      "caption": "Each stream gets its own tasks. The DAG is set by the creator's settings: which resolutions, thumbnails, watermark…",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "orig": "done",
+         "split": "done",
+         "v": "active",
+         "a": "active",
+         "meta": "active"
+        },
+        "edgeMarks": {
+         "split-v": "active",
+         "split-a": "active",
+         "split-meta": "active"
+        },
+        "label": "transcoding tasks"
+       }
+      ]
+     },
+     {
+      "caption": "Independent tasks run in parallel on workers: encode 360p and 720p, make thumbnails, encode audio.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "orig": "done",
+         "split": "done",
+         "v": "done",
+         "a": "done",
+         "meta": "done",
+         "e360": "active",
+         "e720": "active",
+         "thumb": "active",
+         "aac": "active"
+        },
+        "edgeMarks": {
+         "v-e360": "active",
+         "v-e720": "active",
+         "v-thumb": "active",
+         "a-aac": "active"
+        },
+        "label": "transcoding tasks"
+       }
+      ]
+     },
+     {
+      "caption": "When all inputs of \"merge\" are done, the outputs are assembled into the final renditions.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "orig": "done",
+         "split": "done",
+         "v": "done",
+         "a": "done",
+         "meta": "done",
+         "e360": "done",
+         "e720": "done",
+         "thumb": "done",
+         "aac": "done",
+         "merge": "active"
+        },
+        "edgeMarks": {
+         "e360-merge": "active",
+         "e720-merge": "active",
+         "thumb-merge": "active",
+         "aac-merge": "active",
+         "meta-merge": "active"
+        },
+        "label": "transcoding tasks"
+       }
+      ]
+     },
+     {
+      "caption": "A scheduler hands ready tasks to a resource manager, which places them on free workers. Different videos get different DAGs.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "orig",
+          "label": "src",
+          "x": 0,
+          "y": 1.6
+         },
+         {
+          "id": "split",
+          "label": "split",
+          "x": 1.2,
+          "y": 1.6
+         },
+         {
+          "id": "v",
+          "label": "video",
+          "x": 2.4,
+          "y": 0.6
+         },
+         {
+          "id": "a",
+          "label": "audio",
+          "x": 2.4,
+          "y": 2.7
+         },
+         {
+          "id": "meta",
+          "label": "meta",
+          "x": 2.4,
+          "y": 1.6
+         },
+         {
+          "id": "e360",
+          "label": "360p",
+          "x": 3.7,
+          "y": 0.0
+         },
+         {
+          "id": "e720",
+          "label": "720p",
+          "x": 3.7,
+          "y": 0.9
+         },
+         {
+          "id": "thumb",
+          "label": "thumb",
+          "x": 3.7,
+          "y": 2.25
+         },
+         {
+          "id": "aac",
+          "label": "aac",
+          "x": 3.7,
+          "y": 3.15
+         },
+         {
+          "id": "merge",
+          "label": "merge",
+          "x": 5.0,
+          "y": 1.6
+         }
+        ],
+        "edges": [
+         {
+          "from": "orig",
+          "to": "split"
+         },
+         {
+          "from": "split",
+          "to": "v"
+         },
+         {
+          "from": "split",
+          "to": "a"
+         },
+         {
+          "from": "split",
+          "to": "meta"
+         },
+         {
+          "from": "v",
+          "to": "e360"
+         },
+         {
+          "from": "v",
+          "to": "e720"
+         },
+         {
+          "from": "v",
+          "to": "thumb"
+         },
+         {
+          "from": "a",
+          "to": "aac"
+         },
+         {
+          "from": "e360",
+          "to": "merge"
+         },
+         {
+          "from": "e720",
+          "to": "merge"
+         },
+         {
+          "from": "thumb",
+          "to": "merge"
+         },
+         {
+          "from": "aac",
+          "to": "merge"
+         },
+         {
+          "from": "meta",
+          "to": "merge"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "orig": "found",
+         "split": "found",
+         "v": "found",
+         "a": "found",
+         "meta": "found",
+         "e360": "found",
+         "e720": "found",
+         "thumb": "found",
+         "aac": "found",
+         "merge": "found"
+        },
+        "label": "transcoding tasks"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "abr",
+   "title": "Adaptive bitrate streaming",
+   "visual": {
+    "input": "6 segments, changing bandwidth",
+    "steps": [
+     {
+      "caption": "Streaming: the video is cut into ~4-second segments, each encoded at several bitrates. The player picks one per segment based on measured bandwidth.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "renditions",
+        "entries": [
+         [
+          "360p",
+          "0.7 Mbit/s"
+         ],
+         [
+          "720p",
+          "2.5 Mbit/s"
+         ],
+         [
+          "1080p",
+          "5.0 Mbit/s"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Segment 1: bandwidth ≈ 6.0 Mbit/s → fetch 1080p (keeping ~10% headroom).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "·",
+         "·",
+         "·",
+         "·",
+         "·"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "bandwidth": "6.0 Mb/s"
+      }
+     },
+     {
+      "caption": "Segment 2: bandwidth ≈ 5.2 Mbit/s → fetch 720p (keeping ~10% headroom).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "720p",
+         "·",
+         "·",
+         "·",
+         "·"
+        ],
+        "marks": {
+         "1": "active"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "bandwidth": "5.2 Mb/s"
+      }
+     },
+     {
+      "caption": "Segment 3: bandwidth ≈ 1.4 Mbit/s → fetch 360p (keeping ~10% headroom).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "720p",
+         "360p",
+         "·",
+         "·",
+         "·"
+        ],
+        "marks": {
+         "2": "active"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "bandwidth": "1.4 Mb/s"
+      }
+     },
+     {
+      "caption": "Segment 4: bandwidth ≈ 0.9 Mbit/s → fetch 360p (keeping ~10% headroom).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "720p",
+         "360p",
+         "360p",
+         "·",
+         "·"
+        ],
+        "marks": {
+         "3": "active"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "bandwidth": "0.9 Mb/s"
+      }
+     },
+     {
+      "caption": "Segment 5: bandwidth ≈ 3.1 Mbit/s → fetch 720p (keeping ~10% headroom).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "720p",
+         "360p",
+         "360p",
+         "720p",
+         "·"
+        ],
+        "marks": {
+         "4": "active"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "bandwidth": "3.1 Mb/s"
+      }
+     },
+     {
+      "caption": "Segment 6: bandwidth ≈ 7.5 Mbit/s → fetch 1080p (keeping ~10% headroom).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "720p",
+         "360p",
+         "360p",
+         "720p",
+         "1080p"
+        ],
+        "marks": {
+         "5": "active"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "bandwidth": "7.5 Mb/s"
+      }
+     },
+     {
+      "caption": "Quality drops in the tunnel and recovers after, without the video stopping to buffer. Protocols: HLS, MPEG-DASH.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1080p",
+         "720p",
+         "360p",
+         "360p",
+         "720p",
+         "1080p"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "good",
+         "2": "bad",
+         "3": "bad",
+         "4": "good",
+         "5": "good"
+        },
+        "label": "segments played",
+        "indices": false
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
