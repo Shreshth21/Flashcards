@@ -1,15 +1,25 @@
 import { Link } from 'react-router-dom'
 import { Card, Page, ProgressBar } from '../components/ui'
+import { DeckSwitcher } from '../components/sd'
 import { categories, problemBySlug } from '../content'
+import { SD_DECK, chapters, sdCardBySlug } from '../content/sd'
+import { useDeck } from '../data/deck'
 import { useReviews, useSettings } from '../data/hooks'
 import type { ReviewLog } from '../data/types'
 import { addDays, dayKey } from '../srs/day'
+
+function sdTitle(slug: string) {
+  const it = sdCardBySlug.get(slug)
+  return it ? (it.kind === 'design' ? `${it.chapter.title}: design` : it.card.q) : slug
+}
 
 const recalled = (r: ReviewLog) => r.rating === 'good' || r.rating === 'easy'
 const SHADES = ['bg-surface-2', 'bg-[#2B3A6B]', 'bg-[#4E66C2]', 'bg-accent']
 
 export default function Stats() {
-  const reviews = useReviews()
+  const deck = useDeck()
+  const sd = deck === SD_DECK
+  const reviews = useReviews(deck)
   const settings = useSettings()
   const today = dayKey(Date.now(), settings.dayStartHour)
 
@@ -50,9 +60,13 @@ export default function Stats() {
   })
   const maxBar = Math.max(5, ...bars.map((b) => b.got + b.miss))
 
-  const catStats = categories
+  // Weakest groups: categories for DSA, chapters for System Design.
+  const groups = sd
+    ? chapters.map((c) => ({ id: c.slug, name: c.title, has: (slug: string) => sdCardBySlug.get(slug)?.chapter.slug === c.slug }))
+    : categories.map((c) => ({ id: c.id, name: c.name, has: (slug: string) => problemBySlug.get(slug)?.category === c.id }))
+  const catStats = groups
     .map((c) => {
-      const rs = reviews.filter((r) => problemBySlug.get(r.slug)?.category === c.id)
+      const rs = reviews.filter((r) => c.has(r.slug))
       return { c, n: rs.length, rate: rs.length ? rs.filter(recalled).length / rs.length : 1 }
     })
     .filter((x) => x.n >= 3)
@@ -68,7 +82,10 @@ export default function Stats() {
 
   return (
     <Page>
-      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight md:text-[32px]">Stats</h1>
+      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
+        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Stats</h1>
+        <DeckSwitcher />
+      </header>
 
       <div className="grid grid-cols-3 gap-2 md:gap-4">
         {[
@@ -128,7 +145,7 @@ export default function Stats() {
 
       {catStats.length > 0 && (
         <Card className="flex flex-col gap-2.5">
-          <h2 className="m-0 text-[15px] font-semibold">Weakest categories</h2>
+          <h2 className="m-0 text-[15px] font-semibold">{sd ? 'Weakest chapters' : 'Weakest categories'}</h2>
           {catStats.map(({ c, rate }) => (
             <div key={c.id} className="flex items-center gap-2.5 text-sm">
               <span className="flex-1 text-ink-2">{c.name}</span>
@@ -146,13 +163,17 @@ export default function Stats() {
             <span className="text-xs text-muted">{missed.length}</span>
           </div>
           {missed.map(([slug, n]) => (
-            <Link key={slug} to={`/p/${slug}?tab=algorithm`} className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2">
-              <span className="truncate">{problemBySlug.get(slug)?.title}</span>
+            <Link
+              key={slug}
+              to={sd ? `/sd/${sdCardBySlug.get(slug)?.chapter.slug}?tab=cards` : `/p/${slug}?tab=algorithm`}
+              className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2"
+            >
+              <span className="truncate">{sd ? sdTitle(slug) : problemBySlug.get(slug)?.title}</span>
               <span className="flex-none text-xs text-muted">missed {n}×</span>
             </Link>
           ))}
           <Link
-            to={`/review?slugs=${missed.map(([s]) => s).join(',')}`}
+            to={`${sd ? '/review/sd' : '/review'}?slugs=${missed.map(([s]) => s).join(',')}`}
             className="mt-1 flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent"
           >
             Drill these {missed.length} now

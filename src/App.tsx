@@ -9,6 +9,10 @@ import Review from './screens/Review'
 import SettingsScreen from './screens/Settings'
 import Stats from './screens/Stats'
 import Today from './screens/Today'
+import ChapterPage from './screens/sd/ChapterPage'
+import ReviewSD from './screens/sd/ReviewSD'
+import { DECKS, useDeck } from './data/deck'
+import { SD_DECK } from './content/sd'
 
 const tabs = [
   { to: '/', label: 'Today', Icon: IconToday },
@@ -41,13 +45,14 @@ function TabBar() {
 
 /** Left sidebar on tablets and laptops (md and up). */
 function SideNav() {
+  const deck = useDeck()
   return (
     <nav aria-label="Main" className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col gap-1 border-r border-line bg-[#13161C] px-3 py-6 md:flex">
       <div className="mb-6 flex items-center gap-2.5 px-3">
         <img src="/favicon.svg" alt="" className="h-8 w-8" />
         <div className="flex flex-col leading-tight">
           <span className="text-[15px] font-bold">Flashcards</span>
-          <span className="text-xs text-muted">NeetCode 150</span>
+          <span className="text-xs text-muted">{DECKS.find((d) => d.id === deck)?.label}</span>
         </div>
       </div>
       {tabs.map(({ to, label, Icon }) => (
@@ -66,7 +71,8 @@ function SideNav() {
         </NavLink>
       ))}
       <NavLink
-        to="/review"
+        to={deck === SD_DECK ? '/review/sd' : '/review'}
+        end
         className="mt-4 flex h-11 items-center justify-center rounded-xl bg-accent text-sm font-bold text-bg transition hover:brightness-110"
       >
         Start review
@@ -105,7 +111,7 @@ function UpdateBar() {
 function Shell() {
   const { pathname } = useLocation()
   const inReview = pathname.startsWith('/review')
-  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/import')
+  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/import')
   return (
     <div className={`${showTabs ? 'pb-24 md:pb-0' : ''} ${inReview ? '' : 'md:pl-56'}`}>
       <UpdateBar />
@@ -116,6 +122,8 @@ function Shell() {
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/import" element={<Import />} />
         <Route path="/review" element={<Review />} />
+        <Route path="/review/sd" element={<ReviewSD />} />
+        <Route path="/sd/:slug" element={<ChapterPage />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/p/:slug" element={<ProblemPage />} />
         <Route path="*" element={<Today />} />

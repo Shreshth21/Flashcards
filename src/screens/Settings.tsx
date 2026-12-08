@@ -69,6 +69,7 @@ export default function SettingsScreen() {
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
 
       <Card className="flex flex-col divide-y divide-line py-2">
+        <span className="pb-1 text-xs font-semibold tracking-[0.06em] text-muted uppercase">DSA · NeetCode 150</span>
         <Row label="Cards per day" hint="Total, new cards included">
           <Stepper label="cards per day" value={s.cardsPerDay} min={1} max={50} onChange={(v) => saveSettings({ cardsPerDay: v, newPerDay: Math.min(s.newPerDay, v) })} />
         </Row>
@@ -88,6 +89,16 @@ export default function SettingsScreen() {
               </option>
             ))}
           </select>
+        </Row>
+      </Card>
+
+      <Card className="flex flex-col divide-y divide-line py-2">
+        <span className="pb-1 text-xs font-semibold tracking-[0.06em] text-muted uppercase">System Design</span>
+        <Row label="Cards per day" hint="Total, new cards included. A design card takes ~5 min.">
+          <Stepper label="system design cards per day" value={s.sdCardsPerDay} min={1} max={30} onChange={(v) => saveSettings({ sdCardsPerDay: v, sdNewPerDay: Math.min(s.sdNewPerDay, v) })} />
+        </Row>
+        <Row label="New cards per day" hint="Cards from chapters marked read, within the total">
+          <Stepper label="new system design cards per day" value={s.sdNewPerDay} min={0} max={s.sdCardsPerDay} onChange={(v) => saveSettings({ sdNewPerDay: v })} />
         </Row>
       </Card>
 

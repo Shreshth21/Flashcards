@@ -6,12 +6,22 @@ import { categories, problemBySlug, problems } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
+import { DeckSwitcher } from '../components/sd'
+import { SD_DECK } from '../content/sd'
+import { useDeck } from '../data/deck'
+import { useSyncStatus } from '../sync'
+import TodaySD from './sd/TodaySD'
 
 export default function Today() {
+  return useDeck() === SD_DECK ? <TodaySD /> : <TodayDSA />
+}
+
+function TodayDSA() {
   const cards = useCards()
   const plan = usePlan()
   const navigate = useNavigate()
   const [extending, setExtending] = useState(false)
+  const sync = useSyncStatus()
 
   const solvedSet = new Set([...(cards?.values() ?? [])].filter((c) => c.solved).map((c) => c.slug))
   const solvedCount = solvedSet.size
@@ -36,17 +46,22 @@ export default function Today() {
 
   return (
     <Page>
-      <header className="flex flex-col gap-0.5 pt-1">
-        <span className="text-[13px] text-muted">{date}</span>
-        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Today</h1>
+      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-[13px] text-muted">{date}</span>
+          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Today</h1>
+        </div>
+        <DeckSwitcher />
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
       <div className="flex flex-col gap-4 lg:sticky lg:top-8">
-      <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted md:hidden">
-        <IconDevice size={16} className="text-medium" />
-        <span className="flex-1">Progress is saved on this device. Sign-in and sync come in a later release.</span>
-      </div>
+      {sync.ready && !sync.user && (
+        <Link to="/settings" className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted md:hidden">
+          <IconDevice size={16} className="text-medium" />
+          <span className="flex-1">Progress is saved on this device. Sign in from Settings to sync it.</span>
+        </Link>
+      )}
 
       {cards && solvedCount === 0 ? (
         <Card className="flex flex-col gap-3">

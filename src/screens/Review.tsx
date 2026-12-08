@@ -11,12 +11,12 @@ import { orderSession } from '../srs/queue'
 import Walkthroughs from '../visual/Walkthroughs'
 import { formatInterval, previewIntervals } from '../srs/scheduler'
 
-interface Result {
+export interface Result {
   slug: string
   rating: RatingName
 }
 
-const RATINGS: { r: RatingName; label: string; cls: string }[] = [
+export const RATINGS: { r: RatingName; label: string; cls: string }[] = [
   { r: 'again', label: 'Again', cls: 'bg-[#3A1A1C] text-[#FFB3B5]' },
   { r: 'hard', label: 'Hard', cls: 'bg-[#3A2E14] text-[#F6CF8A]' },
   { r: 'good', label: 'Good', cls: 'bg-[#143326] text-[#9FE6C6]' },
@@ -229,7 +229,23 @@ export default function Review() {
   )
 }
 
-function Summary({ results, mode, onMore, onDone }: { results: Result[]; mode: string; onMore: () => void; onDone: () => void }) {
+export function Summary({
+  results,
+  mode,
+  onMore,
+  onDone,
+  titleOf = (s) => problemBySlug.get(s)?.title ?? s,
+  linkOf = (s) => `/p/${s}?tab=algorithm`,
+  moreLabel = 'Keep going: 5 more',
+}: {
+  results: Result[]
+  mode: string
+  onMore: () => void
+  onDone: () => void
+  titleOf?: (slug: string) => string
+  linkOf?: (slug: string) => string
+  moreLabel?: string
+}) {
   // Count each card once, by its last rating in this session.
   const last = new Map<string, RatingName>()
   const firstTry = new Map<string, RatingName>()
@@ -261,8 +277,8 @@ function Summary({ results, mode, onMore, onDone }: { results: Result[]; mode: s
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Worth another look</span>
             {missed.map((s) => (
-              <Link key={s} to={`/p/${s}?tab=algorithm`} className="flex min-h-10 items-center text-sm text-ink">
-                {problemBySlug.get(s)?.title}
+              <Link key={s} to={linkOf(s)} className="flex min-h-10 items-center text-sm text-ink">
+                {titleOf(s)}
               </Link>
             ))}
           </div>
@@ -270,7 +286,7 @@ function Summary({ results, mode, onMore, onDone }: { results: Result[]; mode: s
         <div className="flex flex-col gap-2">
           {mode === 'plan' && (
             <button type="button" onClick={onMore} className="h-12 rounded-xl border border-line-2 text-sm font-semibold text-accent">
-              Keep going: 5 more
+              {moreLabel}
             </button>
           )}
           <button type="button" onClick={onDone} className="h-[52px] rounded-[14px] bg-accent font-bold text-bg">

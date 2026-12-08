@@ -212,14 +212,28 @@ export function ApproachList({ c }: { c: ProblemContent }) {
   )
 }
 
-export function NoteEditor({ slug, note }: { slug: string; note?: string }) {
+export function NoteEditor({
+  slug,
+  note,
+  deck,
+  label = 'My gotcha',
+  placeholder = 'e.g. width is r − l, not r − l + 1',
+  empty = 'Add a gotcha: a mistake to remember for next time',
+}: {
+  slug: string
+  note?: string
+  deck?: string
+  label?: string
+  placeholder?: string
+  empty?: string
+}) {
   const [editing, setEditing] = useState(false)
   const [text, setText] = useState(note ?? '')
   if (editing)
     return (
       <div className="flex flex-col gap-2 rounded-xl bg-[#2A2113] p-3">
         <label htmlFor={`note-${slug}`} className="text-xs font-semibold text-medium">
-          My gotcha
+          {label}
         </label>
         <textarea
           id={`note-${slug}`}
@@ -227,7 +241,7 @@ export function NoteEditor({ slug, note }: { slug: string; note?: string }) {
           onChange={(e) => setText(e.target.value)}
           rows={3}
           autoFocus
-          placeholder="e.g. width is r − l, not r − l + 1"
+          placeholder={placeholder}
           className="w-full resize-none rounded-lg border border-line-2 bg-bg p-2.5 text-sm text-ink outline-none"
         />
         <div className="flex justify-end gap-2">
@@ -237,7 +251,7 @@ export function NoteEditor({ slug, note }: { slug: string; note?: string }) {
           <button
             type="button"
             onClick={async () => {
-              await setNote(slug, text)
+              await setNote(slug, text, Date.now(), deck)
               setEditing(false)
             }}
             className="h-10 rounded-lg bg-medium px-4 text-sm font-semibold text-bg"
@@ -257,7 +271,7 @@ export function NoteEditor({ slug, note }: { slug: string; note?: string }) {
       className="flex w-full items-start gap-2.5 rounded-xl bg-[#2A2113] px-3 py-2.5 text-left text-[13px] leading-snug text-[#F3D9A8]"
     >
       {note ? <IconWarn size={16} className="mt-0.5 flex-none text-medium" /> : <IconPencil size={16} className="mt-0.5 flex-none text-medium" />}
-      <span className="flex-1">{note ? <><b>My gotcha:</b> {note}</> : 'Add a gotcha: a mistake to remember for next time'}</span>
+      <span className="flex-1 whitespace-pre-line">{note ? <><b>{label}:</b> {note}</> : empty}</span>
     </button>
   )
 }

@@ -2,6 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconCheck, IconExternal, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
+import { DeckSwitcher } from '../components/sd'
+import { SD_DECK } from '../content/sd'
+import { useDeck } from '../data/deck'
+import Chapters from './sd/Chapters'
 import { Chip, Page, Segmented, Sheet, diffText } from '../components/ui'
 import { allTags, categories, problems } from '../content'
 import type { Difficulty, Problem } from '../content/types'
@@ -36,6 +40,10 @@ const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !=
 const DIFF_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 }
 
 export default function Browse() {
+  return useDeck() === SD_DECK ? <Chapters /> : <BrowseDSA />
+}
+
+function BrowseDSA() {
   const [params, setParams] = useSearchParams()
   const [f, setF] = useState<Filters>(() => {
     const base = loadFilters()
@@ -147,11 +155,14 @@ export default function Browse() {
 
   return (
     <Page className="gap-3">
-      <header className="flex items-baseline justify-between pt-1">
-        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Browse</h1>
-        <span className="text-[13px] text-muted">
-          {solvedCount} solved · {problems.length - solvedCount} to go
-        </span>
+      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
+        <div className="flex items-baseline justify-between gap-4">
+          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Browse</h1>
+          <span className="text-[13px] text-muted">
+            {solvedCount} solved · {problems.length - solvedCount} to go
+          </span>
+        </div>
+        <DeckSwitcher />
       </header>
 
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">

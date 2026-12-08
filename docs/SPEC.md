@@ -32,7 +32,7 @@ Design mockups (6 phone screens): https://claude.ai/artifact/KyCNfSzjpGZQREkZEEo
 
 ### 2.1 Decks
 
-All content belongs to a **deck**. The first deck is `neetcode150`. Later decks (e.g. `hld`, `lld`, `blind75`) reuse the same app; only the card layout may differ. Every problem, category and stat is scoped to a deck, and the app has a deck switcher once there is more than one.
+All content belongs to a **deck**: `neetcode150` (problems) and `system-design` (HLD chapters with recap, concept cards, an optional staged design card and diagrams; see FEATURES.md). Later decks (e.g. `lld`) reuse the same scheduling; only the card layout differs. Plans, limits and stats are per deck, and Today, Browse and Stats have a deck switcher.
 
 ### 2.2 Categories
 
