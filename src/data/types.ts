@@ -47,6 +47,8 @@ export interface ReviewLog {
   /** Pattern drill: the pattern picked (or 'timeout') and the expected one. */
   answer?: string
   expected?: string
+  /** Pattern drill: the problem title was revealed before answering (not counted in recognition accuracy). */
+  titleShown?: boolean
 }
 
 export type SessionOrder = 'warmup' | 'weakest' | 'shuffle'

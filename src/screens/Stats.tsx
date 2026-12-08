@@ -224,6 +224,11 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
               </div>
             ))}
           </div>
+          {s.titleShown > 0 && (
+            <p className="m-0 text-xs text-muted">
+              {s.titleShown} answer{s.titleShown === 1 ? '' : 's'} given with the title shown {s.titleShown === 1 ? 'is' : 'are'} not counted.
+            </p>
+          )}
           <div className="flex flex-col gap-1.5">
             <span className="text-xs text-muted">Last {recent.length} drill{recent.length === 1 ? '' : 's'}, accuracy</span>
             <div className="flex h-[72px] items-end gap-[5px]" role="img" aria-label="Accuracy of recent drills">

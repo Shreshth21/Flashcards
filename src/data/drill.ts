@@ -67,7 +67,10 @@ export function buildDrill(settings: DrillSettings, solved: Set<string>, seed: n
 }
 
 export interface DrillSummary {
+  /** Answers counted for accuracy: the title stayed hidden. */
   answers: number
+  /** Answered after revealing the title; left out of every figure below. */
+  titleShown: number
   correct: number
   avgMs: number
   sessions: { id: string; at: number; correct: number; total: number }[]
@@ -77,7 +80,8 @@ export interface DrillSummary {
   slowest: { id: string; avgMs: number; n: number }[]
 }
 
-export function summariseDrill(logs: ReviewLog[]): DrillSummary {
+export function summariseDrill(all: ReviewLog[]): DrillSummary {
+  const logs = all.filter((l) => !l.titleShown)
   const ok = logs.filter((l) => l.rating === 'good')
   const sessions = new Map<string, { id: string; at: number; correct: number; total: number }>()
   const per = new Map<string, { attempts: number; misses: number; okMs: number; okN: number }>()
@@ -98,6 +102,7 @@ export function summariseDrill(logs: ReviewLog[]): DrillSummary {
   }
   return {
     answers: logs.length,
+    titleShown: all.length - logs.length,
     correct: ok.length,
     avgMs: logs.length ? logs.reduce((a, l) => a + l.durationMs, 0) / logs.length : 0,
     sessions: [...sessions.values()].sort((a, b) => a.at - b.at),

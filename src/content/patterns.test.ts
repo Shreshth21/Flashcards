@@ -84,4 +84,15 @@ describe('pattern drill', () => {
     expect(s.missed.map((m) => m.id)).toEqual(['greedy', 'dp-1d'])
     expect(s.slowest[0].id).toBe('dp-1d')
   })
+
+  it('leaves answers given with the title shown out of accuracy, but counts them', () => {
+    const l = (id: string, ok: boolean, expected: string, ms: number): ReviewLog => ({
+      id, deck: 'drill:patterns', slug: id, rating: ok ? 'good' : 'again', reviewedAt: Number(id.slice(1)), day: '', durationMs: ms, sessionId: 'a', expected,
+    })
+    const shown = { ...l('y1', true, 'hashing', 1000), titleShown: true }
+    const s = summariseDrill([l('x1', false, 'dp-1d', 9000), shown])
+    expect(s.answers).toBe(1)
+    expect(s.correct).toBe(0)
+    expect(s.titleShown).toBe(1)
+  })
 })

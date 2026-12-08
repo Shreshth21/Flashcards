@@ -46,7 +46,7 @@ export function recordPractice(slug: string, rating: RatingName, durationMs: num
 }
 
 /** One pattern-drill answer. `answer` is the pattern picked, or 'timeout'. */
-export function recordDrillAnswer(a: { slug: string; answer: string; expected: string; durationMs: number; sessionId: string; now?: number }) {
+export function recordDrillAnswer(a: { slug: string; answer: string; expected: string; durationMs: number; sessionId: string; titleShown?: boolean; now?: number }) {
   return addLog({
     deck: DRILL_DECK,
     slug: a.slug,
@@ -57,6 +57,7 @@ export function recordDrillAnswer(a: { slug: string; answer: string; expected: s
     mode: 'pattern-drill',
     answer: a.answer,
     expected: a.expected,
+    ...(a.titleShown ? { titleShown: true } : {}),
   })
 }
 

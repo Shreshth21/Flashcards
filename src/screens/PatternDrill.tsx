@@ -13,6 +13,7 @@ interface Answer {
   q: DrillQuestion
   picked: string // pattern id or 'timeout'
   ms: number
+  titleShown: boolean
 }
 
 const TIMERS = [0, 20, 30, 45]
@@ -79,10 +80,10 @@ export default function PatternDrill() {
       n={index}
       total={questions.length}
       timer={settings.timer}
-      onAnswer={(picked, ms) => {
+      onAnswer={(picked, ms, titleShown) => {
         const q = questions[index]
-        setAnswers((a) => [...a, { q, picked, ms }])
-        void recordDrillAnswer({ slug: q.slug, answer: picked, expected: q.correct, durationMs: ms, sessionId })
+        setAnswers((a) => [...a, { q, picked, ms, titleShown }])
+        void recordDrillAnswer({ slug: q.slug, answer: picked, expected: q.correct, durationMs: ms, sessionId, titleShown })
       }}
       onNext={() => setIndex((i) => i + 1)}
       onClose={() => navigate('/practice')}
@@ -180,7 +181,7 @@ function Question({
   n: number
   total: number
   timer: number
-  onAnswer: (picked: string, ms: number) => void
+  onAnswer: (picked: string, ms: number, titleShown: boolean) => void
   onNext: () => void
   onClose: () => void
 }) {
@@ -188,6 +189,7 @@ function Question({
   const problem = problemBySlug.get(q.slug)!
   const [picked, setPicked] = useState<string | null>(null)
   const [left, setLeft] = useState(timer)
+  const [titleShown, setTitleShown] = useState(false)
   const shownAt = useRef<number | null>(null)
 
   // The clock starts once the statement is on screen.
@@ -199,7 +201,7 @@ function Question({
     if (picked || shownAt.current === null) return
     const ms = Date.now() - shownAt.current
     setPicked(id)
-    onAnswer(id, ms)
+    onAnswer(id, ms, titleShown)
   }
   const answerRef = useRef(answer)
   useEffect(() => {
@@ -223,6 +225,9 @@ function Question({
       if (!picked && ['1', '2', '3', '4'].includes(e.key)) {
         e.preventDefault()
         answerRef.current(q.options[Number(e.key) - 1])
+      } else if (!picked && (e.key === 't' || e.key === 'T')) {
+        e.preventDefault()
+        setTitleShown(true)
       } else if (picked && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault()
         onNext()
@@ -257,8 +262,17 @@ function Question({
               <Link to={`/p/${q.slug}`} className="text-right text-xs font-semibold text-accent">
                 {problem.title}
               </Link>
+            ) : titleShown ? (
+              <span className="text-right text-xs font-semibold text-ink-2">{problem.title}</span>
             ) : (
-              <span className="text-xs text-muted">Title hidden</span>
+              <button
+                type="button"
+                onClick={() => setTitleShown(true)}
+                className="-my-2 flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-surface-2 hover:text-ink-2"
+              >
+                Show title
+                <kbd className="hidden rounded bg-bg px-1 font-mono text-[10px] md:inline">T</kbd>
+              </button>
             )}
           </div>
           {content ? <Statement c={content} /> : <p className="text-sm text-muted">Loading…</p>}
@@ -305,6 +319,7 @@ function Question({
               </span>
               <p className="m-0 text-sm leading-relaxed text-ink-2">{content.pattern.insight}</p>
               {q.secondary && <p className="m-0 text-xs text-muted">Also uses: {patternName(q.secondary)}</p>}
+              {titleShown && <p className="m-0 text-xs text-muted">Title shown: this answer isn't counted in your recognition accuracy.</p>}
               <Link to={`/pattern/${q.correct}`} className="text-[13px] font-semibold text-accent">
                 {patternName(q.correct)}: template and every problem
               </Link>
@@ -321,7 +336,7 @@ function Question({
               <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Space</kbd>
             </button>
           )}
-          {!picked && <p className="m-0 hidden text-center text-xs text-muted md:block">Keys 1–4 pick an answer.</p>}
+          {!picked && <p className="m-0 hidden text-center text-xs text-muted md:block">Keys 1–4 pick an answer · T shows the title.</p>}
         </div>
       </div>
     </Page>
@@ -332,6 +347,9 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
   const correct = answers.filter((a) => a.picked === a.q.correct).length
   const avg = answers.length ? answers.reduce((s, a) => s + a.ms, 0) / answers.length / 1000 : 0
   const misses = answers.filter((a) => a.picked !== a.q.correct)
+  const hinted = answers.filter((a) => a.titleShown)
+  const blind = answers.filter((a) => !a.titleShown)
+  const blindCorrect = blind.filter((a) => a.picked === a.q.correct).length
   return (
     <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
       <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
@@ -348,6 +366,12 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
             </div>
           ))}
         </div>
+        {hinted.length > 0 && (
+          <p className="m-0 text-xs leading-relaxed text-muted">
+            {hinted.length} answered with the title shown. Without the title: {blindCorrect}/{blind.length} correct. Only those count towards your
+            accuracy on Stats.
+          </p>
+        )}
         {misses.length > 0 && (
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Missed</span>
@@ -357,6 +381,7 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
                 <span className="text-xs leading-snug text-muted">
                   {a.picked === 'timeout' ? 'Ran out of time' : `You picked ${patternName(a.picked)}`} · it's{' '}
                   <span className="text-easy">{patternName(a.q.correct)}</span>
+                  {a.titleShown && ' · title shown'}
                 </span>
               </Link>
             ))}
