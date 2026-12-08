@@ -20,6 +20,7 @@ CATALOG = [
     {'slug': 'notification-system', 'title': 'Design a Notification System', 'number': 10, 'kind': 'design'},
     {'slug': 'news-feed', 'title': 'Design a News Feed System', 'number': 11, 'kind': 'design'},
     {'slug': 'chat-system', 'title': 'Design a Chat System', 'number': 12, 'kind': 'design'},
+    {'slug': 'search-autocomplete', 'title': 'Design a Search Autocomplete System', 'number': 13, 'kind': 'design'},
     {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
     {'slug': 'interview-framework', 'title': 'A Framework for System Design Interviews', 'number': 3, 'kind': 'concept'},
     {'slug': 'scale-from-zero', 'title': 'Scale From Zero to Millions of Users', 'number': 1, 'kind': 'concept'},
@@ -168,6 +169,14 @@ def flow(nodes, hops, current, marks=None, label=None, width=340, height=None, l
     if height is None:
         rows = chip_rows(hops)
         height = max(n['y'] + n.get('h', 40) / 2 + (rows.get(n['id'], 0) * 23 + 8 if rows.get(n['id']) else 0) for n in nodes) + 14
+    by = {n['id']: n for n in nodes}
+    pairs = {}
+    for h in hops:
+        if h['from'] != h['to'] and not h.get('points'):
+            pairs.setdefault(tuple(sorted((h['from'], h['to']))), []).append(h)
+    for (a, b), hs in pairs.items():
+        if by[a]['y'] == by[b]['y']:
+            height = max(height, by[a]['y'] + 8 * len(hs) + 26)
     check_flow(nodes, hops + [dict(l, n=0) for l in (links or [])], width, height)
     p = {'kind': 'flow', 'width': width, 'height': height, 'nodes': nodes, 'hops': hops, 'current': current}
     if links: p['links'] = links

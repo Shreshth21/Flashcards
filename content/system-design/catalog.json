@@ -72,6 +72,12 @@
    "title": "Design a Chat System",
    "number": 12,
    "kind": "design"
+  },
+  {
+   "slug": "search-autocomplete",
+   "title": "Design a Search Autocomplete System",
+   "number": 13,
+   "kind": "design"
   }
  ]
 }

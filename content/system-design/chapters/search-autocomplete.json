@@ -1,0 +1,1956 @@
+{
+ "slug": "search-autocomplete",
+ "title": "Design a Search Autocomplete System",
+ "kind": "design",
+ "blurb": "Return the top matching queries for every keystroke in milliseconds: a trie with cached top-k, rebuilt offline from logs.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "As a user types, show the top 3–5 most popular queries that start with the prefix. Fast (under ~100 ms), relevant, sorted by popularity."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "10M daily users × 10 searches × ~20 characters, one request per keystroke ≈ 23,148 requests/s (peak ≈ 46,296)."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "A trie of queries; each node caches the top-k queries for its prefix, and prefix length is capped (say 50), so lookups are O(1).",
+    "Query service: in-memory trie cache, sharded by prefix; browser caching; debounced requests.",
+    "Data gathering: logs → aggregators → workers rebuild the trie (weekly) → trie DB → cache."
+   ]
+  },
+  {
+   "heading": "Extras",
+   "bullets": [
+    "Filter out unsafe suggestions before returning them.",
+    "Trending queries need a faster, streaming update path.",
+    "Multiple languages: store Unicode; per-country tries."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Why a trie for autocomplete?",
+   "a": "A trie stores strings by shared prefixes, so finding everything that starts with \"ca\" is a walk of two nodes rather than a scan of all queries.",
+   "diagram": "trie"
+  },
+  {
+   "id": "c02",
+   "q": "Without optimisation, what does finding the top-k for a prefix cost?",
+   "a": "Walk to the prefix node (O(p)), traverse its whole subtree to collect queries (O(c)), and sort them (O(c log c)). Too slow for every keystroke."
+  },
+  {
+   "id": "c03",
+   "q": "Which two tricks make the lookup O(1)?",
+   "a": "Cap the prefix length (users rarely type long queries), and cache the top-k queries at every node, trading memory for speed.",
+   "diagram": "trie"
+  },
+  {
+   "id": "c04",
+   "q": "Why rebuild the trie offline instead of updating it on every search?",
+   "a": "Updating top-k lists along the path for every query at this scale is very expensive, and suggestions do not need second-level freshness. Weekly (or daily) rebuilds from aggregated logs are enough.",
+   "diagram": "build"
+  },
+  {
+   "id": "c05",
+   "q": "Describe the data gathering pipeline.",
+   "a": "Search logs → aggregators (count per query per period) → workers build the trie and top-k lists → trie DB → load into the in-memory trie cache.",
+   "diagram": "build"
+  },
+  {
+   "id": "c06",
+   "q": "How can the trie be stored in a database?",
+   "a": "Either serialise the whole trie into a document store, or store each prefix as a key with its top-k list as the value in a key-value store."
+  },
+  {
+   "id": "c07",
+   "q": "How do you reduce request load from the browser?",
+   "a": "Debounce keystrokes, use AJAX requests, and cache responses in the browser with a cache-control header (results change slowly).",
+   "diagram": "query"
+  },
+  {
+   "id": "c08",
+   "q": "How do you shard the trie when it outgrows one machine?",
+   "a": "By prefix. Naively by first letter, which is uneven (many words start with \"s\"). Better: analyse historical distribution and use a shard map that merges rare prefixes and splits common ones."
+  },
+  {
+   "id": "c09",
+   "q": "How do you remove a harmful suggestion quickly?",
+   "a": "A filter layer in front of the trie cache drops blocklisted suggestions immediately; the entry is removed from the trie at the next rebuild."
+  },
+  {
+   "id": "c10",
+   "q": "How would you support trending (real-time) queries?",
+   "a": "Weekly rebuilds are too slow. Add a streaming path (counting recent queries) and weight recent activity more, and shard to reduce rebuild time."
+  }
+ ],
+ "design": {
+  "prompt": "Design search autocomplete (typeahead) for a large search engine.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What does it return, how fast, how often?",
+    "bullets": [
+     "Top 3–5 suggestions by popularity for a prefix; lowercase English letters (for now).",
+     "Under ~100 ms; highly available; scalable.",
+     "≈ 23,148 requests/s on average, ≈ 46,296 at peak."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Endpoints and storage.",
+    "bullets": [
+     "GET /suggest?q=prefix → [queries].",
+     "Aggregated table: (query, week, frequency).",
+     "Trie with top-k at each node; stored as prefix → top-k in a key-value store."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Two services.",
+    "bullets": [
+     "Query service: load balancer → query servers → in-memory trie cache.",
+     "Data gathering: logs → aggregators → workers → trie DB → trie cache (weekly)."
+    ],
+    "diagram": "query"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Speed and freshness.",
+    "bullets": [
+     "Cap prefix length and cache top-k per node: O(1) lookups.",
+     "Browser caching and debouncing.",
+     "Shard by prefix using a distribution-aware shard map.",
+     "Filter layer for unsafe results; streaming path for trends."
+    ],
+    "diagram": "trie"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "trie",
+   "title": "Trie with cached top queries",
+   "visual": {
+    "input": "top 3 per prefix",
+    "steps": [
+     {
+      "caption": "A trie stores queries letter by letter. Each node also caches the top 3 most frequent queries that start with its prefix.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "root",
+        "nodes": [
+         {
+          "id": "root",
+          "val": "·",
+          "left": null,
+          "right": null,
+          "children": [
+           "c",
+           "d"
+          ]
+         },
+         {
+          "id": "c",
+          "val": "c",
+          "left": null,
+          "right": null,
+          "children": [
+           "ca"
+          ]
+         },
+         {
+          "id": "ca",
+          "val": "a",
+          "left": null,
+          "right": null,
+          "children": [
+           "cab",
+           "car",
+           "cat"
+          ]
+         },
+         {
+          "id": "car",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": [
+           "care",
+           "cart"
+          ]
+         },
+         {
+          "id": "cart",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "care",
+          "val": "e",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cat",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cab",
+          "val": "b",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "d",
+          "val": "d",
+          "left": null,
+          "right": null,
+          "children": [
+           "do"
+          ]
+         },
+         {
+          "id": "do",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "dog",
+           "doo"
+          ]
+         },
+         {
+          "id": "dog",
+          "val": "g",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "doo",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "door"
+          ]
+         },
+         {
+          "id": "door",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": []
+         }
+        ],
+        "label": "trie"
+       },
+       {
+        "kind": "map",
+        "label": "query frequency",
+        "entries": [
+         [
+          "cat",
+          "40"
+         ],
+         [
+          "car",
+          "35"
+         ],
+         [
+          "dog",
+          "30"
+         ],
+         [
+          "cart",
+          "25"
+         ],
+         [
+          "care",
+          "20"
+         ],
+         [
+          "door",
+          "18"
+         ],
+         [
+          "cab",
+          "12"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Node \"c\" caches its top 3: cat, car, cart.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "root",
+        "nodes": [
+         {
+          "id": "root",
+          "val": "·",
+          "left": null,
+          "right": null,
+          "children": [
+           "c",
+           "d"
+          ]
+         },
+         {
+          "id": "c",
+          "val": "c",
+          "left": null,
+          "right": null,
+          "children": [
+           "ca"
+          ]
+         },
+         {
+          "id": "ca",
+          "val": "a",
+          "left": null,
+          "right": null,
+          "children": [
+           "cab",
+           "car",
+           "cat"
+          ]
+         },
+         {
+          "id": "car",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": [
+           "care",
+           "cart"
+          ]
+         },
+         {
+          "id": "cart",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "care",
+          "val": "e",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cat",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cab",
+          "val": "b",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "d",
+          "val": "d",
+          "left": null,
+          "right": null,
+          "children": [
+           "do"
+          ]
+         },
+         {
+          "id": "do",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "dog",
+           "doo"
+          ]
+         },
+         {
+          "id": "dog",
+          "val": "g",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "doo",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "door"
+          ]
+         },
+         {
+          "id": "door",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": []
+         }
+        ],
+        "marks": {
+         "c": "active"
+        },
+        "label": "trie"
+       },
+       {
+        "kind": "map",
+        "label": "cached at \"c\"",
+        "entries": [
+         [
+          "cat",
+          "40"
+         ],
+         [
+          "car",
+          "35"
+         ],
+         [
+          "cart",
+          "25"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "User types \"ca\". Walk two steps from the root to node \"ca\": O(length of prefix).",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "root",
+        "nodes": [
+         {
+          "id": "root",
+          "val": "·",
+          "left": null,
+          "right": null,
+          "children": [
+           "c",
+           "d"
+          ]
+         },
+         {
+          "id": "c",
+          "val": "c",
+          "left": null,
+          "right": null,
+          "children": [
+           "ca"
+          ]
+         },
+         {
+          "id": "ca",
+          "val": "a",
+          "left": null,
+          "right": null,
+          "children": [
+           "cab",
+           "car",
+           "cat"
+          ]
+         },
+         {
+          "id": "car",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": [
+           "care",
+           "cart"
+          ]
+         },
+         {
+          "id": "cart",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "care",
+          "val": "e",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cat",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cab",
+          "val": "b",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "d",
+          "val": "d",
+          "left": null,
+          "right": null,
+          "children": [
+           "do"
+          ]
+         },
+         {
+          "id": "do",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "dog",
+           "doo"
+          ]
+         },
+         {
+          "id": "dog",
+          "val": "g",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "doo",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "door"
+          ]
+         },
+         {
+          "id": "door",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": []
+         }
+        ],
+        "marks": {
+         "c": "done",
+         "ca": "active"
+        },
+        "label": "trie"
+       },
+       {
+        "kind": "text",
+        "label": "prefix",
+        "text": "ca"
+       }
+      ]
+     },
+     {
+      "caption": "Return the cached list straight away: cat, car, cart. No scanning of the subtree, so the answer is O(1) after the walk.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "root",
+        "nodes": [
+         {
+          "id": "root",
+          "val": "·",
+          "left": null,
+          "right": null,
+          "children": [
+           "c",
+           "d"
+          ]
+         },
+         {
+          "id": "c",
+          "val": "c",
+          "left": null,
+          "right": null,
+          "children": [
+           "ca"
+          ]
+         },
+         {
+          "id": "ca",
+          "val": "a",
+          "left": null,
+          "right": null,
+          "children": [
+           "cab",
+           "car",
+           "cat"
+          ]
+         },
+         {
+          "id": "car",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": [
+           "care",
+           "cart"
+          ]
+         },
+         {
+          "id": "cart",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "care",
+          "val": "e",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cat",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cab",
+          "val": "b",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "d",
+          "val": "d",
+          "left": null,
+          "right": null,
+          "children": [
+           "do"
+          ]
+         },
+         {
+          "id": "do",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "dog",
+           "doo"
+          ]
+         },
+         {
+          "id": "dog",
+          "val": "g",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "doo",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "door"
+          ]
+         },
+         {
+          "id": "door",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": []
+         }
+        ],
+        "marks": {
+         "c": "done",
+         "ca": "found"
+        },
+        "label": "trie"
+       },
+       {
+        "kind": "map",
+        "label": "cached at \"ca\"",
+        "entries": [
+         [
+          "cat",
+          "40"
+         ],
+         [
+          "car",
+          "35"
+         ],
+         [
+          "cart",
+          "25"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "User types \"car\": node \"car\" caches car, cart, care. The cost is the memory for the cached lists, and updating them when frequencies change.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "root",
+        "nodes": [
+         {
+          "id": "root",
+          "val": "·",
+          "left": null,
+          "right": null,
+          "children": [
+           "c",
+           "d"
+          ]
+         },
+         {
+          "id": "c",
+          "val": "c",
+          "left": null,
+          "right": null,
+          "children": [
+           "ca"
+          ]
+         },
+         {
+          "id": "ca",
+          "val": "a",
+          "left": null,
+          "right": null,
+          "children": [
+           "cab",
+           "car",
+           "cat"
+          ]
+         },
+         {
+          "id": "car",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": [
+           "care",
+           "cart"
+          ]
+         },
+         {
+          "id": "cart",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "care",
+          "val": "e",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cat",
+          "val": "t",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "cab",
+          "val": "b",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "d",
+          "val": "d",
+          "left": null,
+          "right": null,
+          "children": [
+           "do"
+          ]
+         },
+         {
+          "id": "do",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "dog",
+           "doo"
+          ]
+         },
+         {
+          "id": "dog",
+          "val": "g",
+          "left": null,
+          "right": null,
+          "children": []
+         },
+         {
+          "id": "doo",
+          "val": "o",
+          "left": null,
+          "right": null,
+          "children": [
+           "door"
+          ]
+         },
+         {
+          "id": "door",
+          "val": "r",
+          "left": null,
+          "right": null,
+          "children": []
+         }
+        ],
+        "marks": {
+         "c": "done",
+         "ca": "done",
+         "car": "found"
+        },
+        "label": "trie"
+       },
+       {
+        "kind": "map",
+        "label": "cached at \"car\"",
+        "entries": [
+         [
+          "car",
+          "35"
+         ],
+         [
+          "cart",
+          "25"
+         ],
+         [
+          "care",
+          "20"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "query",
+   "title": "Getting suggestions",
+   "visual": {
+    "input": "GET /suggest?q=ca",
+    "steps": [
+     {
+      "caption": "Every keystroke asks for suggestions, so this path must answer in well under 100 ms.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "get suggestions"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The browser sends GET /suggest?q=ca (debounced, and cached in the browser for a while).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "get suggestions"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The load balancer picks a query server.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "get suggestions"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The query server looks up the prefix in the in-memory trie cache (sharded by prefix).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "get suggestions"
+       }
+      ]
+     },
+     {
+      "caption": "4 · It gets the cached top 3: cat, car, cart.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "get suggestions"
+       }
+      ]
+     },
+     {
+      "caption": "5 · The response goes back with a cache header so the browser can reuse it.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "get suggestions"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Suggestions appear under the search box.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 302,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Browser",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "api",
+          "label": "Query servers",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "api"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "cache",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "get suggestions"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "build",
+   "title": "Rebuilding the trie",
+   "visual": {
+    "input": "logs → trie, weekly",
+    "steps": [
+     {
+      "caption": "Suggestions do not need to update instantly. The trie is rebuilt offline from search logs, for example once a week.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 325.0,
+        "nodes": [
+         {
+          "id": "logs",
+          "label": "Search logs",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "agg",
+          "label": "Aggregators",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "workers",
+          "label": "Trie builders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Trie DB",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "logs",
+          "to": "agg"
+         },
+         {
+          "n": 2,
+          "from": "agg",
+          "to": "workers"
+         },
+         {
+          "n": 3,
+          "from": "workers",
+          "to": "workers",
+          "note": "build trie"
+         },
+         {
+          "n": 4,
+          "from": "workers",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "db",
+          "to": "cache"
+         }
+        ],
+        "current": 0,
+        "label": "rebuild weekly"
+       }
+      ]
+     },
+     {
+      "caption": "1 · Raw search logs (query, time) are append-only and huge.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 325.0,
+        "nodes": [
+         {
+          "id": "logs",
+          "label": "Search logs",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "agg",
+          "label": "Aggregators",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "workers",
+          "label": "Trie builders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Trie DB",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "logs",
+          "to": "agg"
+         },
+         {
+          "n": 2,
+          "from": "agg",
+          "to": "workers"
+         },
+         {
+          "n": 3,
+          "from": "workers",
+          "to": "workers",
+          "note": "build trie"
+         },
+         {
+          "n": 4,
+          "from": "workers",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "db",
+          "to": "cache"
+         }
+        ],
+        "current": 1,
+        "label": "rebuild weekly"
+       }
+      ]
+     },
+     {
+      "caption": "2 · Aggregators count queries per week: (query, frequency).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 325.0,
+        "nodes": [
+         {
+          "id": "logs",
+          "label": "Search logs",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "agg",
+          "label": "Aggregators",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "workers",
+          "label": "Trie builders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Trie DB",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "logs",
+          "to": "agg"
+         },
+         {
+          "n": 2,
+          "from": "agg",
+          "to": "workers"
+         },
+         {
+          "n": 3,
+          "from": "workers",
+          "to": "workers",
+          "note": "build trie"
+         },
+         {
+          "n": 4,
+          "from": "workers",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "db",
+          "to": "cache"
+         }
+        ],
+        "current": 2,
+        "label": "rebuild weekly"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Workers build a new trie and the top-k lists for every node.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 325.0,
+        "nodes": [
+         {
+          "id": "logs",
+          "label": "Search logs",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "agg",
+          "label": "Aggregators",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "workers",
+          "label": "Trie builders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Trie DB",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "logs",
+          "to": "agg"
+         },
+         {
+          "n": 2,
+          "from": "agg",
+          "to": "workers"
+         },
+         {
+          "n": 3,
+          "from": "workers",
+          "to": "workers",
+          "note": "build trie"
+         },
+         {
+          "n": 4,
+          "from": "workers",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "db",
+          "to": "cache"
+         }
+        ],
+        "current": 3,
+        "label": "rebuild weekly"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The trie is saved to the trie database (serialised, or as prefix → top-k rows in a key-value store).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 325.0,
+        "nodes": [
+         {
+          "id": "logs",
+          "label": "Search logs",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "agg",
+          "label": "Aggregators",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "workers",
+          "label": "Trie builders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Trie DB",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "logs",
+          "to": "agg"
+         },
+         {
+          "n": 2,
+          "from": "agg",
+          "to": "workers"
+         },
+         {
+          "n": 3,
+          "from": "workers",
+          "to": "workers",
+          "note": "build trie"
+         },
+         {
+          "n": 4,
+          "from": "workers",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "db",
+          "to": "cache"
+         }
+        ],
+        "current": 4,
+        "label": "rebuild weekly"
+       }
+      ]
+     },
+     {
+      "caption": "5 · A snapshot is loaded into the trie cache, replacing the old one.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 325.0,
+        "nodes": [
+         {
+          "id": "logs",
+          "label": "Search logs",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "agg",
+          "label": "Aggregators",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "workers",
+          "label": "Trie builders",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Trie DB",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Trie cache",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "cache"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "logs",
+          "to": "agg"
+         },
+         {
+          "n": 2,
+          "from": "agg",
+          "to": "workers"
+         },
+         {
+          "n": 3,
+          "from": "workers",
+          "to": "workers",
+          "note": "build trie"
+         },
+         {
+          "n": 4,
+          "from": "workers",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "db",
+          "to": "cache"
+         }
+        ],
+        "current": 5,
+        "label": "rebuild weekly"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
