@@ -1,0 +1,27 @@
+{
+ "id": "graph-traversal",
+ "when": [
+  "Connected regions on a grid, reachability, or shortest steps in an unweighted graph.",
+  "You flood from one or many sources."
+ ],
+ "signals": [
+  "\"islands\", \"regions\", \"rotting\", \"nearest gate\", \"clone graph\", \"fewest steps\"",
+  "Grid cells with 4 neighbours, or an adjacency list"
+ ],
+ "pseudocode": [
+  "bfs(sources):",
+  "  queue = sources; mark them seen",
+  "  while queue:",
+  "    cell = pop",
+  "    for each neighbour nb:",
+  "      if inside, passable and not seen: mark seen; push nb",
+  "// count components: run bfs/dfs from every unseen node"
+ ],
+ "java": "int islands(char[][] g) {\n    int count = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < g.length; r++)\n        for (int c = 0; c < g[0].length; c++) {\n            if (g[r][c] != '1') continue;\n            count++;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            g[r][c] = '0';\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= g.length || nc >= g[0].length || g[nr][nc] != '1') continue;\n                    g[nr][nc] = '0';\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n    return count;\n}",
+ "traps": [
+  "Mark nodes as seen when you push them, not when you pop them.",
+  "Multi-source BFS: put every source in the queue at distance 0.",
+  "Reverse the question when needed (flood from the ocean, from the border)."
+ ],
+ "complexity": "O(V + E) time, O(V) space"
+}

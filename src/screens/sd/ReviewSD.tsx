@@ -14,7 +14,9 @@ import { orderSession } from '../../srs/queue'
 import { formatInterval, previewIntervals } from '../../srs/scheduler'
 import Player from '../../visual/Player'
 import { RATINGS } from '../../components/ratings'
-import { Summary, type Result } from '../Review'
+import { ModeBadge, Summary, type Result } from '../Review'
+import { isReviseMode, modeLabel, recordPractice, type ReviseMode } from '../../data/practice'
+import { buildPracticeQueue, filterLabel } from '../../data/practiceSets'
 
 /**
  * System Design review. Concept cards: question → reveal answer → rate.
@@ -33,7 +35,12 @@ export default function ReviewSD() {
   const [day, setDay] = useState<string | null>(null)
   const shownAt = useRef(Date.now())
   const [sessionId, setSessionId] = useState<string>(() => crypto.randomUUID())
-  const slot = drill ? `drill:${drill}` : 'plan'
+  const rawMode = params.get('mode')
+  const practice: ReviseMode | null = isReviseMode(rawMode) ? rawMode : null
+  const size = Number(params.get('n')) || 10
+  const chapter = params.get('chapter') ?? undefined
+  const slot = practice ? `practice:${practice}:${size}:${chapter ?? ''}` : drill ? `drill:${drill}` : 'plan'
+  const practiceText = practice ? modeLabel(practice, filterLabel(SD_DECK, { chapter })) : undefined
 
   const load = async (fresh = false) => {
     const settings = await getSettings()
@@ -55,13 +62,14 @@ export default function ReviewSD() {
     const map = new Map(cards.map((c) => [c.slug, c]))
     let slugs: string[]
     let before = 0
-    if (drill) slugs = drill.split(',').filter((s) => map.has(s))
+    if (practice) slugs = await buildPracticeQueue(SD_DECK, practice, size, { chapter })
+    else if (drill) slugs = drill.split(',').filter((s) => map.has(s))
     else {
       const plan = await todaysPlan(Date.now(), SD_DECK)
       slugs = plan.slugs.filter((s) => !plan.done.has(s) && map.has(s))
       before = plan.slugs.filter((s) => plan.done.has(s)).length
     }
-    setQueue(orderSession(slugs, map, drill ? 'weakest' : settings.order, Date.now(), Date.now() % 100000))
+    setQueue(practice ? slugs : orderSession(slugs, map, drill ? 'weakest' : settings.order, Date.now(), Date.now() % 100000))
     setOffset(before)
     setIndex(0)
     setStage(0)
@@ -74,7 +82,7 @@ export default function ReviewSD() {
     // oxlint-disable-next-line react/set-state-in-effect
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drill])
+  }, [slot])
 
   useEffect(() => {
     if (!queue || !day) return
@@ -122,7 +130,9 @@ export default function ReviewSD() {
 
   const rate = async (r: RatingName) => {
     if (!slug || !queue) return
-    await recordReview(slug, r, Date.now() - shownAt.current, sessionId, Date.now(), SD_DECK)
+    // Practice modes log the rating separately and never move the card's schedule.
+    if (practice) await recordPractice(slug, r, Date.now() - shownAt.current, sessionId, SD_DECK, practice)
+    else await recordReview(slug, r, Date.now() - shownAt.current, sessionId, Date.now(), SD_DECK)
     setResults((rs) => [...rs, { slug, rating: r }])
     if (r === 'again') setQueue([...queue, slug])
     setIndex((i) => i + 1)
@@ -140,7 +150,8 @@ export default function ReviewSD() {
     return (
       <Summary
         results={results}
-        mode={drill ? 'drill' : 'plan'}
+        mode={practice ? 'practice' : drill ? 'drill' : 'plan'}
+        practice={practiceText}
         titleOf={(s) => {
           const it = sdCardBySlug.get(s)
           return it ? (it.kind === 'design' ? `${it.chapter.title}: design walkthrough` : it.q) : s
@@ -170,7 +181,7 @@ export default function ReviewSD() {
         {RATINGS.map(({ r, label, cls }) => (
           <button key={r} type="button" onClick={() => rate(r)} className={`flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[14px] transition hover:brightness-125 ${cls}`}>
             <span className="text-sm font-bold">{label}</span>
-            <span className="text-[11px] opacity-85">{r === 'again' ? 'this session' : formatInterval(intervals[r])}</span>
+            <span className="text-[11px] opacity-85">{practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r])}</span>
           </button>
         ))}
       </div>
@@ -192,6 +203,7 @@ export default function ReviewSD() {
           {offset + index + 1}/{offset + queue.length}
         </span>
       </div>
+      {practiceText && <ModeBadge label={practiceText} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
         <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:p-6">

@@ -1,0 +1,26 @@
+{
+ "id": "tree-dfs",
+ "when": [
+  "The answer for a node combines answers from its children (height, sums, validity).",
+  "You need a global best over all paths while returning a local value up."
+ ],
+ "signals": [
+  "\"binary tree\", \"depth\", \"diameter\", \"path sum\", \"same / subtree\", \"invert\"",
+  "Recursive structure: solve left, solve right, combine"
+ ],
+ "pseudocode": [
+  "dfs(node):",
+  "  if node is null: return base value",
+  "  left = dfs(node.left)",
+  "  right = dfs(node.right)",
+  "  update a global answer with (left, right, node) if needed",
+  "  return value for the parent"
+ ],
+ "java": "int best = 0;\n\nint height(TreeNode node) {\n    if (node == null) return 0;\n    int l = height(node.left), r = height(node.right);\n    best = Math.max(best, l + r);\n    return 1 + Math.max(l, r);\n}",
+ "traps": [
+  "Decide what dfs returns to the parent vs what it records globally; they often differ (diameter, max path sum).",
+  "Pass state down (max so far, bounds) as parameters when the answer depends on ancestors.",
+  "Very deep trees can overflow the call stack; iterative DFS with a stack avoids it."
+ ],
+ "complexity": "O(n) time, O(h) space"
+}

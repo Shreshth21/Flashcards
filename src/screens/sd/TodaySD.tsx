@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow } from '../../components/icons'
+import { ModeChooser } from '../../components/ModeChooser'
 import { DeckSwitcher } from '../../components/DeckSwitcher'
 import { Card, Page, ProgressBar } from '../../components/ui'
 import { SD_DECK, cardsOf, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
@@ -37,12 +38,13 @@ export default function TodaySD() {
       <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-0.5">
           <span className="text-[13px] text-muted">{date}</span>
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Today</h1>
+          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Revise</h1>
         </div>
         <DeckSwitcher />
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-8">
         {cards && read.length === 0 ? (
           <Card className="flex flex-col gap-3">
             <h2 className="m-0 text-lg font-semibold">Start with a chapter you've read</h2>
@@ -103,6 +105,8 @@ export default function TodaySD() {
             )}
           </Card>
         )}
+        {cards && <ModeChooser deck={SD_DECK} hasCards={read.length > 0} />}
+        </div>
 
         <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">
           <div className="flex items-baseline justify-between">

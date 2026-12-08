@@ -1,0 +1,868 @@
+{
+ "groups": [
+  "Arrays & strings",
+  "Stacks",
+  "Searching",
+  "Linked lists",
+  "Trees",
+  "Heaps",
+  "Backtracking",
+  "Graphs",
+  "Dynamic programming",
+  "Greedy & intervals",
+  "Bits & math",
+  "Design"
+ ],
+ "patterns": [
+  {
+   "id": "hashing",
+   "name": "Hashing & counting",
+   "group": "Arrays & strings",
+   "related": [
+    "two-pointers",
+    "sliding-window",
+    "prefix-sums",
+    "design"
+   ],
+   "count": 8
+  },
+  {
+   "id": "two-pointers",
+   "name": "Two pointers",
+   "group": "Arrays & strings",
+   "related": [
+    "sliding-window",
+    "binary-search",
+    "hashing",
+    "greedy"
+   ],
+   "count": 7
+  },
+  {
+   "id": "sliding-window",
+   "name": "Sliding window",
+   "group": "Arrays & strings",
+   "related": [
+    "two-pointers",
+    "prefix-sums",
+    "hashing",
+    "monotonic-stack"
+   ],
+   "count": 5
+  },
+  {
+   "id": "prefix-sums",
+   "name": "Prefix sums / products",
+   "group": "Arrays & strings",
+   "related": [
+    "sliding-window",
+    "two-pointers",
+    "dp-1d",
+    "hashing"
+   ],
+   "count": 1
+  },
+  {
+   "id": "stack",
+   "name": "Stack",
+   "group": "Stacks",
+   "related": [
+    "monotonic-stack",
+    "backtracking",
+    "design",
+    "two-pointers"
+   ],
+   "count": 3
+  },
+  {
+   "id": "monotonic-stack",
+   "name": "Monotonic stack / deque",
+   "group": "Stacks",
+   "related": [
+    "stack",
+    "sliding-window",
+    "two-pointers",
+    "heap-top-k"
+   ],
+   "count": 4
+  },
+  {
+   "id": "binary-search",
+   "name": "Binary search",
+   "group": "Searching",
+   "related": [
+    "binary-search-answer",
+    "two-pointers",
+    "tree-dfs",
+    "hashing"
+   ],
+   "count": 6
+  },
+  {
+   "id": "binary-search-answer",
+   "name": "Binary search on the answer",
+   "group": "Searching",
+   "related": [
+    "binary-search",
+    "greedy",
+    "dp-1d",
+    "two-pointers"
+   ],
+   "count": 1
+  },
+  {
+   "id": "fast-slow",
+   "name": "Fast & slow / gap pointers",
+   "group": "Linked lists",
+   "related": [
+    "linked-list",
+    "two-pointers",
+    "hashing",
+    "binary-search"
+   ],
+   "count": 4
+  },
+  {
+   "id": "linked-list",
+   "name": "Linked-list rewiring",
+   "group": "Linked lists",
+   "related": [
+    "fast-slow",
+    "two-pointers",
+    "stack",
+    "heap-top-k"
+   ],
+   "count": 4
+  },
+  {
+   "id": "tree-dfs",
+   "name": "Tree DFS",
+   "group": "Trees",
+   "related": [
+    "tree-bfs",
+    "bst",
+    "backtracking",
+    "dp-1d"
+   ],
+   "count": 10
+  },
+  {
+   "id": "tree-bfs",
+   "name": "Tree BFS (level order)",
+   "group": "Trees",
+   "related": [
+    "tree-dfs",
+    "graph-traversal",
+    "bst",
+    "heap-top-k"
+   ],
+   "count": 2
+  },
+  {
+   "id": "bst",
+   "name": "BST property",
+   "group": "Trees",
+   "related": [
+    "tree-dfs",
+    "binary-search",
+    "tree-bfs",
+    "heap-top-k"
+   ],
+   "count": 3
+  },
+  {
+   "id": "trie",
+   "name": "Trie",
+   "group": "Trees",
+   "related": [
+    "hashing",
+    "backtracking",
+    "tree-dfs",
+    "design"
+   ],
+   "count": 3
+  },
+  {
+   "id": "heap-top-k",
+   "name": "Heap / top-k / k-way merge",
+   "group": "Heaps",
+   "related": [
+    "two-heaps",
+    "greedy",
+    "binary-search",
+    "monotonic-stack"
+   ],
+   "count": 5
+  },
+  {
+   "id": "two-heaps",
+   "name": "Two heaps",
+   "group": "Heaps",
+   "related": [
+    "heap-top-k",
+    "bst",
+    "binary-search",
+    "design"
+   ],
+   "count": 1
+  },
+  {
+   "id": "backtracking",
+   "name": "Backtracking",
+   "group": "Backtracking",
+   "related": [
+    "dp-1d",
+    "dp-2d",
+    "graph-traversal",
+    "greedy"
+   ],
+   "count": 10
+  },
+  {
+   "id": "graph-traversal",
+   "name": "Graph BFS / DFS",
+   "group": "Graphs",
+   "related": [
+    "union-find",
+    "topo-sort",
+    "shortest-path",
+    "backtracking"
+   ],
+   "count": 9
+  },
+  {
+   "id": "topo-sort",
+   "name": "Topological sort",
+   "group": "Graphs",
+   "related": [
+    "graph-traversal",
+    "union-find",
+    "shortest-path",
+    "dp-1d"
+   ],
+   "count": 3
+  },
+  {
+   "id": "union-find",
+   "name": "Union-Find",
+   "group": "Graphs",
+   "related": [
+    "graph-traversal",
+    "topo-sort",
+    "mst",
+    "hashing"
+   ],
+   "count": 3
+  },
+  {
+   "id": "shortest-path",
+   "name": "Shortest path (Dijkstra / Bellman-Ford)",
+   "group": "Graphs",
+   "related": [
+    "graph-traversal",
+    "mst",
+    "dp-2d",
+    "heap-top-k"
+   ],
+   "count": 3
+  },
+  {
+   "id": "mst",
+   "name": "Minimum spanning tree",
+   "group": "Graphs",
+   "related": [
+    "shortest-path",
+    "union-find",
+    "greedy",
+    "graph-traversal"
+   ],
+   "count": 1
+  },
+  {
+   "id": "dp-1d",
+   "name": "1-D dynamic programming",
+   "group": "Dynamic programming",
+   "related": [
+    "dp-2d",
+    "greedy",
+    "backtracking",
+    "prefix-sums"
+   ],
+   "count": 10
+  },
+  {
+   "id": "dp-2d",
+   "name": "2-D dynamic programming",
+   "group": "Dynamic programming",
+   "related": [
+    "dp-1d",
+    "backtracking",
+    "graph-traversal",
+    "greedy"
+   ],
+   "count": 11
+  },
+  {
+   "id": "greedy",
+   "name": "Greedy",
+   "group": "Greedy & intervals",
+   "related": [
+    "dp-1d",
+    "intervals",
+    "two-pointers",
+    "heap-top-k"
+   ],
+   "count": 9
+  },
+  {
+   "id": "intervals",
+   "name": "Intervals (sort & sweep)",
+   "group": "Greedy & intervals",
+   "related": [
+    "greedy",
+    "heap-top-k",
+    "two-pointers",
+    "binary-search"
+   ],
+   "count": 6
+  },
+  {
+   "id": "bit-manipulation",
+   "name": "Bit manipulation",
+   "group": "Bits & math",
+   "related": [
+    "math-matrix",
+    "hashing",
+    "dp-1d",
+    "two-pointers"
+   ],
+   "count": 6
+  },
+  {
+   "id": "math-matrix",
+   "name": "Math & matrix simulation",
+   "group": "Bits & math",
+   "related": [
+    "bit-manipulation",
+    "two-pointers",
+    "hashing",
+    "graph-traversal"
+   ],
+   "count": 8
+  },
+  {
+   "id": "design",
+   "name": "Data-structure design",
+   "group": "Design",
+   "related": [
+    "hashing",
+    "heap-top-k",
+    "linked-list",
+    "stack"
+   ],
+   "count": 4
+  }
+ ],
+ "map": {
+  "contains-duplicate": {
+   "primary": "hashing"
+  },
+  "valid-anagram": {
+   "primary": "hashing"
+  },
+  "two-sum": {
+   "primary": "hashing"
+  },
+  "group-anagrams": {
+   "primary": "hashing"
+  },
+  "top-k-frequent-elements": {
+   "primary": "hashing",
+   "secondary": "heap-top-k"
+  },
+  "encode-and-decode-strings": {
+   "primary": "design"
+  },
+  "product-of-array-except-self": {
+   "primary": "prefix-sums"
+  },
+  "valid-sudoku": {
+   "primary": "hashing"
+  },
+  "longest-consecutive-sequence": {
+   "primary": "hashing"
+  },
+  "valid-palindrome": {
+   "primary": "two-pointers"
+  },
+  "two-sum-ii-input-array-is-sorted": {
+   "primary": "two-pointers",
+   "secondary": "binary-search"
+  },
+  "3sum": {
+   "primary": "two-pointers"
+  },
+  "container-with-most-water": {
+   "primary": "two-pointers",
+   "secondary": "greedy"
+  },
+  "trapping-rain-water": {
+   "primary": "two-pointers",
+   "secondary": "prefix-sums"
+  },
+  "best-time-to-buy-and-sell-stock": {
+   "primary": "sliding-window",
+   "secondary": "greedy"
+  },
+  "longest-substring-without-repeating-characters": {
+   "primary": "sliding-window"
+  },
+  "longest-repeating-character-replacement": {
+   "primary": "sliding-window"
+  },
+  "permutation-in-string": {
+   "primary": "sliding-window",
+   "secondary": "hashing"
+  },
+  "minimum-window-substring": {
+   "primary": "sliding-window",
+   "secondary": "hashing"
+  },
+  "sliding-window-maximum": {
+   "primary": "monotonic-stack",
+   "secondary": "sliding-window"
+  },
+  "valid-parentheses": {
+   "primary": "stack"
+  },
+  "min-stack": {
+   "primary": "stack",
+   "secondary": "design"
+  },
+  "evaluate-reverse-polish-notation": {
+   "primary": "stack"
+  },
+  "generate-parentheses": {
+   "primary": "backtracking"
+  },
+  "daily-temperatures": {
+   "primary": "monotonic-stack"
+  },
+  "car-fleet": {
+   "primary": "monotonic-stack"
+  },
+  "largest-rectangle-in-histogram": {
+   "primary": "monotonic-stack"
+  },
+  "binary-search": {
+   "primary": "binary-search"
+  },
+  "search-a-2d-matrix": {
+   "primary": "binary-search"
+  },
+  "koko-eating-bananas": {
+   "primary": "binary-search-answer"
+  },
+  "find-minimum-in-rotated-sorted-array": {
+   "primary": "binary-search"
+  },
+  "search-in-rotated-sorted-array": {
+   "primary": "binary-search"
+  },
+  "time-based-key-value-store": {
+   "primary": "binary-search",
+   "secondary": "design"
+  },
+  "median-of-two-sorted-arrays": {
+   "primary": "binary-search"
+  },
+  "reverse-linked-list": {
+   "primary": "linked-list"
+  },
+  "merge-two-sorted-lists": {
+   "primary": "linked-list"
+  },
+  "reorder-list": {
+   "primary": "fast-slow",
+   "secondary": "linked-list"
+  },
+  "remove-nth-node-from-end-of-list": {
+   "primary": "fast-slow",
+   "secondary": "linked-list"
+  },
+  "copy-list-with-random-pointer": {
+   "primary": "hashing",
+   "secondary": "linked-list"
+  },
+  "add-two-numbers": {
+   "primary": "linked-list"
+  },
+  "linked-list-cycle": {
+   "primary": "fast-slow"
+  },
+  "find-the-duplicate-number": {
+   "primary": "fast-slow",
+   "secondary": "binary-search-answer"
+  },
+  "lru-cache": {
+   "primary": "design",
+   "secondary": "linked-list"
+  },
+  "merge-k-sorted-lists": {
+   "primary": "heap-top-k",
+   "secondary": "linked-list"
+  },
+  "reverse-nodes-in-k-group": {
+   "primary": "linked-list"
+  },
+  "invert-binary-tree": {
+   "primary": "tree-dfs"
+  },
+  "maximum-depth-of-binary-tree": {
+   "primary": "tree-dfs",
+   "secondary": "tree-bfs"
+  },
+  "diameter-of-binary-tree": {
+   "primary": "tree-dfs"
+  },
+  "balanced-binary-tree": {
+   "primary": "tree-dfs"
+  },
+  "same-tree": {
+   "primary": "tree-dfs"
+  },
+  "subtree-of-another-tree": {
+   "primary": "tree-dfs"
+  },
+  "lowest-common-ancestor-of-a-binary-search-tree": {
+   "primary": "bst"
+  },
+  "binary-tree-level-order-traversal": {
+   "primary": "tree-bfs"
+  },
+  "binary-tree-right-side-view": {
+   "primary": "tree-bfs",
+   "secondary": "tree-dfs"
+  },
+  "count-good-nodes-in-binary-tree": {
+   "primary": "tree-dfs"
+  },
+  "validate-binary-search-tree": {
+   "primary": "bst",
+   "secondary": "tree-dfs"
+  },
+  "kth-smallest-element-in-a-bst": {
+   "primary": "bst",
+   "secondary": "tree-dfs"
+  },
+  "construct-binary-tree-from-preorder-and-inorder-traversal": {
+   "primary": "tree-dfs",
+   "secondary": "hashing"
+  },
+  "binary-tree-maximum-path-sum": {
+   "primary": "tree-dfs"
+  },
+  "serialize-and-deserialize-binary-tree": {
+   "primary": "tree-dfs",
+   "secondary": "tree-bfs"
+  },
+  "implement-trie-prefix-tree": {
+   "primary": "trie"
+  },
+  "design-add-and-search-words-data-structure": {
+   "primary": "trie",
+   "secondary": "backtracking"
+  },
+  "word-search-ii": {
+   "primary": "trie",
+   "secondary": "backtracking"
+  },
+  "kth-largest-element-in-a-stream": {
+   "primary": "heap-top-k",
+   "secondary": "design"
+  },
+  "last-stone-weight": {
+   "primary": "heap-top-k"
+  },
+  "k-closest-points-to-origin": {
+   "primary": "heap-top-k"
+  },
+  "kth-largest-element-in-an-array": {
+   "primary": "heap-top-k"
+  },
+  "task-scheduler": {
+   "primary": "greedy",
+   "secondary": "heap-top-k"
+  },
+  "design-twitter": {
+   "primary": "design",
+   "secondary": "heap-top-k"
+  },
+  "find-median-from-data-stream": {
+   "primary": "two-heaps"
+  },
+  "subsets": {
+   "primary": "backtracking"
+  },
+  "combination-sum": {
+   "primary": "backtracking"
+  },
+  "permutations": {
+   "primary": "backtracking"
+  },
+  "subsets-ii": {
+   "primary": "backtracking"
+  },
+  "combination-sum-ii": {
+   "primary": "backtracking"
+  },
+  "word-search": {
+   "primary": "backtracking",
+   "secondary": "graph-traversal"
+  },
+  "palindrome-partitioning": {
+   "primary": "backtracking",
+   "secondary": "dp-2d"
+  },
+  "letter-combinations-of-a-phone-number": {
+   "primary": "backtracking"
+  },
+  "n-queens": {
+   "primary": "backtracking"
+  },
+  "number-of-islands": {
+   "primary": "graph-traversal"
+  },
+  "clone-graph": {
+   "primary": "graph-traversal",
+   "secondary": "hashing"
+  },
+  "max-area-of-island": {
+   "primary": "graph-traversal"
+  },
+  "pacific-atlantic-water-flow": {
+   "primary": "graph-traversal"
+  },
+  "surrounded-regions": {
+   "primary": "graph-traversal"
+  },
+  "rotting-oranges": {
+   "primary": "graph-traversal"
+  },
+  "walls-and-gates": {
+   "primary": "graph-traversal"
+  },
+  "course-schedule": {
+   "primary": "topo-sort"
+  },
+  "course-schedule-ii": {
+   "primary": "topo-sort"
+  },
+  "redundant-connection": {
+   "primary": "union-find"
+  },
+  "number-of-connected-components-in-an-undirected-graph": {
+   "primary": "union-find",
+   "secondary": "graph-traversal"
+  },
+  "graph-valid-tree": {
+   "primary": "union-find",
+   "secondary": "graph-traversal"
+  },
+  "word-ladder": {
+   "primary": "graph-traversal"
+  },
+  "reconstruct-itinerary": {
+   "primary": "graph-traversal"
+  },
+  "min-cost-to-connect-all-points": {
+   "primary": "mst"
+  },
+  "network-delay-time": {
+   "primary": "shortest-path"
+  },
+  "swim-in-rising-water": {
+   "primary": "shortest-path",
+   "secondary": "binary-search-answer"
+  },
+  "alien-dictionary": {
+   "primary": "topo-sort"
+  },
+  "cheapest-flights-within-k-stops": {
+   "primary": "shortest-path"
+  },
+  "climbing-stairs": {
+   "primary": "dp-1d"
+  },
+  "min-cost-climbing-stairs": {
+   "primary": "dp-1d"
+  },
+  "house-robber": {
+   "primary": "dp-1d"
+  },
+  "house-robber-ii": {
+   "primary": "dp-1d"
+  },
+  "longest-palindromic-substring": {
+   "primary": "two-pointers",
+   "secondary": "dp-2d"
+  },
+  "palindromic-substrings": {
+   "primary": "two-pointers",
+   "secondary": "dp-2d"
+  },
+  "decode-ways": {
+   "primary": "dp-1d"
+  },
+  "coin-change": {
+   "primary": "dp-1d"
+  },
+  "maximum-product-subarray": {
+   "primary": "dp-1d",
+   "secondary": "greedy"
+  },
+  "word-break": {
+   "primary": "dp-1d"
+  },
+  "longest-increasing-subsequence": {
+   "primary": "dp-1d",
+   "secondary": "binary-search"
+  },
+  "partition-equal-subset-sum": {
+   "primary": "dp-1d"
+  },
+  "unique-paths": {
+   "primary": "dp-2d"
+  },
+  "longest-common-subsequence": {
+   "primary": "dp-2d"
+  },
+  "best-time-to-buy-and-sell-stock-with-cooldown": {
+   "primary": "dp-2d"
+  },
+  "coin-change-ii": {
+   "primary": "dp-2d"
+  },
+  "target-sum": {
+   "primary": "dp-2d",
+   "secondary": "backtracking"
+  },
+  "interleaving-string": {
+   "primary": "dp-2d"
+  },
+  "longest-increasing-path-in-a-matrix": {
+   "primary": "dp-2d",
+   "secondary": "graph-traversal"
+  },
+  "distinct-subsequences": {
+   "primary": "dp-2d"
+  },
+  "edit-distance": {
+   "primary": "dp-2d"
+  },
+  "burst-balloons": {
+   "primary": "dp-2d"
+  },
+  "regular-expression-matching": {
+   "primary": "dp-2d"
+  },
+  "maximum-subarray": {
+   "primary": "greedy",
+   "secondary": "dp-1d"
+  },
+  "jump-game": {
+   "primary": "greedy"
+  },
+  "jump-game-ii": {
+   "primary": "greedy"
+  },
+  "gas-station": {
+   "primary": "greedy"
+  },
+  "hand-of-straights": {
+   "primary": "greedy",
+   "secondary": "hashing"
+  },
+  "merge-triplets-to-form-target-triplet": {
+   "primary": "greedy"
+  },
+  "partition-labels": {
+   "primary": "greedy",
+   "secondary": "hashing"
+  },
+  "valid-parenthesis-string": {
+   "primary": "greedy"
+  },
+  "insert-interval": {
+   "primary": "intervals"
+  },
+  "merge-intervals": {
+   "primary": "intervals"
+  },
+  "non-overlapping-intervals": {
+   "primary": "intervals",
+   "secondary": "greedy"
+  },
+  "meeting-rooms": {
+   "primary": "intervals"
+  },
+  "meeting-rooms-ii": {
+   "primary": "intervals",
+   "secondary": "heap-top-k"
+  },
+  "minimum-interval-to-include-each-query": {
+   "primary": "intervals",
+   "secondary": "heap-top-k"
+  },
+  "rotate-image": {
+   "primary": "math-matrix"
+  },
+  "spiral-matrix": {
+   "primary": "math-matrix"
+  },
+  "set-matrix-zeroes": {
+   "primary": "math-matrix"
+  },
+  "happy-number": {
+   "primary": "math-matrix",
+   "secondary": "fast-slow"
+  },
+  "plus-one": {
+   "primary": "math-matrix"
+  },
+  "powx-n": {
+   "primary": "math-matrix"
+  },
+  "multiply-strings": {
+   "primary": "math-matrix"
+  },
+  "detect-squares": {
+   "primary": "design",
+   "secondary": "hashing"
+  },
+  "single-number": {
+   "primary": "bit-manipulation"
+  },
+  "number-of-1-bits": {
+   "primary": "bit-manipulation"
+  },
+  "counting-bits": {
+   "primary": "bit-manipulation",
+   "secondary": "dp-1d"
+  },
+  "reverse-bits": {
+   "primary": "bit-manipulation"
+  },
+  "missing-number": {
+   "primary": "bit-manipulation",
+   "secondary": "math-matrix"
+  },
+  "sum-of-two-integers": {
+   "primary": "bit-manipulation"
+  },
+  "reverse-integer": {
+   "primary": "math-matrix",
+   "secondary": "bit-manipulation"
+  }
+ }
+}

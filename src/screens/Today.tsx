@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow, IconDevice } from '../components/icons'
 import { Card, Page, ProgressBar } from '../components/ui'
-import { categories, preloadProblems, problemBySlug, problems } from '../content'
+import { categories, DECK, preloadProblems, problemBySlug, problems } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
+import { ModeChooser } from '../components/ModeChooser'
 import { DeckSwitcher } from '../components/DeckSwitcher'
 import { SD_DECK } from '../content/sd'
 import { useDeck } from '../data/deck'
@@ -54,7 +55,7 @@ function TodayDSA() {
       <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
         <div className="flex flex-col gap-0.5">
           <span className="text-[13px] text-muted">{date}</span>
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Today</h1>
+          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Revise</h1>
         </div>
         <DeckSwitcher />
       </header>
@@ -136,6 +137,7 @@ function TodayDSA() {
           )}
         </Card>
       )}
+      {cards && <ModeChooser deck={DECK} hasCards={solvedCount > 0} />}
 
       </div>
       <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">

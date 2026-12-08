@@ -1,0 +1,26 @@
+{
+ "id": "hashing",
+ "when": [
+  "You need O(1) membership, lookups or counts while scanning once.",
+  "You are pairing each element with something you saw earlier (a complement, a duplicate, a group key)."
+ ],
+ "signals": [
+  "\"contains duplicate\", \"anagram\", \"group by\", \"two numbers that add to\"",
+  "Order of the input does not matter, only what has been seen",
+  "A brute force with a nested loop over pairs"
+ ],
+ "pseudocode": [
+  "seen = map()",
+  "for each x at index i:",
+  "  want = complement or key of x",
+  "  if want in seen: answer found (use seen[want])",
+  "  seen[key(x)] = i or count + 1"
+ ],
+ "java": "int[] pairWithSum(int[] nums, int target) {\n    Map<Integer, Integer> seen = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        Integer j = seen.get(target - nums[i]);\n        if (j != null) return new int[]{j, i};\n        seen.put(nums[i], i);\n    }\n    return new int[0];\n}",
+ "traps": [
+  "Check the map before inserting the current element, or an element pairs with itself.",
+  "Pick a key that is equal for everything in a group (sorted string, or a 26-count signature).",
+  "Counting maps: remove keys that drop to zero if you compare map sizes."
+ ],
+ "complexity": "O(n) time, O(n) space"
+}

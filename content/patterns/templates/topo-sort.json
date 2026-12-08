@@ -1,0 +1,25 @@
+{
+ "id": "topo-sort",
+ "when": [
+  "Tasks have prerequisites and you need an order, or to know if one exists.",
+  "Detecting a cycle in a directed graph."
+ ],
+ "signals": [
+  "\"prerequisites\", \"course schedule\", \"build order\", \"alien dictionary\"",
+  "Directed edges a must come before b"
+ ],
+ "pseudocode": [
+  "build adjacency list and in-degree counts",
+  "queue = nodes with in-degree 0",
+  "while queue:",
+  "  u = pop; order.add(u)",
+  "  for v in adj[u]: in-degree[v] -= 1; if 0: push v",
+  "cycle exists if order has fewer than n nodes"
+ ],
+ "java": "int[] order(int n, int[][] edges) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    int[] indeg = new int[n];\n    for (int[] e : edges) {\n        adj.get(e[0]).add(e[1]);\n        indeg[e[1]]++;\n    }\n    Deque<Integer> q = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) if (indeg[i] == 0) q.add(i);\n    int[] res = new int[n];\n    int k = 0;\n    while (!q.isEmpty()) {\n        int u = q.poll();\n        res[k++] = u;\n        for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);\n    }\n    return k == n ? res : new int[0];\n}",
+ "traps": [
+  "Get the edge direction right: \"b before a\" means an edge b \u2192 a.",
+  "DFS alternative needs three colours (unseen, on path, done) to detect cycles."
+ ],
+ "complexity": "O(V + E) time, O(V + E) space"
+}

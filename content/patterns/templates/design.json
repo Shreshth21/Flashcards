@@ -1,0 +1,24 @@
+{
+ "id": "design",
+ "when": [
+  "Build a class whose operations must all hit a target complexity (often O(1) or O(log n)).",
+  "Combine two structures so each covers the other's weakness."
+ ],
+ "signals": [
+  "\"design\", \"implement a class\", \"O(1) get and put\", \"least recently used\", \"timestamps\""
+ ],
+ "pseudocode": [
+  "pick a structure per operation's need:",
+  "  O(1) lookup -> hash map",
+  "  O(1) order changes -> doubly linked list",
+  "  min / max fast -> heap or a second stack",
+  "  sorted by time -> list per key + binary search",
+  "keep them consistent on every write"
+ ],
+ "java": "class LruSketch {\n    private final int cap;\n    private final LinkedHashMap<Integer, Integer> map = new LinkedHashMap<>(16, 0.75f, true);\n\n    LruSketch(int cap) { this.cap = cap; }\n\n    int get(int k) { return map.getOrDefault(k, -1); }\n\n    void put(int k, int v) {\n        map.put(k, v);\n        if (map.size() > cap) map.remove(map.keySet().iterator().next());\n    }\n}",
+ "traps": [
+  "Every write must update all structures together.",
+  "Interviewers often want the hand-built version (map + doubly linked list), not the library shortcut."
+ ],
+ "complexity": "Per operation target, usually O(1) or O(log n)"
+}

@@ -8,6 +8,8 @@ import { DECK, hasWalkthrough, optimalApproach, preloadProblems, problemBySlug, 
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../data/actions'
 import { useCard } from '../data/hooks'
 import { clearSession, loadSession, saveSession } from '../data/session'
+import { isReviseMode, modeLabel, recordPractice, type ReviseMode } from '../data/practice'
+import { buildPracticeQueue, filterLabel } from '../data/practiceSets'
 import { dayKey } from '../srs/day'
 import type { RatingName } from '../data/types'
 import { orderSession } from '../srs/queue'
@@ -24,8 +26,12 @@ export default function Review() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const drill = params.get('slugs')
-  const mode = drill ? 'drill' : 'plan'
-  const slot = drill ? `drill:${drill}` : 'plan'
+  const rawMode = params.get('mode')
+  const practice: ReviseMode | null = isReviseMode(rawMode) ? rawMode : null
+  const size = Number(params.get('n')) || 10
+  const pattern = params.get('pattern') ?? undefined
+  const mode = practice ? 'practice' : drill ? 'drill' : 'plan'
+  const slot = practice ? `practice:${practice}:${size}:${pattern ?? ''}` : drill ? `drill:${drill}` : 'plan'
   const [queue, setQueue] = useState<string[] | null>(null)
   const [index, setIndex] = useState(0)
   const [stage, setStage] = useState(0) // 0 problem, 1 pattern, 2 algorithm
@@ -59,13 +65,15 @@ export default function Review() {
     const map = new Map(cards.map((c) => [c.slug, c]))
     let slugs: string[]
     let before = 0
-    if (drill) slugs = drill.split(',').filter((s) => map.has(s))
+    if (practice) slugs = await buildPracticeQueue(DECK, practice, size, { pattern })
+    else if (drill) slugs = drill.split(',').filter((s) => map.has(s))
     else {
       const plan = await todaysPlan()
       slugs = plan.slugs.filter((s) => !plan.done.has(s) && map.has(s))
       before = plan.slugs.filter((s) => plan.done.has(s)).length
     }
-    setQueue(orderSession(slugs, map, drill ? 'weakest' : settings.order, Date.now(), Date.now() % 100000))
+    // Practice sets come already ordered (weakest first, or deliberately mixed).
+    setQueue(practice ? slugs : orderSession(slugs, map, drill ? 'weakest' : settings.order, Date.now(), Date.now() % 100000))
     setOffset(before)
     setIndex(0)
     setStage(0)
@@ -79,7 +87,7 @@ export default function Review() {
     // oxlint-disable-next-line react/set-state-in-effect
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drill])
+  }, [slot])
 
   // Remember where we are, so leaving the review and coming back resumes this card.
   useEffect(() => {
@@ -128,7 +136,9 @@ export default function Review() {
 
   const rate = async (r: RatingName) => {
     if (!slug || !queue) return
-    await recordReview(slug, r, Date.now() - shownAt.current, sessionId)
+    // Practice modes log the rating separately and never move the card's schedule.
+    if (practice) await recordPractice(slug, r, Date.now() - shownAt.current, sessionId, DECK, practice)
+    else await recordReview(slug, r, Date.now() - shownAt.current, sessionId)
     setResults((rs) => [...rs, { slug, rating: r }])
     // "Again" comes back at the end of this session.
     if (r === 'again') setQueue([...queue, slug])
@@ -146,7 +156,7 @@ export default function Review() {
   if (!queue) return <Page><p className="text-muted">Loading…</p></Page>
 
   if (index >= queue.length) {
-    return <Summary results={results} mode={mode} onMore={async () => {
+    return <Summary results={results} mode={mode} practice={practice ? modeLabel(practice, filterLabel(DECK, { pattern })) : undefined} onMore={async () => {
       const more = await extendPlan(5)
       if (more.length) {
         setResults([])
@@ -171,6 +181,7 @@ export default function Review() {
           {offset + index + 1}/{offset + queue.length}
         </span>
       </div>
+      {practice && <ModeBadge label={modeLabel(practice, filterLabel(DECK, { pattern }))} />}
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
       <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:p-6">
@@ -262,7 +273,7 @@ export default function Review() {
                 className={`flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[14px] transition hover:brightness-125 ${cls}`}
               >
                 <span className="text-sm font-bold">{label}</span>
-                <span className="text-[11px] opacity-85">{r === 'again' ? 'this session' : formatInterval(intervals[r])}</span>
+                <span className="text-[11px] opacity-85">{practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r])}</span>
               </button>
             ))}
           </div>
@@ -278,9 +289,20 @@ export default function Review() {
   )
 }
 
+/** Shown at the top of a practice session: which mode, and that the schedule is untouched. */
+export function ModeBadge({ label }: { label: string }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-xl border border-line bg-surface px-3 py-2">
+      <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-[#B7C5FF]">Practice · {label}</span>
+      <span className="text-xs text-muted">Ratings here don't change your schedule.</span>
+    </div>
+  )
+}
+
 export function Summary({
   results,
   mode,
+  practice,
   onMore,
   onDone,
   titleOf = (s) => problemBySlug.get(s)?.title ?? s,
@@ -289,6 +311,8 @@ export function Summary({
 }: {
   results: Result[]
   mode: string
+  /** Practice session label, e.g. "Weak spots · Hashing". */
+  practice?: string
   onMore: () => void
   onDone: () => void
   titleOf?: (slug: string) => string
@@ -307,7 +331,16 @@ export function Summary({
   return (
     <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
       <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
-        <h1 className="m-0 text-2xl font-bold">{firstTry.size ? 'Session done' : 'Nothing to review'}</h1>
+        <h1 className="m-0 text-2xl font-bold">{firstTry.size ? (practice ? 'Practice done' : 'Session done') : practice ? 'Nothing to practise here yet' : 'Nothing to review'}</h1>
+        {practice && (
+          <p className="m-0 text-sm leading-relaxed text-ink-2">
+            {firstTry.size
+              ? `${practice}. Your schedule is unchanged; these ratings only feed Weak spots and Stats.`
+              : practice.startsWith('Weak')
+                ? 'No weak cards: nothing you have reviewed was forgotten or rated Again or Hard recently.'
+                : 'This needs solved problems (or read chapters) to draw from.'}
+          </p>
+        )}
         {firstTry.size > 0 && (
           <div className="grid grid-cols-3 gap-2">
             {[

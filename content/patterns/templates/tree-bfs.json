@@ -1,0 +1,25 @@
+{
+ "id": "tree-bfs",
+ "when": [
+  "You need the tree level by level (each depth separately, right side view, zigzag).",
+  "Shortest number of edges from the root."
+ ],
+ "signals": [
+  "\"level order\", \"each level\", \"right side view\", \"minimum depth\""
+ ],
+ "pseudocode": [
+  "q = queue([root])",
+  "while q not empty:",
+  "  size = len(q)",
+  "  repeat size times:",
+  "    node = q.pop(); process node",
+  "    push its non-null children",
+  "  finish this level"
+ ],
+ "java": "List<List<Integer>> levels(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    Deque<TreeNode> q = new ArrayDeque<>();\n    if (root != null) q.add(root);\n    while (!q.isEmpty()) {\n        List<Integer> level = new ArrayList<>();\n        for (int k = q.size(); k > 0; k--) {\n            TreeNode n = q.poll();\n            level.add(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        res.add(level);\n    }\n    return res;\n}",
+ "traps": [
+  "Read the queue size before the inner loop; it changes as you add children.",
+  "Do not add null children (ArrayDeque rejects null)."
+ ],
+ "complexity": "O(n) time, O(width) space"
+}

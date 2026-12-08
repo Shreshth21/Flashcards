@@ -1,0 +1,27 @@
+{
+ "id": "monotonic-stack",
+ "when": [
+  "For each element you need the next (or previous) greater / smaller element.",
+  "A sliding window maximum or minimum."
+ ],
+ "signals": [
+  "\"next warmer day\", \"next greater\", \"largest rectangle\", \"window maximum\"",
+  "Answer for i is decided by the first element that beats it",
+  "A brute force that scans right from every index"
+ ],
+ "pseudocode": [
+  "st = stack of indices with values kept increasing (or decreasing)",
+  "for i in 0..n-1:",
+  "  while st not empty and a[i] beats a[st.top]:",
+  "    j = pop(); answer for j is decided by i",
+  "  push i",
+  "indices left on the stack have no answer"
+ ],
+ "java": "int[] nextGreaterDistance(int[] a) {\n    int[] res = new int[a.length];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < a.length; i++) {\n        while (!st.isEmpty() && a[i] > a[st.peek()]) {\n            int j = st.pop();\n            res[j] = i - j;\n        }\n        st.push(i);\n    }\n    return res;\n}",
+ "traps": [
+  "Store indices, not values, so you can measure distances.",
+  "Strict vs non-strict comparison decides how equal values are handled.",
+  "For window max, also drop indices that fall out of the window from the front (use a deque)."
+ ],
+ "complexity": "O(n) time (each index pushed and popped once), O(n) space"
+}

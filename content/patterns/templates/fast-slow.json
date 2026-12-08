@@ -1,0 +1,27 @@
+{
+ "id": "fast-slow",
+ "when": [
+  "Detecting a cycle, or finding the middle / k-th from the end of a list in one pass.",
+  "A sequence that eventually repeats (like happy numbers or index jumps)."
+ ],
+ "signals": [
+  "\"cycle\", \"middle of the list\", \"n-th node from the end\", \"duplicate in 1..n with O(1) space\"",
+  "Linked structure or function that maps a value to the next",
+  "O(1) extra space required"
+ ],
+ "pseudocode": [
+  "slow = head, fast = head",
+  "while fast and fast.next:",
+  "  slow = slow.next; fast = fast.next.next",
+  "  if slow == fast: cycle found",
+  "// middle: slow when the loop ends",
+  "// gap: move fast k steps first, then both one step until fast hits the end"
+ ],
+ "java": "boolean hasCycle(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n        if (slow == fast) return true;\n    }\n    return false;\n}",
+ "traps": [
+  "Check fast and fast.next before stepping twice.",
+  "Cycle start: after they meet, reset one pointer to the head and step both by one.",
+  "For removing the k-th from the end, start from a dummy node so removing the head works."
+ ],
+ "complexity": "O(n) time, O(1) space"
+}

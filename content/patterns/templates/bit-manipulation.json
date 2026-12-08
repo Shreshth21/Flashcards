@@ -1,0 +1,21 @@
+{
+ "id": "bit-manipulation",
+ "when": [
+  "Pairs cancel out (XOR), counting set bits, or arithmetic without + and \u2212."
+ ],
+ "signals": [
+  "\"appears twice except one\", \"number of 1 bits\", \"reverse bits\", \"missing number\", \"without using +\""
+ ],
+ "pseudocode": [
+  "x ^ x = 0, x ^ 0 = x          // cancel pairs",
+  "n & (n - 1) clears the lowest set bit",
+  "(n >> i) & 1 reads bit i",
+  "sum without +: repeat (a ^ b, (a & b) << 1) until the carry is 0"
+ ],
+ "java": "int countBits(int n) {\n    int count = 0;\n    while (n != 0) {\n        n &= n - 1;\n        count++;\n    }\n    return count;\n}",
+ "traps": [
+  "In Java use >>> to shift without dragging the sign bit.",
+  "Mask to 32 bits in languages with big integers."
+ ],
+ "complexity": "O(1) per word (O(bits))"
+}

@@ -1,0 +1,22 @@
+{
+ "id": "two-heaps",
+ "when": [
+  "You need the median (or a balance point) of a stream.",
+  "Split the data into a lower half and an upper half that you keep balanced."
+ ],
+ "signals": [
+  "\"median\", \"data stream\", \"balance two halves\""
+ ],
+ "pseudocode": [
+  "low = max-heap, high = min-heap",
+  "add(x): push x into low; move low.top to high",
+  "        if high is bigger than low: move high.top to low",
+  "median: low.top if sizes differ, else average of the tops"
+ ],
+ "java": "PriorityQueue<Integer> low = new PriorityQueue<>(Collections.reverseOrder());\nPriorityQueue<Integer> high = new PriorityQueue<>();\n\nvoid add(int x) {\n    low.add(x);\n    high.add(low.poll());\n    if (high.size() > low.size()) low.add(high.poll());\n}\n\ndouble median() {\n    return low.size() > high.size() ? low.peek() : (low.peek() + (long) high.peek()) / 2.0;\n}",
+ "traps": [
+  "Always pass the new value through one heap before balancing, so the halves stay ordered.",
+  "Average as long or double to avoid overflow."
+ ],
+ "complexity": "O(log n) per add, O(1) median"
+}

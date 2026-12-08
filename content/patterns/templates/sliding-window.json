@@ -1,0 +1,27 @@
+{
+ "id": "sliding-window",
+ "when": [
+  "You want the best contiguous subarray or substring under a condition.",
+  "Extending the window only makes the condition harder (or easier) to hold."
+ ],
+ "signals": [
+  "\"longest / shortest substring\", \"subarray with at most k\", \"contains all characters of\"",
+  "Contiguous range plus a running count or set",
+  "A brute force over all (start, end) pairs"
+ ],
+ "pseudocode": [
+  "l = 0, state = empty",
+  "for r in 0..n-1:",
+  "  add a[r] to state",
+  "  while window [l..r] is invalid:",
+  "    remove a[l] from state; l += 1",
+  "  update answer with window [l..r]"
+ ],
+ "java": "int longestWithoutRepeat(String s) {\n    Map<Character, Integer> count = new HashMap<>();\n    int best = 0, l = 0;\n    for (int r = 0; r < s.length(); r++) {\n        char c = s.charAt(r);\n        count.merge(c, 1, Integer::sum);\n        while (count.get(c) > 1) {\n            count.merge(s.charAt(l), -1, Integer::sum);\n            l++;\n        }\n        best = Math.max(best, r - l + 1);\n    }\n    return best;\n}",
+ "traps": [
+  "Decide whether you update the answer after shrinking (longest valid) or while shrinking (shortest valid).",
+  "Fixed-size windows add one and drop one each step; no inner loop needed.",
+  "Negative numbers break \"sum only grows\" windows: use prefix sums instead."
+ ],
+ "complexity": "O(n) time, O(alphabet) space"
+}

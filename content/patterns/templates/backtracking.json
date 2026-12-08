@@ -1,0 +1,28 @@
+{
+ "id": "backtracking",
+ "when": [
+  "You must list all combinations, subsets, permutations or placements.",
+  "Choices are made one at a time and can be undone."
+ ],
+ "signals": [
+  "\"all possible\", \"generate every\", \"combinations / permutations / subsets\", \"N-Queens\", \"word search\"",
+  "Small n (around 10\u201320)"
+ ],
+ "pseudocode": [
+  "dfs(state):",
+  "  if state is complete: record a copy; return",
+  "  for each choice c available now:",
+  "    if c is not allowed: continue",
+  "    apply c",
+  "    dfs(next state)",
+  "    undo c"
+ ],
+ "java": "void subsets(int[] nums, int i, List<Integer> cur, List<List<Integer>> out) {\n    if (i == nums.length) {\n        out.add(new ArrayList<>(cur));\n        return;\n    }\n    cur.add(nums[i]);\n    subsets(nums, i + 1, cur, out);\n    cur.remove(cur.size() - 1);\n    subsets(nums, i + 1, cur, out);\n}",
+ "traps": [
+  "Add a copy of the current path, not the path itself.",
+  "Undo exactly what you applied.",
+  "Skip duplicates after sorting with i > start && a[i] == a[i - 1].",
+  "Prune as early as possible (sum already too big, square already used)."
+ ],
+ "complexity": "Exponential (e.g. O(n \u00b7 2^n) subsets, O(n \u00b7 n!) permutations)"
+}

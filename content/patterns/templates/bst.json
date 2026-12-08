@@ -1,0 +1,24 @@
+{
+ "id": "bst",
+ "when": [
+  "The tree is a binary search tree and you can discard a whole subtree by comparing values.",
+  "You need sorted order (in-order traversal) or bounds for validity."
+ ],
+ "signals": [
+  "\"binary search tree\", \"k-th smallest\", \"valid BST\", \"lowest common ancestor in a BST\""
+ ],
+ "pseudocode": [
+  "walk(node, lo, hi):          // validity",
+  "  if node null: true",
+  "  if not lo < node.val < hi: false",
+  "  return walk(left, lo, node.val) and walk(right, node.val, hi)",
+  "// search / LCA: go left if both targets are smaller, right if both larger, else stop here"
+ ],
+ "java": "boolean valid(TreeNode node, long lo, long hi) {\n    if (node == null) return true;\n    if (node.val <= lo || node.val >= hi) return false;\n    return valid(node.left, lo, node.val) && valid(node.right, node.val, hi);\n}",
+ "traps": [
+  "Comparing a node only with its children is not enough; carry bounds from all ancestors.",
+  "Use long bounds so Integer.MIN_VALUE / MAX_VALUE node values work.",
+  "In-order traversal of a BST yields sorted values."
+ ],
+ "complexity": "O(h) for search, O(n) to validate"
+}

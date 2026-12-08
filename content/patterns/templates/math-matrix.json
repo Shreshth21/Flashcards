@@ -1,0 +1,22 @@
+{
+ "id": "math-matrix",
+ "when": [
+  "Digit manipulation, number theory, or walking a matrix in a fixed pattern.",
+  "In-place matrix changes (rotate, spiral, mark rows/columns)."
+ ],
+ "signals": [
+  "\"rotate the matrix in place\", \"spiral order\", \"digits\", \"overflow\", \"power\""
+ ],
+ "pseudocode": [
+  "rotate 90\u00b0 clockwise: transpose, then reverse each row",
+  "spiral: keep top, bottom, left, right bounds and shrink after each side",
+  "digits: d = x % 10; x /= 10; check overflow before res * 10 + d"
+ ],
+ "java": "void rotate(int[][] m) {\n    int n = m.length;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++) {\n            int t = m[i][j];\n            m[i][j] = m[j][i];\n            m[j][i] = t;\n        }\n    for (int[] row : m)\n        for (int l = 0, r = n - 1; l < r; l++, r--) {\n            int t = row[l];\n            row[l] = row[r];\n            row[r] = t;\n        }\n}",
+ "traps": [
+  "Check overflow before multiplying by 10.",
+  "Spiral: re-check the bounds before the bottom and left passes.",
+  "Fast power halves the exponent: x^n = (x^2)^(n/2)."
+ ],
+ "complexity": "O(n\u00b2) for matrices, O(log n) for fast power"
+}

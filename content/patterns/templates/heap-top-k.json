@@ -1,0 +1,25 @@
+{
+ "id": "heap-top-k",
+ "when": [
+  "You need the k largest / smallest / closest, or the next smallest across k sorted lists.",
+  "You repeatedly take the best item while new items arrive."
+ ],
+ "signals": [
+  "\"k-th largest\", \"top k\", \"k closest\", \"merge k sorted\", \"stream\"",
+  "n much larger than k"
+ ],
+ "pseudocode": [
+  "heap = min-heap of size k   // for the k largest",
+  "for x in items:",
+  "  push x",
+  "  if size > k: pop the smallest",
+  "heap holds the k largest; its top is the k-th largest"
+ ],
+ "java": "int kthLargest(int[] nums, int k) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int x : nums) {\n        heap.add(x);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.peek();\n}",
+ "traps": [
+  "For the k largest keep a MIN-heap (and vice versa); the top is the one to evict.",
+  "Comparator subtraction can overflow; use Integer.compare.",
+  "For k-way merge, push (value, list index, position) and push the successor after each pop."
+ ],
+ "complexity": "O(n log k) time, O(k) space"
+}

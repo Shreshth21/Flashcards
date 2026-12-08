@@ -39,6 +39,11 @@ export interface ReviewLog {
   day: string
   durationMs: number
   sessionId: string
+  /** Extra-practice rows only (decks `practice:<deck>` and `drill:patterns`): which activity produced them. */
+  mode?: string
+  /** Pattern drill: the pattern picked (or 'timeout') and the expected one. */
+  answer?: string
+  expected?: string
 }
 
 export type SessionOrder = 'warmup' | 'weakest' | 'shuffle'

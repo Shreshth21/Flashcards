@@ -1,0 +1,25 @@
+{
+ "id": "dp-2d",
+ "when": [
+  "State needs two indices: two strings, a grid, a range [l, r], or (position, capacity).",
+  "Edit distance, common subsequences, paths in a grid, interval splitting."
+ ],
+ "signals": [
+  "\"two strings\", \"subsequence\", \"grid paths\", \"edit distance\", \"interleave\", \"burst / split an interval\""
+ ],
+ "pseudocode": [
+  "dp = (m + 1) x (n + 1) table with base row and column",
+  "for i in 1..m:",
+  "  for j in 1..n:",
+  "    if match(i, j): dp[i][j] = dp[i-1][j-1] + gain",
+  "    else: dp[i][j] = best of the neighbours (up, left, diagonal)",
+  "return dp[m][n]"
+ ],
+ "java": "int lcs(String a, String b) {\n    int m = a.length(), n = b.length();\n    int[][] dp = new int[m + 1][n + 1];\n    for (int i = 1; i <= m; i++)\n        for (int j = 1; j <= n; j++)\n            dp[i][j] = a.charAt(i - 1) == b.charAt(j - 1)\n                    ? dp[i - 1][j - 1] + 1\n                    : Math.max(dp[i - 1][j], dp[i][j - 1]);\n    return dp[m][n];\n}",
+ "traps": [
+  "Pad with an extra row and column for empty prefixes.",
+  "Fill order must respect dependencies (interval DP: by increasing length).",
+  "Row i only needs row i \u2212 1: two rows are enough."
+ ],
+ "complexity": "O(m \u00b7 n) time, O(m \u00b7 n) or O(n) space"
+}

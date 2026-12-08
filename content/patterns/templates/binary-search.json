@@ -1,0 +1,28 @@
+{
+ "id": "binary-search",
+ "when": [
+  "The input is sorted, or sorted in pieces (rotated), and you need O(log n).",
+  "You can decide which half holds the answer from one comparison."
+ ],
+ "signals": [
+  "\"sorted\", \"rotated\", \"O(log n)\", \"find the position / minimum\"",
+  "Monotonic condition over indices",
+  "A 2-D matrix whose rows continue one another"
+ ],
+ "pseudocode": [
+  "lo = 0, hi = n - 1",
+  "while lo <= hi:",
+  "  mid = lo + (hi - lo) / 2",
+  "  if a[mid] == target: return mid",
+  "  if target is in the left part: hi = mid - 1",
+  "  else: lo = mid + 1",
+  "return not found (lo is the insertion point)"
+ ],
+ "java": "int search(int[] a, int target) {\n    int lo = 0, hi = a.length - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (a[mid] == target) return mid;\n        if (a[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}",
+ "traps": [
+  "mid = lo + (hi - lo) / 2 avoids overflow.",
+  "Pick one loop form (lo <= hi or lo < hi) and keep the updates consistent with it, or you loop forever.",
+  "In rotated arrays, first find which half is sorted, then check whether the target lies inside it."
+ ],
+ "complexity": "O(log n) time, O(1) space"
+}

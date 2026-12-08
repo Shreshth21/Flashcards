@@ -1,0 +1,23 @@
+{
+ "id": "mst",
+ "when": [
+  "Connect all nodes with the minimum total edge cost.",
+  "Edges are all pairs of points (dense) or given explicitly."
+ ],
+ "signals": [
+  "\"connect all\", \"minimum cost to connect\", \"cable / road network\""
+ ],
+ "pseudocode": [
+  "Prim: inTree = {start}; best[v] = cost(start, v)",
+  "repeat n - 1 times:",
+  "  u = cheapest node not in the tree; add it; total += best[u]",
+  "  for v not in tree: best[v] = min(best[v], cost(u, v))",
+  "Kruskal: sort edges; add each edge whose ends are in different sets"
+ ],
+ "java": "int primDense(int[][] cost) {\n    int n = cost.length, total = 0;\n    boolean[] in = new boolean[n];\n    int[] best = new int[n];\n    Arrays.fill(best, Integer.MAX_VALUE);\n    best[0] = 0;\n    for (int k = 0; k < n; k++) {\n        int u = -1;\n        for (int v = 0; v < n; v++) if (!in[v] && (u == -1 || best[v] < best[u])) u = v;\n        in[u] = true;\n        total += best[u];\n        for (int v = 0; v < n; v++) if (!in[v] && cost[u][v] < best[v]) best[v] = cost[u][v];\n    }\n    return total;\n}",
+ "traps": [
+  "Dense graphs (all pairs): O(n\u00b2) Prim beats heap-based versions.",
+  "Kruskal needs Union-Find to skip edges that close a cycle."
+ ],
+ "complexity": "O(n\u00b2) dense Prim, O(E log E) Kruskal"
+}

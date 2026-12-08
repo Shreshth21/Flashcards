@@ -1,0 +1,24 @@
+{
+ "id": "linked-list",
+ "when": [
+  "You reverse, merge, split or reorder nodes in place.",
+  "Arithmetic on numbers stored as lists."
+ ],
+ "signals": [
+  "\"reverse\", \"merge two sorted lists\", \"reorder\", \"in groups of k\"",
+  "Pointers must be rewired without losing the rest of the list"
+ ],
+ "pseudocode": [
+  "dummy = new node, tail = dummy",
+  "// reverse: prev = null; while cur: next = cur.next; cur.next = prev; prev = cur; cur = next",
+  "// merge: attach the smaller head to tail, advance it, repeat; attach the leftover",
+  "return dummy.next"
+ ],
+ "java": "ListNode reverse(ListNode head) {\n    ListNode prev = null, cur = head;\n    while (cur != null) {\n        ListNode next = cur.next;\n        cur.next = prev;\n        prev = cur;\n        cur = next;\n    }\n    return prev;\n}",
+ "traps": [
+  "Save next before you overwrite cur.next.",
+  "A dummy head removes special cases for the first node.",
+  "Draw three nodes and step through the pointer changes before coding."
+ ],
+ "complexity": "O(n) time, O(1) space"
+}

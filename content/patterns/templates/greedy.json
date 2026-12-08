@@ -1,0 +1,24 @@
+{
+ "id": "greedy",
+ "when": [
+  "A locally best choice never needs to be undone, and you can argue why.",
+  "Reachability, scheduling, or \"minimum number of\" with a clear ordering."
+ ],
+ "signals": [
+  "\"can you reach\", \"minimum jumps\", \"gas station\", \"partition into\", \"maximum subarray\"",
+  "Sorting by one key makes the choice obvious"
+ ],
+ "pseudocode": [
+  "sort if an order makes the choice obvious",
+  "state = best so far",
+  "for each item:",
+  "  make the locally best choice",
+  "  update state; fail fast if impossible"
+ ],
+ "java": "boolean canReachEnd(int[] jump) {\n    int reach = 0;\n    for (int i = 0; i < jump.length; i++) {\n        if (i > reach) return false;\n        reach = Math.max(reach, i + jump[i]);\n    }\n    return true;\n}",
+ "traps": [
+  "Test the greedy idea on a small counter-example before trusting it.",
+  "If the choice can be wrong later, it is DP, not greedy."
+ ],
+ "complexity": "Usually O(n) or O(n log n) with sorting"
+}

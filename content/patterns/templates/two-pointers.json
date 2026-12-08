@@ -1,0 +1,26 @@
+{
+ "id": "two-pointers",
+ "when": [
+  "The input is sorted (or sorting is fine) and you look for a pair or triple.",
+  "You compare or swap from both ends inwards, e.g. palindromes or container problems."
+ ],
+ "signals": [
+  "\"sorted array\", \"pair\", \"palindrome\", \"in place\"",
+  "Moving one end can only improve or only worsen the quantity you track",
+  "A brute force over all pairs"
+ ],
+ "pseudocode": [
+  "l = 0, r = n - 1",
+  "while l < r:",
+  "  if pair (l, r) is the answer: record / return",
+  "  if current value too small: l += 1",
+  "  else: r -= 1"
+ ],
+ "java": "int[] pairInSorted(int[] a, int target) {\n    int l = 0, r = a.length - 1;\n    while (l < r) {\n        int sum = a[l] + a[r];\n        if (sum == target) return new int[]{l, r};\n        if (sum < target) l++;\n        else r--;\n    }\n    return new int[0];\n}",
+ "traps": [
+  "Skip duplicates after a match when the answer must be unique (3Sum).",
+  "Argue why discarding one end is safe; if you cannot, it is not two pointers.",
+  "For triples, fix one element and run two pointers on the rest."
+ ],
+ "complexity": "O(n) per scan (O(n log n) with sorting), O(1) space"
+}

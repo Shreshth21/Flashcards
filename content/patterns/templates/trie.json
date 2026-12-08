@@ -1,0 +1,22 @@
+{
+ "id": "trie",
+ "when": [
+  "Many lookups by prefix, or searching many words at once in a grid.",
+  "Autocomplete, wildcard matching over a dictionary."
+ ],
+ "signals": [
+  "\"prefix\", \"starts with\", \"dictionary of words\", \"word search with many words\""
+ ],
+ "pseudocode": [
+  "node = { children[26], isWord }",
+  "insert(w): cur = root; for ch: create child if missing; cur = child; cur.isWord = true",
+  "startsWith(p): walk p; false if a child is missing"
+ ],
+ "java": "class TrieNode {\n    TrieNode[] next = new TrieNode[26];\n    boolean word;\n}\n\nvoid insert(TrieNode root, String w) {\n    TrieNode cur = root;\n    for (char c : w.toCharArray()) {\n        if (cur.next[c - 'a'] == null) cur.next[c - 'a'] = new TrieNode();\n        cur = cur.next[c - 'a'];\n    }\n    cur.word = true;\n}",
+ "traps": [
+  "Mark the end of a word explicitly; a prefix is not a word.",
+  "For grid search with many words, walk the trie alongside the DFS and prune dead branches.",
+  "Use a map for children if the alphabet is large."
+ ],
+ "complexity": "O(L) per operation, O(total characters) space"
+}

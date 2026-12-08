@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconBack, IconCheck, IconExternal } from '../components/icons'
 import { ApproachList, ApproachTable, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
 import { Chip, DifficultyBadge, Page, Segmented, Sheet } from '../components/ui'
-import { categoryById, hasWalkthrough, problemBySlug, useProblemContent } from '../content'
+import { categoryById, DECK, hasWalkthrough, problemBySlug, useProblemContent } from '../content'
 import { markSolved, unmarkSolved } from '../data/actions'
 import { db } from '../data/db'
 import { useCard, useSettings } from '../data/hooks'
@@ -22,7 +22,8 @@ export default function ProblemPage() {
   const content = useProblemContent(p ? slug : undefined)
   const tab: Tab = tabParam === 'algorithm' ? 'algorithm' : tabParam === 'visual' && content && hasWalkthrough(content) ? 'visual' : 'problem'
   const card = useCard(slug)
-  const history = useLiveQuery(() => db.reviews.where('slug').equals(slug).reverse().sortBy('reviewedAt'), [slug])
+  // Scheduled reviews only; practice and drill rows live under other decks.
+  const history = useLiveQuery(async () => (await db.reviews.where('slug').equals(slug).reverse().sortBy('reviewedAt')).filter((r) => (r.deck ?? DECK) === DECK), [slug])
   const [solveOpen, setSolveOpen] = useState(false)
   const [unmarkOpen, setUnmarkOpen] = useState(false)
   const settings = useSettings()

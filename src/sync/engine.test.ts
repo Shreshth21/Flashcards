@@ -140,4 +140,14 @@ describe('syncOnce', () => {
     await laptop.cards.put(card('a', 400, { note: 'edited' }))
     expect((await syncOnce(laptop, server, 'u1', 500)).pushed).toBe(1)
   })
+
+  it('carries practice and pattern-drill rows (their own decks, extra fields) like any review', async () => {
+    await phone.reviews.put({ ...review('p1', 'two-sum', 100), deck: 'practice:neetcode150', rating: 'again', mode: 'weak' })
+    await phone.reviews.put({ ...review('d1', '3sum', 110), deck: 'drill:patterns', mode: 'pattern-drill', answer: 'hashing', expected: 'two-pointers', rating: 'again' })
+    await syncOnce(phone, server, 'u1', 200)
+    await syncOnce(laptop, server, 'u1', 300)
+    expect(await laptop.reviews.get('p1')).toMatchObject({ deck: 'practice:neetcode150', mode: 'weak' })
+    expect(await laptop.reviews.get('d1')).toMatchObject({ answer: 'hashing', expected: 'two-pointers' })
+    expect(await laptop.reviews.where('deck').equals('neetcode150').count()).toBe(0)
+  })
 })

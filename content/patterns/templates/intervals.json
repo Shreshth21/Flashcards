@@ -1,0 +1,24 @@
+{
+ "id": "intervals",
+ "when": [
+  "Ranges [start, end] that may overlap: merge, insert, count overlaps, or rooms needed."
+ ],
+ "signals": [
+  "\"intervals\", \"meetings\", \"overlapping\", \"insert into sorted intervals\"",
+  "Start and end times"
+ ],
+ "pseudocode": [
+  "sort by start",
+  "for each interval cur:",
+  "  if result is empty or cur.start > last.end: append cur",
+  "  else: last.end = max(last.end, cur.end)",
+  "// rooms: sort starts and ends separately and sweep"
+ ],
+ "java": "int[][] merge(int[][] iv) {\n    Arrays.sort(iv, (a, b) -> Integer.compare(a[0], b[0]));\n    List<int[]> res = new ArrayList<>();\n    for (int[] cur : iv) {\n        if (res.isEmpty() || cur[0] > res.get(res.size() - 1)[1]) res.add(new int[]{cur[0], cur[1]});\n        else res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], cur[1]);\n    }\n    return res.toArray(new int[0][]);\n}",
+ "traps": [
+  "Decide whether touching intervals ([1,2] and [2,3]) overlap.",
+  "Keep max(end) when merging; a long interval can swallow later ones.",
+  "To keep the most non-overlapping intervals, sort by END."
+ ],
+ "complexity": "O(n log n) time"
+}

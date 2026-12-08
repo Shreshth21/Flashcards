@@ -1,0 +1,27 @@
+{
+ "id": "binary-search-answer",
+ "when": [
+  "The question asks for the minimum (or maximum) value that makes something feasible.",
+  "Checking one candidate is easy, and feasibility is monotonic in the candidate."
+ ],
+ "signals": [
+  "\"minimum speed / capacity / days such that\", \"smallest maximum\"",
+  "A large numeric range for the answer",
+  "A greedy feasibility check in O(n)"
+ ],
+ "pseudocode": [
+  "lo = smallest possible answer, hi = largest possible answer",
+  "while lo < hi:",
+  "  mid = lo + (hi - lo) / 2",
+  "  if feasible(mid): hi = mid      // mid works, try smaller",
+  "  else: lo = mid + 1",
+  "return lo"
+ ],
+ "java": "int minRate(int[] piles, int hours) {\n    int lo = 1, hi = 1;\n    for (int p : piles) hi = Math.max(hi, p);\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        long need = 0;\n        for (int p : piles) need += (p + mid - 1) / mid;\n        if (need <= hours) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}",
+ "traps": [
+  "Set hi to a value that is definitely feasible.",
+  "Use long for totals inside the feasibility check.",
+  "Ceiling division: (p + k - 1) / k."
+ ],
+ "complexity": "O(n log range) time, O(1) space"
+}

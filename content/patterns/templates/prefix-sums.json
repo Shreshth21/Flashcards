@@ -1,0 +1,25 @@
+{
+ "id": "prefix-sums",
+ "when": [
+  "You need sums or products over many ranges, or \"everything except me\".",
+  "A value at i depends on everything to its left and/or right."
+ ],
+ "signals": [
+  "\"range sum\", \"product except self\", \"subarray sum equals k\"",
+  "Left-to-right and right-to-left passes",
+  "Answers that combine a prefix and a suffix"
+ ],
+ "pseudocode": [
+  "pre[0] = identity",
+  "for i in 0..n-1: pre[i+1] = pre[i] (op) a[i]",
+  "range(l, r) = pre[r+1] (inverse op) pre[l]",
+  "or: left pass fills out[i], right pass multiplies in the suffix"
+ ],
+ "java": "int[] productExceptSelf(int[] a) {\n    int n = a.length;\n    int[] out = new int[n];\n    out[0] = 1;\n    for (int i = 1; i < n; i++) out[i] = out[i - 1] * a[i - 1];\n    int suffix = 1;\n    for (int i = n - 1; i >= 0; i--) {\n        out[i] *= suffix;\n        suffix *= a[i];\n    }\n    return out;\n}",
+ "traps": [
+  "Use an array of size n + 1 so range(l, r) needs no special case at 0.",
+  "Subarray-sum-equals-k needs a map of prefix counts, seeded with {0: 1}.",
+  "Watch overflow: use long for sums of large values."
+ ],
+ "complexity": "O(n) time, O(n) or O(1) extra space"
+}

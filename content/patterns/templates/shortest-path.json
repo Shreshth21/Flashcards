@@ -1,0 +1,27 @@
+{
+ "id": "shortest-path",
+ "when": [
+  "Weighted edges and you want the cheapest path from a source.",
+  "The cost of a path is a sum (or a max) of edge weights."
+ ],
+ "signals": [
+  "\"weighted\", \"minimum time / cost\", \"network delay\", \"cheapest within k stops\""
+ ],
+ "pseudocode": [
+  "dist = \u221e everywhere; dist[src] = 0",
+  "heap = [(0, src)]",
+  "while heap:",
+  "  (d, u) = pop smallest",
+  "  if d > dist[u]: continue      // stale entry",
+  "  for (v, w) in adj[u]:",
+  "    if d + w < dist[v]: dist[v] = d + w; push (dist[v], v)",
+  "// with a limit on edges: Bellman-Ford for k + 1 rounds on a copy"
+ ],
+ "java": "int[] dijkstra(List<List<int[]>> adj, int src) {\n    int[] dist = new int[adj.size()];\n    Arrays.fill(dist, Integer.MAX_VALUE);\n    dist[src] = 0;\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n    heap.add(new int[]{0, src});\n    while (!heap.isEmpty()) {\n        int[] top = heap.poll();\n        int d = top[0], u = top[1];\n        if (d > dist[u]) continue;\n        for (int[] e : adj.get(u)) {\n            int v = e[0], w = e[1];\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                heap.add(new int[]{dist[v], v});\n            }\n        }\n    }\n    return dist;\n}",
+ "traps": [
+  "Dijkstra needs non-negative weights.",
+  "Skip stale heap entries.",
+  "A limit on the number of edges breaks plain Dijkstra; use Bellman-Ford rounds or put the edge count in the state."
+ ],
+ "complexity": "O((V + E) log V) with a heap"
+}

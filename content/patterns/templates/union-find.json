@@ -1,0 +1,24 @@
+{
+ "id": "union-find",
+ "when": [
+  "You merge groups and ask whether two items are already connected.",
+  "Counting components or finding the edge that creates a cycle in an undirected graph."
+ ],
+ "signals": [
+  "\"connected components\", \"redundant connection\", \"valid tree\", \"accounts merge\"",
+  "Edges arrive one at a time"
+ ],
+ "pseudocode": [
+  "parent[i] = i",
+  "find(x): while parent[x] != x: parent[x] = parent[parent[x]]; x = parent[x]",
+  "union(a, b): ra = find(a), rb = find(b); if equal: already connected",
+  "             else attach the smaller tree under the larger"
+ ],
+ "java": "int[] parent;\n\nint find(int x) {\n    while (parent[x] != x) {\n        parent[x] = parent[parent[x]];\n        x = parent[x];\n    }\n    return x;\n}\n\nboolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    parent[ra] = rb;\n    return true;\n}",
+ "traps": [
+  "Path compression (and union by size or rank) keeps operations near O(1).",
+  "A union that returns false means the edge closes a cycle.",
+  "Components = n \u2212 number of successful unions."
+ ],
+ "complexity": "Nearly O(1) per operation, O(n) space"
+}

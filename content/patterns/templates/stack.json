@@ -1,0 +1,26 @@
+{
+ "id": "stack",
+ "when": [
+  "Things open and must close in reverse order (brackets, tags, function calls).",
+  "You evaluate an expression or undo the most recent item."
+ ],
+ "signals": [
+  "\"valid parentheses\", \"evaluate expression\", \"most recent\", \"undo\"",
+  "Nested structure",
+  "Processing tokens left to right"
+ ],
+ "pseudocode": [
+  "st = empty stack",
+  "for token t:",
+  "  if t opens / is an operand: push t",
+  "  else: top = pop(); combine or check it with t",
+  "valid if the stack ends in the expected state"
+ ],
+ "java": "boolean balanced(String s) {\n    Deque<Character> st = new ArrayDeque<>();\n    for (char c : s.toCharArray()) {\n        if (c == '(' || c == '[' || c == '{') st.push(c);\n        else {\n            if (st.isEmpty()) return false;\n            char open = st.pop();\n            if ((c == ')' && open != '(') || (c == ']' && open != '[') || (c == '}' && open != '{')) return false;\n        }\n    }\n    return st.isEmpty();\n}",
+ "traps": [
+  "Check for an empty stack before popping.",
+  "At the end the stack must be empty (unclosed openers).",
+  "Operand order matters for minus and divide: second pop is the left operand."
+ ],
+ "complexity": "O(n) time, O(n) space"
+}

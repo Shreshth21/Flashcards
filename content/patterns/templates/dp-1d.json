@@ -1,0 +1,25 @@
+{
+ "id": "dp-1d",
+ "when": [
+  "The answer at position i depends on a few earlier positions (take / skip, last step).",
+  "Counting ways or the best value over a sequence where greedy fails."
+ ],
+ "signals": [
+  "\"number of ways\", \"minimum cost to reach\", \"maximum amount without adjacent\", \"can it be split\"",
+  "Overlapping subproblems in a brute-force recursion"
+ ],
+ "pseudocode": [
+  "dp[0..] = base cases",
+  "for i in 1..n:",
+  "  dp[i] = best / sum over choices of (dp[previous state] + cost)",
+  "return dp[n]",
+  "// only the last two values used? keep two variables"
+ ],
+ "java": "int rob(int[] houses) {\n    int prev2 = 0, prev1 = 0;\n    for (int x : houses) {\n        int cur = Math.max(prev1, prev2 + x);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}",
+ "traps": [
+  "Write the recursion first, then memoise, then turn it into a loop.",
+  "Define dp[i] in one sentence before coding (e.g. \"best using the first i items\").",
+  "Knapsack-style loops: iterate capacity downwards for 0/1, upwards for unlimited reuse."
+ ],
+ "complexity": "Usually O(n) or O(n \u00b7 k) time, O(1)\u2013O(n) space"
+}
