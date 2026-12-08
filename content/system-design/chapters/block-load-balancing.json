@@ -49,6 +49,11 @@
    "q": "When do you route by a hash of a key instead?",
    "a": "When the same key should always reach the same server, such as a cache shard or a chat server holding a user's connection.",
    "id": "c04"
+  },
+  {
+   "q": "L4 vs L7 load balancing?",
+   "a": "L4 routes on IP and port without reading the request: fast and works for any protocol. L7 reads the HTTP request (path, headers, cookies), so it can send /api and /static to different pools, terminate TLS and keep sticky sessions, at more cost per request.",
+   "id": "c05"
   }
  ],
  "diagrams": [

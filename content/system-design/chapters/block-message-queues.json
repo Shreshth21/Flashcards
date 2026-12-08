@@ -49,6 +49,11 @@
    "q": "What is a dead-letter queue?",
    "a": "Where messages go after failing a set number of times, so one bad message doesn't block or loop forever.",
    "id": "c04"
+  },
+  {
+   "q": "How do you keep messages in order without losing parallelism?",
+   "a": "Order usually matters only per key (one user, one chat). Partition by that key: each partition is read in order by one consumer, while different partitions are processed in parallel.",
+   "id": "c05"
   }
  ],
  "diagrams": [

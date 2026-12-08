@@ -50,6 +50,11 @@
    "q": "What happens when the leader fails?",
    "a": "A follower is promoted (manually or by election), clients are pointed to it, and the old leader rejoins as a follower.",
    "id": "c04"
+  },
+  {
+   "q": "Why is multi-leader replication tricky?",
+   "a": "Two leaders can accept conflicting writes to the same row at the same moment, so you need a resolution rule (last write wins, merging, or sending each user to one home leader). It mainly pays off across datacentres or for offline clients.",
+   "id": "c05"
   }
  ],
  "diagrams": [

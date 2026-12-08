@@ -49,6 +49,16 @@
    "q": "How are conflicting concurrent writes handled?",
    "a": "Last write wins (simple, can drop data) or version vectors that detect the conflict so the client or app merges.",
    "id": "c04"
+  },
+  {
+   "q": "What does PACELC add to CAP?",
+   "a": "Even when the network is healthy there is a trade-off: wait for replicas to agree (consistent, slower) or answer from the nearest copy (faster, possibly stale).",
+   "id": "c05"
+  },
+  {
+   "q": "What do read-your-writes and monotonic reads promise?",
+   "a": "Read-your-writes: after you change something, you always see your change. Monotonic reads: data never appears to go back in time between your reads. Pinning a user to one replica, or reading from the leader for a short while after a write, gives both.",
+   "id": "c06"
   }
  ],
  "diagrams": [

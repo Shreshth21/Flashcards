@@ -54,6 +54,21 @@
     "Refresh popular keys before they expire."
    ],
    "id": "c04"
+  },
+  {
+   "q": "Which eviction policy would you pick, and why?",
+   "a": "LRU for most workloads, since recently read items tend to be read again; LFU when a steady set of keys stays popular for a long time; TTL-only expiry when freshness matters more than memory.",
+   "id": "c05"
+  },
+  {
+   "q": "Write-through vs write-back vs write-around?",
+   "a": "They differ in when the cache sees a write.",
+   "bullets": [
+    "Write-through: update cache and database together. Reads stay fresh; writes are slower.",
+    "Write-back: update the cache and flush to the database later. Fast writes, but a cache crash can lose data.",
+    "Write-around: write only the database and let later reads fill the cache. Good when fresh data is rarely read soon after."
+   ],
+   "id": "c06"
   }
  ],
  "diagrams": [

@@ -50,6 +50,16 @@
    "q": "What gets harder once data is sharded?",
    "a": "Cross-shard joins, transactions, unique constraints and queries without the sharding key.",
    "id": "c04"
+  },
+  {
+   "q": "How do you add shards without downtime?",
+   "a": "Use consistent hashing or many small virtual shards mapped onto machines, so adding capacity means moving a few virtual shards: copy their data in the background, then switch reads and writes over.",
+   "id": "c05"
+  },
+  {
+   "q": "Range-based vs hash-based sharding?",
+   "a": "Range keeps neighbouring keys together, so range scans are cheap, but the newest or most popular range runs hot. Hash spreads load evenly, but a range query has to ask every shard.",
+   "id": "c06"
   }
  ],
  "diagrams": [
