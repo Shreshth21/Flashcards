@@ -70,17 +70,100 @@ def ring(points, arcs=None, marks=None, notes=None, label=None):
     return p
 
 
+def _rect(n, pad=0):
+    w, h = n.get('w', 104), n.get('h', 40)
+    return (n['x'] - w / 2 - pad, n['y'] - h / 2 - pad, n['x'] + w / 2 + pad, n['y'] + h / 2 + pad)
+
+
+def _seg_hits_rect(x1, y1, x2, y2, r):
+    """True if the segment passes through the rectangle (sampled)."""
+    for i in range(1, 60):
+        t = i / 60
+        x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+        if r[0] < x < r[2] and r[1] < y < r[3]:
+            return True
+    return False
+
+
+def chip_rows(hops):
+    rows = {}
+    for h in hops:
+        if h['from'] == h['to']:
+            rows[h['from']] = rows.get(h['from'], 0) + 1
+    return rows
+
+
+def check_flow(nodes, hops, width, height):
+    """Layout guard: boxes inside the canvas, no overlapping boxes or chips, no arrow through an unrelated box."""
+    by = {n['id']: n for n in nodes}
+    rows = chip_rows(hops)
+    boxes = {}
+    for n in nodes:
+        x0, y0, x1, y1 = _rect(n)
+        assert x0 >= 2 and x1 <= width - 2 and y0 >= 2 and y1 <= height - 2, ('box outside canvas', n['id'])
+        boxes[n['id']] = (x0, y0, x1, y1 + (rows.get(n['id'], 0) * 23 + 4 if rows.get(n['id']) else 0))
+        assert y1 + rows.get(n['id'], 0) * 23 <= height, ('chips below canvas', n['id'])
+    ids = list(boxes)
+    for i, a in enumerate(ids):
+        for b in ids[i + 1:]:
+            ra, rb = boxes[a], boxes[b]
+            assert ra[2] + 8 <= rb[0] or rb[2] + 8 <= ra[0] or ra[3] + 8 <= rb[1] or rb[3] + 8 <= ra[1], ('boxes too close', a, b)
+    for h in hops:
+        if h['from'] == h['to']:
+            continue
+        pts = h.get('points') or [(by[h['from']]['x'], by[h['from']]['y']), (by[h['to']]['x'], by[h['to']]['y'])]
+        for (ax, ay), (bx, byy) in zip(pts, pts[1:]):
+            for k, r in boxes.items():
+                if k in (h['from'], h['to']):
+                    continue
+                assert not _seg_hits_rect(ax, ay, bx, byy, (r[0] - 2, r[1] - 2, r[2] + 2, r[3] + 2)), ('arrow crosses box', h, k)
+        if not h.get('points'):
+            A, B = by[h['from']], by[h['to']]
+            gap = abs(B['x'] - A['x']) - (A.get('w', 104) + B.get('w', 104)) / 2 if A['y'] == B['y'] else abs(B['y'] - A['y']) - (A.get('h', 40) + B.get('h', 40)) / 2 - rows.get(h['from'] if A['y'] < B['y'] else h['to'], 0) * 23
+            if A['x'] == B['x'] or A['y'] == B['y']:
+                assert gap >= 38, ('arrow too short', h, gap)
+
+
 def flow(nodes, hops, current, marks=None, label=None, width=340, height=None):
     """Architecture flow with numbered hops (see FlowPanel). nodes: pixel centres; hops: [{'n','from','to','reply'?,'note'?,'side'?}]."""
     ns = [h['n'] for h in hops]
     assert ns == list(range(1, len(hops) + 1)), 'hops must be numbered 1..k in order'
     assert 0 <= current <= len(hops)
     if height is None:
-        height = max(n['y'] + n.get('h', 40) / 2 for n in nodes) + (34 if any(h['from'] == h['to'] for h in hops) else 14)
+        rows = chip_rows(hops)
+        height = max(n['y'] + n.get('h', 40) / 2 + (rows.get(n['id'], 0) * 23 + 8 if rows.get(n['id']) else 0) for n in nodes) + 14
+    check_flow(nodes, hops, width, height)
     p = {'kind': 'flow', 'width': width, 'height': height, 'nodes': nodes, 'hops': hops, 'current': current}
     if marks: p['marks'] = marks
     if label: p['label'] = label
     return p
+
+
+def H(n, a, b, reply=False, note=None, side=None, points=None):
+    """One numbered hop. a == b with note → a numbered chip for work inside that box."""
+    h = {'n': n, 'from': a, 'to': b}
+    if points: h['points'] = points
+    if reply: h['reply'] = True
+    if note: h['note'] = note
+    if side: h['side'] = side
+    return h
+
+
+def node(id_, label, x, y, shape='box', w=112, h=None):
+    n = {'id': id_, 'label': label, 'x': x, 'y': y, 'w': w, 'shape': shape}
+    if h: n['h'] = h
+    elif shape == 'db': n['h'] = 44
+    return n
+
+
+def play_flow(steps, nodes, hops, label, intro, captions, extras=None, marks=None, width=340):
+    """Step 0 is the intro; step n shows hop n and its caption 'n · …'."""
+    assert len(captions) == len(hops), (len(captions), len(hops))
+    steps.add(intro, flow(nodes, hops, 0, marks, label, width))
+    for n, cap in enumerate(captions, 1):
+        panels, v = (extras or {}).get(n, ([], {}))
+        steps.add(f'{n} · {cap}', flow(nodes, hops, n, marks, label, width), *panels, **v)
+
 
 def mp(label, entries, marks=None):
     p = {'kind': 'map', 'label': label, 'entries': [[str(k), None if v is None else str(v)] for k, v in entries]}
@@ -99,3 +182,14 @@ def arr(items, marks=None, label=None, pointers=None, indices=True):
     if pointers: p['pointers'] = [{'name': k, 'index': v} for k, v in pointers.items()]
     if not indices: p['indices'] = False
     return p
+
+
+def table(label, rows, marks=None):
+    """Compact two-column table (a map panel)."""
+    return mp(label, rows, marks)
+
+
+# Re-export the DSA panel helpers (same panel format) for algorithm diagrams.
+import sys as _sys
+_sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'visuals'))
+from vlib import grid, tree_from_level, tree, graph, st, intervals, lst, chain  # noqa: E402,F401

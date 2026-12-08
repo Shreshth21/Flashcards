@@ -64,8 +64,8 @@ export const DEFAULT_SETTINGS: Settings = {
   codeView: 'pseudo',
   dayStartHour: 4,
   hideUnsolved: true,
-  sdCardsPerDay: 3,
-  sdNewPerDay: 2,
+  sdCardsPerDay: 8,
+  sdNewPerDay: 4,
 }
 
 /** The fixed list of cards picked for one day. */

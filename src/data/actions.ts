@@ -24,6 +24,20 @@ export async function getSettings(): Promise<Settings> {
   return { ...DEFAULT_SETTINGS, ...rest }
 }
 
+/** One-time bump of the System Design limits from the original 3/2 defaults to 8/4.
+ * A value the user picked themselves is left alone. Call once at startup (not inside a live query). */
+export async function migrateSettings() {
+  const row = await db.settings.get('settings')
+  if (!row || (row as { sdLimitsV2?: boolean }).sdLimitsV2) return
+  const bump = row.sdCardsPerDay === 3 && row.sdNewPerDay === 2
+  await db.settings.put({
+    ...row,
+    ...(bump ? { sdCardsPerDay: DEFAULT_SETTINGS.sdCardsPerDay, sdNewPerDay: DEFAULT_SETTINGS.sdNewPerDay, updatedAt: Date.now() } : {}),
+    sdLimitsV2: true,
+  } as typeof row)
+  if (bump) await db.plans.where('key').startsWith('system-design').delete()
+}
+
 export async function saveSettings(patch: Partial<Settings>) {
   const next = { ...(await getSettings()), ...patch }
   await db.settings.put({ id: 'settings', ...next, updatedAt: Date.now() })

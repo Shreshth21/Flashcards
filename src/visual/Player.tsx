@@ -614,10 +614,13 @@ function FlowView({ p }: { p: FlowPanel }) {
           const label = `${h.n} · ${h.note ?? ''}`
           const w = label.length * 6.4 + 16
           const cur = h.n === p.current
+          // Several chips on one box stack downwards in hop order.
+          const k = chips.filter((c) => c.from === h.from && c.n < h.n).length
+          const top = n.y + n.h / 2 + 7 + k * 23
           return (
             <g key={`c${h.n}`}>
-              <rect x={n.x - n.w / 2} y={n.y + n.h / 2 + 7} width={w} height={19} rx={9.5} fill={cur ? '#8FA6FF' : '#1F2430'} stroke={cur ? '#8FA6FF' : '#4A5060'} strokeWidth={1.2} />
-              <text x={n.x - n.w / 2 + w / 2} y={n.y + n.h / 2 + 20} textAnchor="middle" fontSize={10} fontWeight={700} fontFamily={MONO} fill={cur ? '#0F1115' : '#C9CEDA'}>
+              <rect x={n.x - n.w / 2} y={top} width={w} height={19} rx={9.5} fill={cur ? '#8FA6FF' : '#1F2430'} stroke={cur ? '#8FA6FF' : '#4A5060'} strokeWidth={1.2} />
+              <text x={n.x - n.w / 2 + w / 2} y={top + 13} textAnchor="middle" fontSize={10} fontWeight={700} fontFamily={MONO} fill={cur ? '#0F1115' : '#C9CEDA'}>
                 {label}
               </text>
             </g>
