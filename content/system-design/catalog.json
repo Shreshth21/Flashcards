@@ -1,0 +1,17 @@
+{
+ "deck": "system-design",
+ "chapters": [
+  {
+   "slug": "consistent-hashing",
+   "title": "Consistent Hashing",
+   "number": 5,
+   "kind": "concept"
+  },
+  {
+   "slug": "url-shortener",
+   "title": "Design a URL Shortener",
+   "number": 8,
+   "kind": "design"
+  }
+ ]
+}

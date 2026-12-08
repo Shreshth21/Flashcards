@@ -1,0 +1,2317 @@
+{
+ "slug": "url-shortener",
+ "title": "Design a URL Shortener",
+ "kind": "design",
+ "blurb": "Turn long links into 7-character codes and redirect millions of clicks a day quickly.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Map a long URL to a short code, and send anyone who opens the code to the original page. Two operations: create (rare) and redirect (very frequent)."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "50 million new links a day ≈ 579 writes/s; 10× as many clicks ≈ 5,787 reads/s.",
+    "Kept for 5 years: ≈ 91 billion links, ≈ 46 TB at ~500 bytes each.",
+    "Base62 with 7 characters gives 3.5 trillion codes, enough; 6 characters (57 billion) is not."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Stateless web servers behind a load balancer; a table of (id, code, long_url, created_at).",
+    "Create: get a unique ID, base62-encode it into the code, store the row.",
+    "Redirect: look up the code (cache first, then database) and answer with a 301 or 302 plus a Location header."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Code generation: hash + truncate (needs collision checks) vs base62 of a unique ID (no collisions, but needs a distributed ID generator and codes are guessable).",
+    "301 vs 302: permanent redirects let browsers skip you next time (less load); temporary ones keep every click visible (analytics, editable targets).",
+    "Reads dominate: cache hot codes (LRU) and add read replicas."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Rate-limit creation per user/IP to stop abuse; scan target URLs for malware.",
+    "Custom aliases and expiry dates; shard the table by code when it outgrows one machine.",
+    "Click analytics through an async event stream, not on the redirect path."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "301 or 302 for the redirect? What does each give you?",
+   "a": "301 (permanent) lets browsers and proxies cache the redirect, so repeat clicks skip your servers. 302 (temporary) sends every click through you.",
+   "bullets": [
+    "Pick 301 to minimise load.",
+    "Pick 302 if you need click analytics or want to change where a link points later."
+   ],
+   "diagram": "redirect-flow"
+  },
+  {
+   "id": "c02",
+   "q": "How long should the short code be?",
+   "a": "Long enough that 62^length covers every link you will ever store. Estimate the total, then pick the length.",
+   "bullets": [
+    "With our numbers: 91 billion links → 6 characters (57 billion) is too few, 7 (3.5 trillion) is plenty."
+   ],
+   "diagram": "base62"
+  },
+  {
+   "id": "c03",
+   "q": "How does \"hash and truncate\" generate codes, and what is its weak spot?",
+   "a": "Hash the long URL (MD5, SHA-1, CRC32…) and keep the first 7 characters. Different URLs can share a prefix, so every new code must be checked for collisions.",
+   "bullets": [
+    "On a collision, append a fixed string and hash again until the code is free.",
+    "Each write needs a lookup; a Bloom filter makes \"is this taken?\" cheap."
+   ],
+   "diagram": "hash-collision"
+  },
+  {
+   "id": "c04",
+   "q": "How does \"base62 of a unique ID\" work, and what are its trade-offs?",
+   "a": "Get a unique number for each new link and write it in base 62 (0-9, a-z, A-Z). Unique IDs mean no collisions and no lookup on write.",
+   "bullets": [
+    "Needs a distributed unique ID generator.",
+    "Codes grow with the ID and are sequential, so they can be guessed and enumerated."
+   ],
+   "diagram": "base62"
+  },
+  {
+   "id": "c05",
+   "q": "How can many servers hand out unique IDs without colliding?",
+   "a": "Options, roughly from simplest to most scalable: one database auto-increment (single point of failure), multiple databases with different offsets, a ticket server that hands out blocks of IDs, or Snowflake-style IDs (timestamp + machine id + sequence).",
+   "bullets": [
+    "UUIDs are unique without coordination but far too long for a short code."
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Walk through what happens when someone opens a short link.",
+   "a": "Load balancer → web server → look up the code in the cache, then the database on a miss → respond 301/302 with a Location header → the browser follows it.",
+   "bullets": [
+    "Fill the cache on a miss, so popular links stop hitting the database.",
+    "Unknown code → 404."
+   ],
+   "diagram": "redirect-flow"
+  },
+  {
+   "id": "c07",
+   "q": "What should you cache, and why does it work so well here?",
+   "a": "The code → long URL mapping. Traffic is read-heavy and skewed: a small share of links gets most of the clicks, so an LRU cache absorbs most reads.",
+   "bullets": [
+    "Mappings never change (unless you allow edits), so there is almost no invalidation work."
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What does the data model look like?",
+   "a": "One table: id (primary key), code (unique index), long_url, created_at; optionally expires_at and user_id.",
+   "bullets": [
+    "If you dedupe, add an index on a hash of long_url.",
+    "At scale, shard by code (or id), since every redirect looks up by code."
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "Should shortening the same long URL twice return the same code?",
+   "a": "It is a product choice. Dedupe saves storage but needs a lookup by long URL on every write. Separate codes allow per-user links and per-link analytics."
+  }
+ ],
+ "design": {
+  "prompt": "Design a URL shortener like bit.ly or TinyURL.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What does it need to do, and how big is it?",
+    "bullets": [
+     "Functional: create a short link for a long URL; redirect a short link to its long URL. Maybe: custom aliases, expiry, click counts.",
+     "Non-functional: redirects are fast and always available; codes are short; a code never points at the wrong URL.",
+     "Numbers: 50M new links/day ≈ 579 writes/s, 10:1 reads ≈ 5,787 reads/s.",
+     "5 years ≈ 91 billion links ≈ 46 TB → 7 base62 characters."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Which endpoints, and what do you store?",
+    "bullets": [
+     "POST /api/links {longUrl, alias?, expiresAt?} → 201 {shortUrl}.",
+     "GET /{code} → 301/302 with Location: longUrl, or 404.",
+     "links(id PK, code UNIQUE, long_url, created_at, expires_at?, user_id?).",
+     "A key-value store also fits: the redirect is a single lookup by code."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch the boxes and both request paths.",
+    "bullets": [
+     "Clients → load balancer → stateless web servers.",
+     "Create: ID generator → base62 → write to the database.",
+     "Redirect: cache → database on a miss → 301/302."
+    ],
+    "diagram": "create-flow"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard, and what would you choose?",
+    "bullets": [
+     "Codes: base62 of a unique ID (no collisions, guessable) vs hash + truncate (collision checks, Bloom filter).",
+     "Unique IDs at scale: ticket server handing out ranges, or Snowflake-style IDs.",
+     "301 for less load vs 302 for analytics.",
+     "Read path: LRU cache for hot links, read replicas, then shard by code.",
+     "Abuse: rate-limit creation, block malicious targets; push click events to a queue for analytics."
+    ],
+    "diagram": "redirect-flow"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "create-flow",
+   "title": "Creating a short link",
+   "visual": {
+    "input": "POST a long URL, ID 98,765,432,109",
+    "steps": [
+     {
+      "caption": "Creating a short link: the request goes through the load balancer to any (stateless) web server.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "label": "create a short link"
+       }
+      ]
+     },
+     {
+      "caption": "The client sends POST /api/links with the long URL in the body.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "client": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "active"
+        },
+        "badges": {
+         "client-lb": "1"
+        },
+        "label": "create a short link"
+       }
+      ]
+     },
+     {
+      "caption": "The load balancer forwards it to one of the web servers.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "web": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "2"
+        },
+        "label": "create a short link"
+       }
+      ]
+     },
+     {
+      "caption": "Optional dedupe: look up the long URL. If it was shortened before, return the existing code. Here it is new.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "db": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "2",
+         "web-db": "3"
+        },
+        "label": "create a short link"
+       }
+      ],
+      "vars": {
+       "lookup": "not found"
+      }
+     },
+     {
+      "caption": "Ask the ID generator for a globally unique number: 98,765,432,109.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "idgen": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "done",
+         "web-idgen": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "2",
+         "web-db": "3",
+         "web-idgen": "4"
+        },
+        "label": "create a short link"
+       }
+      ],
+      "vars": {
+       "id": "98,765,432,109"
+      }
+     },
+     {
+      "caption": "Encode the ID in base62 (0-9, a-z, A-Z): 98,765,432,109 → \"1JO1GEt\".",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "web": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "done",
+         "web-idgen": "done"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "2",
+         "web-db": "3",
+         "web-idgen": "4"
+        },
+        "label": "create a short link"
+       },
+       {
+        "kind": "text",
+        "label": "encode",
+        "text": "98765432109 → 1JO1GEt"
+       }
+      ],
+      "vars": {
+       "code": "1JO1GEt"
+      }
+     },
+     {
+      "caption": "Store the row (id, code, long URL, created_at) in the database.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "db": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "active",
+         "web-idgen": "done"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "2",
+         "web-db": "3·6",
+         "web-idgen": "4"
+        },
+        "label": "create a short link"
+       },
+       {
+        "kind": "map",
+        "label": "links table",
+        "entries": [
+         [
+          "id",
+          "98765432109"
+         ],
+         [
+          "code",
+          "1JO1GEt"
+         ],
+         [
+          "long_url",
+          "https://example.com/guides/system-…"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Respond 201 with the short URL: https://sho.rt/1JO1GEt.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 2,
+          "y": 3,
+          "shape": "box"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "web",
+          "to": "idgen"
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         }
+        ],
+        "marks": {
+         "client": "found"
+        },
+        "edgeMarks": {
+         "web-lb": "active",
+         "lb-client": "active",
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "done",
+         "web-idgen": "done"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "2",
+         "web-db": "3·6",
+         "web-idgen": "4",
+         "web-lb": "7",
+         "lb-client": "7"
+        },
+        "label": "create a short link"
+       }
+      ],
+      "vars": {
+       "short": "sho.rt/1JO1GEt"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "redirect-flow",
+   "title": "Following a short link",
+   "visual": {
+    "input": "GET /1JO1GEt",
+    "steps": [
+     {
+      "caption": "Someone opens https://sho.rt/1JO1GEt. Reads outnumber writes about 10:1, so this path must be fast.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "label": "follow a short link"
+       }
+      ]
+     },
+     {
+      "caption": "GET /1JO1GEt reaches a web server through the load balancer.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "web": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "active",
+         "lb-web": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1"
+        },
+        "label": "follow a short link"
+       }
+      ]
+     },
+     {
+      "caption": "Check the cache first (code → long URL). First visit: cache miss.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "cache": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-cache": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1",
+         "web-cache": "2"
+        },
+        "label": "follow a short link"
+       }
+      ],
+      "vars": {
+       "cache": "miss"
+      }
+     },
+     {
+      "caption": "Fall back to the database: SELECT long_url WHERE code = ?. Found.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "db": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-cache": "done",
+         "web-db": "active",
+         "db-web": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1",
+         "web-cache": "2",
+         "web-db": "3",
+         "db-web": "3"
+        },
+        "label": "follow a short link"
+       }
+      ]
+     },
+     {
+      "caption": "Put the mapping in the cache so the next click skips the database.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "cache": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "done",
+         "db-web": "done",
+         "web-cache": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1",
+         "web-cache": "2",
+         "web-db": "3",
+         "db-web": "3",
+         "cache-web": "4"
+        },
+        "label": "follow a short link"
+       }
+      ],
+      "vars": {
+       "cache": "filled"
+      }
+     },
+     {
+      "caption": "Reply 302 Found with a Location header set to the long URL (301 if you never need to see repeat clicks).",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "client": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-db": "done",
+         "db-web": "done",
+         "web-cache": "done",
+         "web-lb": "active",
+         "lb-client": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1",
+         "web-cache": "2",
+         "web-db": "3",
+         "db-web": "3",
+         "cache-web": "4",
+         "web-lb": "5",
+         "lb-client": "5"
+        },
+        "label": "follow a short link"
+       }
+      ],
+      "vars": {
+       "status": 302
+      }
+     },
+     {
+      "caption": "The browser follows the Location header to the real page.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "site": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "done",
+         "lb-web": "done",
+         "web-lb": "done",
+         "lb-client": "done",
+         "client-site": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1",
+         "web-cache": "2",
+         "web-db": "3",
+         "db-web": "3",
+         "cache-web": "4",
+         "web-lb": "5",
+         "lb-client": "5",
+         "client-site": "6"
+        },
+        "label": "follow a short link"
+       }
+      ]
+     },
+     {
+      "caption": "Next click on the same link: web server → cache hit → 302. The database is not touched.",
+      "panels": [
+       {
+        "kind": "boxes",
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 1,
+          "y": 0,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 1,
+          "y": 1,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 1,
+          "y": 2,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 0,
+          "y": 3,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 1,
+          "y": 3,
+          "shape": "db"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 0,
+          "y": 0,
+          "shape": "client"
+         }
+        ],
+        "edges": [
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "cache",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "db",
+          "to": "web",
+          "dashed": true
+         },
+         {
+          "from": "web",
+          "to": "lb",
+          "dashed": true
+         },
+         {
+          "from": "lb",
+          "to": "client",
+          "dashed": true
+         },
+         {
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "marks": {
+         "cache": "active"
+        },
+        "edgeMarks": {
+         "client-lb": "active",
+         "lb-web": "active",
+         "web-cache": "active",
+         "cache-web": "active",
+         "web-lb": "active",
+         "lb-client": "active"
+        },
+        "badges": {
+         "client-lb": "1",
+         "lb-web": "1",
+         "web-cache": "2",
+         "cache-web": "2",
+         "web-lb": "3",
+         "lb-client": "3"
+        },
+        "label": "follow a short link"
+       }
+      ],
+      "vars": {
+       "cache": "hit"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "base62",
+   "title": "Base62-encoding an ID",
+   "visual": {
+    "input": "ID 98,765,432,109",
+    "steps": [
+     {
+      "caption": "Base62 uses 62 symbols: 0-9 (values 0–9), a-z (10–35), A-Z (36–61). Turn 98,765,432,109 into a code by repeated division by 62.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "alphabet",
+        "text": "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+       },
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "98,765,432,109"
+       }
+      ]
+     },
+     {
+      "caption": "98,765,432,109 = 62 × 1,592,990,840 + 29. Remainder 29 is \"t\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "1,592,990,840"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 29
+      }
+     },
+     {
+      "caption": "1,592,990,840 = 62 × 25,693,400 + 40. Remainder 40 is \"E\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "25,693,400"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 40
+      }
+     },
+     {
+      "caption": "25,693,400 = 62 × 414,409 + 42. Remainder 42 is \"G\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "414,409"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "G",
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 42
+      }
+     },
+     {
+      "caption": "414,409 = 62 × 6,684 + 1. Remainder 1 is \"1\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "6,684"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "1",
+         "G",
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 1
+      }
+     },
+     {
+      "caption": "6,684 = 62 × 107 + 50. Remainder 50 is \"O\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "107"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "O",
+         "1",
+         "G",
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 50
+      }
+     },
+     {
+      "caption": "107 = 62 × 1 + 45. Remainder 45 is \"J\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "1"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "J",
+         "O",
+         "1",
+         "G",
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 45
+      }
+     },
+     {
+      "caption": "1 = 62 × 0 + 1. Remainder 1 is \"1\"; it becomes the next character from the right.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "n",
+        "text": "0"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "1",
+         "J",
+         "O",
+         "1",
+         "G",
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "code so far",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "remainder": 1
+      }
+     },
+     {
+      "caption": "Done: 98,765,432,109 → \"1JO1GEt\" (7 characters). Decoding multiplies back: each character's value × 62^position.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1",
+         "J",
+         "O",
+         "1",
+         "G",
+         "E",
+         "t"
+        ],
+        "marks": {
+         "0": "found",
+         "1": "found",
+         "2": "found",
+         "3": "found",
+         "4": "found",
+         "5": "found",
+         "6": "found"
+        },
+        "label": "short code",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "code": "1JO1GEt"
+      }
+     },
+     {
+      "caption": "Seven characters cover 62^7 ≈ 3.5 trillion IDs; six would only cover ≈ 57 billion.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "code length → capacity",
+        "entries": [
+         [
+          "5",
+          "1 billion"
+         ],
+         [
+          "6",
+          "57 billion"
+         ],
+         [
+          "7",
+          "3.5 trillion"
+         ],
+         [
+          "8",
+          "218.3 trillion"
+         ]
+        ],
+        "marks": {
+         "7": "good"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "hash-collision",
+   "title": "Hash, truncate, resolve collisions",
+   "visual": {
+    "input": "md5 of a long URL",
+    "steps": [
+     {
+      "caption": "The other way to get a code: hash the long URL and keep a short prefix of the hash.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "long URL",
+        "text": "https://example.com/guides/system-design/url-shortener?ref=notes"
+       }
+      ]
+     },
+     {
+      "caption": "MD5 gives 32 hex characters. Keep the first 7: \"06edc14\".",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "md5(long URL)",
+        "text": "06edc14f7fc2a8d1695b9b8d7dd01eed"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "0",
+         "6",
+         "e",
+         "d",
+         "c",
+         "1",
+         "4"
+        ],
+        "marks": {
+         "0": "active",
+         "1": "active",
+         "2": "active",
+         "3": "active",
+         "4": "active",
+         "5": "active",
+         "6": "active"
+        },
+        "label": "candidate code",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "Short prefixes can collide. Suppose the store already has \"06edc14\" for a different URL (staged for this example).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "links table (existing rows)",
+        "entries": [
+         [
+          "06edc14",
+          "https://other.example/…"
+         ],
+         [
+          "7f3k2Qa",
+          "https://…"
+         ]
+        ],
+        "marks": {
+         "06edc14": "bad"
+        }
+       },
+       {
+        "kind": "array",
+        "items": [
+         "0",
+         "6",
+         "e",
+         "d",
+         "c",
+         "1",
+         "4"
+        ],
+        "marks": {
+         "0": "bad",
+         "1": "bad",
+         "2": "bad",
+         "3": "bad",
+         "4": "bad",
+         "5": "bad",
+         "6": "bad"
+        },
+        "label": "candidate code",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "Append a fixed suffix and hash again: md5(long URL + \"#1\") → \"64e642f\".",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "md5(long URL + \"#1\")",
+        "text": "64e642fba83a31ee60960d6855de98fe"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "6",
+         "4",
+         "e",
+         "6",
+         "4",
+         "2",
+         "f"
+        ],
+        "marks": {
+         "0": "active",
+         "1": "active",
+         "2": "active",
+         "3": "active",
+         "4": "active",
+         "5": "active",
+         "6": "active"
+        },
+        "label": "candidate code",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "\"64e642f\" is free: store it. Every write costs at least one lookup; a Bloom filter can answer \"definitely not taken\" without touching the database.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "links table",
+        "entries": [
+         [
+          "06edc14",
+          "https://other.example/…"
+         ],
+         [
+          "64e642f",
+          "https://example.com/guides/sys…"
+         ]
+        ],
+        "marks": {
+         "64e642f": "good"
+        }
+       },
+       {
+        "kind": "array",
+        "items": [
+         "6",
+         "4",
+         "e",
+         "6",
+         "4",
+         "2",
+         "f"
+        ],
+        "marks": {
+         "0": "found",
+         "1": "found",
+         "2": "found",
+         "3": "found",
+         "4": "found",
+         "5": "found",
+         "6": "found"
+        },
+        "label": "code",
+        "indices": false
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

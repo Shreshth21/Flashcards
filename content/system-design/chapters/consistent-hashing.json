@@ -1,0 +1,2296 @@
+{
+ "slug": "consistent-hashing",
+ "title": "Consistent Hashing",
+ "kind": "concept",
+ "blurb": "Spread keys over servers so that adding or removing one moves only a small slice of them.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "To spread data or requests over N servers, the obvious rule is server = hash(key) % N. It is even and cheap, until N changes.",
+    "Add or lose one server and almost every key maps somewhere new (in the diagram, 7 of 8 keys). For a cache that means a storm of misses; for a database it means moving most of the data."
+   ]
+  },
+  {
+   "heading": "The core idea",
+   "bullets": [
+    "Treat the hash output range as a ring: after the largest value comes 0 again.",
+    "Hash servers onto the ring, and hash keys onto the same ring.",
+    "A key belongs to the first server you reach going clockwise from it.",
+    "When a server joins, it takes only the keys between it and its counter-clockwise neighbour. When it leaves, its keys go to the next server clockwise. Everything else stays put: about k / n keys move."
+   ]
+  },
+  {
+   "heading": "Two catches, one fix",
+   "bullets": [
+    "Random positions make some arcs much bigger than others, so load is uneven.",
+    "When a server leaves, one neighbour inherits all of its load.",
+    "Virtual nodes fix both: each server gets many positions, from dozens to hundreds. Arcs average out, and a failed server's keys spread over many others. Stronger machines can get more virtual nodes."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "More virtual nodes: smoother load, but a bigger ring to store and a slightly slower lookup (binary search over S × V points).",
+    "It balances keys, not traffic: one very hot key still lands on one server and needs caching, replication or key splitting."
+   ]
+  },
+  {
+   "heading": "Where you will see it",
+   "bullets": [
+    "Partitioning in Dynamo-style stores such as Amazon DynamoDB and Apache Cassandra.",
+    "Client-side sharding for memcached (the \"ketama\" scheme), CDNs and load balancers that want sticky routing.",
+    "Replication follows naturally: store each key on the next few distinct servers clockwise."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Why does server = hash(key) % N break when you add or remove a server?",
+   "a": "Changing N changes almost every remainder, so most keys suddenly map to a different server.",
+   "bullets": [
+    "Going from N to N + 1 servers moves about N/(N + 1) of the keys.",
+    "For a cache that is a burst of misses hitting the database; for storage it means migrating most of the data."
+   ],
+   "diagram": "mod-n"
+  },
+  {
+   "id": "c02",
+   "q": "What is the hash ring?",
+   "a": "The hash function's output range drawn as a circle, so the largest value wraps round to 0. Servers and keys are hashed onto the same ring.",
+   "diagram": "ring"
+  },
+  {
+   "id": "c03",
+   "q": "How do you find which server stores a key?",
+   "a": "Hash the key to a position, then walk clockwise to the first server position. If you pass the end, wrap to the first server.",
+   "bullets": [
+    "In code: keep server positions in a sorted structure and take the first position ≥ hash(key), or the smallest one if none."
+   ],
+   "diagram": "ring"
+  },
+  {
+   "id": "c04",
+   "q": "A new server joins the ring. Which keys move?",
+   "a": "Only the keys between the new server and its counter-clockwise neighbour. They move from the server that used to own that arc to the new one.",
+   "bullets": [
+    "Every other key stays where it was.",
+    "On average about k / n keys move (k keys, n servers)."
+   ],
+   "diagram": "add-remove"
+  },
+  {
+   "id": "c05",
+   "q": "A server leaves the ring. What happens to its keys?",
+   "a": "They go to the next server clockwise. No other key changes owner.",
+   "bullets": [
+    "Without virtual nodes, that single neighbour absorbs the whole extra load."
+   ],
+   "diagram": "add-remove"
+  },
+  {
+   "id": "c06",
+   "q": "What are the two weaknesses of the basic ring (one point per server)?",
+   "a": "Uneven partitions, and uneven failover.",
+   "bullets": [
+    "Random positions give some servers a much bigger arc, and so more keys, than others.",
+    "When a server fails, all of its keys land on one neighbour, which may then overload."
+   ],
+   "diagram": "virtual-nodes"
+  },
+  {
+   "id": "c07",
+   "q": "What are virtual nodes and what do they fix?",
+   "a": "Each physical server is placed on the ring many times (A#1, A#2, …), so it owns many small arcs instead of one random-sized arc.",
+   "bullets": [
+    "Load evens out, because many small arcs average to roughly the same total.",
+    "A failed server's keys spread over many servers instead of one.",
+    "Give bigger machines more virtual nodes to give them a bigger share."
+   ],
+   "diagram": "virtual-nodes"
+  },
+  {
+   "id": "c08",
+   "q": "What does adding more virtual nodes cost?",
+   "a": "More memory for the ring and slightly slower lookups and rebalancing. Balance improves quickly at first and then flattens out, so systems settle on dozens to a few hundred per server.",
+   "bullets": [
+    "Lookup is a binary search over servers × virtual nodes points: O(log(S·V))."
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "Does consistent hashing solve the \"hot key\" problem?",
+   "a": "No. It spreads keys evenly, but a single very popular key still lives on one server.",
+   "bullets": [
+    "Fixes: cache it closer to clients, replicate it to several servers, or split it into sub-keys (key#1 … key#n) and spread reads over them."
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "How does replication fit on the ring?",
+   "a": "Store each key on its owner plus the next few distinct physical servers clockwise. If the owner fails, the next one already has the data.",
+   "bullets": [
+    "Skip virtual nodes of a server you already picked, so the copies land on different machines."
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "Name real systems that use consistent hashing.",
+   "a": "Dynamo-style databases (Amazon DynamoDB, Apache Cassandra), memcached client libraries, CDNs and load balancers that need sticky routing.",
+   "bullets": [
+    "Google's Maglev load balancer uses its own variant (Maglev hashing) with the same goal: minimal movement when backends change."
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "mod-n",
+   "title": "Why hash % N breaks",
+   "visual": {
+    "input": "8 keys, 4 → 5 servers",
+    "steps": [
+     {
+      "caption": "Eight keys, four cache servers (0–3). Each key goes to server hash % 4.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "key → hash → server",
+        "entries": [
+         [
+          "k0",
+          "18 → s2"
+         ],
+         [
+          "k1",
+          "33 → s1"
+         ],
+         [
+          "k2",
+          "47 → s3"
+         ],
+         [
+          "k3",
+          "60 → s0"
+         ],
+         [
+          "k4",
+          "72 → s0"
+         ],
+         [
+          "k5",
+          "85 → s1"
+         ],
+         [
+          "k6",
+          "91 → s3"
+         ],
+         [
+          "k7",
+          "104 → s0"
+         ]
+        ]
+       }
+      ],
+      "vars": {
+       "servers": 4
+      }
+     },
+     {
+      "caption": "Traffic grows, so we add a fifth server. Now every key is placed with hash % 5.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "key → hash → server",
+        "entries": [
+         [
+          "k0",
+          "18 → s3"
+         ],
+         [
+          "k1",
+          "33 → s3"
+         ],
+         [
+          "k2",
+          "47 → s2"
+         ],
+         [
+          "k3",
+          "60 → s0"
+         ],
+         [
+          "k4",
+          "72 → s2"
+         ],
+         [
+          "k5",
+          "85 → s0"
+         ],
+         [
+          "k6",
+          "91 → s1"
+         ],
+         [
+          "k7",
+          "104 → s4"
+         ]
+        ],
+        "marks": {
+         "k0": "active",
+         "k1": "active",
+         "k2": "active",
+         "k3": "active",
+         "k4": "active",
+         "k5": "active",
+         "k6": "active",
+         "k7": "active"
+        }
+       }
+      ],
+      "vars": {
+       "servers": 5
+      }
+     },
+     {
+      "caption": "7 of 8 keys now live on a different server. For a cache, every one of them is a miss and a trip to the database.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "key → before → after",
+        "entries": [
+         [
+          "k0",
+          "s2 → s3"
+         ],
+         [
+          "k1",
+          "s1 → s3"
+         ],
+         [
+          "k2",
+          "s3 → s2"
+         ],
+         [
+          "k3",
+          "s0 → s0"
+         ],
+         [
+          "k4",
+          "s0 → s2"
+         ],
+         [
+          "k5",
+          "s1 → s0"
+         ],
+         [
+          "k6",
+          "s3 → s1"
+         ],
+         [
+          "k7",
+          "s0 → s4"
+         ]
+        ],
+        "marks": {
+         "k0": "bad",
+         "k1": "bad",
+         "k2": "bad",
+         "k3": "good",
+         "k4": "bad",
+         "k5": "bad",
+         "k6": "bad",
+         "k7": "bad"
+        }
+       }
+      ],
+      "vars": {
+       "moved": "7/8"
+      }
+     },
+     {
+      "caption": "With N servers, changing N to N + 1 moves about N/(N + 1) of all keys. The more servers you have, the worse a resize gets.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "key → before → after",
+        "entries": [
+         [
+          "k0",
+          "s2 → s3"
+         ],
+         [
+          "k1",
+          "s1 → s3"
+         ],
+         [
+          "k2",
+          "s3 → s2"
+         ],
+         [
+          "k3",
+          "s0 → s0"
+         ],
+         [
+          "k4",
+          "s0 → s2"
+         ],
+         [
+          "k5",
+          "s1 → s0"
+         ],
+         [
+          "k6",
+          "s3 → s1"
+         ],
+         [
+          "k7",
+          "s0 → s4"
+         ]
+        ],
+        "marks": {
+         "k0": "bad",
+         "k1": "bad",
+         "k2": "bad",
+         "k3": "good",
+         "k4": "bad",
+         "k5": "bad",
+         "k6": "bad",
+         "k7": "bad"
+        }
+       }
+      ],
+      "vars": {
+       "moved": "7/8"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "ring",
+   "title": "Placing servers and keys, clockwise lookup",
+   "visual": {
+    "input": "4 servers, 6 keys",
+    "steps": [
+     {
+      "caption": "Take the whole output range of the hash function and bend it into a circle: the largest value sits right next to 0.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [],
+        "label": "hash ring"
+       }
+      ]
+     },
+     {
+      "caption": "Hash each server (by name or IP) and place it on the ring.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         }
+        ],
+        "label": "hash ring"
+       }
+      ]
+     },
+     {
+      "caption": "Hash each key with the same function and place it on the same ring.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key"
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key"
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key"
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key"
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key"
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key"
+         }
+        ],
+        "label": "hash ring"
+       }
+      ]
+     },
+     {
+      "caption": "Lookup k0: walk clockwise from its position until the first server. That is B.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key"
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key"
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key"
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key"
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key"
+         }
+        ],
+        "arcs": [
+         {
+          "from": 50,
+          "to": 110,
+          "mark": "active"
+         }
+        ],
+        "marks": {
+         "k0": "active",
+         "B": "active"
+        },
+        "label": "hash ring"
+       }
+      ],
+      "vars": {
+       "key": "k0",
+       "server": "B"
+      }
+     },
+     {
+      "caption": "Lookup k3: walk clockwise from its position until the first server. That is D.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key"
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key"
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key"
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key"
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key"
+         }
+        ],
+        "arcs": [
+         {
+          "from": 230,
+          "to": 290,
+          "mark": "active"
+         }
+        ],
+        "marks": {
+         "k3": "active",
+         "D": "active"
+        },
+        "label": "hash ring"
+       }
+      ],
+      "vars": {
+       "key": "k3",
+       "server": "D"
+      }
+     },
+     {
+      "caption": "Lookup k5: walk clockwise from its position until the first server. That is A. It wraps past the top of the ring.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key"
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key"
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key"
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key"
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key"
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "arcs": [
+         {
+          "from": 330,
+          "to": 20,
+          "mark": "active"
+         }
+        ],
+        "marks": {
+         "k5": "active",
+         "A": "active"
+        },
+        "label": "hash ring"
+       }
+      ],
+      "vars": {
+       "key": "k5",
+       "server": "A"
+      }
+     },
+     {
+      "caption": "Every key belongs to the next server clockwise. Each server owns the arc between its predecessor and itself.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "label": "hash ring"
+       },
+       {
+        "kind": "map",
+        "label": "server → keys",
+        "entries": [
+         [
+          "A",
+          "k5"
+         ],
+         [
+          "B",
+          "k0, k1"
+         ],
+         [
+          "C",
+          "k2"
+         ],
+         [
+          "D",
+          "k3, k4"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "add-remove",
+   "title": "Adding and removing a server",
+   "visual": {
+    "input": "add E, then remove B",
+    "steps": [
+     {
+      "caption": "Starting point: four servers, six keys, each key on the next server clockwise.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "label": "hash ring"
+       }
+      ]
+     },
+     {
+      "caption": "Add server E at position 250. Only keys between its counter-clockwise neighbour (C at 200) and E can be affected.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "E",
+          "label": "E",
+          "pos": 250,
+          "type": "server",
+          "color": 4
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "arcs": [
+         {
+          "from": 200,
+          "to": 250,
+          "mark": "window"
+         }
+        ],
+        "marks": {
+         "E": "active"
+        },
+        "label": "hash ring"
+       }
+      ]
+     },
+     {
+      "caption": "k3 moves from D to E. The other 5 keys stay where they were.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "E",
+          "label": "E",
+          "pos": 250,
+          "type": "server",
+          "color": 4
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 4
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "arcs": [
+         {
+          "from": 200,
+          "to": 250,
+          "mark": "window"
+         }
+        ],
+        "marks": {
+         "k3": "bad",
+         "E": "active"
+        },
+        "label": "hash ring"
+       }
+      ],
+      "vars": {
+       "moved": "1/6"
+      }
+     },
+     {
+      "caption": "Now server B fails. Its keys have to go somewhere.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 110,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "E",
+          "label": "E",
+          "pos": 250,
+          "type": "server",
+          "color": 4
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 4
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "marks": {
+         "B": "bad",
+         "k0": "compare",
+         "k1": "compare"
+        },
+        "label": "hash ring"
+       }
+      ]
+     },
+     {
+      "caption": "B's keys (k0, k1) slide clockwise to the next server, C. Nothing else moves.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "E",
+          "label": "E",
+          "pos": 250,
+          "type": "server",
+          "color": 4
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 4
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "marks": {
+         "k0": "bad",
+         "k1": "bad"
+        },
+        "label": "hash ring"
+       }
+      ],
+      "vars": {
+       "moved": "2/6"
+      }
+     },
+     {
+      "caption": "On average only k / n keys move when a server joins or leaves (k keys, n servers), compared with almost all of them under hash % N.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 20,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 200,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "D",
+          "label": "D",
+          "pos": 290,
+          "type": "server",
+          "color": 3
+         },
+         {
+          "id": "E",
+          "label": "E",
+          "pos": 250,
+          "type": "server",
+          "color": 4
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 50,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 95,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 150,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 230,
+          "type": "key",
+          "color": 4
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 260,
+          "type": "key",
+          "color": 3
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 330,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "label": "hash ring"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "virtual-nodes",
+   "title": "Uneven load and virtual nodes",
+   "visual": {
+    "input": "3 servers, 12 keys",
+    "steps": [
+     {
+      "caption": "Hash positions are random, so servers can land close together. Here A, B and C all sit in one corner of the ring.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 10,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 40,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 70,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 25,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 60,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 75,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 100,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 140,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 160,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k6",
+          "label": "k6",
+          "pos": 185,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k7",
+          "label": "k7",
+          "pos": 230,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k8",
+          "label": "k8",
+          "pos": 265,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k9",
+          "label": "k9",
+          "pos": 300,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k10",
+          "label": "k10",
+          "pos": 340,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k11",
+          "label": "k11",
+          "pos": 350,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "label": "one point per server"
+       },
+       {
+        "kind": "map",
+        "label": "keys per server",
+        "entries": [
+         [
+          "A",
+          "10"
+         ],
+         [
+          "B",
+          "1"
+         ],
+         [
+          "C",
+          "1"
+         ]
+        ],
+        "marks": {
+         "A": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "A owns the huge arc from 70 all the way round to 10, so it gets 10 of the 12 keys while B gets 1 and C gets 1.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A",
+          "label": "A",
+          "pos": 10,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B",
+          "label": "B",
+          "pos": 40,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C",
+          "label": "C",
+          "pos": 70,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 25,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 60,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 75,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 100,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 140,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 160,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k6",
+          "label": "k6",
+          "pos": 185,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k7",
+          "label": "k7",
+          "pos": 230,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k8",
+          "label": "k8",
+          "pos": 265,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k9",
+          "label": "k9",
+          "pos": 300,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k10",
+          "label": "k10",
+          "pos": 340,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k11",
+          "label": "k11",
+          "pos": 350,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "arcs": [
+         {
+          "from": 70,
+          "to": 10,
+          "mark": "bad"
+         }
+        ],
+        "marks": {
+         "A": "bad"
+        },
+        "label": "one point per server"
+       },
+       {
+        "kind": "map",
+        "label": "keys per server",
+        "entries": [
+         [
+          "A",
+          "10"
+         ],
+         [
+          "B",
+          "1"
+         ],
+         [
+          "C",
+          "1"
+         ]
+        ],
+        "marks": {
+         "A": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Virtual nodes: give each server several positions on the ring (A1, A2, A3 …). Each position is a separate hash, e.g. of \"A#1\", \"A#2\".",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A1",
+          "label": "A1",
+          "pos": 10,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C1",
+          "label": "C1",
+          "pos": 50,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "C2",
+          "label": "C2",
+          "pos": 90,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "A2",
+          "label": "A2",
+          "pos": 130,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B1",
+          "label": "B1",
+          "pos": 170,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "B2",
+          "label": "B2",
+          "pos": 210,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "A3",
+          "label": "A3",
+          "pos": 250,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B3",
+          "label": "B3",
+          "pos": 290,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C3",
+          "label": "C3",
+          "pos": 330,
+          "type": "server",
+          "color": 2
+         }
+        ],
+        "label": "three virtual nodes per server"
+       }
+      ]
+     },
+     {
+      "caption": "Each server now owns several small arcs instead of one random-sized one. Load evens out: A 4, B 4, C 4.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A1",
+          "label": "A1",
+          "pos": 10,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C1",
+          "label": "C1",
+          "pos": 50,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "C2",
+          "label": "C2",
+          "pos": 90,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "A2",
+          "label": "A2",
+          "pos": 130,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B1",
+          "label": "B1",
+          "pos": 170,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "B2",
+          "label": "B2",
+          "pos": 210,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "A3",
+          "label": "A3",
+          "pos": 250,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B3",
+          "label": "B3",
+          "pos": 290,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C3",
+          "label": "C3",
+          "pos": 330,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 25,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 60,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 75,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 100,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 140,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 160,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k6",
+          "label": "k6",
+          "pos": 185,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k7",
+          "label": "k7",
+          "pos": 230,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k8",
+          "label": "k8",
+          "pos": 265,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k9",
+          "label": "k9",
+          "pos": 300,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k10",
+          "label": "k10",
+          "pos": 340,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k11",
+          "label": "k11",
+          "pos": 350,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "label": "three virtual nodes per server"
+       },
+       {
+        "kind": "map",
+        "label": "keys per server",
+        "entries": [
+         [
+          "A",
+          "4"
+         ],
+         [
+          "B",
+          "4"
+         ],
+         [
+          "C",
+          "4"
+         ]
+        ],
+        "marks": {
+         "A": "good",
+         "B": "good",
+         "C": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "And if B fails, its keys are spread over A and C instead of all landing on one unlucky neighbour.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A1",
+          "label": "A1",
+          "pos": 10,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C1",
+          "label": "C1",
+          "pos": 50,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "C2",
+          "label": "C2",
+          "pos": 90,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "A2",
+          "label": "A2",
+          "pos": 130,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "A3",
+          "label": "A3",
+          "pos": 250,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C3",
+          "label": "C3",
+          "pos": 330,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 25,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 60,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 75,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 100,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 140,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 160,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k6",
+          "label": "k6",
+          "pos": 185,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k7",
+          "label": "k7",
+          "pos": 230,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k8",
+          "label": "k8",
+          "pos": 265,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k9",
+          "label": "k9",
+          "pos": 300,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k10",
+          "label": "k10",
+          "pos": 340,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k11",
+          "label": "k11",
+          "pos": 350,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "marks": {
+         "k4": "compare",
+         "k5": "compare",
+         "k6": "compare",
+         "k8": "compare"
+        },
+        "label": "B removed"
+       },
+       {
+        "kind": "map",
+        "label": "keys per server",
+        "entries": [
+         [
+          "A",
+          "7"
+         ],
+         [
+          "C",
+          "5"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Real systems use far more points per server, from dozens to hundreds (older Cassandra versions defaulted to 256), which keeps every server close to the average.",
+      "panels": [
+       {
+        "kind": "ring",
+        "points": [
+         {
+          "id": "A1",
+          "label": "A1",
+          "pos": 10,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "C1",
+          "label": "C1",
+          "pos": 50,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "C2",
+          "label": "C2",
+          "pos": 90,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "A2",
+          "label": "A2",
+          "pos": 130,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B1",
+          "label": "B1",
+          "pos": 170,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "B2",
+          "label": "B2",
+          "pos": 210,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "A3",
+          "label": "A3",
+          "pos": 250,
+          "type": "server",
+          "color": 0
+         },
+         {
+          "id": "B3",
+          "label": "B3",
+          "pos": 290,
+          "type": "server",
+          "color": 1
+         },
+         {
+          "id": "C3",
+          "label": "C3",
+          "pos": 330,
+          "type": "server",
+          "color": 2
+         },
+         {
+          "id": "k0",
+          "label": "k0",
+          "pos": 25,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k1",
+          "label": "k1",
+          "pos": 60,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k2",
+          "label": "k2",
+          "pos": 75,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k3",
+          "label": "k3",
+          "pos": 100,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k4",
+          "label": "k4",
+          "pos": 140,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k5",
+          "label": "k5",
+          "pos": 160,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k6",
+          "label": "k6",
+          "pos": 185,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k7",
+          "label": "k7",
+          "pos": 230,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k8",
+          "label": "k8",
+          "pos": 265,
+          "type": "key",
+          "color": 1
+         },
+         {
+          "id": "k9",
+          "label": "k9",
+          "pos": 300,
+          "type": "key",
+          "color": 2
+         },
+         {
+          "id": "k10",
+          "label": "k10",
+          "pos": 340,
+          "type": "key",
+          "color": 0
+         },
+         {
+          "id": "k11",
+          "label": "k11",
+          "pos": 350,
+          "type": "key",
+          "color": 0
+         }
+        ],
+        "label": "three virtual nodes per server"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
