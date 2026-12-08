@@ -7,6 +7,7 @@ import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
 import { ModeChooser } from '../components/ModeChooser'
+import { CatchUpOffer } from '../components/CatchUp'
 import { DeckSwitcher } from '../components/DeckSwitcher'
 import { SD_DECK } from '../content/sd'
 import { useDeck } from '../data/deck'
@@ -69,6 +70,7 @@ function TodayDSA() {
         </Link>
       )}
 
+      <CatchUpOffer />
       {cards && solvedCount === 0 ? (
         <Card className="flex flex-col gap-3">
           <h2 className="m-0 text-lg font-semibold">Start by marking what you've solved</h2>

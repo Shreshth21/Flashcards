@@ -5,6 +5,7 @@ import { buildPlan, spreadDays } from '../srs/queue'
 import { applyRating, initialState } from '../srs/scheduler'
 import { markAllForPush } from '../sync/engine'
 import { emitLocalChange } from './changes'
+import { backlogCount, dsaNewOrder, effectiveNewPerDay } from './newOrder'
 import { db } from './db'
 import { DEFAULT_SETTINGS, type CardState, type RatingName, type Settings, type SolveQuality } from './types'
 
@@ -74,6 +75,7 @@ export async function markSolved(slug: string, quality: SolveQuality, now = Date
     solved: true,
     solvedAt: now,
     solveQuality: quality,
+    source: 'app',
     fsrs: initialState(quality, now),
     note: existing?.note,
     updatedAt: now,
@@ -81,8 +83,9 @@ export async function markSolved(slug: string, quality: SolveQuality, now = Date
   emitLocalChange()
 }
 
-/** Mark many at once (e.g. a whole category). First reviews are spread so they don't all land today. */
-export async function markSolvedBulk(slugs: string[], now = Date.now()) {
+/** Mark many at once (a whole category, or a LeetCode import). First reviews are spread so they don't all land today.
+ *  A batch of 20+ new ones raises the one-time catch-up offer. */
+export async function markSolvedBulk(slugs: string[], now = Date.now(), source: 'bulk' | 'import' = 'bulk') {
   const settings = await getSettings()
   const today = dayKey(now, settings.dayStartHour)
   const fresh: string[] = []
@@ -105,12 +108,14 @@ export async function markSolvedBulk(slugs: string[], now = Date.now()) {
       solved: true,
       solvedAt: now,
       solveQuality: 'solo',
+      source,
       fsrs: initialState('solo', now, due),
       note: existing?.note,
       updatedAt: now,
     })
   }
   await db.cards.bulkPut(rows)
+  if (rows.length >= 20 && !settings.catchUp) await saveSettings({ catchUpOffer: true })
   emitLocalChange()
 }
 
@@ -167,16 +172,33 @@ export async function reviewableCards(deck = DECK): Promise<CardState[]> {
   return all.filter((c) => c.solved && c.fsrs && problemBySlug.get(c.slug)?.hasContent)
 }
 
+/**
+ * Limits and new-card ordering for a deck's plan. DSA gets catch-up (switched off automatically
+ * once the imported backlog has all been reviewed) and weak-pattern ordering of new cards.
+ */
+export async function planContext(settings: Settings, deck: string, cards: CardState[], day: string) {
+  const base = limitsFor(settings, deck)
+  if (deck !== DECK) return { limits: base, newOrder: undefined }
+  const backlog = backlogCount(cards)
+  if (settings.catchUp && backlog === 0) await saveSettings({ catchUp: false })
+  const reviews = await db.reviews.toArray()
+  return {
+    limits: { ...base, newPerDay: effectiveNewPerDay(settings, backlog) },
+    newOrder: dsaNewOrder(cards, reviews, day),
+    backlog,
+  }
+}
+
 /** Today's fixed card list; built once per day. */
 export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: string; slugs: string[]; done: Set<string> }> {
   const settings = await getSettings()
-  const limits = limitsFor(settings, deck)
   const day = dayKey(now, settings.dayStartHour)
   const reviewedToday = (await db.reviews.where('day').equals(day).toArray()).filter((r) => (r.deck ?? DECK) === deck)
   const done = new Set(reviewedToday.map((r) => r.slug))
   const planKey = `${deck}:${day}`
   const existing = await db.plans.get(planKey)
   const cards = await reviewableCards(deck)
+  const { limits, newOrder } = await planContext(settings, deck, cards, day)
   if (existing) {
     // Top up if the plan is short of the daily size and more cards have become due
     // (e.g. problems marked solved after the plan was first built).
@@ -189,6 +211,7 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
       cardsPerDay: room,
       newPerDay: limits.newPerDay,
       exclude: new Set([...existing.slugs, ...done]),
+      newOrder,
     })
     if (!extra.length) return { day, slugs: existing.slugs, done }
     const slugs = [...existing.slugs, ...extra]
@@ -203,6 +226,7 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
     cardsPerDay: Math.max(0, limits.cardsPerDay - done.size),
     newPerDay: limits.newPerDay,
     exclude: done,
+    newOrder,
   })
   const slugs = [...reviewedToday.map((r) => r.slug).filter((s, i, a) => a.indexOf(s) === i), ...fresh]
   await db.plans.put({ key: planKey, day, slugs })

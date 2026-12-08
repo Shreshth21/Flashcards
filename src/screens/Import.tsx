@@ -44,7 +44,7 @@ export default function Import() {
 
   const apply = async () => {
     setBusy(true)
-    await markSolvedBulk(fresh)
+    await markSolvedBulk(fresh, Date.now(), 'import')
     setBusy(false)
     setDone(fresh.length)
     setText('')

@@ -12,9 +12,85 @@ export interface PlanInput {
   newPerDay: number
   /** Slugs to leave out (e.g. already reviewed today, or already in the plan). */
   exclude?: Set<string>
+  /** How to order new cards (DSA). Without it new cards go oldest-solved first (System Design: chapter order). */
+  newOrder?: NewCardContext
 }
 
-const isNew = (c: CardState) => c.lastRating === undefined
+export type Difficulty = 'Easy' | 'Medium' | 'Hard'
+
+export interface NewCardContext {
+  patternOf: (slug: string) => string | undefined
+  difficultyOf: (slug: string) => Difficulty | undefined
+  /** Pattern → how often you miss it (0..1). Higher goes first. */
+  weakness: Map<string, number>
+  /** solvedAt stamps shared by a bulk batch (for older cards that don't record their source). */
+  bulkStamps: Set<number>
+  /** Changes the tie-break order from day to day, deterministically. */
+  seed: number
+}
+
+/** Bulk-marked or imported and never reviewed in the app yet. */
+export function isBacklogCard(c: CardState, bulkStamps: Set<number>): boolean {
+  if (c.source) return c.source !== 'app'
+  return c.solveQuality === 'solo' && c.solvedAt !== undefined && bulkStamps.has(c.solvedAt)
+}
+
+/** solvedAt stamps shared by 20+ never-reviewed 'solo' cards: those came from one bulk mark or import. */
+export function findBulkStamps(cards: CardState[]): Set<number> {
+  const counts = new Map<number, number>()
+  for (const c of cards) {
+    if (c.source || c.solvedAt === undefined || c.solveQuality !== 'solo' || c.lastRating !== undefined) continue
+    counts.set(c.solvedAt, (counts.get(c.solvedAt) ?? 0) + 1)
+  }
+  return new Set([...counts].filter(([, n]) => n >= 20).map(([t]) => t))
+}
+
+/**
+ * Order new cards (DSA):
+ * 1. problems you marked solved yourself, earliest first review due first, so they're reviewed on time;
+ * 2. then the bulk/imported backlog: weakest patterns first, one pattern at a time in rotation,
+ *    no two Hards in a row when it can be avoided. Ties break by a per-day hash, never by name.
+ */
+export function orderNewCards(fresh: CardState[], ctx: NewCardContext): CardState[] {
+  const tie = (c: CardState) => hash(`${c.slug}:${ctx.seed}`)
+  const own = fresh
+    .filter((c) => !isBacklogCard(c, ctx.bulkStamps))
+    .sort((a, b) => a.fsrs!.due - b.fsrs!.due || (b.solvedAt ?? 0) - (a.solvedAt ?? 0) || tie(a) - tie(b))
+  const backlog = fresh.filter((c) => isBacklogCard(c, ctx.bulkStamps))
+
+  const groups = new Map<string, CardState[]>()
+  for (const c of backlog) {
+    const p = ctx.patternOf(c.slug) ?? 'other'
+    if (!groups.has(p)) groups.set(p, [])
+    groups.get(p)!.push(c)
+  }
+  const rank = { Easy: 0, Medium: 1, Hard: 2 }
+  for (const list of groups.values()) {
+    // Inside a pattern: easier first, so a weak pattern starts with something you can win.
+    list.sort((a, b) => (rank[ctx.difficultyOf(a.slug) ?? 'Medium'] - rank[ctx.difficultyOf(b.slug) ?? 'Medium']) || tie(a) - tie(b))
+  }
+  const order = [...groups.keys()].sort(
+    (a, b) => (ctx.weakness.get(b) ?? 0) - (ctx.weakness.get(a) ?? 0) || hash(`${a}:${ctx.seed}`) - hash(`${b}:${ctx.seed}`),
+  )
+  const rotated: CardState[] = []
+  for (let round = 0; rotated.length < backlog.length; round++) {
+    for (const p of order) {
+      const c = groups.get(p)![round]
+      if (c) rotated.push(c)
+    }
+  }
+  // Avoid back-to-back Hards: pull the next non-Hard forward.
+  const isHard = (c: CardState) => ctx.difficultyOf(c.slug) === 'Hard'
+  for (let i = 1; i < rotated.length; i++) {
+    if (isHard(rotated[i]) && isHard(rotated[i - 1])) {
+      const j = rotated.findIndex((c, k) => k > i && !isHard(c))
+      if (j > 0) rotated.splice(i, 0, rotated.splice(j, 1)[0])
+    }
+  }
+  return [...own, ...rotated]
+}
+
+export const isNew = (c: CardState) => c.lastRating === undefined
 
 /** Review priority: Again first, then most overdue relative to interval, then least likely remembered. */
 export function byPriority(now: number) {
@@ -31,9 +107,12 @@ export function byPriority(now: number) {
 
 /** Pick which cards make today's list. */
 export function buildPlan(input: PlanInput): string[] {
-  const { cards, now, endOfToday, cardsPerDay, newPerDay, exclude } = input
+  const { cards, now, endOfToday, cardsPerDay, newPerDay, exclude, newOrder } = input
   const due = cards.filter((c) => c.solved && c.fsrs && c.fsrs.due < endOfToday && !exclude?.has(c.slug))
-  const fresh = due.filter(isNew).sort((a, b) => (a.solvedAt ?? 0) - (b.solvedAt ?? 0) || a.slug.localeCompare(b.slug))
+  const newDue = due.filter(isNew)
+  const fresh = newOrder
+    ? orderNewCards(newDue, newOrder)
+    : newDue.sort((a, b) => (a.solvedAt ?? 0) - (b.solvedAt ?? 0) || a.slug.localeCompare(b.slug))
   const reviews = due.filter((c) => !isNew(c)).sort(byPriority(now))
 
   const cap = Math.max(0, cardsPerDay)

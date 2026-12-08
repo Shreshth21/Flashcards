@@ -23,6 +23,9 @@ export interface CardState {
   solved: boolean
   solvedAt?: number
   solveQuality?: SolveQuality
+  /** How the card was marked solved: in the app one at a time, a bulk/category tick, or a LeetCode import.
+   *  Missing on older data; see `isBacklogCard`. */
+  source?: 'app' | 'bulk' | 'import'
   fsrs?: FsrsState
   lastRating?: RatingName
   note?: string
@@ -60,6 +63,12 @@ export interface Settings {
   /** System Design deck: total cards per day, and how many of them may be new. */
   sdCardsPerDay: number
   sdNewPerDay: number
+  /** Catch-up: while imported/bulk-marked problems are still waiting for their first review,
+   *  allow this many new cards a day instead of `newPerDay`. Turns itself off when the backlog is done. */
+  catchUp: boolean
+  catchUpNewPerDay: number
+  /** A big import just happened and the catch-up offer hasn't been answered yet. */
+  catchUpOffer: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -71,6 +80,9 @@ export const DEFAULT_SETTINGS: Settings = {
   hideUnsolved: true,
   sdCardsPerDay: 8,
   sdNewPerDay: 4,
+  catchUp: false,
+  catchUpNewPerDay: 3,
+  catchUpOffer: false,
 }
 
 /** The fixed list of cards picked for one day. */

@@ -7,6 +7,7 @@ import { backupDue, dismissBackupReminder, lastExportAt, recordExport } from '..
 import { useSettings } from '../data/hooks'
 import { deleteRemoteData, useSyncStatus } from '../sync'
 import { AccountCard } from './Account'
+import { useBacklog } from '../data/useBacklog'
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -42,6 +43,7 @@ export default function SettingsScreen() {
   const [msg, setMsg] = useState<string | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
   const { user } = useSyncStatus()
+  const backlog = useBacklog()
   const [showBackup, setShowBackup] = useState(() => backupDue())
   const lastExport = lastExportAt()
 
@@ -81,6 +83,38 @@ export default function SettingsScreen() {
         <Row label="New cards per day" hint="Newly solved problems, within the total">
           <Stepper label="new cards per day" value={s.newPerDay} min={0} max={s.cardsPerDay} onChange={(v) => saveSettings({ newPerDay: v })} />
         </Row>
+        {(backlog > 0 || s.catchUp) && (
+          <div className="flex flex-col gap-2 py-2">
+            <label className="flex items-center gap-3">
+              <span className="flex flex-1 flex-col">
+                <span className="text-[15px]">Catch up on imports</span>
+                <span className="text-xs text-muted">
+                  {backlog > 0
+                    ? `${backlog} imported problem${backlog === 1 ? '' : 's'} waiting for a first review. Turns itself off when they're done.`
+                    : 'Imports all reviewed; this turns off on its own.'}
+                </span>
+              </span>
+              <input
+                type="checkbox"
+                checked={s.catchUp}
+                onChange={(e) => saveSettings({ catchUp: e.target.checked, catchUpOffer: false })}
+                className="h-6 w-6 accent-[#8FA6FF]"
+                aria-label="Catch up on imports"
+              />
+            </label>
+            {s.catchUp && (
+              <Row label="New cards per day while catching up">
+                <Stepper
+                  label="catch-up new cards per day"
+                  value={s.catchUpNewPerDay}
+                  min={Math.min(s.newPerDay + 1, s.cardsPerDay)}
+                  max={s.cardsPerDay}
+                  onChange={(v) => saveSettings({ catchUpNewPerDay: v })}
+                />
+              </Row>
+            )}
+          </div>
+        )}
         <Row label="Day starts at" hint="Late-night reviews count for the previous day">
           <select
             value={s.dayStartHour}
