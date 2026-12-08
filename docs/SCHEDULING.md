@@ -86,24 +86,24 @@ If you say yes, the new-cards limit rises to 3 (adjustable in Settings) **only w
 
 ## The forecast
 
-The **Forecast** card (on Stats) answers: *at my current settings, how long until I've been through everything once?*
+The **Pace** card (on Stats) answers: *at my current settings, how long until I've been through everything once?*
 
-- **Every solved problem reviewed at least once:** counted from today, every problem you've marked comes up at least once.
-- **All 150, if all were solved:** the same, as if you marked the rest today (the guesstimate for the whole list).
+- **Your N solved problems:** counted from today, how long until every problem you've marked comes up at least once, and the date that lands on.
+- **All 150 problems:** the same, as if you marked the rest today (the guesstimate for the whole list).
 - System Design shows the same two numbers for cards from read chapters and for all chapters.
 
 It doesn't just divide by your daily limit. That would be far too optimistic, because cards you've already seen keep coming back and take slots. Instead it **plays your real daily plan forward**, day by day, with FSRS and your own mix of Again / Hard / Good (a default of 10% / 20% / 70% until you have 30 reviews). It updates when you change your settings or review.
 
 ## Goal pacing
 
-Set an optional **goal date** per deck in Settings. Stats then shows a **Goal** card next to the forecast (and Revise shows a one-line nudge only when you're behind) with the days left and, for the same two targets (your cards, and the whole deck), whether today's daily limits finish by that date (**On track** / **Behind**, with how many days the current settings take).
+Set an optional **goal date** per deck in Settings. the same Pace card on Stats then adds the goal (and Revise shows a one-line nudge only when you're behind): the date, the days left and, for the same two targets (your cards, and the whole deck), whether today's daily limits finish by that date (**On track** / **Behind**, with how many days the current settings take).
 
 When you're behind, it works out the smallest change that would get you there, using the same simulation:
 
 1. If your current total per day can work, it keeps that total and finds the fewest **new** cards a day that finish in time (usually the bottleneck after a big import).
 2. Otherwise it finds the smallest total per day that can, then the fewest new cards within it.
 
-Both searches rely on one fact: more cards a day, or more new ones, never makes the simulation finish later, so a binary search needs about a dozen simulated runs (each cut short at the goal date) instead of trying every combination. A **Use X/day · Y new** button applies the suggestion; nothing changes until you tap it. Results are recomputed each day and whenever cards, reviews or settings change. The highest totals it will suggest match the Settings limits (50 a day for DSA, 30 for System Design); if even that isn't enough, it says the date isn't reachable.
+Both searches rely on one fact: more cards a day, or more new ones, never makes the simulation finish later, so a binary search needs about a dozen simulated runs (each cut short at the goal date) instead of trying every combination. A **Use X/day · Y new** button applies the suggestion after you confirm it; nothing changes until then. Results are recomputed each day and whenever cards, reviews or settings change. The highest totals it will suggest match the Settings limits (50 a day for DSA, 30 for System Design); if even that isn't enough, it says the date isn't reachable.
 
 ---
 
@@ -135,4 +135,4 @@ The first weeks after an import feel the same either way: 3–5 imported problem
 - Expect roughly **5–6 weeks** to see every imported problem once at the defaults, or about **4 weeks** with catch-up on.
 - Rate honestly on the first review. That's what tells the app which of your old solves you really remember.
 - Keep solving and marking new problems as usual. They jump the queue, so their first reviews are never delayed.
-- Check the Forecast card after changing the daily limits to see the effect before committing to it.
+- Check the Pace card on Stats after changing the daily limits to see the effect before committing to it.
