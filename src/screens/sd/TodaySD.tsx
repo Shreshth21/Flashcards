@@ -4,8 +4,7 @@ import { IconArrow } from '../../components/icons'
 import { GoalLine } from '../../components/GoalCard'
 import { DeckHeader } from '../../components/DeckSwitcher'
 import { Card, Page } from '../../components/ui'
-import { SD_DECK, blocks, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
-import type { CardState } from '../../data/types'
+import { SD_DECK, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
 import { extendPlan } from '../../data/actions'
 import { useCards } from '../../data/hooks'
 import { usePlan } from '../../data/usePlan'
@@ -101,23 +100,7 @@ export default function TodaySD() {
             )}
           </Card>
         )}
-        {cards && <NextUnread cards={cards} />}
       </div>
     </Page>
-  )
-}
-
-/** One quiet line: the next chapter to read in book order, then the next building block. */
-function NextUnread({ cards }: { cards: Map<string, CardState> }) {
-  const nextCh = chapters.find((c) => !cards.get(c.slug)?.solved)
-  const nextBlock = nextCh ? undefined : blocks.find((b) => !cards.get(b.slug)?.solved)
-  const target = nextCh ?? nextBlock
-  if (!target) return null
-  return (
-    <Link to={`/sd/${target.slug}`} className="-mt-1 flex items-baseline gap-2 px-1 text-[13px] text-muted hover:text-ink">
-      <span className="flex-none">{nextCh ? 'Next unread:' : 'Next block:'}</span>
-      <span className="min-w-0 text-ink-2">{nextCh ? `${nextCh.number}. ${nextCh.title}` : target.title}</span>
-      <IconArrow size={13} className="flex-none self-center" />
-    </Link>
   )
 }

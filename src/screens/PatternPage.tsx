@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { IconArrow, IconBack, IconCheck } from '../components/icons'
 import { CodeToggle } from '../components/problem'
 import { DifficultyBadge, Page } from '../components/ui'
@@ -19,6 +19,10 @@ export default function PatternPage() {
   const t = useTemplate(info ? id : undefined)
   const cards = useCards()
   const [size] = useState(loadSize)
+  const navigate = useNavigate()
+  const location = useLocation()
+  // Back returns to wherever you came from (a drill, a problem, the list); a direct visit goes to the list.
+  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/browse?view=patterns'))
 
   if (!info)
     return (
@@ -64,9 +68,9 @@ export default function PatternPage() {
   return (
     <Page className="gap-5">
       <div className="flex items-center gap-3 pt-1">
-        <Link to="/browse?view=patterns" aria-label="All patterns" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-ink-2">
+        <button type="button" onClick={back} aria-label="Back" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-ink-2">
           <IconBack size={20} />
-        </Link>
+        </button>
         <div className="flex min-w-0 flex-col">
           <span className="text-xs text-muted">{info.group}</span>
           <h1 className="m-0 text-[24px] leading-tight font-bold tracking-tight md:text-[30px]">{info.name}</h1>

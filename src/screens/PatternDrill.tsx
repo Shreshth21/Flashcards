@@ -375,18 +375,18 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
       <DrillPeek peek={peek} onClose={() => setPeek(null)} />
       <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
         <h1 className="m-0 text-2xl font-bold">Drill done</h1>
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            [`${correct}/${answers.length}`, 'correct', 'text-easy'],
-            [`${avg.toFixed(1)}s`, 'avg answer', 'text-ink'],
-            [String(misses.length), 'missed', 'text-hard'],
-          ].map(([v, k, cls]) => (
-            <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-3">
-              <span className={`text-2xl font-bold ${cls}`}>{v}</span>
-              <span className="text-xs text-muted">{k}</span>
-            </div>
-          ))}
-        </div>
+        <p className="m-0 -mt-2 text-sm text-muted">
+          <span className="font-semibold text-easy">
+            {correct}/{answers.length}
+          </span>{' '}
+          correct · {avg.toFixed(1)} s avg
+          {misses.length > 0 && (
+            <>
+              {' · '}
+              <span className="font-semibold text-hard">{misses.length}</span> missed
+            </>
+          )}
+        </p>
         {hinted.length > 0 && (
           <p className="m-0 text-xs leading-relaxed text-muted">
             {hinted.length} answered with the title shown. Without the title: {blindCorrect}/{blind.length} correct. Only those count towards your

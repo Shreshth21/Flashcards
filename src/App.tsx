@@ -34,6 +34,7 @@ const PatternPage = lazy(loadPatternPage)
 import { DECKS, useDeck } from './data/deck'
 import { prefetchCommon } from './data/hooks'
 import { SD_DECK } from './content/sd'
+import { useScrollRestoration } from './lib/scroll'
 
 const tabs = [
   { to: '/', label: 'Revise', Icon: IconCards },
@@ -135,6 +136,7 @@ const ALL_SCREENS = [loadBrowse, loadImport, loadProblemPage, loadReview, loadSe
 
 function Shell() {
   const { pathname } = useLocation()
+  useScrollRestoration()
   useEffect(() => {
     const t = setTimeout(() => {
       ALL_SCREENS.forEach((load) => void load())

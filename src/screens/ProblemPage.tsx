@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconBack, IconCheck, IconExternal } from '../components/icons'
 import { ApproachList, ApproachTable, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
 import { Chip, DifficultyBadge, Page, Segmented, Sheet } from '../components/ui'
@@ -28,6 +28,7 @@ export default function ProblemPage() {
   const [unmarkOpen, setUnmarkOpen] = useState(false)
   const settings = useSettings()
   const [peek, setPeek] = useState(false)
+  const location = useLocation()
 
   if (!p)
     return (
@@ -40,7 +41,7 @@ export default function ProblemPage() {
   const c = content ?? undefined
   const solved = !!card?.solved
   const hidden = !solved && settings.hideUnsolved && !peek
-  const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))
+  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/browse'))
   const dueIn = card?.fsrs ? (card.fsrs.due - Date.now()) / 86_400_000 : null
 
   return (

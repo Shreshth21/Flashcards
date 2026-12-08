@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconBack, IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { CardList, DesignStages, Diagrams, Recap } from '../../components/sd'
@@ -15,6 +15,7 @@ export default function ChapterPage() {
   const { slug = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const ch = chapterBySlug.get(slug)
   const cards = useCards(SD_DECK)
   const [unmarkOpen, setUnmarkOpen] = useState(false)
@@ -51,7 +52,7 @@ export default function ChapterPage() {
   const learned = own.filter((k) => k?.lastRating && k.lastRating !== 'again').length
   const nextDue = own.filter((k) => k?.solved && k.fsrs).map((k) => k!.fsrs!.due).sort((a, b) => a - b)[0]
   const dueIn = nextDue !== undefined ? (nextDue - Date.now()) / 86_400_000 : null
-  const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))
+  const back = () => (location.key !== 'default' ? navigate(-1) : navigate('/browse'))
   const openDiagram = (id: string) => {
     setDiagram(id)
     setTab('diagrams')

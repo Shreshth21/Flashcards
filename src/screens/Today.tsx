@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow, IconDevice } from '../components/icons'
 import { Card, Page } from '../components/ui'
-import { categories, DECK, preloadProblems, problemBySlug, problems } from '../content'
+import { categories, DECK, preloadProblems, problemBySlug } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
@@ -133,24 +133,7 @@ function TodayDSA() {
         </Card>
       )}
 
-      {cards && solvedCount > 0 && <NextUnsolved solved={solvedSet} />}
       </div>
     </Page>
-  )
-}
-
-/** One quiet line: the next problem to solve, in NeetCode order. Hidden once all are solved. */
-function NextUnsolved({ solved }: { solved: Set<string> }) {
-  const next = problems.find((p) => !solved.has(p.slug))
-  if (!next) return null
-  const cat = categories.find((c) => c.id === next.category)?.name
-  return (
-    <Link to={`/p/${next.slug}`} className="-mt-1 flex items-baseline gap-2 px-1 text-[13px] text-muted hover:text-ink">
-      <span className="flex-none">Next unsolved:</span>
-      <span className="min-w-0 text-ink-2">
-        {cat} · {next.title}
-      </span>
-      <IconArrow size={13} className="flex-none self-center" />
-    </Link>
   )
 }

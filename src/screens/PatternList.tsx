@@ -30,12 +30,15 @@ export default function PatternList() {
                     className="flex min-h-[72px] items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3 transition-colors hover:border-line-2"
                   >
                     <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-                      <span className="text-[15px] leading-snug font-semibold text-ink">{p.name}</span>
+                      <span className="text-[15px] leading-snug font-semibold text-ink">
+                        {p.name}
+                        {secondary.length > 0 && <span className="ml-1.5 text-xs font-normal text-muted">+{secondary.length} related</span>}
+                      </span>
                       <span className="flex items-center gap-2.5">
                         <ProgressBar value={primary.length ? done / primary.length : 0} color={primary.length && done === primary.length ? 'bg-easy' : 'bg-accent'} className="h-1.5 flex-1" />
-                        <span className="flex-none font-mono text-xs text-muted">
+                        {/* Fixed width so every bar is the same length. */}
+                        <span className="w-[5ch] flex-none text-right font-mono text-xs text-muted">
                           {done}/{primary.length}
-                          {secondary.length > 0 && <span className="text-muted/80"> +{secondary.length}</span>}
                         </span>
                       </span>
                     </span>

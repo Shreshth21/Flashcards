@@ -53,18 +53,10 @@ export default function Practice() {
             </div>
           </div>
           {s && s.answers > 0 && (
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                [`${Math.round((s.correct / s.answers) * 100)}%`, 'accuracy'],
-                [`${(s.avgMs / 1000).toFixed(1)}s`, 'avg answer'],
-                [last ? `${last.correct}/${last.total}` : '–', 'last drill'],
-              ].map(([v, k]) => (
-                <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-3">
-                  <span className="text-lg font-bold">{v}</span>
-                  <span className="text-xs text-muted">{k}</span>
-                </div>
-              ))}
-            </div>
+            <p className="m-0 text-[13px] text-muted">
+              <span className="font-semibold text-ink-2">{Math.round((s.correct / s.answers) * 100)}%</span> accuracy · {(s.avgMs / 1000).toFixed(1)} s avg
+              {last && ` · ${last.correct}/${last.total} last drill`}
+            </p>
           )}
           <Link to="/practice/patterns" onClick={() => setDeck(DECK)} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
             Start a drill <IconArrow size={18} />
@@ -88,18 +80,10 @@ export default function Practice() {
             </div>
           </div>
           {e && e.answers > 0 && (
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                [`${Math.round((e.green / e.answers) * 100)}%`, 'within 2×'],
-                [String(e.answers), 'numbers'],
-                [lastE ? `${lastE.green}/${lastE.total}` : '–', 'last drill'],
-              ].map(([v, k]) => (
-                <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-3">
-                  <span className="text-lg font-bold">{v}</span>
-                  <span className="text-xs text-muted">{k}</span>
-                </div>
-              ))}
-            </div>
+            <p className="m-0 text-[13px] text-muted">
+              <span className="font-semibold text-ink-2">{Math.round((e.green / e.answers) * 100)}%</span> within 2× · {e.answers} numbers
+              {lastE && ` · ${lastE.green}/${lastE.total} last drill`}
+            </p>
           )}
           <Link to="/practice/estimation" onClick={() => setDeck(SD_DECK)} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
             Start a drill <IconArrow size={18} />

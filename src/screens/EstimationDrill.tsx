@@ -8,6 +8,9 @@ import { availableTypes, buildSession, fmtValue, grade, parseNumber, SESSION_LEN
 import { useCards } from '../data/hooks'
 import { recordEstimate } from '../data/practice'
 
+// Focus the first answer box only with a mouse; on touch it would pop the keyboard before you've read the question.
+const FINE_POINTER = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches
+
 interface Answered {
   q: Question
   results: { ask: Ask; value: number; result: Result }[]
@@ -126,7 +129,18 @@ function Setup({ read, onStart, onClose }: { read: Set<string>; onStart: () => v
             )
           })}
         </div>
-        <p className="m-0 text-xs leading-relaxed text-muted">Chapter questions (dashed) unlock as you mark their System Design chapter read.</p>
+        {/* Legend: what each chip style means. */}
+        <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-relaxed text-muted">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-4 rounded-full bg-surface-2" aria-hidden /> Always on
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-4 rounded-full bg-accent-soft" aria-hidden /> Unlocked by a chapter you've read
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2.5 w-4 rounded-full border border-dashed border-line-2" aria-hidden /> Unlocks with its chapter
+          </span>
+        </p>
       </div>
       <button type="button" onClick={onStart} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
         Start <IconArrow size={18} />
@@ -333,7 +347,7 @@ function QuestionView({
               onUnit={(u) => setUnits((us) => us.map((x, k) => (k === i ? u : x)))}
               result={results?.[i]}
               invalid={tried && !results && !Number.isFinite(parsed[i])}
-              autoFocus={i === 0}
+              autoFocus={i === 0 && FINE_POINTER}
             />
           ))}
           {!results ? (
@@ -360,14 +374,14 @@ function End({ answered, onAgain, onDone }: { answered: Answered[]; onAgain: () 
     <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
       <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
         <h1 className="m-0 text-2xl font-bold">Drill done</h1>
-        <div className="grid grid-cols-3 gap-2">
-          {(['green', 'amber', 'red'] as Grade[]).map((g) => (
-            <div key={g} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-3">
-              <span className={`text-2xl font-bold ${GRADE_STYLE[g].text}`}>{count(g)}</span>
-              <span className="text-xs text-muted">{g === 'green' ? 'within 2×' : g === 'amber' ? 'within 10×' : 'further off'}</span>
-            </div>
+        <p className="m-0 -mt-2 text-sm text-muted">
+          {(['green', 'amber', 'red'] as Grade[]).map((g, i) => (
+            <span key={g}>
+              {i > 0 && ' · '}
+              <span className={`font-semibold ${GRADE_STYLE[g].text}`}>{count(g)}</span> {g === 'green' ? 'within 2×' : g === 'amber' ? 'within 10×' : 'further off'}
+            </span>
           ))}
-        </div>
+        </p>
         <div className="flex flex-col gap-2">
           {answered.map((a, i) => (
             <div key={i} className="flex flex-col gap-1 border-t border-line pt-2 first:border-t-0 first:pt-0">

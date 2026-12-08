@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { lockScroll, unlockScroll } from '../lib/scroll'
 import type { Difficulty } from '../content/types'
 
 const diffBg: Record<Difficulty, string> = {
@@ -66,18 +67,19 @@ export function SectionLabel({ children }: { children: ReactNode }) {
 }
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  // Freeze the page behind the sheet (iOS-safe); layout effect so it is released before the next page scrolls.
+  useLayoutEffect(() => {
+    if (!open) return
+    lockScroll()
+    return unlockScroll
+  }, [open])
   useEffect(() => {
     if (!open) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = prev
-      window.removeEventListener('keydown', onKey)
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [open, onClose])
   if (!open) return null
   return (
@@ -86,7 +88,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="pb-safe w-full max-w-[480px] rounded-t-3xl border-t border-line bg-surface px-5 pt-5 md:rounded-3xl md:border md:pb-5"
+        className="pb-safe max-h-[88dvh] w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface px-5 pt-5 md:rounded-3xl md:border md:pb-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line-2 md:hidden" />
