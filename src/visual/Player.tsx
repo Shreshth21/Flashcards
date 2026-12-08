@@ -415,6 +415,10 @@ function RingView({ p }: { p: RingPanel }) {
   }
   const servers = p.points.filter((q) => q.type === 'server')
   const keys = p.points.filter((q) => q.type === 'key')
+  // Each live server owns the arc from the previous live server (clockwise) up to itself.
+  const live = [...servers].sort((a, b) => a.pos - b.pos)
+  const owned = live.map((sv, i) => ({ sv, from: live[(i - 1 + live.length) % live.length].pos, to: sv.pos }))
+  const colorOf = (sv: RingPanel['points'][number]) => PALETTE[(sv.color ?? 0) % PALETTE.length]
   return (
     <div>
       {p.label && <Label>{p.label}</Label>}
@@ -422,18 +426,24 @@ function RingView({ p }: { p: RingPanel }) {
         <circle cx={cx} cy={cy} r={R} fill="none" stroke="#2A2F3A" strokeWidth={6} />
         <text x={cx} y={cy - R - 12} textAnchor="middle" fontSize={9} fontFamily={MONO} fill="#5a6070">0</text>
         <line x1={cx} y1={cy - R - 7} x2={cx} y2={cy - R + 7} stroke="#5a6070" strokeWidth={1} />
+        {owned.map(({ sv, from, to }) =>
+          live.length === 1 ? (
+            <circle key={sv.id} cx={cx} cy={cy} r={R} fill="none" stroke={colorOf(sv)} strokeWidth={6} />
+          ) : (
+            <path key={sv.id} d={arcPath(from, to)} fill="none" stroke={colorOf(sv)} strokeWidth={6} />
+          ),
+        )}
         {(p.arcs ?? []).map((a, i) => (
-          <path key={i} d={arcPath(a.from, a.to)} fill="none" stroke={EDGE[a.mark]} strokeOpacity={a.mark === 'window' ? 0.9 : 0.75} strokeWidth={8} strokeLinecap="round" />
+          <path key={i} d={arcPath(a.from, a.to, R + 11)} fill="none" stroke={EDGE[a.mark]} strokeOpacity={0.9} strokeWidth={3} strokeLinecap="round" />
         ))}
         {keys.map((k) => {
           const q = at(k.pos)
           const lab = at(k.pos, R - 20)
           const m = p.marks?.[k.id]
-          const fill = k.color !== undefined ? PALETTE[k.color % PALETTE.length] : '#9AA1B2'
           return (
             <g key={k.id}>
-              {m && <circle cx={q.x} cy={q.y} r={9} fill="none" stroke={EDGE[m]} strokeWidth={2} />}
-              <circle cx={q.x} cy={q.y} r={4.5} fill={fill} stroke="#0F1115" strokeWidth={1} />
+              {m && <circle cx={q.x} cy={q.y} r={8.5} fill="none" stroke={EDGE[m]} strokeWidth={2} />}
+              <circle cx={q.x} cy={q.y} r={3.8} fill="#E8EAF0" stroke="#0F1115" strokeWidth={1.2} />
               <text x={lab.x} y={lab.y + 3} textAnchor="middle" fontSize={9} fontFamily={MONO} fill={m ? '#E8EAF0' : '#9AA1B2'}>
                 {k.label}
               </text>
@@ -444,11 +454,11 @@ function RingView({ p }: { p: RingPanel }) {
           const q = at(sv.pos)
           const lab = at(sv.pos, R + 26)
           const m = p.marks?.[sv.id]
-          const color = PALETTE[(sv.color ?? 0) % PALETTE.length]
+          const color = colorOf(sv)
           return (
             <g key={sv.id}>
-              <rect x={q.x - 9} y={q.y - 9} width={18} height={18} rx={4} fill={m === 'bad' ? '#3a1a1c' : '#0F1115'} stroke={m ? EDGE[m] : color} strokeWidth={m ? 2.5 : 2} />
-              <rect x={q.x - 4} y={q.y - 4} width={8} height={8} rx={1.5} fill={color} opacity={m === 'bad' ? 0.35 : 1} />
+              {m && <circle cx={q.x} cy={q.y} r={11.5} fill="none" stroke={EDGE[m]} strokeWidth={2} />}
+              <circle cx={q.x} cy={q.y} r={7} fill={color} stroke="#E8EAF0" strokeWidth={1.6} />
               <text x={lab.x} y={lab.y + 4} textAnchor="middle" fontSize={11} fontWeight={700} fontFamily={MONO} fill={color}>
                 {sv.label}
               </text>
@@ -461,9 +471,10 @@ function RingView({ p }: { p: RingPanel }) {
           )
         })}
       </svg>
-      <div className="mt-1 flex justify-center gap-4 text-[11px] text-muted">
-        <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-[3px] border-2 border-[#8FA6FF]" />server</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#9AA1B2]" />key (coloured by owner)</span>
+      <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">
+        <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border border-[#E8EAF0] bg-[#8FA6FF]" />server</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block h-1 w-4 rounded-full bg-[#8FA6FF]" />keys it owns</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#E8EAF0]" />key</span>
         <span>clockwise →</span>
       </div>
     </div>
