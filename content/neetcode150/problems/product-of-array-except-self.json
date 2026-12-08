@@ -69,379 +69,379 @@
       "java": "public int[] productExceptSelf(int[] nums) {\n    int n = nums.length;\n\n    int[] res = new int[n];\n    Arrays.fill(res,1);\n\n    int prod = 1;\n    for(int i=1; i<n; i++){\n        prod *= nums[i-1];\n        res[i] *= prod;\n    }\n\n    prod = 1;\n    for(int i=n-2; i>=0; i--){\n        prod *= nums[i+1];\n        res[i] *= prod;\n    }\n\n    return res;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "nums = [1,2,3,4]",
+        "steps": [
+          {
+            "caption": "res starts as all 1s. Pass 1 writes the product of everything to the LEFT of each index.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "label": "res"
+              }
+            ],
+            "vars": {
+              "prod": 1
+            }
+          },
+          {
+            "caption": "prod *= nums[0] → 1; res[1] = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "0": "compare"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "label": "res",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "prod": 1
+            }
+          },
+          {
+            "caption": "prod *= nums[1] → 2; res[2] = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "1": "compare"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  1
+                ],
+                "label": "res",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "prod": 2
+            }
+          },
+          {
+            "caption": "prod *= nums[2] → 6; res[3] = 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "2": "compare"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "res",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "prod": 6
+            }
+          },
+          {
+            "caption": "Pass 2 goes right to left, multiplying in the product of everything to the RIGHT.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "res"
+              }
+            ],
+            "vars": {
+              "prod": 1
+            }
+          },
+          {
+            "caption": "prod *= nums[3] → 4; res[2] = 8.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "3": "compare"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  8,
+                  6
+                ],
+                "label": "res",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "prod": 4
+            }
+          },
+          {
+            "caption": "prod *= nums[2] → 12; res[1] = 12.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "2": "compare"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  12,
+                  8,
+                  6
+                ],
+                "label": "res",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "prod": 12
+            }
+          },
+          {
+            "caption": "prod *= nums[1] → 24; res[0] = 24.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "1": "compare"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  8,
+                  6
+                ],
+                "label": "res",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "prod": 24
+            }
+          },
+          {
+            "caption": "Each res[i] = left product × right product: [24, 12, 8, 6].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  8,
+                  6
+                ],
+                "label": "res",
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Division fails with zeros (and is not allowed anyway).",
     "The output array does not count as extra space, which is why the last approach is O(1)."
-  ],
-  "visual": {
-    "input": "nums = [1,2,3,4]",
-    "steps": [
-      {
-        "caption": "res starts as all 1s. Pass 1 writes the product of everything to the LEFT of each index.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums"
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              1,
-              1
-            ],
-            "label": "res"
-          }
-        ],
-        "vars": {
-          "prod": 1
-        }
-      },
-      {
-        "caption": "prod *= nums[0] → 1; res[1] = 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "0": "compare"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              1,
-              1
-            ],
-            "label": "res",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "prod": 1
-        }
-      },
-      {
-        "caption": "prod *= nums[1] → 2; res[2] = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "1": "compare"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              1
-            ],
-            "label": "res",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "prod": 2
-        }
-      },
-      {
-        "caption": "prod *= nums[2] → 6; res[3] = 6.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "2": "compare"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              6
-            ],
-            "label": "res",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "prod": 6
-        }
-      },
-      {
-        "caption": "Pass 2 goes right to left, multiplying in the product of everything to the RIGHT.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums"
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              6
-            ],
-            "label": "res"
-          }
-        ],
-        "vars": {
-          "prod": 1
-        }
-      },
-      {
-        "caption": "prod *= nums[3] → 4; res[2] = 8.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "3": "compare"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              8,
-              6
-            ],
-            "label": "res",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "prod": 4
-        }
-      },
-      {
-        "caption": "prod *= nums[2] → 12; res[1] = 12.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "2": "compare"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              12,
-              8,
-              6
-            ],
-            "label": "res",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "prod": 12
-        }
-      },
-      {
-        "caption": "prod *= nums[1] → 24; res[0] = 24.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "1": "compare"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              24,
-              12,
-              8,
-              6
-            ],
-            "label": "res",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "prod": 24
-        }
-      },
-      {
-        "caption": "Each res[i] = left product × right product: [24, 12, 8, 6].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              4
-            ],
-            "label": "nums"
-          },
-          {
-            "kind": "array",
-            "items": [
-              24,
-              12,
-              8,
-              6
-            ],
-            "label": "res",
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good",
-              "3": "good"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

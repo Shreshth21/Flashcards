@@ -48,7 +48,277 @@
       ],
       "java": "public boolean exist(char[][] board, String word) {\n    for (int r = 0; r < board.length; r++)\n        for (int c = 0; c < board[0].length; c++)\n            if (dfs(board, word, r, c, 0)) return true;\n    return false;\n}\n\nprivate boolean dfs(char[][] b, String w, int r, int c, int i) {\n    if (i == w.length()) return true;\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(i)) return false;\n    char tmp = b[r][c];\n    b[r][c] = '#';\n    boolean found = dfs(b, w, r + 1, c, i + 1) || dfs(b, w, r - 1, c, i + 1)\n                 || dfs(b, w, r, c + 1, i + 1) || dfs(b, w, r, c - 1, i + 1);\n    b[r][c] = tmp;\n    return found;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "board 3×4, word = \"ABCCED\"",
+        "steps": [
+          {
+            "caption": "Find \"ABCCED\". Try every start cell; extend the path to neighbours matching the next letter.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "\"A\" matches at (0,0). Path: A.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"B\" matches at (0,1). Path: AB.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"C\" matches at (0,2). Path: ABC.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"C\" matches at (1,2). Path: ABCC.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "1,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"E\" matches at (2,2). Path: ABCCE.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "1,2": "window",
+                  "2,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"D\" matches at (2,1). Path: ABCCED.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "1,2": "window",
+                  "2,2": "window",
+                  "2,1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Whole word found: ABCCED. Return true.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "A",
+                    "B",
+                    "C",
+                    "E"
+                  ],
+                  [
+                    "S",
+                    "F",
+                    "C",
+                    "S"
+                  ],
+                  [
+                    "A",
+                    "D",
+                    "E",
+                    "E"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "found",
+                  "0,1": "found",
+                  "0,2": "found",
+                  "1,2": "found",
+                  "2,2": "found",
+                  "2,1": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Backtracking with pruning",
@@ -69,275 +339,5 @@
   "pitfalls": [
     "Restore the cell after exploring, or other paths see it as used.",
     "Checking i == word.length() before the bounds check lets a word that ends at the grid edge succeed."
-  ],
-  "visual": {
-    "input": "board 3×4, word = \"ABCCED\"",
-    "steps": [
-      {
-        "caption": "Find \"ABCCED\". Try every start cell; extend the path to neighbours matching the next letter.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "\"A\" matches at (0,0). Path: A.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"B\" matches at (0,1). Path: AB.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"C\" matches at (0,2). Path: ABC.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"C\" matches at (1,2). Path: ABCC.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "1,2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"E\" matches at (2,2). Path: ABCCE.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "1,2": "window",
-              "2,2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"D\" matches at (2,1). Path: ABCCED.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "1,2": "window",
-              "2,2": "window",
-              "2,1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Whole word found: ABCCED. Return true.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "A",
-                "B",
-                "C",
-                "E"
-              ],
-              [
-                "S",
-                "F",
-                "C",
-                "S"
-              ],
-              [
-                "A",
-                "D",
-                "E",
-                "E"
-              ]
-            ],
-            "marks": {
-              "0,0": "found",
-              "0,1": "found",
-              "0,2": "found",
-              "1,2": "found",
-              "2,2": "found",
-              "2,1": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

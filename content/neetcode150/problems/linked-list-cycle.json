@@ -57,185 +57,185 @@
       "java": "public boolean hasCycle(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n        if (slow == fast) return true;\n    }\n    return false;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "head = [3,2,0,-4], tail → index 1",
+        "steps": [
+          {
+            "caption": "The tail (-4) points back to 2. slow moves 1 step, fast moves 2.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "0",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "-4",
+                    "next": "n1"
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "slow",
+                    "node": "n0"
+                  },
+                  {
+                    "name": "fast",
+                    "node": "n0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "slow → 2, fast → 0.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "0",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "-4",
+                    "next": "n1"
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "slow",
+                    "node": "n1"
+                  },
+                  {
+                    "name": "fast",
+                    "node": "n2"
+                  }
+                ],
+                "marks": {
+                  "n2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "slow → 0, fast → 2.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "0",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "-4",
+                    "next": "n1"
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "slow",
+                    "node": "n2"
+                  },
+                  {
+                    "name": "fast",
+                    "node": "n1"
+                  }
+                ],
+                "marks": {
+                  "n1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "slow and fast meet at -4: there is a cycle.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "0",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "-4",
+                    "next": "n1"
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "slow",
+                    "node": "n3"
+                  },
+                  {
+                    "name": "fast",
+                    "node": "n3"
+                  }
+                ],
+                "marks": {
+                  "n3": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Check fast and fast.next before jumping two steps.",
     "Follow-up (LC 142): to find where the cycle starts, reset one pointer to head after they meet and move both by one; they meet at the start."
-  ],
-  "visual": {
-    "input": "head = [3,2,0,-4], tail → index 1",
-    "steps": [
-      {
-        "caption": "The tail (-4) points back to 2. slow moves 1 step, fast moves 2.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n2"
-              },
-              {
-                "id": "n2",
-                "val": "0",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "-4",
-                "next": "n1"
-              }
-            ],
-            "pointers": [
-              {
-                "name": "slow",
-                "node": "n0"
-              },
-              {
-                "name": "fast",
-                "node": "n0"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "slow → 2, fast → 0.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n2"
-              },
-              {
-                "id": "n2",
-                "val": "0",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "-4",
-                "next": "n1"
-              }
-            ],
-            "pointers": [
-              {
-                "name": "slow",
-                "node": "n1"
-              },
-              {
-                "name": "fast",
-                "node": "n2"
-              }
-            ],
-            "marks": {
-              "n2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "slow → 0, fast → 2.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n2"
-              },
-              {
-                "id": "n2",
-                "val": "0",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "-4",
-                "next": "n1"
-              }
-            ],
-            "pointers": [
-              {
-                "name": "slow",
-                "node": "n2"
-              },
-              {
-                "name": "fast",
-                "node": "n1"
-              }
-            ],
-            "marks": {
-              "n1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "slow and fast meet at -4: there is a cycle.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n2"
-              },
-              {
-                "id": "n2",
-                "val": "0",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "-4",
-                "next": "n1"
-              }
-            ],
-            "pointers": [
-              {
-                "name": "slow",
-                "node": "n3"
-              },
-              {
-                "name": "fast",
-                "node": "n3"
-              }
-            ],
-            "marks": {
-              "n3": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

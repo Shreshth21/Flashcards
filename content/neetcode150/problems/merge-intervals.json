@@ -67,206 +67,206 @@
       "java": "public int[][] merge(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] iv : intervals) {\n        if (!res.isEmpty() && res.get(res.size() - 1)[1] >= iv[0])\n            res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], iv[1]);\n        else res.add(new int[]{iv[0], iv[1]});\n    }\n    return res.toArray(new int[0][]);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
-    }
-  ],
-  "pitfalls": [
-    "Use max for the new end: [1,10] then [2,3] must stay [1,10]."
-  ],
-  "visual": {
-    "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
-    "steps": [
-      {
-        "caption": "Sorted by start. Walk them in order.",
-        "panels": [
+      "codeBy": "claude",
+      "visual": {
+        "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
+        "steps": [
           {
-            "kind": "intervals",
-            "items": [
+            "caption": "Sorted by start. Walk them in order.",
+            "panels": [
               {
-                "start": 1,
-                "end": 3
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 2,
+                    "end": 6
+                  },
+                  {
+                    "start": 8,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 18
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "[1,3] does not overlap: start a new block.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 2,
+                    "end": 6
+                  },
+                  {
+                    "start": 8,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 18
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
               },
               {
-                "start": 2,
-                "end": 6
+                "kind": "text",
+                "label": "merged",
+                "text": "[[1,3]]"
+              }
+            ]
+          },
+          {
+            "caption": "[2,6] starts before the last merged end: extend to [1,6].",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 2,
+                    "end": 6
+                  },
+                  {
+                    "start": 8,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 18
+                  }
+                ],
+                "marks": {
+                  "1": "active",
+                  "0": "window"
+                }
               },
               {
-                "start": 8,
-                "end": 10
+                "kind": "text",
+                "label": "merged",
+                "text": "[[1,6]]"
+              }
+            ]
+          },
+          {
+            "caption": "[8,10] does not overlap: start a new block.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 2,
+                    "end": 6
+                  },
+                  {
+                    "start": 8,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 18
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
               },
               {
-                "start": 15,
-                "end": 18
+                "kind": "text",
+                "label": "merged",
+                "text": "[[1,6],[8,10]]"
+              }
+            ]
+          },
+          {
+            "caption": "[15,18] does not overlap: start a new block.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 2,
+                    "end": 6
+                  },
+                  {
+                    "start": 8,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 18
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "merged",
+                "text": "[[1,6],[8,10],[15,18]]"
+              }
+            ]
+          },
+          {
+            "caption": "Merged: [[1,6],[8,10],[15,18]].",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 6
+                  },
+                  {
+                    "start": 8,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 18
+                  }
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found"
+                },
+                "label": "result"
               }
             ]
           }
         ]
-      },
-      {
-        "caption": "[1,3] does not overlap: start a new block.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 2,
-                "end": 6
-              },
-              {
-                "start": 8,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 18
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "merged",
-            "text": "[[1,3]]"
-          }
-        ]
-      },
-      {
-        "caption": "[2,6] starts before the last merged end: extend to [1,6].",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 2,
-                "end": 6
-              },
-              {
-                "start": 8,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 18
-              }
-            ],
-            "marks": {
-              "1": "active",
-              "0": "window"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "merged",
-            "text": "[[1,6]]"
-          }
-        ]
-      },
-      {
-        "caption": "[8,10] does not overlap: start a new block.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 2,
-                "end": 6
-              },
-              {
-                "start": 8,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 18
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "merged",
-            "text": "[[1,6],[8,10]]"
-          }
-        ]
-      },
-      {
-        "caption": "[15,18] does not overlap: start a new block.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 2,
-                "end": 6
-              },
-              {
-                "start": 8,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 18
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "merged",
-            "text": "[[1,6],[8,10],[15,18]]"
-          }
-        ]
-      },
-      {
-        "caption": "Merged: [[1,6],[8,10],[15,18]].",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 6
-              },
-              {
-                "start": 8,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 18
-              }
-            ],
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found"
-            },
-            "label": "result"
-          }
-        ]
       }
-    ]
-  }
+    }
+  ],
+  "pitfalls": [
+    "Use max for the new end: [1,10] then [2,3] must stay [1,10]."
+  ]
 }

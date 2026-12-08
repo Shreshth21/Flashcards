@@ -55,112 +55,112 @@
       "java": "public int jump(int[] nums) {\n    int jumps = 0, l = 0, r = 0;\n    while (r < nums.length - 1) {\n        int far = 0;\n        for (int i = l; i <= r; i++) far = Math.max(far, i + nums[i]);\n        l = r + 1;\n        r = far;\n        jumps++;\n    }\n    return jumps;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [2,3,1,1,4]",
+        "steps": [
+          {
+            "caption": "Range of indices reachable with 0 jumps: [0, 0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  1,
+                  1,
+                  4
+                ],
+                "range": [
+                  0,
+                  0
+                ]
+              }
+            ],
+            "vars": {
+              "jumps": 0
+            }
+          },
+          {
+            "caption": "Jump 1: from anywhere in the last range, the furthest reach is 2. New range [1, 2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  1,
+                  1,
+                  4
+                ],
+                "range": [
+                  1,
+                  2
+                ],
+                "marks": {
+                  "1": "active",
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "jumps": 1
+            }
+          },
+          {
+            "caption": "Jump 2: from anywhere in the last range, the furthest reach is 4. New range [3, 4].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  1,
+                  1,
+                  4
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "3": "active",
+                  "4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "jumps": 2
+            }
+          },
+          {
+            "caption": "The range covers the last index: 2 jumps.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  1,
+                  1,
+                  4
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "jumps": 2
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Stop when the range covers the last index; do not jump from it."
-  ],
-  "visual": {
-    "input": "nums = [2,3,1,1,4]",
-    "steps": [
-      {
-        "caption": "Range of indices reachable with 0 jumps: [0, 0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              1,
-              1,
-              4
-            ],
-            "range": [
-              0,
-              0
-            ]
-          }
-        ],
-        "vars": {
-          "jumps": 0
-        }
-      },
-      {
-        "caption": "Jump 1: from anywhere in the last range, the furthest reach is 2. New range [1, 2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              1,
-              1,
-              4
-            ],
-            "range": [
-              1,
-              2
-            ],
-            "marks": {
-              "1": "active",
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "jumps": 1
-        }
-      },
-      {
-        "caption": "Jump 2: from anywhere in the last range, the furthest reach is 4. New range [3, 4].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              1,
-              1,
-              4
-            ],
-            "range": [
-              3,
-              4
-            ],
-            "marks": {
-              "3": "active",
-              "4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "jumps": 2
-        }
-      },
-      {
-        "caption": "The range covers the last index: 2 jumps.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              1,
-              1,
-              4
-            ],
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "4": "found"
-            }
-          }
-        ],
-        "vars": {
-          "jumps": 2
-        }
-      }
-    ]
-  }
+  ]
 }

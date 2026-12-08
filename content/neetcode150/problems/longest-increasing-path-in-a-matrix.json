@@ -78,639 +78,639 @@
       "java": "private int[][] memo;\n\npublic int longestIncreasingPath(int[][] matrix) {\n    memo = new int[matrix.length][matrix[0].length];\n    int best = 0;\n    for (int r = 0; r < matrix.length; r++)\n        for (int c = 0; c < matrix[0].length; c++)\n            best = Math.max(best, dfs(matrix, r, c));\n    return best;\n}\n\nprivate int dfs(int[][] g, int r, int c) {\n    if (memo[r][c] != 0) return memo[r][c];\n    int best = 1;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int[] d : dirs) {\n        int nr = r + d[0], nc = c + d[1];\n        if (nr >= 0 && nc >= 0 && nr < g.length && nc < g[0].length && g[nr][nc] > g[r][c])\n            best = Math.max(best, 1 + dfs(g, nr, nc));\n    }\n    return memo[r][c] = best;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "matrix = [[9,9,4],[6,6,8],[2,1,1]]",
+        "steps": [
+          {
+            "caption": "memo[r][c] = longest increasing path starting at that cell. Compute each cell once.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (0,0) = 9: longest path from here = 1.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (0,1) = 9: longest path from here = 1.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,1": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "active"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (1,2) = 8: longest path from here = 1.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "1,2": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    1
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "1,2": "active"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (0,2) = 4: longest path from here = 2.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,2": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    "·",
+                    "·",
+                    1
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "active",
+                  "1,2": "done"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (1,0) = 6: longest path from here = 2.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "1,0": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    "·",
+                    1
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "active",
+                  "1,2": "done"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (1,1) = 6: longest path from here = 2.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "1,1": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    1
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "active",
+                  "1,2": "done"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (2,0) = 2: longest path from here = 3.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "2,0": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,0": "active"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (2,1) = 1: longest path from here = 4.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "2,1": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    4,
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,0": "done",
+                  "2,1": "active"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Cell (2,2) = 1: longest path from here = 2.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "2,2": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    4,
+                    2
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "active"
+                },
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "Max over memo = 4: 1 → 2 → 6 → 9.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "2,1": "found",
+                  "2,0": "found",
+                  "1,0": "found",
+                  "0,0": "found"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    1
+                  ],
+                  [
+                    3,
+                    4,
+                    2
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,0": "done",
+                  "2,1": "found",
+                  "2,2": "done"
+                },
+                "label": "memo"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "No visited set is needed: strictly increasing paths can never revisit a cell."
-  ],
-  "visual": {
-    "input": "matrix = [[9,9,4],[6,6,8],[2,1,1]]",
-    "steps": [
-      {
-        "caption": "memo[r][c] = longest increasing path starting at that cell. Compute each cell once.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (0,0) = 9: longest path from here = 1.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "0,0": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "active"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (0,1) = 9: longest path from here = 1.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "0,1": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "active"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (1,2) = 8: longest path from here = 1.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "1,2": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                1
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "1,2": "active"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (0,2) = 4: longest path from here = 2.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "0,2": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                "·",
-                "·",
-                1
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "active",
-              "1,2": "done"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (1,0) = 6: longest path from here = 2.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "1,0": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                2,
-                "·",
-                1
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "active",
-              "1,2": "done"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (1,1) = 6: longest path from here = 2.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "1,1": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                2,
-                2,
-                1
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "active",
-              "1,2": "done"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (2,0) = 2: longest path from here = 3.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "2,0": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                2,
-                2,
-                1
-              ],
-              [
-                3,
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "2,0": "active"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (2,1) = 1: longest path from here = 4.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "2,1": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                2,
-                2,
-                1
-              ],
-              [
-                3,
-                4,
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "2,0": "done",
-              "2,1": "active"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Cell (2,2) = 1: longest path from here = 2.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "2,2": "active"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                2,
-                2,
-                1
-              ],
-              [
-                3,
-                4,
-                2
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "active"
-            },
-            "label": "memo"
-          }
-        ]
-      },
-      {
-        "caption": "Max over memo = 4: 1 → 2 → 6 → 9.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                9,
-                9,
-                4
-              ],
-              [
-                6,
-                6,
-                8
-              ],
-              [
-                2,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "2,1": "found",
-              "2,0": "found",
-              "1,0": "found",
-              "0,0": "found"
-            },
-            "label": "matrix"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                2
-              ],
-              [
-                2,
-                2,
-                1
-              ],
-              [
-                3,
-                4,
-                2
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "2,0": "done",
-              "2,1": "found",
-              "2,2": "done"
-            },
-            "label": "memo"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -59,653 +59,653 @@
       "java": "public int networkDelayTime(int[][] times, int n, int k) {\n    List<List<int[]>> adj = new ArrayList<>();\n    for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());\n    for (int[] t : times) adj.get(t[0]).add(new int[]{t[1], t[2]});\n    int[] dist = new int[n + 1];\n    Arrays.fill(dist, -1);\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    heap.add(new int[]{0, k});\n    int reached = 0, last = 0;\n    while (!heap.isEmpty()) {\n        int[] top = heap.poll();\n        int t = top[0], u = top[1];\n        if (dist[u] != -1) continue;\n        dist[u] = t;\n        reached++;\n        last = t;\n        for (int[] e : adj.get(u)) if (dist[e[0]] == -1) heap.add(new int[]{t + e[1], e[0]});\n    }\n    return reached == n ? last : -1;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "4 nodes, start k = 1",
+        "steps": [
+          {
+            "caption": "Signal starts at node 1 (time 0). Always finalise the node with the smallest known time.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": [
+                  "(0,1)"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pop (0,1): node 1 receives the signal at time 0. Push its neighbours.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "active"
+                },
+                "edgeMarks": {
+                  "1-2": "active",
+                  "1-3": "active"
+                },
+                "notes": {
+                  "1": "t=0"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": [
+                  "(1,2)",
+                  "(4,3)"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pop (1,2): node 2 receives the signal at time 1. Push its neighbours.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "active"
+                },
+                "edgeMarks": {
+                  "2-3": "active",
+                  "2-4": "active"
+                },
+                "notes": {
+                  "1": "t=0",
+                  "2": "t=1"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": [
+                  "(3,3)",
+                  "(4,3)",
+                  "(7,4)"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pop (3,3): node 3 receives the signal at time 3. Push its neighbours.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "active"
+                },
+                "edgeMarks": {
+                  "3-4": "active"
+                },
+                "notes": {
+                  "1": "t=0",
+                  "2": "t=1",
+                  "3": "t=3"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": [
+                  "(4,3)",
+                  "(4,4)",
+                  "(7,4)"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pop (4,3): node 3 is already final with time 3. Skip the stale entry.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "muted"
+                },
+                "notes": {
+                  "1": "t=0",
+                  "2": "t=1",
+                  "3": "t=3"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": [
+                  "(4,4)",
+                  "(7,4)"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pop (4,4): node 4 receives the signal at time 4. Push its neighbours.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "active"
+                },
+                "notes": {
+                  "1": "t=0",
+                  "2": "t=1",
+                  "3": "t=3",
+                  "4": "t=4"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": [
+                  "(7,4)"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pop (7,4): node 4 is already final with time 4. Skip the stale entry.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "muted"
+                },
+                "notes": {
+                  "1": "t=0",
+                  "2": "t=1",
+                  "3": "t=3",
+                  "4": "t=4"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "heap (time, node)",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "All nodes reached. The last one hears it at time 4.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found"
+                },
+                "notes": {
+                  "1": "t=0",
+                  "2": "t=1",
+                  "3": "t=3",
+                  "4": "t=4"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 4
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Skip stale heap entries (node already finalised).",
     "Nodes are 1-indexed.",
     "Heap pops come out in increasing time, so the last finalised time is the answer."
-  ],
-  "visual": {
-    "input": "4 nodes, start k = 1",
-    "steps": [
-      {
-        "caption": "Signal starts at node 1 (time 0). Always finalise the node with the smallest known time.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": [
-              "(0,1)"
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Pop (0,1): node 1 receives the signal at time 0. Push its neighbours.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "active"
-            },
-            "edgeMarks": {
-              "1-2": "active",
-              "1-3": "active"
-            },
-            "notes": {
-              "1": "t=0"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": [
-              "(1,2)",
-              "(4,3)"
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Pop (1,2): node 2 receives the signal at time 1. Push its neighbours.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "done",
-              "2": "active"
-            },
-            "edgeMarks": {
-              "2-3": "active",
-              "2-4": "active"
-            },
-            "notes": {
-              "1": "t=0",
-              "2": "t=1"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": [
-              "(3,3)",
-              "(4,3)",
-              "(7,4)"
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Pop (3,3): node 3 receives the signal at time 3. Push its neighbours.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "active"
-            },
-            "edgeMarks": {
-              "3-4": "active"
-            },
-            "notes": {
-              "1": "t=0",
-              "2": "t=1",
-              "3": "t=3"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": [
-              "(4,3)",
-              "(4,4)",
-              "(7,4)"
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Pop (4,3): node 3 is already final with time 3. Skip the stale entry.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "muted"
-            },
-            "notes": {
-              "1": "t=0",
-              "2": "t=1",
-              "3": "t=3"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": [
-              "(4,4)",
-              "(7,4)"
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Pop (4,4): node 4 receives the signal at time 4. Push its neighbours.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "active"
-            },
-            "notes": {
-              "1": "t=0",
-              "2": "t=1",
-              "3": "t=3",
-              "4": "t=4"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": [
-              "(7,4)"
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Pop (7,4): node 4 is already final with time 4. Skip the stale entry.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "muted"
-            },
-            "notes": {
-              "1": "t=0",
-              "2": "t=1",
-              "3": "t=3",
-              "4": "t=4"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "heap (time, node)",
-            "items": []
-          }
-        ]
-      },
-      {
-        "caption": "All nodes reached. The last one hears it at time 4.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2",
-                "w": 1
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 4
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 2
-              },
-              {
-                "from": "2",
-                "to": "4",
-                "w": 6
-              },
-              {
-                "from": "3",
-                "to": "4",
-                "w": 1
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "1": "found",
-              "2": "found",
-              "3": "found",
-              "4": "found"
-            },
-            "notes": {
-              "1": "t=0",
-              "2": "t=1",
-              "3": "t=3",
-              "4": "t=4"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 4
-        }
-      }
-    ]
-  }
+  ]
 }

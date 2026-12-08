@@ -53,90 +53,90 @@
       "java": "public boolean isHappy(int n) {\n    int slow = n, fast = next(n);\n    while (fast != 1 && slow != fast) {\n        slow = next(slow);\n        fast = next(next(fast));\n    }\n    return fast == 1;\n}\n\nprivate int next(int n) {\n    int sum = 0;\n    for (; n > 0; n /= 10) sum += (n % 10) * (n % 10);\n    return sum;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "n = 19",
+        "steps": [
+          {
+            "caption": "Replace n with the sum of squares of its digits until 1 or a repeat.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "sequence",
+                "text": "[19]"
+              }
+            ]
+          },
+          {
+            "caption": "1² + 9² = 82.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "sequence",
+                "text": "[19,82]"
+              }
+            ],
+            "vars": {
+              "n": 82
+            }
+          },
+          {
+            "caption": "8² + 2² = 68.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "sequence",
+                "text": "[19,82,68]"
+              }
+            ],
+            "vars": {
+              "n": 68
+            }
+          },
+          {
+            "caption": "6² + 8² = 100.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "sequence",
+                "text": "[19,82,68,100]"
+              }
+            ],
+            "vars": {
+              "n": 100
+            }
+          },
+          {
+            "caption": "1² + 0² + 0² = 1.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "sequence",
+                "text": "[19,82,68,100,1]"
+              }
+            ],
+            "vars": {
+              "n": 1
+            }
+          },
+          {
+            "caption": "Reached 1: 19 is happy.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "sequence",
+                "text": "[19,82,68,100,1]"
+              }
+            ],
+            "vars": {
+              "answer": "true"
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "1 maps to 1, so once fast hits 1 it stays there."
-  ],
-  "visual": {
-    "input": "n = 19",
-    "steps": [
-      {
-        "caption": "Replace n with the sum of squares of its digits until 1 or a repeat.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "sequence",
-            "text": "[19]"
-          }
-        ]
-      },
-      {
-        "caption": "1² + 9² = 82.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "sequence",
-            "text": "[19,82]"
-          }
-        ],
-        "vars": {
-          "n": 82
-        }
-      },
-      {
-        "caption": "8² + 2² = 68.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "sequence",
-            "text": "[19,82,68]"
-          }
-        ],
-        "vars": {
-          "n": 68
-        }
-      },
-      {
-        "caption": "6² + 8² = 100.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "sequence",
-            "text": "[19,82,68,100]"
-          }
-        ],
-        "vars": {
-          "n": 100
-        }
-      },
-      {
-        "caption": "1² + 0² + 0² = 1.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "sequence",
-            "text": "[19,82,68,100,1]"
-          }
-        ],
-        "vars": {
-          "n": 1
-        }
-      },
-      {
-        "caption": "Reached 1: 19 is happy.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "sequence",
-            "text": "[19,82,68,100,1]"
-          }
-        ],
-        "vars": {
-          "answer": "true"
-        }
-      }
-    ]
-  }
+  ]
 }

@@ -65,7 +65,225 @@
       ],
       "java": "public int uniquePaths(int m, int n) {\n    int[][] dp = new int[m][n];\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            dp[r][c] = (r == 0 || c == 0) ? 1 : dp[r - 1][c] + dp[r][c - 1];\n    return dp[m - 1][n - 1];\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "m = 3, n = 5",
+        "steps": [
+          {
+            "caption": "dp[r][c] = number of paths reaching that cell. You can only arrive from above or from the left.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "label": "dp"
+              }
+            ]
+          },
+          {
+            "caption": "First row: only one way to get anywhere (keep going right).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "done"
+                },
+                "label": "dp"
+              }
+            ]
+          },
+          {
+            "caption": "Row 1: each cell = above + left. First column is 1 (keep going down).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "window",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "window",
+                  "1,4": "active"
+                },
+                "label": "dp"
+              }
+            ]
+          },
+          {
+            "caption": "Row 2: each cell = above + left.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  [
+                    1,
+                    3,
+                    6,
+                    10,
+                    15
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "done",
+                  "1,4": "window",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "window",
+                  "2,4": "active"
+                },
+                "label": "dp"
+              }
+            ]
+          },
+          {
+            "caption": "Bottom-right: 15 paths. (Formula: C(6, 2) = 15.)",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  [
+                    1,
+                    3,
+                    6,
+                    10,
+                    15
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "done",
+                  "1,4": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "done",
+                  "2,4": "found"
+                },
+                "label": "dp"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "One row",
@@ -99,223 +317,5 @@
   ],
   "pitfalls": [
     "In the formula, multiply before dividing; each partial product is itself a binomial coefficient, so it divides exactly."
-  ],
-  "visual": {
-    "input": "m = 3, n = 5",
-    "steps": [
-      {
-        "caption": "dp[r][c] = number of paths reaching that cell. You can only arrive from above or from the left.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "label": "dp"
-          }
-        ]
-      },
-      {
-        "caption": "First row: only one way to get anywhere (keep going right).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "done"
-            },
-            "label": "dp"
-          }
-        ]
-      },
-      {
-        "caption": "Row 1: each cell = above + left. First column is 1 (keep going down).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                1,
-                2,
-                3,
-                4,
-                5
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "window",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "window",
-              "1,4": "active"
-            },
-            "label": "dp"
-          }
-        ]
-      },
-      {
-        "caption": "Row 2: each cell = above + left.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                1,
-                2,
-                3,
-                4,
-                5
-              ],
-              [
-                1,
-                3,
-                6,
-                10,
-                15
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "done",
-              "1,4": "window",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "window",
-              "2,4": "active"
-            },
-            "label": "dp"
-          }
-        ]
-      },
-      {
-        "caption": "Bottom-right: 15 paths. (Formula: C(6, 2) = 15.)",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                1,
-                1,
-                1,
-                1
-              ],
-              [
-                1,
-                2,
-                3,
-                4,
-                5
-              ],
-              [
-                1,
-                3,
-                6,
-                10,
-                15
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "done",
-              "1,4": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "done",
-              "2,4": "found"
-            },
-            "label": "dp"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

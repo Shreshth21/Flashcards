@@ -62,588 +62,588 @@
       "java": "public int characterReplacement(String s, int k) {\n    int[] freqMap = new int[26];\n    int maxFreq = 0;\n    int res = 0;\n    int n = s.length();\n    int l = 0;\n\n    for(int r = 0; r<n; r++){\n\n        char curr = s.charAt(r);\n        freqMap[curr - 'A']++;\n        maxFreq = Math.max(maxFreq, freqMap[curr-'A']);\n\n        if((r-l+1) - maxFreq > k){\n            freqMap[s.charAt(l) - 'A']--;\n            l++;\n        }\n\n        res = Math.max(res, (r-l+1));\n\n    }\n\n    return res;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "s = \"AABABBA\", k = 1",
+        "steps": [
+          {
+            "caption": "Valid window: size − (count of its most frequent letter) ≤ k.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": []
+              }
+            ],
+            "vars": {
+              "k": 1
+            }
+          },
+          {
+            "caption": "Window \"A\": 1 − 1 = 0 ≤ k. Best = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 0
+                  }
+                ],
+                "range": [
+                  0,
+                  0
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 1,
+              "best": 1
+            }
+          },
+          {
+            "caption": "Window \"AA\": 2 − 2 = 0 ≤ k. Best = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  0,
+                  1
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "2"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 2,
+              "best": 2
+            }
+          },
+          {
+            "caption": "Window \"AAB\": 3 − 2 = 1 ≤ k. Best = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 2
+                  }
+                ],
+                "range": [
+                  0,
+                  2
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "2"
+                  ],
+                  [
+                    "B",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 2,
+              "best": 3
+            }
+          },
+          {
+            "caption": "Window \"AABA\": 4 − 3 = 1 ≤ k. Best = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "3"
+                  ],
+                  [
+                    "B",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Add \"B\": size 5 − maxFreq 3 = 2 > k. Drop \"A\" and slide left by one.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  0,
+                  4
+                ],
+                "marks": {
+                  "0": "bad",
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "3"
+                  ],
+                  [
+                    "B",
+                    "2"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Window \"ABAB\": 4 − 3 = 1 ≤ k. Best = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 1
+                  },
+                  {
+                    "name": "r",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  1,
+                  4
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "2"
+                  ],
+                  [
+                    "B",
+                    "2"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Add \"B\": size 5 − maxFreq 3 = 2 > k. Drop \"A\" and slide left by one.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 1
+                  },
+                  {
+                    "name": "r",
+                    "index": 5
+                  }
+                ],
+                "range": [
+                  1,
+                  5
+                ],
+                "marks": {
+                  "1": "bad",
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "2"
+                  ],
+                  [
+                    "B",
+                    "3"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Window \"BABB\": 4 − 3 = 1 ≤ k. Best = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 2
+                  },
+                  {
+                    "name": "r",
+                    "index": 5
+                  }
+                ],
+                "range": [
+                  2,
+                  5
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "1"
+                  ],
+                  [
+                    "B",
+                    "3"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Add \"A\": size 5 − maxFreq 3 = 2 > k. Drop \"B\" and slide left by one.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 2
+                  },
+                  {
+                    "name": "r",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  2,
+                  6
+                ],
+                "marks": {
+                  "2": "bad",
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "2"
+                  ],
+                  [
+                    "B",
+                    "3"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Window \"ABBA\": 4 − 3 = 1 ≤ k. Best = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 3
+                  },
+                  {
+                    "name": "r",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  3,
+                  6
+                ],
+                "marks": {
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "A",
+                    "2"
+                  ],
+                  [
+                    "B",
+                    "2"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "k": 1,
+              "maxFreq": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Answer = 4 (e.g. \"AABA\" → change the B).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "A",
+                  "A",
+                  "B",
+                  "A",
+                  "B",
+                  "B",
+                  "A"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "4"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Not recomputing maxFreq after shrinking looks wrong but is fine: the answer only grows when maxFreq grows.",
     "Use if, not while: the window moves by exactly one, keeping its best size."
-  ],
-  "visual": {
-    "input": "s = \"AABABBA\", k = 1",
-    "steps": [
-      {
-        "caption": "Valid window: size − (count of its most frequent letter) ≤ k.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ]
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": []
-          }
-        ],
-        "vars": {
-          "k": 1
-        }
-      },
-      {
-        "caption": "Window \"A\": 1 − 1 = 0 ≤ k. Best = 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 0
-              }
-            ],
-            "range": [
-              0,
-              0
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "1"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 1,
-          "best": 1
-        }
-      },
-      {
-        "caption": "Window \"AA\": 2 − 2 = 0 ≤ k. Best = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 1
-              }
-            ],
-            "range": [
-              0,
-              1
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "2"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 2,
-          "best": 2
-        }
-      },
-      {
-        "caption": "Window \"AAB\": 3 − 2 = 1 ≤ k. Best = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 2
-              }
-            ],
-            "range": [
-              0,
-              2
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "2"
-              ],
-              [
-                "B",
-                "1"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 2,
-          "best": 3
-        }
-      },
-      {
-        "caption": "Window \"AABA\": 4 − 3 = 1 ≤ k. Best = 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 3
-              }
-            ],
-            "range": [
-              0,
-              3
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "3"
-              ],
-              [
-                "B",
-                "1"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Add \"B\": size 5 − maxFreq 3 = 2 > k. Drop \"A\" and slide left by one.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 4
-              }
-            ],
-            "range": [
-              0,
-              4
-            ],
-            "marks": {
-              "0": "bad",
-              "4": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "3"
-              ],
-              [
-                "B",
-                "2"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Window \"ABAB\": 4 − 3 = 1 ≤ k. Best = 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 1
-              },
-              {
-                "name": "r",
-                "index": 4
-              }
-            ],
-            "range": [
-              1,
-              4
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "2"
-              ],
-              [
-                "B",
-                "2"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Add \"B\": size 5 − maxFreq 3 = 2 > k. Drop \"A\" and slide left by one.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 1
-              },
-              {
-                "name": "r",
-                "index": 5
-              }
-            ],
-            "range": [
-              1,
-              5
-            ],
-            "marks": {
-              "1": "bad",
-              "5": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "2"
-              ],
-              [
-                "B",
-                "3"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Window \"BABB\": 4 − 3 = 1 ≤ k. Best = 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 2
-              },
-              {
-                "name": "r",
-                "index": 5
-              }
-            ],
-            "range": [
-              2,
-              5
-            ],
-            "marks": {
-              "5": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "1"
-              ],
-              [
-                "B",
-                "3"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Add \"A\": size 5 − maxFreq 3 = 2 > k. Drop \"B\" and slide left by one.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 2
-              },
-              {
-                "name": "r",
-                "index": 6
-              }
-            ],
-            "range": [
-              2,
-              6
-            ],
-            "marks": {
-              "2": "bad",
-              "6": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "2"
-              ],
-              [
-                "B",
-                "3"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Window \"ABBA\": 4 − 3 = 1 ≤ k. Best = 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 3
-              },
-              {
-                "name": "r",
-                "index": 6
-              }
-            ],
-            "range": [
-              3,
-              6
-            ],
-            "marks": {
-              "6": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "A",
-                "2"
-              ],
-              [
-                "B",
-                "2"
-              ]
-            ]
-          }
-        ],
-        "vars": {
-          "k": 1,
-          "maxFreq": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Answer = 4 (e.g. \"AABA\" → change the B).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "A",
-              "A",
-              "B",
-              "A",
-              "B",
-              "B",
-              "A"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "4"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -177,7 +177,7 @@ for i in range(w):
     if i < 4 or i == w - 1:
         S.add(f'Take bit {b} from n, shift res left and append it.', arr(bits(n, w), label='n'), arr(bits(res, w), marks={w - 1: 'active'}, label='res'))
 S.add('Reversed: 10110000.', arr(bits(res, w), marks={j: 'found' for j in range(w)}, label='res'))
-save('reverse-bits', '8-bit example n = 00001101', S)
+save('reverse-bits', '8-bit example n = 00001101', S, approach='Bit by bit')
 
 # ---------------------------------------------------------------- Missing Number
 P('missing-number', ['bit-manipulation', 'math', 'array'],

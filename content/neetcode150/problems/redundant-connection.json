@@ -54,432 +54,432 @@
       "java": "private int[] parent, rank;\n\npublic int[] findRedundantConnection(int[][] edges) {\n    int n = edges.length;\n    parent = new int[n + 1];\n    rank = new int[n + 1];\n    for (int i = 0; i <= n; i++) parent[i] = i;\n    for (int[] e : edges) if (!union(e[0], e[1])) return e;\n    return new int[0];\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}\n\nprivate boolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    if (rank[ra] < rank[rb]) { int t = ra; ra = rb; rb = t; }\n    parent[rb] = ra;\n    if (rank[ra] == rank[rb]) rank[ra]++;\n    return true;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]",
+        "steps": [
+          {
+            "caption": "Add edges one by one. Union-Find tracks which nodes are already connected.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  },
+                  {
+                    "id": "5",
+                    "label": "5",
+                    "x": -1.5,
+                    "y": 1
+                  }
+                ],
+                "edges": []
+              },
+              {
+                "kind": "map",
+                "label": "parent",
+                "entries": [
+                  [
+                    "1",
+                    "1"
+                  ],
+                  [
+                    "2",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "5",
+                    "5"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Edge 1–2: roots 1 and 2 differ. Union them.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  },
+                  {
+                    "id": "5",
+                    "label": "5",
+                    "x": -1.5,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  }
+                ],
+                "marks": {
+                  "1": "active",
+                  "2": "active"
+                },
+                "edgeMarks": {
+                  "1-2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "parent",
+                "entries": [
+                  [
+                    "1",
+                    "2"
+                  ],
+                  [
+                    "2",
+                    "2"
+                  ],
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "5",
+                    "5"
+                  ]
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Edge 2–3: roots 2 and 3 differ. Union them.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  },
+                  {
+                    "id": "5",
+                    "label": "5",
+                    "x": -1.5,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  }
+                ],
+                "marks": {
+                  "2": "active",
+                  "3": "active"
+                },
+                "edgeMarks": {
+                  "2-3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "parent",
+                "entries": [
+                  [
+                    "1",
+                    "2"
+                  ],
+                  [
+                    "2",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "3"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "5",
+                    "5"
+                  ]
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Edge 3–4: roots 3 and 4 differ. Union them.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  },
+                  {
+                    "id": "5",
+                    "label": "5",
+                    "x": -1.5,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  }
+                ],
+                "marks": {
+                  "3": "active",
+                  "4": "active"
+                },
+                "edgeMarks": {
+                  "3-4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "parent",
+                "entries": [
+                  [
+                    "1",
+                    "2"
+                  ],
+                  [
+                    "2",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "4"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "5",
+                    "5"
+                  ]
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Edge 1–4: both ends already have root 4. Adding it would make a cycle → answer [1,4].",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  },
+                  {
+                    "id": "5",
+                    "label": "5",
+                    "x": -1.5,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "1",
+                    "to": "4"
+                  }
+                ],
+                "marks": {
+                  "1": "bad",
+                  "4": "bad"
+                },
+                "edgeMarks": {
+                  "1-4": "bad"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "parent",
+                "entries": [
+                  [
+                    "1",
+                    "2"
+                  ],
+                  [
+                    "2",
+                    "3"
+                  ],
+                  [
+                    "3",
+                    "4"
+                  ],
+                  [
+                    "4",
+                    "4"
+                  ],
+                  [
+                    "5",
+                    "5"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Nodes are 1-indexed: size the parent array n + 1.",
     "Path compression + union by rank make find nearly O(1)."
-  ],
-  "visual": {
-    "input": "edges = [[1,2],[2,3],[3,4],[1,4],[1,5]]",
-    "steps": [
-      {
-        "caption": "Add edges one by one. Union-Find tracks which nodes are already connected.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              },
-              {
-                "id": "5",
-                "label": "5",
-                "x": -1.5,
-                "y": 1
-              }
-            ],
-            "edges": []
-          },
-          {
-            "kind": "map",
-            "label": "parent",
-            "entries": [
-              [
-                "1",
-                "1"
-              ],
-              [
-                "2",
-                "2"
-              ],
-              [
-                "3",
-                "3"
-              ],
-              [
-                "4",
-                "4"
-              ],
-              [
-                "5",
-                "5"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Edge 1–2: roots 1 and 2 differ. Union them.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              },
-              {
-                "id": "5",
-                "label": "5",
-                "x": -1.5,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              }
-            ],
-            "marks": {
-              "1": "active",
-              "2": "active"
-            },
-            "edgeMarks": {
-              "1-2": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "parent",
-            "entries": [
-              [
-                "1",
-                "2"
-              ],
-              [
-                "2",
-                "2"
-              ],
-              [
-                "3",
-                "3"
-              ],
-              [
-                "4",
-                "4"
-              ],
-              [
-                "5",
-                "5"
-              ]
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Edge 2–3: roots 2 and 3 differ. Union them.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              },
-              {
-                "id": "5",
-                "label": "5",
-                "x": -1.5,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              }
-            ],
-            "marks": {
-              "2": "active",
-              "3": "active"
-            },
-            "edgeMarks": {
-              "2-3": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "parent",
-            "entries": [
-              [
-                "1",
-                "2"
-              ],
-              [
-                "2",
-                "3"
-              ],
-              [
-                "3",
-                "3"
-              ],
-              [
-                "4",
-                "4"
-              ],
-              [
-                "5",
-                "5"
-              ]
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Edge 3–4: roots 3 and 4 differ. Union them.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              },
-              {
-                "id": "5",
-                "label": "5",
-                "x": -1.5,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              }
-            ],
-            "marks": {
-              "3": "active",
-              "4": "active"
-            },
-            "edgeMarks": {
-              "3-4": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "parent",
-            "entries": [
-              [
-                "1",
-                "2"
-              ],
-              [
-                "2",
-                "3"
-              ],
-              [
-                "3",
-                "4"
-              ],
-              [
-                "4",
-                "4"
-              ],
-              [
-                "5",
-                "5"
-              ]
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Edge 1–4: both ends already have root 4. Adding it would make a cycle → answer [1,4].",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              },
-              {
-                "id": "5",
-                "label": "5",
-                "x": -1.5,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "1",
-                "to": "4"
-              }
-            ],
-            "marks": {
-              "1": "bad",
-              "4": "bad"
-            },
-            "edgeMarks": {
-              "1-4": "bad"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "parent",
-            "entries": [
-              [
-                "1",
-                "2"
-              ],
-              [
-                "2",
-                "3"
-              ],
-              [
-                "3",
-                "4"
-              ],
-              [
-                "4",
-                "4"
-              ],
-              [
-                "5",
-                "5"
-              ]
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -56,265 +56,265 @@
       "java": "public List<List<Integer>> subsetsWithDup(int[] nums) {\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(nums, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] nums, int start, List<Integer> cur, List<List<Integer>> res) {\n    res.add(new ArrayList<>(cur));\n    for (int i = start; i < nums.length; i++) {\n        if (i > start && nums[i] == nums[i - 1]) continue;\n        cur.add(nums[i]);\n        dfs(nums, i + 1, cur, res);\n        cur.remove(cur.size() - 1);\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [1,2,2]",
+        "steps": [
+          {
+            "caption": "Sorted: [1,2,2]. Each level loops over choices but skips a value equal to the previous choice.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Record [].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "start",
+                    "index": 0
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[]]"
+              }
+            ]
+          },
+          {
+            "caption": "Record [1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "start",
+                    "index": 1
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1]]"
+              }
+            ]
+          },
+          {
+            "caption": "Record [1, 2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "start",
+                    "index": 2
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1],[1,2]]"
+              }
+            ]
+          },
+          {
+            "caption": "Record [1, 2, 2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1,2,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1],[1,2],[1,2,2]]"
+              }
+            ]
+          },
+          {
+            "caption": "Index 2: another 2 at the same level. Skip it, or [..., 2] would be built twice.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "muted"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1],[1,2],[1,2,2]]"
+              }
+            ]
+          },
+          {
+            "caption": "Record [2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "start",
+                    "index": 2
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1],[1,2],[1,2,2],[2]]"
+              }
+            ]
+          },
+          {
+            "caption": "Record [2, 2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
+              }
+            ]
+          },
+          {
+            "caption": "Index 2: another 2 at the same level. Skip it, or [..., 2] would be built twice.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "muted"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "The check is i > start (not i > 0): the first copy at each level is allowed, later copies at the SAME level are skipped.",
     "Sort first, or duplicates are not adjacent."
-  ],
-  "visual": {
-    "input": "nums = [1,2,2]",
-    "steps": [
-      {
-        "caption": "Sorted: [1,2,2]. Each level loops over choices but skips a value equal to the previous choice.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Record [].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "start",
-                "index": 0
-              }
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[]]"
-          }
-        ]
-      },
-      {
-        "caption": "Record [1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "start",
-                "index": 1
-              }
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1]]"
-          }
-        ]
-      },
-      {
-        "caption": "Record [1, 2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "start",
-                "index": 2
-              }
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1,2]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1],[1,2]]"
-          }
-        ]
-      },
-      {
-        "caption": "Record [1, 2, 2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1,2,2]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1],[1,2],[1,2,2]]"
-          }
-        ]
-      },
-      {
-        "caption": "Index 2: another 2 at the same level. Skip it, or [..., 2] would be built twice.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "muted"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1],[1,2],[1,2,2]]"
-          }
-        ]
-      },
-      {
-        "caption": "Record [2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "start",
-                "index": 2
-              }
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[2]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1],[1,2],[1,2,2],[2]]"
-          }
-        ]
-      },
-      {
-        "caption": "Record [2, 2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[2,2]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
-          }
-        ]
-      },
-      {
-        "caption": "Index 2: another 2 at the same level. Skip it, or [..., 2] would be built twice.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "muted"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[],[1],[1,2],[1,2,2],[2],[2,2]]"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

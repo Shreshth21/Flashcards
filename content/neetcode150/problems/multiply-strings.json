@@ -57,235 +57,235 @@
       "java": "public String multiply(String num1, String num2) {\n    int m = num1.length(), n = num2.length();\n    int[] res = new int[m + n];\n    for (int i = m - 1; i >= 0; i--)\n        for (int j = n - 1; j >= 0; j--) {\n            int sum = (num1.charAt(i) - '0') * (num2.charAt(j) - '0') + res[i + j + 1];\n            res[i + j + 1] = sum % 10;\n            res[i + j] += sum / 10;\n        }\n    StringBuilder sb = new StringBuilder();\n    for (int d : res) if (!(sb.length() == 0 && d == 0)) sb.append(d);\n    return sb.length() == 0 ? \"0\" : sb.toString();\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "num1 = \"12\", num2 = \"34\"",
+        "steps": [
+          {
+            "caption": "Digit i of 12 × digit j of 34 adds into slots i + j and i + j + 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1",
+                  "2"
+                ],
+                "label": "num1"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "3",
+                  "4"
+                ],
+                "label": "num2"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "result slots"
+              }
+            ]
+          },
+          {
+            "caption": "2 × 4 = 8: slot 3 = 8, carry 0 into slot 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1",
+                  "2"
+                ],
+                "label": "num1",
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "3",
+                  "4"
+                ],
+                "label": "num2",
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  8
+                ],
+                "label": "result slots",
+                "marks": {
+                  "2": "window",
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "2 × 3 = 6: slot 2 = 6, carry 0 into slot 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1",
+                  "2"
+                ],
+                "label": "num1",
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "3",
+                  "4"
+                ],
+                "label": "num2",
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  6,
+                  8
+                ],
+                "label": "result slots",
+                "marks": {
+                  "1": "window",
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "1 × 4 = 4: slot 2 = 0, carry 1 into slot 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1",
+                  "2"
+                ],
+                "label": "num1",
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "3",
+                  "4"
+                ],
+                "label": "num2",
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  0,
+                  8
+                ],
+                "label": "result slots",
+                "marks": {
+                  "1": "window",
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "1 × 3 = 3: slot 1 = 4, carry 0 into slot 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1",
+                  "2"
+                ],
+                "label": "num1",
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "3",
+                  "4"
+                ],
+                "label": "num2",
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  4,
+                  0,
+                  8
+                ],
+                "label": "result slots",
+                "marks": {
+                  "0": "window",
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Strip the leading zero: \"408\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  4,
+                  0,
+                  8
+                ],
+                "label": "result slots",
+                "marks": {
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "0": "muted"
+                }
+              }
+            ],
+            "vars": {
+              "answer": "\"408\""
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Anything times \"0\" is \"0\", not \"000\".",
     "The product of m- and n-digit numbers has at most m + n digits."
-  ],
-  "visual": {
-    "input": "num1 = \"12\", num2 = \"34\"",
-    "steps": [
-      {
-        "caption": "Digit i of 12 × digit j of 34 adds into slots i + j and i + j + 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1",
-              "2"
-            ],
-            "label": "num1"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "3",
-              "4"
-            ],
-            "label": "num2"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "result slots"
-          }
-        ]
-      },
-      {
-        "caption": "2 × 4 = 8: slot 3 = 8, carry 0 into slot 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1",
-              "2"
-            ],
-            "label": "num1",
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "3",
-              "4"
-            ],
-            "label": "num2",
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              8
-            ],
-            "label": "result slots",
-            "marks": {
-              "2": "window",
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "2 × 3 = 6: slot 2 = 6, carry 0 into slot 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1",
-              "2"
-            ],
-            "label": "num1",
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "3",
-              "4"
-            ],
-            "label": "num2",
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              6,
-              8
-            ],
-            "label": "result slots",
-            "marks": {
-              "1": "window",
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "1 × 4 = 4: slot 2 = 0, carry 1 into slot 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1",
-              "2"
-            ],
-            "label": "num1",
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "3",
-              "4"
-            ],
-            "label": "num2",
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              1,
-              0,
-              8
-            ],
-            "label": "result slots",
-            "marks": {
-              "1": "window",
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "1 × 3 = 3: slot 1 = 4, carry 0 into slot 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1",
-              "2"
-            ],
-            "label": "num1",
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "3",
-              "4"
-            ],
-            "label": "num2",
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              4,
-              0,
-              8
-            ],
-            "label": "result slots",
-            "marks": {
-              "0": "window",
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Strip the leading zero: \"408\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              4,
-              0,
-              8
-            ],
-            "label": "result slots",
-            "marks": {
-              "1": "found",
-              "2": "found",
-              "3": "found",
-              "0": "muted"
-            }
-          }
-        ],
-        "vars": {
-          "answer": "\"408\""
-        }
-      }
-    ]
-  }
+  ]
 }

@@ -70,7 +70,177 @@
       ],
       "java": "public boolean isInterleave(String s1, String s2, String s3) {\n    int m = s1.length(), n = s2.length();\n    if (m + n != s3.length()) return false;\n    boolean[][] dp = new boolean[m + 1][n + 1];\n    dp[0][0] = true;\n    for (int i = 0; i <= m; i++)\n        for (int j = 0; j <= n; j++) {\n            if (i > 0 && dp[i - 1][j] && s1.charAt(i - 1) == s3.charAt(i + j - 1)) dp[i][j] = true;\n            if (j > 0 && dp[i][j - 1] && s2.charAt(j - 1) == s3.charAt(i + j - 1)) dp[i][j] = true;\n        }\n    return dp[m][n];\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s1 = \"ab\", s2 = \"bc\", s3 = \"babc\"",
+        "steps": [
+          {
+            "caption": "dp[i][j]: can s1[:i] and s2[:j] form s3[:i+j]? Rows = s1 \"ab\", columns = s2 \"bc\".",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "label": "dp (rows ·ab, cols ·bc)"
+              }
+            ]
+          },
+          {
+            "caption": "Row 0: using only s2.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "active"
+                },
+                "label": "dp (rows ·ab, cols ·bc)"
+              }
+            ]
+          },
+          {
+            "caption": "Row 1: using s1[:1] = \"a\".",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "active"
+                },
+                "label": "dp (rows ·ab, cols ·bc)"
+              }
+            ]
+          },
+          {
+            "caption": "Row 2: using s1[:2] = \"ab\".",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "T",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "active"
+                },
+                "label": "dp (rows ·ab, cols ·bc)"
+              }
+            ]
+          },
+          {
+            "caption": "dp[2][2] is true: \"babc\" = b (s2) + a (s1) + b (s1) + c (s2).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "T",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "found"
+                },
+                "label": "dp (rows ·ab, cols ·bc)"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "1-D row",
@@ -89,175 +259,5 @@
   "pitfalls": [
     "Check lengths first: m + n must equal |s3|.",
     "Greedy \"take from s1 whenever it matches\" fails when both strings match."
-  ],
-  "visual": {
-    "input": "s1 = \"ab\", s2 = \"bc\", s3 = \"babc\"",
-    "steps": [
-      {
-        "caption": "dp[i][j]: can s1[:i] and s2[:j] form s3[:i+j]? Rows = s1 \"ab\", columns = s2 \"bc\".",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "label": "dp (rows ·ab, cols ·bc)"
-          }
-        ]
-      },
-      {
-        "caption": "Row 0: using only s2.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "T",
-                "T",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "active"
-            },
-            "label": "dp (rows ·ab, cols ·bc)"
-          }
-        ]
-      },
-      {
-        "caption": "Row 1: using s1[:1] = \"a\".",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "T",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "active"
-            },
-            "label": "dp (rows ·ab, cols ·bc)"
-          }
-        ]
-      },
-      {
-        "caption": "Row 2: using s1[:2] = \"ab\".",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "T",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "T",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "active"
-            },
-            "label": "dp (rows ·ab, cols ·bc)"
-          }
-        ]
-      },
-      {
-        "caption": "dp[2][2] is true: \"babc\" = b (s2) + a (s1) + b (s1) + c (s2).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "T",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "T",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "found"
-            },
-            "label": "dp (rows ·ab, cols ·bc)"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -51,232 +51,232 @@
       "java": "class KthLargest {\n    private final PriorityQueue<Integer> heap = new PriorityQueue<>();\n    private final int k;\n\n    public KthLargest(int k, int[] nums) {\n        this.k = k;\n        for (int x : nums) add(x);\n    }\n\n    public int add(int val) {\n        heap.add(val);\n        if (heap.size() > k) heap.poll();\n        return heap.peek();\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "k = 3, nums = [4,5,8,2]; add 3, 5, 10",
+        "steps": [
+          {
+            "caption": "Keep a min-heap of the k = 3 largest numbers. Its top is the k-th largest.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": null,
+                "nodes": []
+              }
+            ]
+          },
+          {
+            "caption": "Init: push 4.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Init: push 5.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "4",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Init: push 8.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "4",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "8",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Init: push 2; size > 3, so pop the smallest (2).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "4",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "8",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "h0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "add(3): push 3. Pop the smallest (3). Top = 4 is the 3rd largest.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "4",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "8",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "h0": "found"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 4
+            }
+          },
+          {
+            "caption": "add(5): push 5. Pop the smallest (4). Top = 5 is the 3rd largest.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "5",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "8",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "h0": "found"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 5
+            }
+          },
+          {
+            "caption": "add(10): push 10. Pop the smallest (5). Top = 5 is the 3rd largest.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "5",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "10",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "8",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "h0": "found"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 5
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.",
     "The initial list may have fewer than k numbers; only trim when size > k."
-  ],
-  "visual": {
-    "input": "k = 3, nums = [4,5,8,2]; add 3, 5, 10",
-    "steps": [
-      {
-        "caption": "Keep a min-heap of the k = 3 largest numbers. Its top is the k-th largest.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": null,
-            "nodes": []
-          }
-        ]
-      },
-      {
-        "caption": "Init: push 4.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "4",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Init: push 5.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "4",
-                "left": "h1",
-                "right": null
-              },
-              {
-                "id": "h1",
-                "val": "5",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Init: push 8.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "4",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "5",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "8",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Init: push 2; size > 3, so pop the smallest (2).",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "4",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "5",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "8",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "h0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "add(3): push 3. Pop the smallest (3). Top = 4 is the 3rd largest.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "4",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "5",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "8",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "h0": "found"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 4
-        }
-      },
-      {
-        "caption": "add(5): push 5. Pop the smallest (4). Top = 5 is the 3rd largest.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "5",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "5",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "8",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "h0": "found"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 5
-        }
-      },
-      {
-        "caption": "add(10): push 10. Pop the smallest (5). Top = 5 is the 3rd largest.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "5",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "10",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "8",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "h0": "found"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 5
-        }
-      }
-    ]
-  }
+  ]
 }

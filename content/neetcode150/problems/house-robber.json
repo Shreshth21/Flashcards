@@ -77,300 +77,300 @@
       "java": "public int rob(int[] nums) {\n    int prev2 = 0, prev1 = 0;\n    for (int x : nums) {\n        int cur = Math.max(prev1, prev2 + x);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [2,7,9,3,1]",
+        "steps": [
+          {
+            "caption": "At each house: skip it (keep best so far) or rob it (its money + best from two houses back).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money"
+              },
+              {
+                "kind": "text",
+                "label": "best so far",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "House 0 ($2): rob → 0 + 2 = 2; skip → 0. Best = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2
+                ],
+                "label": "best up to here",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "House 1 ($7): rob → 0 + 7 = 7; skip → 2. Best = 7.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7
+                ],
+                "label": "best up to here",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "House 2 ($9): rob → 2 + 9 = 11; skip → 7. Best = 11.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11
+                ],
+                "label": "best up to here",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "House 3 ($3): rob → 7 + 3 = 10; skip → 11. Best = 11.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "muted"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  11
+                ],
+                "label": "best up to here",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "House 4 ($1): rob → 11 + 1 = 12; skip → 11. Best = 12.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  11,
+                  12
+                ],
+                "label": "best up to here",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Maximum loot: 12.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "marks": {
+                  "0": "found",
+                  "2": "found",
+                  "4": "found"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  11,
+                  12
+                ],
+                "label": "best up to here",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Greedy \"take every other house\" fails: [2,1,1,2] → best is 4 (first and last)."
-  ],
-  "visual": {
-    "input": "nums = [2,7,9,3,1]",
-    "steps": [
-      {
-        "caption": "At each house: skip it (keep best so far) or rob it (its money + best from two houses back).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money"
-          },
-          {
-            "kind": "text",
-            "label": "best so far",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "House 0 ($2): rob → 0 + 2 = 2; skip → 0. Best = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2
-            ],
-            "label": "best up to here",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "House 1 ($7): rob → 0 + 7 = 7; skip → 2. Best = 7.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7
-            ],
-            "label": "best up to here",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "House 2 ($9): rob → 2 + 9 = 11; skip → 7. Best = 11.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              11
-            ],
-            "label": "best up to here",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "House 3 ($3): rob → 7 + 3 = 10; skip → 11. Best = 11.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "muted"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              11,
-              11
-            ],
-            "label": "best up to here",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "House 4 ($1): rob → 11 + 1 = 12; skip → 11. Best = 12.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              11,
-              11,
-              12
-            ],
-            "label": "best up to here",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Maximum loot: 12.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              9,
-              3,
-              1
-            ],
-            "label": "money",
-            "marks": {
-              "0": "found",
-              "2": "found",
-              "4": "found"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              11,
-              11,
-              12
-            ],
-            "label": "best up to here",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

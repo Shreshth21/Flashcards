@@ -59,349 +59,349 @@
       "java": "public ListNode reverseList(ListNode head) {\n\n    ListNode prev = null;\n    ListNode curr = head;\n\n    while(curr!=null){\n        ListNode ahead = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = ahead;\n    }\n\n    return prev;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "head = [1,2,3,4,5]",
+        "steps": [
+          {
+            "caption": "prev = null, curr = head. Flip one link per step.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": null
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "prev",
+                    "node": null
+                  },
+                  {
+                    "name": "curr",
+                    "node": "n0"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Save ahead = 2, point 1.next back to null, then move prev and curr forward.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": null
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": null
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "prev",
+                    "node": "n0"
+                  },
+                  {
+                    "name": "curr",
+                    "node": "n1"
+                  }
+                ],
+                "marks": {
+                  "n0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Save ahead = 3, point 2.next back to 1, then move prev and curr forward.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": null
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n0"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": null
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "prev",
+                    "node": "n1"
+                  },
+                  {
+                    "name": "curr",
+                    "node": "n2"
+                  }
+                ],
+                "marks": {
+                  "n1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Save ahead = 4, point 3.next back to 2, then move prev and curr forward.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": null
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n0"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": null
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "prev",
+                    "node": "n2"
+                  },
+                  {
+                    "name": "curr",
+                    "node": "n3"
+                  }
+                ],
+                "marks": {
+                  "n2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Save ahead = 5, point 4.next back to 3, then move prev and curr forward.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": null
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n0"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": null
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "prev",
+                    "node": "n3"
+                  },
+                  {
+                    "name": "curr",
+                    "node": "n4"
+                  }
+                ],
+                "marks": {
+                  "n3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Save ahead = null, point 5.next back to 4, then move prev and curr forward.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": null
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n0"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": "n3"
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "prev",
+                    "node": "n4"
+                  },
+                  {
+                    "name": "curr",
+                    "node": null
+                  }
+                ],
+                "marks": {
+                  "n4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "curr is null. prev (5) is the new head: 5 → 4 → 3 → 2 → 1.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "1",
+                    "next": null
+                  },
+                  {
+                    "id": "n1",
+                    "val": "2",
+                    "next": "n0"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "3",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "4",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "5",
+                    "next": "n3"
+                  }
+                ],
+                "pointers": [
+                  {
+                    "name": "head",
+                    "node": "n4"
+                  }
+                ],
+                "marks": {
+                  "n0": "good",
+                  "n1": "good",
+                  "n2": "good",
+                  "n3": "good",
+                  "n4": "good"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Return prev, not curr: curr is null when the loop ends.",
     "In the recursive version, set head.next = null or the old head keeps a cycle."
-  ],
-  "visual": {
-    "input": "head = [1,2,3,4,5]",
-    "steps": [
-      {
-        "caption": "prev = null, curr = head. Flip one link per step.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": "n1"
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n2"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n4"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": null
-              }
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "node": null
-              },
-              {
-                "name": "curr",
-                "node": "n0"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Save ahead = 2, point 1.next back to null, then move prev and curr forward.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": null
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n2"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n4"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": null
-              }
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "node": "n0"
-              },
-              {
-                "name": "curr",
-                "node": "n1"
-              }
-            ],
-            "marks": {
-              "n0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Save ahead = 3, point 2.next back to 1, then move prev and curr forward.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": null
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n0"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n3"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n4"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": null
-              }
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "node": "n1"
-              },
-              {
-                "name": "curr",
-                "node": "n2"
-              }
-            ],
-            "marks": {
-              "n1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Save ahead = 4, point 3.next back to 2, then move prev and curr forward.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": null
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n0"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n4"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": null
-              }
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "node": "n2"
-              },
-              {
-                "name": "curr",
-                "node": "n3"
-              }
-            ],
-            "marks": {
-              "n2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Save ahead = 5, point 4.next back to 3, then move prev and curr forward.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": null
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n0"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n2"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": null
-              }
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "node": "n3"
-              },
-              {
-                "name": "curr",
-                "node": "n4"
-              }
-            ],
-            "marks": {
-              "n3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Save ahead = null, point 5.next back to 4, then move prev and curr forward.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": null
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n0"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n2"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": "n3"
-              }
-            ],
-            "pointers": [
-              {
-                "name": "prev",
-                "node": "n4"
-              },
-              {
-                "name": "curr",
-                "node": null
-              }
-            ],
-            "marks": {
-              "n4": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "curr is null. prev (5) is the new head: 5 → 4 → 3 → 2 → 1.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "n0",
-                "val": "1",
-                "next": null
-              },
-              {
-                "id": "n1",
-                "val": "2",
-                "next": "n0"
-              },
-              {
-                "id": "n2",
-                "val": "3",
-                "next": "n1"
-              },
-              {
-                "id": "n3",
-                "val": "4",
-                "next": "n2"
-              },
-              {
-                "id": "n4",
-                "val": "5",
-                "next": "n3"
-              }
-            ],
-            "pointers": [
-              {
-                "name": "head",
-                "node": "n4"
-              }
-            ],
-            "marks": {
-              "n0": "good",
-              "n1": "good",
-              "n2": "good",
-              "n3": "good",
-              "n4": "good"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

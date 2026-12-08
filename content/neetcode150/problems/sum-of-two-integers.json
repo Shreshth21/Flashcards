@@ -57,114 +57,114 @@
       "java": "public int getSum(int a, int b) {\n    while (b != 0) {\n        int carry = (a & b) << 1;\n        a ^= b;\n        b = carry;\n    }\n    return a;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "a = 2, b = 3",
+        "steps": [
+          {
+            "caption": "a = 010, b = 011. XOR gives the sum without carries; AND shifted left gives the carries.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "a"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "label": "b"
+              }
+            ]
+          },
+          {
+            "caption": "a = a ^ b = 1, carry = (a & b) << 1 = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "label": "a (partial sum)"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "b (carry)"
+              }
+            ]
+          },
+          {
+            "caption": "a = a ^ b = 5, carry = (a & b) << 1 = 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  0,
+                  1
+                ],
+                "label": "a (partial sum)"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "b (carry)"
+              }
+            ]
+          },
+          {
+            "caption": "No carry left: the sum is 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  0,
+                  1
+                ],
+                "label": "a",
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 5
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "In Java the 32-bit wrap-around makes negatives work; in Python you must mask to 32 bits."
-  ],
-  "visual": {
-    "input": "a = 2, b = 3",
-    "steps": [
-      {
-        "caption": "a = 010, b = 011. XOR gives the sum without carries; AND shifted left gives the carries.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              1,
-              0
-            ],
-            "label": "a"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              1,
-              1
-            ],
-            "label": "b"
-          }
-        ]
-      },
-      {
-        "caption": "a = a ^ b = 1, carry = (a & b) << 1 = 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "label": "a (partial sum)"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              1,
-              0,
-              0
-            ],
-            "label": "b (carry)"
-          }
-        ]
-      },
-      {
-        "caption": "a = a ^ b = 5, carry = (a & b) << 1 = 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              1,
-              0,
-              1
-            ],
-            "label": "a (partial sum)"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "b (carry)"
-          }
-        ]
-      },
-      {
-        "caption": "No carry left: the sum is 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              1,
-              0,
-              1
-            ],
-            "label": "a",
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found",
-              "3": "found"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 5
-        }
-      }
-    ]
-  }
+  ]
 }

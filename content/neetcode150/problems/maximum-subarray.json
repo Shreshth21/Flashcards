@@ -72,367 +72,367 @@
       "java": "public int maxSubArray(int[] nums) {\n    int cur = nums[0], best = nums[0];\n    for (int i = 1; i < nums.length; i++) {\n        cur = Math.max(nums[i], cur + nums[i]);\n        best = Math.max(best, cur);\n    }\n    return best;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [-2,1,-3,4,-1,2,1,-5,4]",
+        "steps": [
+          {
+            "caption": "cur = best sum of a subarray ending here. If cur goes negative, the next element is better off alone.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": -2,
+              "best": -2
+            }
+          },
+          {
+            "caption": "x = 1. Restart at 1 (old run was negative).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  1,
+                  1
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 1,
+              "best": 1
+            }
+          },
+          {
+            "caption": "x = -3. Extend the run: cur = -2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "range": [
+                  1,
+                  2
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": -2,
+              "best": 1
+            }
+          },
+          {
+            "caption": "x = 4. Restart at 4 (old run was negative).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  3,
+                  3
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 4,
+              "best": 4
+            }
+          },
+          {
+            "caption": "x = -1. Extend the run: cur = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 3,
+              "best": 4
+            }
+          },
+          {
+            "caption": "x = 2. Extend the run: cur = 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "range": [
+                  3,
+                  5
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 5,
+              "best": 5
+            }
+          },
+          {
+            "caption": "x = 1. Extend the run: cur = 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  3,
+                  6
+                ],
+                "marks": {
+                  "6": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 6,
+              "best": 6
+            }
+          },
+          {
+            "caption": "x = -5. Extend the run: cur = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 7
+                  }
+                ],
+                "range": [
+                  3,
+                  7
+                ],
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 1,
+              "best": 6
+            }
+          },
+          {
+            "caption": "x = 4. Extend the run: cur = 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 8
+                  }
+                ],
+                "range": [
+                  3,
+                  8
+                ],
+                "marks": {
+                  "8": "active"
+                }
+              }
+            ],
+            "vars": {
+              "cur": 5,
+              "best": 6
+            }
+          },
+          {
+            "caption": "Best = 6: [4,-1,2,1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  1,
+                  -3,
+                  4,
+                  -1,
+                  2,
+                  1,
+                  -5,
+                  4
+                ],
+                "range": [
+                  3,
+                  6
+                ],
+                "marks": {
+                  "3": "found",
+                  "4": "found",
+                  "5": "found",
+                  "6": "found"
+                }
+              }
+            ],
+            "vars": {
+              "best": 6
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "All negative numbers: the answer is the largest single element, so do not start best at 0."
-  ],
-  "visual": {
-    "input": "nums = [-2,1,-3,4,-1,2,1,-5,4]",
-    "steps": [
-      {
-        "caption": "cur = best sum of a subarray ending here. If cur goes negative, the next element is better off alone.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": -2,
-          "best": -2
-        }
-      },
-      {
-        "caption": "x = 1. Restart at 1 (old run was negative).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "range": [
-              1,
-              1
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 1,
-          "best": 1
-        }
-      },
-      {
-        "caption": "x = -3. Extend the run: cur = -2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "range": [
-              1,
-              2
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": -2,
-          "best": 1
-        }
-      },
-      {
-        "caption": "x = 4. Restart at 4 (old run was negative).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "range": [
-              3,
-              3
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 4,
-          "best": 4
-        }
-      },
-      {
-        "caption": "x = -1. Extend the run: cur = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "range": [
-              3,
-              4
-            ],
-            "marks": {
-              "4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 3,
-          "best": 4
-        }
-      },
-      {
-        "caption": "x = 2. Extend the run: cur = 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "range": [
-              3,
-              5
-            ],
-            "marks": {
-              "5": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 5,
-          "best": 5
-        }
-      },
-      {
-        "caption": "x = 1. Extend the run: cur = 6.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 6
-              }
-            ],
-            "range": [
-              3,
-              6
-            ],
-            "marks": {
-              "6": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 6,
-          "best": 6
-        }
-      },
-      {
-        "caption": "x = -5. Extend the run: cur = 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 7
-              }
-            ],
-            "range": [
-              3,
-              7
-            ],
-            "marks": {
-              "7": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 1,
-          "best": 6
-        }
-      },
-      {
-        "caption": "x = 4. Extend the run: cur = 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 8
-              }
-            ],
-            "range": [
-              3,
-              8
-            ],
-            "marks": {
-              "8": "active"
-            }
-          }
-        ],
-        "vars": {
-          "cur": 5,
-          "best": 6
-        }
-      },
-      {
-        "caption": "Best = 6: [4,-1,2,1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              1,
-              -3,
-              4,
-              -1,
-              2,
-              1,
-              -5,
-              4
-            ],
-            "range": [
-              3,
-              6
-            ],
-            "marks": {
-              "3": "found",
-              "4": "found",
-              "5": "found",
-              "6": "found"
-            }
-          }
-        ],
-        "vars": {
-          "best": 6
-        }
-      }
-    ]
-  }
+  ]
 }

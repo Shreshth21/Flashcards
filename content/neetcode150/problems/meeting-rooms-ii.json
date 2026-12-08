@@ -71,274 +71,274 @@
       "java": "public int minMeetingRooms(int[][] intervals) {\n    int n = intervals.length;\n    int[] starts = new int[n], ends = new int[n];\n    for (int i = 0; i < n; i++) {\n        starts[i] = intervals[i][0];\n        ends[i] = intervals[i][1];\n    }\n    Arrays.sort(starts);\n    Arrays.sort(ends);\n    int rooms = 0, e = 0;\n    for (int s : starts) {\n        if (s < ends[e]) rooms++;\n        else e++;\n    }\n    return rooms;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "intervals = [[0,30],[5,10],[15,20]]",
+        "steps": [
+          {
+            "caption": "Sort start times and end times separately.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ]
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  5,
+                  15
+                ],
+                "label": "starts"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  20,
+                  30
+                ],
+                "label": "ends"
+              }
+            ],
+            "vars": {
+              "rooms": 0
+            }
+          },
+          {
+            "caption": "Start 0 < earliest end 10: every room is busy, open a new one.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                },
+                "cursor": 0
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  5,
+                  15
+                ],
+                "label": "starts",
+                "pointers": [
+                  {
+                    "name": "s",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  20,
+                  30
+                ],
+                "label": "ends",
+                "pointers": [
+                  {
+                    "name": "e",
+                    "index": 0
+                  }
+                ]
+              }
+            ],
+            "vars": {
+              "rooms": 1
+            }
+          },
+          {
+            "caption": "Start 5 < earliest end 10: every room is busy, open a new one.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                },
+                "cursor": 5
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  5,
+                  15
+                ],
+                "label": "starts",
+                "pointers": [
+                  {
+                    "name": "s",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  20,
+                  30
+                ],
+                "label": "ends",
+                "pointers": [
+                  {
+                    "name": "e",
+                    "index": 0
+                  }
+                ]
+              }
+            ],
+            "vars": {
+              "rooms": 2
+            }
+          },
+          {
+            "caption": "Start 15 ≥ end 10: that room is free, reuse it.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                },
+                "cursor": 15
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  5,
+                  15
+                ],
+                "label": "starts",
+                "pointers": [
+                  {
+                    "name": "s",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  20,
+                  30
+                ],
+                "label": "ends",
+                "pointers": [
+                  {
+                    "name": "e",
+                    "index": 1
+                  }
+                ]
+              }
+            ],
+            "vars": {
+              "rooms": 2
+            }
+          },
+          {
+            "caption": "Rooms needed: 2.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found"
+                }
+              }
+            ],
+            "vars": {
+              "rooms": 2
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "A meeting ending at t frees its room for one starting at t (use < for \"still busy\")."
-  ],
-  "visual": {
-    "input": "intervals = [[0,30],[5,10],[15,20]]",
-    "steps": [
-      {
-        "caption": "Sort start times and end times separately.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 0,
-                "end": 30
-              },
-              {
-                "start": 5,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 20
-              }
-            ]
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              5,
-              15
-            ],
-            "label": "starts"
-          },
-          {
-            "kind": "array",
-            "items": [
-              10,
-              20,
-              30
-            ],
-            "label": "ends"
-          }
-        ],
-        "vars": {
-          "rooms": 0
-        }
-      },
-      {
-        "caption": "Start 0 < earliest end 10: every room is busy, open a new one.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 0,
-                "end": 30
-              },
-              {
-                "start": 5,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 20
-              }
-            ],
-            "marks": {
-              "0": "active"
-            },
-            "cursor": 0
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              5,
-              15
-            ],
-            "label": "starts",
-            "pointers": [
-              {
-                "name": "s",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              10,
-              20,
-              30
-            ],
-            "label": "ends",
-            "pointers": [
-              {
-                "name": "e",
-                "index": 0
-              }
-            ]
-          }
-        ],
-        "vars": {
-          "rooms": 1
-        }
-      },
-      {
-        "caption": "Start 5 < earliest end 10: every room is busy, open a new one.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 0,
-                "end": 30
-              },
-              {
-                "start": 5,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 20
-              }
-            ],
-            "marks": {
-              "1": "active"
-            },
-            "cursor": 5
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              5,
-              15
-            ],
-            "label": "starts",
-            "pointers": [
-              {
-                "name": "s",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              10,
-              20,
-              30
-            ],
-            "label": "ends",
-            "pointers": [
-              {
-                "name": "e",
-                "index": 0
-              }
-            ]
-          }
-        ],
-        "vars": {
-          "rooms": 2
-        }
-      },
-      {
-        "caption": "Start 15 ≥ end 10: that room is free, reuse it.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 0,
-                "end": 30
-              },
-              {
-                "start": 5,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 20
-              }
-            ],
-            "marks": {
-              "2": "active"
-            },
-            "cursor": 15
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              5,
-              15
-            ],
-            "label": "starts",
-            "pointers": [
-              {
-                "name": "s",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              10,
-              20,
-              30
-            ],
-            "label": "ends",
-            "pointers": [
-              {
-                "name": "e",
-                "index": 1
-              }
-            ]
-          }
-        ],
-        "vars": {
-          "rooms": 2
-        }
-      },
-      {
-        "caption": "Rooms needed: 2.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 0,
-                "end": 30
-              },
-              {
-                "start": 5,
-                "end": 10
-              },
-              {
-                "start": 15,
-                "end": 20
-              }
-            ],
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found"
-            }
-          }
-        ],
-        "vars": {
-          "rooms": 2
-        }
-      }
-    ]
-  }
+  ]
 }

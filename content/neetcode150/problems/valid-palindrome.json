@@ -62,334 +62,334 @@
       "java": "public boolean isPalindrome(String s) {\n\n    int n = s.length();\n    int first = 0;\n    int last = n-1;\n\n    while(first<last){\n        while(first<n && !Character.isLetterOrDigit(s.charAt(first)))\n        {\n            first++;\n        }\n\n        while(last>=0 && !Character.isLetterOrDigit(s.charAt(last))){\n            last--;\n        }\n\n        if(first < n\n           && last >= 0\n           && Character.toLowerCase(s.charAt(first))\n              != Character.toLowerCase(s.charAt(last))){\n            return false;\n        }\n        else{\n            first++;\n            last--;\n        }\n\n    }\n\n    return true;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "s = \"Step on no pets\"",
+        "steps": [
+          {
+            "caption": "l from the left, r from the right. Skip anything that is not a letter or digit; compare lowercase.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 14
+                  }
+                ],
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "\"s\" == \"s\": move both inward.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 0
+                  },
+                  {
+                    "name": "r",
+                    "index": 14
+                  }
+                ],
+                "marks": {
+                  "0": "good",
+                  "14": "good"
+                },
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "\"t\" == \"t\": move both inward.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 1
+                  },
+                  {
+                    "name": "r",
+                    "index": 13
+                  }
+                ],
+                "marks": {
+                  "1": "good",
+                  "13": "good"
+                },
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "\"e\" == \"e\": move both inward.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 2
+                  },
+                  {
+                    "name": "r",
+                    "index": 12
+                  }
+                ],
+                "marks": {
+                  "2": "good",
+                  "12": "good"
+                },
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "\"p\" == \"p\": move both inward.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 3
+                  },
+                  {
+                    "name": "r",
+                    "index": 11
+                  }
+                ],
+                "marks": {
+                  "3": "good",
+                  "11": "good"
+                },
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "Skipped spaces. \"o\" == \"o\": move both inward.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 5
+                  },
+                  {
+                    "name": "r",
+                    "index": 9
+                  }
+                ],
+                "marks": {
+                  "4": "muted",
+                  "10": "muted",
+                  "5": "good",
+                  "9": "good"
+                },
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "\"n\" == \"n\": move both inward.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "pointers": [
+                  {
+                    "name": "l",
+                    "index": 6
+                  },
+                  {
+                    "name": "r",
+                    "index": 8
+                  }
+                ],
+                "marks": {
+                  "6": "good",
+                  "8": "good"
+                },
+                "indices": false
+              }
+            ]
+          },
+          {
+            "caption": "The pointers met without a mismatch: it is a palindrome.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "S",
+                  "t",
+                  "e",
+                  "p",
+                  "␣",
+                  "o",
+                  "n",
+                  "␣",
+                  "n",
+                  "o",
+                  "␣",
+                  "p",
+                  "e",
+                  "t",
+                  "s"
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good",
+                  "5": "good",
+                  "6": "good",
+                  "8": "good",
+                  "9": "good",
+                  "11": "good",
+                  "12": "good",
+                  "13": "good",
+                  "14": "good"
+                },
+                "indices": false
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Keep l < r inside the skip loops, or a string of only punctuation runs out of bounds.",
     "Digits count as alphanumeric: \"0P\" is not a palindrome."
-  ],
-  "visual": {
-    "input": "s = \"Step on no pets\"",
-    "steps": [
-      {
-        "caption": "l from the left, r from the right. Skip anything that is not a letter or digit; compare lowercase.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 14
-              }
-            ],
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "\"s\" == \"s\": move both inward.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 0
-              },
-              {
-                "name": "r",
-                "index": 14
-              }
-            ],
-            "marks": {
-              "0": "good",
-              "14": "good"
-            },
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "\"t\" == \"t\": move both inward.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 1
-              },
-              {
-                "name": "r",
-                "index": 13
-              }
-            ],
-            "marks": {
-              "1": "good",
-              "13": "good"
-            },
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "\"e\" == \"e\": move both inward.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 2
-              },
-              {
-                "name": "r",
-                "index": 12
-              }
-            ],
-            "marks": {
-              "2": "good",
-              "12": "good"
-            },
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "\"p\" == \"p\": move both inward.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 3
-              },
-              {
-                "name": "r",
-                "index": 11
-              }
-            ],
-            "marks": {
-              "3": "good",
-              "11": "good"
-            },
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "Skipped spaces. \"o\" == \"o\": move both inward.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 5
-              },
-              {
-                "name": "r",
-                "index": 9
-              }
-            ],
-            "marks": {
-              "4": "muted",
-              "10": "muted",
-              "5": "good",
-              "9": "good"
-            },
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "\"n\" == \"n\": move both inward.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "pointers": [
-              {
-                "name": "l",
-                "index": 6
-              },
-              {
-                "name": "r",
-                "index": 8
-              }
-            ],
-            "marks": {
-              "6": "good",
-              "8": "good"
-            },
-            "indices": false
-          }
-        ]
-      },
-      {
-        "caption": "The pointers met without a mismatch: it is a palindrome.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "S",
-              "t",
-              "e",
-              "p",
-              "␣",
-              "o",
-              "n",
-              "␣",
-              "n",
-              "o",
-              "␣",
-              "p",
-              "e",
-              "t",
-              "s"
-            ],
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good",
-              "3": "good",
-              "5": "good",
-              "6": "good",
-              "8": "good",
-              "9": "good",
-              "11": "good",
-              "12": "good",
-              "13": "good",
-              "14": "good"
-            },
-            "indices": false
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

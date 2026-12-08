@@ -68,263 +68,263 @@
       "java": "public void rotate(int[][] matrix) {\n    int n = matrix.length;\n    for (int r = 0; r < n; r++)\n        for (int c = r + 1; c < n; c++) {\n            int t = matrix[r][c];\n            matrix[r][c] = matrix[c][r];\n            matrix[c][r] = t;\n        }\n    for (int[] row : matrix)\n        for (int i = 0, j = n - 1; i < j; i++, j--) {\n            int t = row[i];\n            row[i] = row[j];\n            row[j] = t;\n        }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+        "steps": [
+          {
+            "caption": "Rotate clockwise = transpose, then reverse each row.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    5,
+                    6
+                  ],
+                  [
+                    7,
+                    8,
+                    9
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Transpose: swap (0,1) with (1,0).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    4,
+                    3
+                  ],
+                  [
+                    2,
+                    5,
+                    6
+                  ],
+                  [
+                    7,
+                    8,
+                    9
+                  ]
+                ],
+                "marks": {
+                  "0,1": "active",
+                  "1,0": "active",
+                  "0,0": "muted",
+                  "1,1": "muted",
+                  "2,2": "muted"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Transpose: swap (0,2) with (2,0).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    4,
+                    7
+                  ],
+                  [
+                    2,
+                    5,
+                    6
+                  ],
+                  [
+                    3,
+                    8,
+                    9
+                  ]
+                ],
+                "marks": {
+                  "0,2": "active",
+                  "2,0": "active",
+                  "0,0": "muted",
+                  "1,1": "muted",
+                  "2,2": "muted"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Transpose: swap (1,2) with (2,1).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    4,
+                    7
+                  ],
+                  [
+                    2,
+                    5,
+                    8
+                  ],
+                  [
+                    3,
+                    6,
+                    9
+                  ]
+                ],
+                "marks": {
+                  "1,2": "active",
+                  "2,1": "active",
+                  "0,0": "muted",
+                  "1,1": "muted",
+                  "2,2": "muted"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Reverse row 0.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    4,
+                    1
+                  ],
+                  [
+                    2,
+                    5,
+                    8
+                  ],
+                  [
+                    3,
+                    6,
+                    9
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "0,1": "active",
+                  "0,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Reverse row 1.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    4,
+                    1
+                  ],
+                  [
+                    8,
+                    5,
+                    2
+                  ],
+                  [
+                    3,
+                    6,
+                    9
+                  ]
+                ],
+                "marks": {
+                  "1,0": "active",
+                  "1,1": "active",
+                  "1,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Reverse row 2.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    4,
+                    1
+                  ],
+                  [
+                    8,
+                    5,
+                    2
+                  ],
+                  [
+                    9,
+                    6,
+                    3
+                  ]
+                ],
+                "marks": {
+                  "2,0": "active",
+                  "2,1": "active",
+                  "2,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Rotated 90° clockwise.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    4,
+                    1
+                  ],
+                  [
+                    8,
+                    5,
+                    2
+                  ],
+                  [
+                    9,
+                    6,
+                    3
+                  ]
+                ],
+                "marks": {
+                  "0,0": "found",
+                  "0,1": "found",
+                  "0,2": "found",
+                  "1,0": "found",
+                  "1,1": "found",
+                  "1,2": "found",
+                  "2,0": "found",
+                  "2,1": "found",
+                  "2,2": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Transpose only the upper triangle (c > r), or every pair is swapped twice.",
     "Counter-clockwise = transpose then reverse each column (or reverse rows first)."
-  ],
-  "visual": {
-    "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
-    "steps": [
-      {
-        "caption": "Rotate clockwise = transpose, then reverse each row.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                2,
-                3
-              ],
-              [
-                4,
-                5,
-                6
-              ],
-              [
-                7,
-                8,
-                9
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Transpose: swap (0,1) with (1,0).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                4,
-                3
-              ],
-              [
-                2,
-                5,
-                6
-              ],
-              [
-                7,
-                8,
-                9
-              ]
-            ],
-            "marks": {
-              "0,1": "active",
-              "1,0": "active",
-              "0,0": "muted",
-              "1,1": "muted",
-              "2,2": "muted"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Transpose: swap (0,2) with (2,0).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                4,
-                7
-              ],
-              [
-                2,
-                5,
-                6
-              ],
-              [
-                3,
-                8,
-                9
-              ]
-            ],
-            "marks": {
-              "0,2": "active",
-              "2,0": "active",
-              "0,0": "muted",
-              "1,1": "muted",
-              "2,2": "muted"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Transpose: swap (1,2) with (2,1).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                1,
-                4,
-                7
-              ],
-              [
-                2,
-                5,
-                8
-              ],
-              [
-                3,
-                6,
-                9
-              ]
-            ],
-            "marks": {
-              "1,2": "active",
-              "2,1": "active",
-              "0,0": "muted",
-              "1,1": "muted",
-              "2,2": "muted"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Reverse row 0.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                7,
-                4,
-                1
-              ],
-              [
-                2,
-                5,
-                8
-              ],
-              [
-                3,
-                6,
-                9
-              ]
-            ],
-            "marks": {
-              "0,0": "active",
-              "0,1": "active",
-              "0,2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Reverse row 1.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                7,
-                4,
-                1
-              ],
-              [
-                8,
-                5,
-                2
-              ],
-              [
-                3,
-                6,
-                9
-              ]
-            ],
-            "marks": {
-              "1,0": "active",
-              "1,1": "active",
-              "1,2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Reverse row 2.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                7,
-                4,
-                1
-              ],
-              [
-                8,
-                5,
-                2
-              ],
-              [
-                9,
-                6,
-                3
-              ]
-            ],
-            "marks": {
-              "2,0": "active",
-              "2,1": "active",
-              "2,2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Rotated 90° clockwise.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                7,
-                4,
-                1
-              ],
-              [
-                8,
-                5,
-                2
-              ],
-              [
-                9,
-                6,
-                3
-              ]
-            ],
-            "marks": {
-              "0,0": "found",
-              "0,1": "found",
-              "0,2": "found",
-              "1,0": "found",
-              "1,1": "found",
-              "1,2": "found",
-              "2,0": "found",
-              "2,1": "found",
-              "2,2": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

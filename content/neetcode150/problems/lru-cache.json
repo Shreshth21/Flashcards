@@ -57,484 +57,484 @@
       "java": "class LRUCache {\n\n    Node head;\n    Node tail;\n    HashMap<Integer, Node> map;\n    int cap;\n\n    public LRUCache(int capacity) {\n        head = new Node(0,0);\n        tail = new Node(0,0);\n        head.next = tail;\n        tail.prev = head;\n        map = new HashMap<>();\n        cap = capacity;\n    }\n\n    public int get(int key) {\n        if(map.containsKey(key)){\n            Node nn = map.get(key);\n            removeNode(nn);\n            addNode(nn);\n            return nn.val;\n        }\n        return -1;\n    }\n\n    public void put(int key, int value) {\n        Node nn = map.containsKey(key) ? map.get(key) : null;\n        // if in map, update val and remove that node from there\n        if(nn != null){\n            nn.val = value;\n            removeNode(nn);\n        }\n        // if not in map, check if size > cap remove last node\n        else{\n            nn = new Node(key, value);\n            if(map.size() >= cap){\n                Node lruNode = tail.prev;\n                map.remove(lruNode.key);\n                removeNode(lruNode);\n            }\n        }\n        // finally add the node to head\n        addNode(nn);\n        map.put(key, nn);\n    }\n\n    // add always next to head\n    public void addNode(Node nn){\n        nn.next = head.next;\n        nn.prev = head;\n        head.next.prev = nn;\n        head.next = nn;\n    }\n\n    // remove can be from anywhere\n    public void removeNode(Node nn){\n        nn.prev.next = nn.next;\n        nn.next.prev = nn.prev;\n    }\n}\n\nclass Node{\n    int key;\n    int val;\n    Node prev;\n    Node next;\n\n    Node(){}\n    Node(int key, int val){\n        this.key = key;\n        this.val = val;\n    }\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "capacity 2: put 1, put 2, get 1, put 3, get 2, put 4, get 1, get 3",
+        "steps": [
+          {
+            "caption": "Map finds a node in O(1); the list keeps usage order. Most recent next to head, LRU next to tail.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent"
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": []
+              }
+            ]
+          },
+          {
+            "caption": "put(1, 1): insert next to head.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k1"
+                  },
+                  {
+                    "id": "k1",
+                    "val": "1:1",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent",
+                "marks": {
+                  "k1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "1",
+                    "node 1"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "put(2, 2): insert next to head.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k2"
+                  },
+                  {
+                    "id": "k2",
+                    "val": "2:2",
+                    "next": "k1"
+                  },
+                  {
+                    "id": "k1",
+                    "val": "1:1",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent",
+                "marks": {
+                  "k2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "1",
+                    "node 1"
+                  ],
+                  [
+                    "2",
+                    "node 2"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "get(1) = 1: move it next to head (most recent).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k1"
+                  },
+                  {
+                    "id": "k1",
+                    "val": "1:1",
+                    "next": "k2"
+                  },
+                  {
+                    "id": "k2",
+                    "val": "2:2",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent",
+                "marks": {
+                  "k1": "good"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "1",
+                    "node 1"
+                  ],
+                  [
+                    "2",
+                    "node 2"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "put(3, 3): cache full. Evict the least recent key 2 (next to tail).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k1"
+                  },
+                  {
+                    "id": "k1",
+                    "val": "1:1",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent"
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "1",
+                    "node 1"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "put(3, 3): insert next to head.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k3"
+                  },
+                  {
+                    "id": "k3",
+                    "val": "3:3",
+                    "next": "k1"
+                  },
+                  {
+                    "id": "k1",
+                    "val": "1:1",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent",
+                "marks": {
+                  "k3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "1",
+                    "node 1"
+                  ],
+                  [
+                    "3",
+                    "node 3"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "get(2): not in the map → -1.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k3"
+                  },
+                  {
+                    "id": "k3",
+                    "val": "3:3",
+                    "next": "k1"
+                  },
+                  {
+                    "id": "k1",
+                    "val": "1:1",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent"
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "1",
+                    "node 1"
+                  ],
+                  [
+                    "3",
+                    "node 3"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "put(4, 4): cache full. Evict the least recent key 1 (next to tail).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k3"
+                  },
+                  {
+                    "id": "k3",
+                    "val": "3:3",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent"
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "3",
+                    "node 3"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "put(4, 4): insert next to head.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k4"
+                  },
+                  {
+                    "id": "k4",
+                    "val": "4:4",
+                    "next": "k3"
+                  },
+                  {
+                    "id": "k3",
+                    "val": "3:3",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent",
+                "marks": {
+                  "k4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "3",
+                    "node 3"
+                  ],
+                  [
+                    "4",
+                    "node 4"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "get(1): not in the map → -1.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k4"
+                  },
+                  {
+                    "id": "k4",
+                    "val": "4:4",
+                    "next": "k3"
+                  },
+                  {
+                    "id": "k3",
+                    "val": "3:3",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent"
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "3",
+                    "node 3"
+                  ],
+                  [
+                    "4",
+                    "node 4"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "get(3) = 3: move it next to head (most recent).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "H",
+                    "val": "head",
+                    "next": "k3"
+                  },
+                  {
+                    "id": "k3",
+                    "val": "3:3",
+                    "next": "k4"
+                  },
+                  {
+                    "id": "k4",
+                    "val": "4:4",
+                    "next": "T"
+                  },
+                  {
+                    "id": "T",
+                    "val": "tail",
+                    "next": null
+                  }
+                ],
+                "label": "most recent → least recent",
+                "marks": {
+                  "k3": "good"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map",
+                "entries": [
+                  [
+                    "3",
+                    "node 3"
+                  ],
+                  [
+                    "4",
+                    "node 4"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Store the key inside the node, so eviction can delete it from the map.",
     "Dummy head and tail remove every null check from add/remove.",
     "A get counts as a \"use\": move the node to the front."
-  ],
-  "visual": {
-    "input": "capacity 2: put 1, put 2, get 1, put 3, get 2, put 4, get 1, get 3",
-    "steps": [
-      {
-        "caption": "Map finds a node in O(1); the list keeps usage order. Most recent next to head, LRU next to tail.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent"
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": []
-          }
-        ]
-      },
-      {
-        "caption": "put(1, 1): insert next to head.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k1"
-              },
-              {
-                "id": "k1",
-                "val": "1:1",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent",
-            "marks": {
-              "k1": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "1",
-                "node 1"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "put(2, 2): insert next to head.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k2"
-              },
-              {
-                "id": "k2",
-                "val": "2:2",
-                "next": "k1"
-              },
-              {
-                "id": "k1",
-                "val": "1:1",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent",
-            "marks": {
-              "k2": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "1",
-                "node 1"
-              ],
-              [
-                "2",
-                "node 2"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "get(1) = 1: move it next to head (most recent).",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k1"
-              },
-              {
-                "id": "k1",
-                "val": "1:1",
-                "next": "k2"
-              },
-              {
-                "id": "k2",
-                "val": "2:2",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent",
-            "marks": {
-              "k1": "good"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "1",
-                "node 1"
-              ],
-              [
-                "2",
-                "node 2"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "put(3, 3): cache full. Evict the least recent key 2 (next to tail).",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k1"
-              },
-              {
-                "id": "k1",
-                "val": "1:1",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent"
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "1",
-                "node 1"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "put(3, 3): insert next to head.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k3"
-              },
-              {
-                "id": "k3",
-                "val": "3:3",
-                "next": "k1"
-              },
-              {
-                "id": "k1",
-                "val": "1:1",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent",
-            "marks": {
-              "k3": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "1",
-                "node 1"
-              ],
-              [
-                "3",
-                "node 3"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "get(2): not in the map → -1.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k3"
-              },
-              {
-                "id": "k3",
-                "val": "3:3",
-                "next": "k1"
-              },
-              {
-                "id": "k1",
-                "val": "1:1",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent"
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "1",
-                "node 1"
-              ],
-              [
-                "3",
-                "node 3"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "put(4, 4): cache full. Evict the least recent key 1 (next to tail).",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k3"
-              },
-              {
-                "id": "k3",
-                "val": "3:3",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent"
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "3",
-                "node 3"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "put(4, 4): insert next to head.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k4"
-              },
-              {
-                "id": "k4",
-                "val": "4:4",
-                "next": "k3"
-              },
-              {
-                "id": "k3",
-                "val": "3:3",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent",
-            "marks": {
-              "k4": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "3",
-                "node 3"
-              ],
-              [
-                "4",
-                "node 4"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "get(1): not in the map → -1.",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k4"
-              },
-              {
-                "id": "k4",
-                "val": "4:4",
-                "next": "k3"
-              },
-              {
-                "id": "k3",
-                "val": "3:3",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent"
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "3",
-                "node 3"
-              ],
-              [
-                "4",
-                "node 4"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "get(3) = 3: move it next to head (most recent).",
-        "panels": [
-          {
-            "kind": "list",
-            "nodes": [
-              {
-                "id": "H",
-                "val": "head",
-                "next": "k3"
-              },
-              {
-                "id": "k3",
-                "val": "3:3",
-                "next": "k4"
-              },
-              {
-                "id": "k4",
-                "val": "4:4",
-                "next": "T"
-              },
-              {
-                "id": "T",
-                "val": "tail",
-                "next": null
-              }
-            ],
-            "label": "most recent → least recent",
-            "marks": {
-              "k3": "good"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map",
-            "entries": [
-              [
-                "3",
-                "node 3"
-              ],
-              [
-                "4",
-                "node 4"
-              ]
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -56,117 +56,117 @@
       "java": "public int search(int[] nums, int target) {\n    int n = nums.length;\n    int low = 0;\n    int high = n-1;\n\n    while(low <= high){\n        int mid = low + (high-low)/2;\n\n        if(nums[mid] == target){\n            return mid;\n        }\n        else if(nums[mid] < target){\n            low = mid+1;\n        }\n        else{\n            high = mid-1;\n        }\n    }\n\n    return -1;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "nums = [-1,0,3,5,9,12], target = 9",
+        "steps": [
+          {
+            "caption": "Compare the middle with the target and discard the half that cannot contain it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  0,
+                  3,
+                  5,
+                  9,
+                  12
+                ],
+                "pointers": [
+                  {
+                    "name": "low",
+                    "index": 0
+                  },
+                  {
+                    "name": "high",
+                    "index": 5
+                  }
+                ],
+                "range": [
+                  0,
+                  5
+                ]
+              }
+            ],
+            "vars": {
+              "target": 9
+            }
+          },
+          {
+            "caption": "nums[2] = 3 < 9: the target is to the right. low = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  0,
+                  3,
+                  5,
+                  9,
+                  12
+                ],
+                "pointers": [
+                  {
+                    "name": "low",
+                    "index": 0
+                  },
+                  {
+                    "name": "mid",
+                    "index": 2
+                  },
+                  {
+                    "name": "high",
+                    "index": 5
+                  }
+                ],
+                "range": [
+                  0,
+                  5
+                ],
+                "marks": {
+                  "2": "compare"
+                }
+              }
+            ],
+            "vars": {
+              "target": 9
+            }
+          },
+          {
+            "caption": "nums[4] = 9 = target. Return 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  0,
+                  3,
+                  5,
+                  9,
+                  12
+                ],
+                "pointers": [
+                  {
+                    "name": "mid",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "target": 9
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "mid = low + (high − low) / 2 avoids int overflow of (low + high).",
     "Loop condition is low <= high; with < you miss single-element ranges."
-  ],
-  "visual": {
-    "input": "nums = [-1,0,3,5,9,12], target = 9",
-    "steps": [
-      {
-        "caption": "Compare the middle with the target and discard the half that cannot contain it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -1,
-              0,
-              3,
-              5,
-              9,
-              12
-            ],
-            "pointers": [
-              {
-                "name": "low",
-                "index": 0
-              },
-              {
-                "name": "high",
-                "index": 5
-              }
-            ],
-            "range": [
-              0,
-              5
-            ]
-          }
-        ],
-        "vars": {
-          "target": 9
-        }
-      },
-      {
-        "caption": "nums[2] = 3 < 9: the target is to the right. low = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -1,
-              0,
-              3,
-              5,
-              9,
-              12
-            ],
-            "pointers": [
-              {
-                "name": "low",
-                "index": 0
-              },
-              {
-                "name": "mid",
-                "index": 2
-              },
-              {
-                "name": "high",
-                "index": 5
-              }
-            ],
-            "range": [
-              0,
-              5
-            ],
-            "marks": {
-              "2": "compare"
-            }
-          }
-        ],
-        "vars": {
-          "target": 9
-        }
-      },
-      {
-        "caption": "nums[4] = 9 = target. Return 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -1,
-              0,
-              3,
-              5,
-              9,
-              12
-            ],
-            "pointers": [
-              {
-                "name": "mid",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "found"
-            }
-          }
-        ],
-        "vars": {
-          "target": 9
-        }
-      }
-    ]
-  }
+  ]
 }

@@ -82,355 +82,355 @@
       "java": "public int numDistinct(String s, String t) {\n    int m = t.length();\n    int[] dp = new int[m + 1];\n    dp[0] = 1;\n    for (int i = 0; i < s.length(); i++)\n        for (int j = m; j >= 1; j--)\n            if (s.charAt(i) == t.charAt(j - 1)) dp[j] += dp[j - 1];\n    return dp[m];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"babgbag\", t = \"bag\"",
+        "steps": [
+          {
+            "caption": "dp[j] = ways to form t[:j] so far (\"\", \"b\", \"ba\", \"bag\"). Read s left to right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "dp over \"·bag\""
+              }
+            ]
+          },
+          {
+            "caption": "\"b\" extends t[:0] → t[:1]: dp[1] += dp[0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"a\" extends t[:1] → t[:2]: dp[2] += dp[1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  0
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"b\" extends t[:0] → t[:1]: dp[1] += dp[0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  1,
+                  0
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"g\" extends t[:2] → t[:3]: dp[3] += dp[2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  1,
+                  1
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"b\" extends t[:0] → t[:1]: dp[1] += dp[0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  1
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"a\" extends t[:1] → t[:2]: dp[2] += dp[1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  4,
+                  1
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"g\" extends t[:2] → t[:3]: dp[3] += dp[2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "marks": {
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  4,
+                  5
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "5 distinct ways to pick \"bag\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "g",
+                  "b",
+                  "a",
+                  "g"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  4,
+                  5
+                ],
+                "label": "dp over \"·bag\"",
+                "marks": {
+                  "3": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Empty t matches every prefix of s exactly once (dp[i][0] = 1).",
     "In the 1-D version, iterate j downward."
-  ],
-  "visual": {
-    "input": "s = \"babgbag\", t = \"bag\"",
-    "steps": [
-      {
-        "caption": "dp[j] = ways to form t[:j] so far (\"\", \"b\", \"ba\", \"bag\"). Read s left to right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              0,
-              0
-            ],
-            "label": "dp over \"·bag\""
-          }
-        ]
-      },
-      {
-        "caption": "\"b\" extends t[:0] → t[:1]: dp[1] += dp[0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              0,
-              0
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"a\" extends t[:1] → t[:2]: dp[2] += dp[1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              1,
-              0
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"b\" extends t[:0] → t[:1]: dp[1] += dp[0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              1,
-              0
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"g\" extends t[:2] → t[:3]: dp[3] += dp[2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              1,
-              1
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"b\" extends t[:0] → t[:1]: dp[1] += dp[0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              1
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"a\" extends t[:1] → t[:2]: dp[2] += dp[1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "5": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              4,
-              1
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"g\" extends t[:2] → t[:3]: dp[3] += dp[2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 6
-              }
-            ],
-            "marks": {
-              "6": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              4,
-              5
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "5 distinct ways to pick \"bag\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "b",
-              "a",
-              "b",
-              "g",
-              "b",
-              "a",
-              "g"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              4,
-              5
-            ],
-            "label": "dp over \"·bag\"",
-            "marks": {
-              "3": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

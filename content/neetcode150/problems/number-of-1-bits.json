@@ -51,115 +51,115 @@
       "java": "public int hammingWeight(int n) {\n    int count = 0;\n    while (n != 0) {\n        n &= n - 1;\n        count++;\n    }\n    return count;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "n = 11",
+        "steps": [
+          {
+            "caption": "n = 11 = 1011. Each n &= n − 1 removes the lowest 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                "label": "n"
+              }
+            ],
+            "vars": {
+              "count": 0
+            }
+          },
+          {
+            "caption": "Clear the lowest set bit (value 1). count = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "3": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "count": 1
+            }
+          },
+          {
+            "caption": "Clear the lowest set bit (value 2). count = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "2": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "count": 2
+            }
+          },
+          {
+            "caption": "Clear the lowest set bit (value 8). count = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "0": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "count": 3
+            }
+          },
+          {
+            "caption": "n is 0: 3 set bits.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n"
+              }
+            ],
+            "vars": {
+              "count": 3
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "In Java use >>> (unsigned shift); >> keeps copying the sign bit for negative inputs.",
     "Integer.bitCount(n) does this in one call."
-  ],
-  "visual": {
-    "input": "n = 11",
-    "steps": [
-      {
-        "caption": "n = 11 = 1011. Each n &= n − 1 removes the lowest 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              1
-            ],
-            "label": "n"
-          }
-        ],
-        "vars": {
-          "count": 0
-        }
-      },
-      {
-        "caption": "Clear the lowest set bit (value 1). count = 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "n",
-            "marks": {
-              "3": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "count": 1
-        }
-      },
-      {
-        "caption": "Clear the lowest set bit (value 2). count = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              0,
-              0
-            ],
-            "label": "n",
-            "marks": {
-              "2": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "count": 2
-        }
-      },
-      {
-        "caption": "Clear the lowest set bit (value 8). count = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "n",
-            "marks": {
-              "0": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "count": 3
-        }
-      },
-      {
-        "caption": "n is 0: 3 set bits.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "n"
-          }
-        ],
-        "vars": {
-          "count": 3
-        }
-      }
-    ]
-  }
+  ]
 }

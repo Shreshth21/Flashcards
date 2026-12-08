@@ -63,225 +63,225 @@
       "java": "public int orangesRotting(int[][] grid) {\n    int m = grid.length, n = grid[0].length, fresh = 0, minutes = 0;\n    Deque<int[]> q = new ArrayDeque<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] == 2) q.add(new int[]{r, c});\n            else if (grid[r][c] == 1) fresh++;\n        }\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!q.isEmpty() && fresh > 0) {\n        for (int size = q.size(); size > 0; size--) {\n            int[] cur = q.poll();\n            for (int[] d : dirs) {\n                int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != 1) continue;\n                grid[nr][nc] = 2;\n                fresh--;\n                q.add(new int[]{nr, nc});\n            }\n        }\n        minutes++;\n    }\n    return fresh == 0 ? minutes : -1;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
+        "steps": [
+          {
+            "caption": "Start: all rotten oranges go in the queue together (minute 0).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    2,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "minute": 0
+            }
+          },
+          {
+            "caption": "Minute 1: 2 orange(s) next to rot turn rotten.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    2,
+                    2,
+                    1
+                  ],
+                  [
+                    2,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "muted",
+                  "0,1": "bad",
+                  "1,0": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "minute": 1
+            }
+          },
+          {
+            "caption": "Minute 2: 2 orange(s) next to rot turn rotten.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    2,
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "muted",
+                  "0,1": "muted",
+                  "0,2": "bad",
+                  "1,0": "muted",
+                  "1,1": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "minute": 2
+            }
+          },
+          {
+            "caption": "Minute 3: 1 orange(s) next to rot turn rotten.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    2,
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    2,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "muted",
+                  "0,1": "muted",
+                  "0,2": "muted",
+                  "1,0": "muted",
+                  "1,1": "muted",
+                  "2,1": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "minute": 3
+            }
+          },
+          {
+            "caption": "Minute 4: 1 orange(s) next to rot turn rotten.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    2,
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    2,
+                    2
+                  ]
+                ],
+                "marks": {
+                  "0,0": "muted",
+                  "0,1": "muted",
+                  "0,2": "muted",
+                  "1,0": "muted",
+                  "1,1": "muted",
+                  "2,1": "muted",
+                  "2,2": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "minute": 4
+            }
+          },
+          {
+            "caption": "No fresh oranges left after 4 minutes.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    2,
+                    2,
+                    2
+                  ],
+                  [
+                    2,
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    2,
+                    2
+                  ]
+                ],
+                "marks": {
+                  "0,0": "muted",
+                  "0,1": "muted",
+                  "0,2": "muted",
+                  "1,0": "muted",
+                  "1,1": "muted",
+                  "2,1": "muted",
+                  "2,2": "muted"
+                }
+              }
+            ],
+            "vars": {
+              "minute": 4
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Loop while fresh > 0, or you count one extra minute after the last orange rots.",
     "No fresh oranges at the start → 0."
-  ],
-  "visual": {
-    "input": "grid = [[2,1,1],[1,1,0],[0,1,1]]",
-    "steps": [
-      {
-        "caption": "Start: all rotten oranges go in the queue together (minute 0).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                2,
-                1,
-                1
-              ],
-              [
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "0,0": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "minute": 0
-        }
-      },
-      {
-        "caption": "Minute 1: 2 orange(s) next to rot turn rotten.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                2,
-                2,
-                1
-              ],
-              [
-                2,
-                1,
-                0
-              ],
-              [
-                0,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "0,0": "muted",
-              "0,1": "bad",
-              "1,0": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "minute": 1
-        }
-      },
-      {
-        "caption": "Minute 2: 2 orange(s) next to rot turn rotten.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                2,
-                2,
-                2
-              ],
-              [
-                2,
-                2,
-                0
-              ],
-              [
-                0,
-                1,
-                1
-              ]
-            ],
-            "marks": {
-              "0,0": "muted",
-              "0,1": "muted",
-              "0,2": "bad",
-              "1,0": "muted",
-              "1,1": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "minute": 2
-        }
-      },
-      {
-        "caption": "Minute 3: 1 orange(s) next to rot turn rotten.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                2,
-                2,
-                2
-              ],
-              [
-                2,
-                2,
-                0
-              ],
-              [
-                0,
-                2,
-                1
-              ]
-            ],
-            "marks": {
-              "0,0": "muted",
-              "0,1": "muted",
-              "0,2": "muted",
-              "1,0": "muted",
-              "1,1": "muted",
-              "2,1": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "minute": 3
-        }
-      },
-      {
-        "caption": "Minute 4: 1 orange(s) next to rot turn rotten.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                2,
-                2,
-                2
-              ],
-              [
-                2,
-                2,
-                0
-              ],
-              [
-                0,
-                2,
-                2
-              ]
-            ],
-            "marks": {
-              "0,0": "muted",
-              "0,1": "muted",
-              "0,2": "muted",
-              "1,0": "muted",
-              "1,1": "muted",
-              "2,1": "muted",
-              "2,2": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "minute": 4
-        }
-      },
-      {
-        "caption": "No fresh oranges left after 4 minutes.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                2,
-                2,
-                2
-              ],
-              [
-                2,
-                2,
-                0
-              ],
-              [
-                0,
-                2,
-                2
-              ]
-            ],
-            "marks": {
-              "0,0": "muted",
-              "0,1": "muted",
-              "0,2": "muted",
-              "1,0": "muted",
-              "1,1": "muted",
-              "2,1": "muted",
-              "2,2": "muted"
-            }
-          }
-        ],
-        "vars": {
-          "minute": 4
-        }
-      }
-    ]
-  }
+  ]
 }

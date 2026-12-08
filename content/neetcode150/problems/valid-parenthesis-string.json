@@ -91,166 +91,166 @@
       "java": "public boolean checkValidString(String s) {\n    int lo = 0, hi = 0;\n    for (char c : s.toCharArray()) {\n        if (c == '(') {\n            lo++;\n            hi++;\n        } else if (c == ')') {\n            lo--;\n            hi--;\n        } else {\n            lo--;\n            hi++;\n        }\n        if (hi < 0) return false;\n        lo = Math.max(lo, 0);\n    }\n    return lo == 0;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"(*))\"",
+        "steps": [
+          {
+            "caption": "[lo, hi] = the range of possible unmatched \"(\" counts.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ]
+              }
+            ],
+            "vars": {
+              "lo": 0,
+              "hi": 0
+            }
+          },
+          {
+            "caption": "\"(\": both go up. Range [1, 1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "lo": 1,
+              "hi": 1
+            }
+          },
+          {
+            "caption": "\"*\": could be \")\" (lo − 1) or \"(\" (hi + 1). Range [0, 2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "lo": 0,
+              "hi": 2
+            }
+          },
+          {
+            "caption": "\")\": both go down. Clamp lo to 0. Range [0, 1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "lo": 0,
+              "hi": 1
+            }
+          },
+          {
+            "caption": "\")\": both go down. Clamp lo to 0. Range [0, 0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "lo": 0,
+              "hi": 0
+            }
+          },
+          {
+            "caption": "lo = 0 at the end: the \"*\" can act as \"(\" and everything matches.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found"
+                }
+              }
+            ],
+            "vars": {
+              "lo": 0,
+              "hi": 0
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "hi < 0 means too many \")\" even if every \"*\" were \"(\": fail immediately.",
     "Clamping lo at 0 means \"never let a star close something that is not open\"."
-  ],
-  "visual": {
-    "input": "s = \"(*))\"",
-    "steps": [
-      {
-        "caption": "[lo, hi] = the range of possible unmatched \"(\" counts.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "*",
-              ")",
-              ")"
-            ]
-          }
-        ],
-        "vars": {
-          "lo": 0,
-          "hi": 0
-        }
-      },
-      {
-        "caption": "\"(\": both go up. Range [1, 1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "*",
-              ")",
-              ")"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "lo": 1,
-          "hi": 1
-        }
-      },
-      {
-        "caption": "\"*\": could be \")\" (lo − 1) or \"(\" (hi + 1). Range [0, 2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "*",
-              ")",
-              ")"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "lo": 0,
-          "hi": 2
-        }
-      },
-      {
-        "caption": "\")\": both go down. Clamp lo to 0. Range [0, 1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "*",
-              ")",
-              ")"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "lo": 0,
-          "hi": 1
-        }
-      },
-      {
-        "caption": "\")\": both go down. Clamp lo to 0. Range [0, 0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "*",
-              ")",
-              ")"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "lo": 0,
-          "hi": 0
-        }
-      },
-      {
-        "caption": "lo = 0 at the end: the \"*\" can act as \"(\" and everything matches.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "*",
-              ")",
-              ")"
-            ],
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found",
-              "3": "found"
-            }
-          }
-        ],
-        "vars": {
-          "lo": 0,
-          "hi": 0
-        }
-      }
-    ]
-  }
+  ]
 }

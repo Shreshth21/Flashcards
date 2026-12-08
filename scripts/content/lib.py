@@ -50,11 +50,16 @@ def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, 
     }
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, slug + '.json')
-    # Keep a visual walkthrough generated separately (scripts/content/visuals).
+    # Keep walkthroughs generated separately (visuals live on approaches, matched by name).
     if os.path.exists(path):
         old = json.load(open(path))
-        if 'visual' in old:
-            data['visual'] = old['visual']
+        kept = {a['name']: a['visual'] for a in old.get('approaches', []) if 'visual' in a}
+        if 'visual' in old:  # legacy: problem-level walkthrough of the optimal approach
+            opt = next(a['name'] for a in approaches if a.get('optimal'))
+            kept.setdefault(opt, old['visual'])
+        for a in approaches:
+            if a['name'] in kept:
+                a['visual'] = kept[a['name']]
     with open(path, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write('\n')

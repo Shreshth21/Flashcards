@@ -53,166 +53,166 @@
       "java": "public void solve(char[][] board) {\n    int m = board.length, n = board[0].length;\n    for (int r = 0; r < m; r++) {\n        mark(board, r, 0);\n        mark(board, r, n - 1);\n    }\n    for (int c = 0; c < n; c++) {\n        mark(board, 0, c);\n        mark(board, m - 1, c);\n    }\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            board[r][c] = board[r][c] == 'T' ? 'O' : 'X';\n}\n\nprivate void mark(char[][] b, int r, int c) {\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != 'O') return;\n    b[r][c] = 'T';\n    mark(b, r + 1, c);\n    mark(b, r - 1, c);\n    mark(b, r, c + 1);\n    mark(b, r, c - 1);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "board 4×4",
+        "steps": [
+          {
+            "caption": "Only O regions touching the border survive. Start from the border O cells.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "X",
+                    "X",
+                    "X",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "O",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "X",
+                    "O",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "X",
+                    "X"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Border O at (3,1): mark it safe. It has no O neighbours.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "X",
+                    "X",
+                    "X",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "O",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "X",
+                    "O",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "X",
+                    "X"
+                  ]
+                ],
+                "marks": {
+                  "3,1": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "The other O's (middle) were never reached from the border: they are surrounded.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "X",
+                    "X",
+                    "X",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "O",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "X",
+                    "O",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "X",
+                    "X"
+                  ]
+                ],
+                "marks": {
+                  "3,1": "good",
+                  "1,1": "bad",
+                  "1,2": "bad",
+                  "2,2": "bad"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Flip the surrounded O's to X; restore the safe ones.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "X",
+                    "X",
+                    "X",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "X",
+                    "X",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "X",
+                    "X",
+                    "X"
+                  ],
+                  [
+                    "X",
+                    "O",
+                    "X",
+                    "X"
+                  ]
+                ],
+                "marks": {
+                  "3,1": "good",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "2,2": "done"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Do not flip while you are still discovering which cells are safe."
-  ],
-  "visual": {
-    "input": "board 4×4",
-    "steps": [
-      {
-        "caption": "Only O regions touching the border survive. Start from the border O cells.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "X",
-                "X",
-                "X",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "O",
-                "X"
-              ],
-              [
-                "X",
-                "X",
-                "O",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "X",
-                "X"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Border O at (3,1): mark it safe. It has no O neighbours.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "X",
-                "X",
-                "X",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "O",
-                "X"
-              ],
-              [
-                "X",
-                "X",
-                "O",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "X",
-                "X"
-              ]
-            ],
-            "marks": {
-              "3,1": "good"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "The other O's (middle) were never reached from the border: they are surrounded.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "X",
-                "X",
-                "X",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "O",
-                "X"
-              ],
-              [
-                "X",
-                "X",
-                "O",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "X",
-                "X"
-              ]
-            ],
-            "marks": {
-              "3,1": "good",
-              "1,1": "bad",
-              "1,2": "bad",
-              "2,2": "bad"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Flip the surrounded O's to X; restore the safe ones.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "X",
-                "X",
-                "X",
-                "X"
-              ],
-              [
-                "X",
-                "X",
-                "X",
-                "X"
-              ],
-              [
-                "X",
-                "X",
-                "X",
-                "X"
-              ],
-              [
-                "X",
-                "O",
-                "X",
-                "X"
-              ]
-            ],
-            "marks": {
-              "3,1": "good",
-              "1,1": "done",
-              "1,2": "done",
-              "2,2": "done"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

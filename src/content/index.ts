@@ -34,3 +34,10 @@ export function optimalApproach(c: ProblemContent): Approach {
 export const allTags: string[] = Array.from(
   new Set(problems.flatMap((p) => p.content?.tags ?? [])),
 ).sort()
+
+/** Approaches that have a walkthrough, in the write-up's order (worst to best). */
+export function walkthroughs(c: ProblemContent): (Approach & { visual: NonNullable<Approach['visual']> })[] {
+  return c.approaches.filter((a): a is Approach & { visual: NonNullable<Approach['visual']> } => !!a.visual)
+}
+
+export const hasWalkthrough = (c: ProblemContent) => c.approaches.some((a) => a.visual)

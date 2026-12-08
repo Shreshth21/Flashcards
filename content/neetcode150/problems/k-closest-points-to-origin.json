@@ -56,7 +56,178 @@
       "java": "public int[][] kClosest(int[][] points, int k) {\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(b[0] * b[0] + b[1] * b[1], a[0] * a[0] + a[1] * a[1]));\n    for (int[] p : points) {\n        heap.add(p);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.toArray(new int[0][]);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "points = [[3,3],[5,-1],[-2,4],[1,1]], k = 2",
+        "steps": [
+          {
+            "caption": "Keep the k = 2 closest points in a max-heap; the farthest is on top so it can be evicted.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(3,3)",
+                  "(5,-1)",
+                  "(-2,4)",
+                  "(1,1)"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "max-heap by distance² (farthest first)",
+                "items": [],
+                "horizontal": true
+              }
+            ]
+          },
+          {
+            "caption": "Push (3,3) d²=18.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(3,3)",
+                  "(5,-1)",
+                  "(-2,4)",
+                  "(1,1)"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "max-heap by distance² (farthest first)",
+                "items": [
+                  "(3,3) d²=18"
+                ],
+                "horizontal": true
+              }
+            ]
+          },
+          {
+            "caption": "Push (5,-1) d²=26.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(3,3)",
+                  "(5,-1)",
+                  "(-2,4)",
+                  "(1,1)"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "max-heap by distance² (farthest first)",
+                "items": [
+                  "(5,-1) d²=26",
+                  "(3,3) d²=18"
+                ],
+                "horizontal": true
+              }
+            ]
+          },
+          {
+            "caption": "Push (-2,4) d²=20. Size > 2: evict the farthest, (5,-1).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(3,3)",
+                  "(5,-1)",
+                  "(-2,4)",
+                  "(1,1)"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "max-heap by distance² (farthest first)",
+                "items": [
+                  "(-2,4) d²=20",
+                  "(3,3) d²=18"
+                ],
+                "horizontal": true
+              }
+            ]
+          },
+          {
+            "caption": "Push (1,1) d²=2. Size > 2: evict the farthest, (-2,4).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(3,3)",
+                  "(5,-1)",
+                  "(-2,4)",
+                  "(1,1)"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "max-heap by distance² (farthest first)",
+                "items": [
+                  "(3,3) d²=18",
+                  "(1,1) d²=2"
+                ],
+                "horizontal": true
+              }
+            ]
+          },
+          {
+            "caption": "The heap holds the 2 closest points.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "max-heap by distance² (farthest first)",
+                "items": [
+                  "(3,3) d²=18",
+                  "(1,1) d²=2"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "[[3,3],[1,1]]"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Quickselect",
@@ -79,176 +250,5 @@
   "pitfalls": [
     "Compare squared distances; sqrt is slow and adds floating-point error.",
     "Use Integer.compare in comparators to avoid overflow on subtraction."
-  ],
-  "visual": {
-    "input": "points = [[3,3],[5,-1],[-2,4],[1,1]], k = 2",
-    "steps": [
-      {
-        "caption": "Keep the k = 2 closest points in a max-heap; the farthest is on top so it can be evicted.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(3,3)",
-              "(5,-1)",
-              "(-2,4)",
-              "(1,1)"
-            ]
-          },
-          {
-            "kind": "stack",
-            "label": "max-heap by distance² (farthest first)",
-            "items": [],
-            "horizontal": true
-          }
-        ]
-      },
-      {
-        "caption": "Push (3,3) d²=18.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(3,3)",
-              "(5,-1)",
-              "(-2,4)",
-              "(1,1)"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "max-heap by distance² (farthest first)",
-            "items": [
-              "(3,3) d²=18"
-            ],
-            "horizontal": true
-          }
-        ]
-      },
-      {
-        "caption": "Push (5,-1) d²=26.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(3,3)",
-              "(5,-1)",
-              "(-2,4)",
-              "(1,1)"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "max-heap by distance² (farthest first)",
-            "items": [
-              "(5,-1) d²=26",
-              "(3,3) d²=18"
-            ],
-            "horizontal": true
-          }
-        ]
-      },
-      {
-        "caption": "Push (-2,4) d²=20. Size > 2: evict the farthest, (5,-1).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(3,3)",
-              "(5,-1)",
-              "(-2,4)",
-              "(1,1)"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "max-heap by distance² (farthest first)",
-            "items": [
-              "(-2,4) d²=20",
-              "(3,3) d²=18"
-            ],
-            "horizontal": true
-          }
-        ]
-      },
-      {
-        "caption": "Push (1,1) d²=2. Size > 2: evict the farthest, (-2,4).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(3,3)",
-              "(5,-1)",
-              "(-2,4)",
-              "(1,1)"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "max-heap by distance² (farthest first)",
-            "items": [
-              "(3,3) d²=18",
-              "(1,1) d²=2"
-            ],
-            "horizontal": true
-          }
-        ]
-      },
-      {
-        "caption": "The heap holds the 2 closest points.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "max-heap by distance² (farthest first)",
-            "items": [
-              "(3,3) d²=18",
-              "(1,1) d²=2"
-            ],
-            "horizontal": true
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "[[3,3],[1,1]]"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

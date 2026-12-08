@@ -74,7 +74,7 @@ for i in range(2, 6):
     dp[i] = dp[i - 1] + dp[i - 2]
     S.add(f'Step {i}: arrive from step {i - 1} or step {i - 2}. dp[{i}] = {dp[i - 1]} + {dp[i - 2]} = {dp[i]}.', dp_row(dp, i, {i - 1: 'window', i - 2: 'window'}))
 S.add('5 steps → 8 ways.', dp_row(dp, marks={5: 'found'}))
-save('climbing-stairs', 'n = 5', S)
+save('climbing-stairs', 'n = 5', S, approach='Bottom-up table')
 
 # ---------------------------------------------------------------- Min Cost Climbing Stairs
 P('min-cost-climbing-stairs', ['dynamic-programming'],
@@ -147,7 +147,7 @@ for i in range(2, 6):
     dp[i] = cost[i] + min(dp[i - 1], dp[i - 2]); src = i - 1 if dp[i - 1] <= dp[i - 2] else i - 2
     S.add(f'dp[{i}] = {cost[i]} + min({dp[i - 1]}, {dp[i - 2]}) = {dp[i]} (come from stair {src}).', arr(cost, marks={i: 'active'}, label='cost'), dp_row(dp, i, {src: 'window'}))
 S.add(f'Top is reached from stair 4 or 5: min({dp[4]}, {dp[5]}) = {min(dp[4], dp[5])}.', arr(cost, label='cost'), dp_row(dp, marks={4: 'found'}))
-save('min-cost-climbing-stairs', 'cost = [1,100,1,1,1,100]', S)
+save('min-cost-climbing-stairs', 'cost = [1,100,1,1,1,100]', S, approach='Bottom-up table')
 
 # ---------------------------------------------------------------- House Robber
 P('house-robber', ['dynamic-programming'],
@@ -529,7 +529,7 @@ for i in range(2, -1, -1):
     dp[i] = (one if s[i] != '0' else 0) + (dp[i + 2] if pair else 0)
     S.add(f'i = {i}: "{s[i]}" alone → dp[{i + 1}] = {one}' + (f'; "{s[i:i + 2]}" is a letter → + dp[{i + 2}] = {dp[i + 2]}' if pair else '') + f'. dp[{i}] = {dp[i]}.', arr(list(s), rng=(i, i + 1) if pair else (i, i), marks={i: 'active'}, label='s'), dp_row(dp, i))
 S.add('3 decodings: BBF, VF, BZ.', arr(list(s), label='s'), dp_row(dp, marks={0: 'found'}))
-save('decode-ways', 's = "226"', S)
+save('decode-ways', 's = "226"', S, approach='Bottom-up table')
 
 # ---------------------------------------------------------------- Coin Change
 P('coin-change', ['dynamic-programming', 'bfs'],

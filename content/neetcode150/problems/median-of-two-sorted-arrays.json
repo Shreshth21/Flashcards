@@ -61,153 +61,153 @@
       "java": "public double findMedianSortedArrays(int[] a, int[] b) {\n    if (a.length > b.length) return findMedianSortedArrays(b, a);\n    int m = a.length, n = b.length, half = (m + n + 1) / 2;\n    int low = 0, high = m;\n    while (low <= high) {\n        int i = (low + high) / 2, j = half - i;\n        int aL = i > 0 ? a[i - 1] : Integer.MIN_VALUE;\n        int aR = i < m ? a[i] : Integer.MAX_VALUE;\n        int bL = j > 0 ? b[j - 1] : Integer.MIN_VALUE;\n        int bR = j < n ? b[j] : Integer.MAX_VALUE;\n        if (aL <= bR && bL <= aR) {\n            if ((m + n) % 2 == 1) return Math.max(aL, bL);\n            return (Math.max(aL, bL) + (double) Math.min(aR, bR)) / 2.0;\n        }\n        if (aL > bR) high = i - 1;\n        else low = i + 1;\n    }\n    return 0;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "a = [1,3,8], b = [7,9,10,11]",
+        "steps": [
+          {
+            "caption": "Binary-search how many elements to take from the shorter array (i); take j = 4 − i from the other. Left parts hold half the elements.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  8
+                ],
+                "label": "a (shorter)"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  9,
+                  10,
+                  11
+                ],
+                "label": "b"
+              }
+            ],
+            "vars": {
+              "half": 4
+            }
+          },
+          {
+            "caption": "i = 1, j = 3: bL 10 > aR 3, too few from a. low = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  8
+                ],
+                "label": "a (shorter)",
+                "marks": {
+                  "0": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  9,
+                  10,
+                  11
+                ],
+                "label": "b",
+                "marks": {
+                  "0": "window",
+                  "1": "window",
+                  "2": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "i": 1,
+              "j": 3
+            }
+          },
+          {
+            "caption": "i = 2, j = 2: bL 9 > aR 8, too few from a. low = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  8
+                ],
+                "label": "a (shorter)",
+                "marks": {
+                  "0": "window",
+                  "1": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  9,
+                  10,
+                  11
+                ],
+                "label": "b",
+                "marks": {
+                  "0": "window",
+                  "1": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "i": 2,
+              "j": 2
+            }
+          },
+          {
+            "caption": "i = 3, j = 1: aL 8 ≤ bR 9 and bL 7 ≤ aR ∞. Valid cut. Total is odd, so the median is 8.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  8
+                ],
+                "label": "a (shorter)",
+                "marks": {
+                  "0": "window",
+                  "1": "window",
+                  "2": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  9,
+                  10,
+                  11
+                ],
+                "label": "b",
+                "marks": {
+                  "0": "window"
+                }
+              }
+            ],
+            "vars": {
+              "i": 3,
+              "j": 1,
+              "median": 8
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Binary-search the shorter array, or j can go negative.",
     "Use ±infinity sentinels when a cut sits at an array edge.",
     "Divide by 2.0, not 2, for the even case."
-  ],
-  "visual": {
-    "input": "a = [1,3,8], b = [7,9,10,11]",
-    "steps": [
-      {
-        "caption": "Binary-search how many elements to take from the shorter array (i); take j = 4 − i from the other. Left parts hold half the elements.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              8
-            ],
-            "label": "a (shorter)"
-          },
-          {
-            "kind": "array",
-            "items": [
-              7,
-              9,
-              10,
-              11
-            ],
-            "label": "b"
-          }
-        ],
-        "vars": {
-          "half": 4
-        }
-      },
-      {
-        "caption": "i = 1, j = 3: bL 10 > aR 3, too few from a. low = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              8
-            ],
-            "label": "a (shorter)",
-            "marks": {
-              "0": "window"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              7,
-              9,
-              10,
-              11
-            ],
-            "label": "b",
-            "marks": {
-              "0": "window",
-              "1": "window",
-              "2": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "i": 1,
-          "j": 3
-        }
-      },
-      {
-        "caption": "i = 2, j = 2: bL 9 > aR 8, too few from a. low = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              8
-            ],
-            "label": "a (shorter)",
-            "marks": {
-              "0": "window",
-              "1": "window"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              7,
-              9,
-              10,
-              11
-            ],
-            "label": "b",
-            "marks": {
-              "0": "window",
-              "1": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "i": 2,
-          "j": 2
-        }
-      },
-      {
-        "caption": "i = 3, j = 1: aL 8 ≤ bR 9 and bL 7 ≤ aR ∞. Valid cut. Total is odd, so the median is 8.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              8
-            ],
-            "label": "a (shorter)",
-            "marks": {
-              "0": "window",
-              "1": "window",
-              "2": "window"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              7,
-              9,
-              10,
-              11
-            ],
-            "label": "b",
-            "marks": {
-              "0": "window"
-            }
-          }
-        ],
-        "vars": {
-          "i": 3,
-          "j": 1,
-          "median": 8
-        }
-      }
-    ]
-  }
+  ]
 }

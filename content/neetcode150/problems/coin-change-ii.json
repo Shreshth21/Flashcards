@@ -84,129 +84,129 @@
       "java": "public int change(int amount, int[] coins) {\n    int[] dp = new int[amount + 1];\n    dp[0] = 1;\n    for (int c : coins)\n        for (int a = c; a <= amount; a++) dp[a] += dp[a - c];\n    return dp[amount];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "amount = 5, coins = [1,2,5]",
+        "steps": [
+          {
+            "caption": "dp[a] = combinations making a. Add one coin type at a time.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "dp[0..5]"
+              }
+            ]
+          },
+          {
+            "caption": "Allow coin 1: dp[a] += dp[a − 1] for a ≥ 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  1,
+                  1,
+                  1
+                ],
+                "label": "dp[0..5]",
+                "marks": {
+                  "1": "active",
+                  "2": "active",
+                  "3": "active",
+                  "4": "active",
+                  "5": "active"
+                }
+              }
+            ],
+            "vars": {
+              "coin": 1
+            }
+          },
+          {
+            "caption": "Allow coin 2: dp[a] += dp[a − 2] for a ≥ 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  3
+                ],
+                "label": "dp[0..5]",
+                "marks": {
+                  "2": "active",
+                  "3": "active",
+                  "4": "active",
+                  "5": "active"
+                }
+              }
+            ],
+            "vars": {
+              "coin": 2
+            }
+          },
+          {
+            "caption": "Allow coin 5: dp[a] += dp[a − 5] for a ≥ 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "dp[0..5]",
+                "marks": {
+                  "5": "active"
+                }
+              }
+            ],
+            "vars": {
+              "coin": 5
+            }
+          },
+          {
+            "caption": "4 ways: 5, 2+2+1, 2+1+1+1, 1+1+1+1+1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "dp[0..5]",
+                "marks": {
+                  "5": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Swapping the loops (amount outer, coins inner) counts permutations, not combinations.",
     "Upward loop over amounts allows reusing a coin (unbounded)."
-  ],
-  "visual": {
-    "input": "amount = 5, coins = [1,2,5]",
-    "steps": [
-      {
-        "caption": "dp[a] = combinations making a. Add one coin type at a time.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "dp[0..5]"
-          }
-        ]
-      },
-      {
-        "caption": "Allow coin 1: dp[a] += dp[a − 1] for a ≥ 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              1,
-              1,
-              1,
-              1
-            ],
-            "label": "dp[0..5]",
-            "marks": {
-              "1": "active",
-              "2": "active",
-              "3": "active",
-              "4": "active",
-              "5": "active"
-            }
-          }
-        ],
-        "vars": {
-          "coin": 1
-        }
-      },
-      {
-        "caption": "Allow coin 2: dp[a] += dp[a − 2] for a ≥ 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              2,
-              3,
-              3
-            ],
-            "label": "dp[0..5]",
-            "marks": {
-              "2": "active",
-              "3": "active",
-              "4": "active",
-              "5": "active"
-            }
-          }
-        ],
-        "vars": {
-          "coin": 2
-        }
-      },
-      {
-        "caption": "Allow coin 5: dp[a] += dp[a − 5] for a ≥ 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              2,
-              3,
-              4
-            ],
-            "label": "dp[0..5]",
-            "marks": {
-              "5": "active"
-            }
-          }
-        ],
-        "vars": {
-          "coin": 5
-        }
-      },
-      {
-        "caption": "4 ways: 5, 2+2+1, 2+1+1+1, 1+1+1+1+1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              2,
-              3,
-              4
-            ],
-            "label": "dp[0..5]",
-            "marks": {
-              "5": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

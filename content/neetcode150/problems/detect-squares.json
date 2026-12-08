@@ -58,170 +58,170 @@
       "java": "class DetectSquares {\n    private final Map<Long, Integer> cnt = new HashMap<>();\n\n    public DetectSquares() {}\n\n    private long key(int x, int y) { return (long) x * 2001 + y; }\n\n    public void add(int[] point) {\n        cnt.merge(key(point[0], point[1]), 1, Integer::sum);\n    }\n\n    public int count(int[] point) {\n        int px = point[0], py = point[1], res = 0;\n        for (Map.Entry<Long, Integer> e : cnt.entrySet()) {\n            int x = (int) (e.getKey() / 2001), y = (int) (e.getKey() % 2001);\n            if (Math.abs(x - px) != Math.abs(y - py) || x == px) continue;\n            res += e.getValue() * cnt.getOrDefault(key(px, y), 0) * cnt.getOrDefault(key(x, py), 0);\n        }\n        return res;\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "points (3,10), (11,2)×2, (3,2); query (11,10)",
+        "steps": [
+          {
+            "caption": "Stored: (3,10), (11,2) twice, (3,2). Query q = (11,10).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "3,10",
+                    "",
+                    "",
+                    "",
+                    "q"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "3,2",
+                    "",
+                    "",
+                    "",
+                    "11,2 ×2"
+                  ]
+                ],
+                "marks": {
+                  "0,4": "active"
+                },
+                "label": "plane (scaled)"
+              }
+            ]
+          },
+          {
+            "caption": "Try (3,2) as the diagonal corner: |3 − 11| = |2 − 10| = 8, a square.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "3,10",
+                    "",
+                    "",
+                    "",
+                    "q"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "3,2",
+                    "",
+                    "",
+                    "",
+                    "11,2 ×2"
+                  ]
+                ],
+                "marks": {
+                  "0,4": "active",
+                  "4,0": "window"
+                },
+                "label": "plane (scaled)"
+              }
+            ]
+          },
+          {
+            "caption": "The other corners are (11,2) ×2 and (3,10) ×1: 1 × 2 × 1 = 2 squares.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "3,10",
+                    "",
+                    "",
+                    "",
+                    "q"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "3,2",
+                    "",
+                    "",
+                    "",
+                    "11,2 ×2"
+                  ]
+                ],
+                "marks": {
+                  "0,4": "found",
+                  "4,0": "found",
+                  "4,4": "found",
+                  "0,0": "found"
+                },
+                "label": "plane (scaled)"
+              }
+            ],
+            "vars": {
+              "count": 2
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Skip x == px (zero area).",
     "Duplicates multiply: two copies of a corner double the count."
-  ],
-  "visual": {
-    "input": "points (3,10), (11,2)×2, (3,2); query (11,10)",
-    "steps": [
-      {
-        "caption": "Stored: (3,10), (11,2) twice, (3,2). Query q = (11,10).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "3,10",
-                "",
-                "",
-                "",
-                "q"
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "3,2",
-                "",
-                "",
-                "",
-                "11,2 ×2"
-              ]
-            ],
-            "marks": {
-              "0,4": "active"
-            },
-            "label": "plane (scaled)"
-          }
-        ]
-      },
-      {
-        "caption": "Try (3,2) as the diagonal corner: |3 − 11| = |2 − 10| = 8, a square.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "3,10",
-                "",
-                "",
-                "",
-                "q"
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "3,2",
-                "",
-                "",
-                "",
-                "11,2 ×2"
-              ]
-            ],
-            "marks": {
-              "0,4": "active",
-              "4,0": "window"
-            },
-            "label": "plane (scaled)"
-          }
-        ]
-      },
-      {
-        "caption": "The other corners are (11,2) ×2 and (3,10) ×1: 1 × 2 × 1 = 2 squares.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "3,10",
-                "",
-                "",
-                "",
-                "q"
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                ""
-              ],
-              [
-                "3,2",
-                "",
-                "",
-                "",
-                "11,2 ×2"
-              ]
-            ],
-            "marks": {
-              "0,4": "found",
-              "4,0": "found",
-              "4,4": "found",
-              "0,0": "found"
-            },
-            "label": "plane (scaled)"
-          }
-        ],
-        "vars": {
-          "count": 2
-        }
-      }
-    ]
-  }
+  ]
 }

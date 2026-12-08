@@ -73,228 +73,228 @@
       "java": "public boolean wordBreak(String s, List<String> wordDict) {\n    int n = s.length();\n    boolean[] dp = new boolean[n + 1];\n    dp[0] = true;\n    for (int i = 1; i <= n; i++)\n        for (String w : wordDict) {\n            int start = i - w.length();\n            if (start >= 0 && dp[start] && s.startsWith(w, start)) {\n                dp[i] = true;\n                break;\n            }\n        }\n    return dp[n];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"leetcode\"",
+        "steps": [
+          {
+            "caption": "dp[i] = can the first i letters be split. dp[0] = true (empty).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "l",
+                  "e",
+                  "e",
+                  "t",
+                  "c",
+                  "o",
+                  "d",
+                  "e"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "F",
+                  "F",
+                  "F",
+                  "F",
+                  "F"
+                ],
+                "label": "dp",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done",
+                  "5": "done",
+                  "6": "done",
+                  "7": "done",
+                  "8": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 4: \"leet\" ends here and dp[0] is true → dp[4] = true.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "l",
+                  "e",
+                  "e",
+                  "t",
+                  "c",
+                  "o",
+                  "d",
+                  "e"
+                ],
+                "label": "s",
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "F"
+                ],
+                "label": "dp",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "0": "window",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "active",
+                  "5": "done",
+                  "6": "done",
+                  "7": "done",
+                  "8": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 8: \"code\" ends here and dp[4] is true → dp[8] = true.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "l",
+                  "e",
+                  "e",
+                  "t",
+                  "c",
+                  "o",
+                  "d",
+                  "e"
+                ],
+                "label": "s",
+                "range": [
+                  4,
+                  7
+                ],
+                "marks": {
+                  "4": "good",
+                  "5": "good",
+                  "6": "good",
+                  "7": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "T"
+                ],
+                "label": "dp",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 8
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "window",
+                  "5": "done",
+                  "6": "done",
+                  "7": "done",
+                  "8": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "dp[8] is true: \"leet\" + \"code\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "l",
+                  "e",
+                  "e",
+                  "t",
+                  "c",
+                  "o",
+                  "d",
+                  "e"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "T",
+                  "F",
+                  "F",
+                  "F",
+                  "T"
+                ],
+                "label": "dp",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done",
+                  "5": "done",
+                  "6": "done",
+                  "7": "done",
+                  "8": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "dp has n + 1 entries: dp[0] is the empty prefix.",
     "Checking dp[start] before comparing strings skips most work."
-  ],
-  "visual": {
-    "input": "s = \"leetcode\"",
-    "steps": [
-      {
-        "caption": "dp[i] = can the first i letters be split. dp[0] = true (empty).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "l",
-              "e",
-              "e",
-              "t",
-              "c",
-              "o",
-              "d",
-              "e"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "F",
-              "F",
-              "F",
-              "F",
-              "F",
-              "F",
-              "F",
-              "F"
-            ],
-            "label": "dp",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "done",
-              "5": "done",
-              "6": "done",
-              "7": "done",
-              "8": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 4: \"leet\" ends here and dp[0] is true → dp[4] = true.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "l",
-              "e",
-              "e",
-              "t",
-              "c",
-              "o",
-              "d",
-              "e"
-            ],
-            "label": "s",
-            "range": [
-              0,
-              3
-            ],
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good",
-              "3": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "F",
-              "F",
-              "F",
-              "T",
-              "F",
-              "F",
-              "F",
-              "F"
-            ],
-            "label": "dp",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "0": "window",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "active",
-              "5": "done",
-              "6": "done",
-              "7": "done",
-              "8": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 8: \"code\" ends here and dp[4] is true → dp[8] = true.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "l",
-              "e",
-              "e",
-              "t",
-              "c",
-              "o",
-              "d",
-              "e"
-            ],
-            "label": "s",
-            "range": [
-              4,
-              7
-            ],
-            "marks": {
-              "4": "good",
-              "5": "good",
-              "6": "good",
-              "7": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "F",
-              "F",
-              "F",
-              "T",
-              "F",
-              "F",
-              "F",
-              "T"
-            ],
-            "label": "dp",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 8
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "window",
-              "5": "done",
-              "6": "done",
-              "7": "done",
-              "8": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "dp[8] is true: \"leet\" + \"code\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "l",
-              "e",
-              "e",
-              "t",
-              "c",
-              "o",
-              "d",
-              "e"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "F",
-              "F",
-              "F",
-              "T",
-              "F",
-              "F",
-              "F",
-              "T"
-            ],
-            "label": "dp",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "done",
-              "5": "done",
-              "6": "done",
-              "7": "done",
-              "8": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

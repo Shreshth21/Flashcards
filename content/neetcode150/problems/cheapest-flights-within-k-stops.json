@@ -84,342 +84,342 @@
       "java": "public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n    int INF = Integer.MAX_VALUE;\n    int[] prices = new int[n];\n    Arrays.fill(prices, INF);\n    prices[src] = 0;\n    for (int round = 0; round <= k; round++) {\n        int[] tmp = prices.clone();\n        for (int[] f : flights)\n            if (prices[f[0]] != INF && prices[f[0]] + f[2] < tmp[f[1]]) tmp[f[1]] = prices[f[0]] + f[2];\n        prices = tmp;\n    }\n    return prices[dst] == INF ? -1 : prices[dst];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "n = 4, src = 0, dst = 3, k = 1",
+        "steps": [
+          {
+            "caption": "From 0 to 3 with at most k = 1 stop (2 flights). Round i allows i flights.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 100
+                  },
+                  {
+                    "from": "2",
+                    "to": "0",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 600
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 200
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "active",
+                  "3": "window"
+                },
+                "notes": {
+                  "0": "0",
+                  "1": "∞",
+                  "2": "∞",
+                  "3": "∞"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "prices",
+                "text": "[0,\"∞\",\"∞\",\"∞\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Round 1: relax every flight from last round's prices.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 100
+                  },
+                  {
+                    "from": "2",
+                    "to": "0",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 600
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 200
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "done",
+                  "1": "done"
+                },
+                "edgeMarks": {
+                  "0-1": "active"
+                },
+                "notes": {
+                  "0": "0",
+                  "1": "100",
+                  "2": "∞",
+                  "3": "∞"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "prices",
+                "text": "[0,100,\"∞\",\"∞\"]"
+              }
+            ],
+            "vars": {
+              "flights": 1
+            }
+          },
+          {
+            "caption": "Round 2: relax every flight from last round's prices. Route 0→1→3 costs 700 (0→1→2→3 would be 2 stops).",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 100
+                  },
+                  {
+                    "from": "2",
+                    "to": "0",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 600
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 200
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done"
+                },
+                "edgeMarks": {
+                  "1-2": "active",
+                  "1-3": "active"
+                },
+                "notes": {
+                  "0": "0",
+                  "1": "100",
+                  "2": "200",
+                  "3": "700"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "prices",
+                "text": "[0,100,200,700]"
+              }
+            ],
+            "vars": {
+              "flights": 2
+            }
+          },
+          {
+            "caption": "After k + 1 rounds the cheapest price to 3 is 700.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 100
+                  },
+                  {
+                    "from": "2",
+                    "to": "0",
+                    "w": 100
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 600
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 200
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "3": "found"
+                },
+                "edgeMarks": {
+                  "0-1": "good",
+                  "1-3": "good"
+                },
+                "notes": {
+                  "0": "0",
+                  "1": "100",
+                  "2": "200",
+                  "3": "700"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 700
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Relax from the PREVIOUS round's prices (the copy), or one round can chain several flights.",
     "k stops = k + 1 flights."
-  ],
-  "visual": {
-    "input": "n = 4, src = 0, dst = 3, k = 1",
-    "steps": [
-      {
-        "caption": "From 0 to 3 with at most k = 1 stop (2 flights). Round i allows i flights.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "0",
-                "label": "0",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "1",
-                "label": "1",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "0",
-                "to": "1",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "2",
-                "w": 100
-              },
-              {
-                "from": "2",
-                "to": "0",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 600
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 200
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "0": "active",
-              "3": "window"
-            },
-            "notes": {
-              "0": "0",
-              "1": "∞",
-              "2": "∞",
-              "3": "∞"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "prices",
-            "text": "[0,\"∞\",\"∞\",\"∞\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Round 1: relax every flight from last round's prices.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "0",
-                "label": "0",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "1",
-                "label": "1",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "0",
-                "to": "1",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "2",
-                "w": 100
-              },
-              {
-                "from": "2",
-                "to": "0",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 600
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 200
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "0": "done",
-              "1": "done"
-            },
-            "edgeMarks": {
-              "0-1": "active"
-            },
-            "notes": {
-              "0": "0",
-              "1": "100",
-              "2": "∞",
-              "3": "∞"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "prices",
-            "text": "[0,100,\"∞\",\"∞\"]"
-          }
-        ],
-        "vars": {
-          "flights": 1
-        }
-      },
-      {
-        "caption": "Round 2: relax every flight from last round's prices. Route 0→1→3 costs 700 (0→1→2→3 would be 2 stops).",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "0",
-                "label": "0",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "1",
-                "label": "1",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "0",
-                "to": "1",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "2",
-                "w": 100
-              },
-              {
-                "from": "2",
-                "to": "0",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 600
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 200
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done"
-            },
-            "edgeMarks": {
-              "1-2": "active",
-              "1-3": "active"
-            },
-            "notes": {
-              "0": "0",
-              "1": "100",
-              "2": "200",
-              "3": "700"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "prices",
-            "text": "[0,100,200,700]"
-          }
-        ],
-        "vars": {
-          "flights": 2
-        }
-      },
-      {
-        "caption": "After k + 1 rounds the cheapest price to 3 is 700.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "0",
-                "label": "0",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "1",
-                "label": "1",
-                "x": 2,
-                "y": -1
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 1
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 4,
-                "y": 0
-              }
-            ],
-            "edges": [
-              {
-                "from": "0",
-                "to": "1",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "2",
-                "w": 100
-              },
-              {
-                "from": "2",
-                "to": "0",
-                "w": 100
-              },
-              {
-                "from": "1",
-                "to": "3",
-                "w": 600
-              },
-              {
-                "from": "2",
-                "to": "3",
-                "w": 200
-              }
-            ],
-            "directed": true,
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "3": "found"
-            },
-            "edgeMarks": {
-              "0-1": "good",
-              "1-3": "good"
-            },
-            "notes": {
-              "0": "0",
-              "1": "100",
-              "2": "200",
-              "3": "700"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 700
-        }
-      }
-    ]
-  }
+  ]
 }

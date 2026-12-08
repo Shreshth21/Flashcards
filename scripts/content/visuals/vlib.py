@@ -105,15 +105,22 @@ class Steps:
         self.steps.append(s)
 
 
-def save(slug, input_desc, steps):
+def save(slug, input_desc, steps, approach=None):
+    """Attach a walkthrough to one approach (by name; default: the optimal one)."""
     path = os.path.join(ROOT, slug + '.json')
     data = json.load(open(path))
-    data['visual'] = {'input': input_desc, 'steps': steps.steps if isinstance(steps, Steps) else steps}
+    data.pop('visual', None)
+    names = [a['name'] for a in data['approaches']]
+    if approach is None:
+        target = next(a for a in data['approaches'] if a.get('optimal'))
+    else:
+        assert approach in names, f'{slug}: no approach called {approach!r}; have {names}'
+        target = data['approaches'][names.index(approach)]
+    target['visual'] = {'input': input_desc, 'steps': steps.steps if isinstance(steps, Steps) else steps}
     with open(path, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write('\n')
-    n = len(data['visual']['steps'])
-    print(f'{slug}: {n} steps')
+    print(f"{slug} [{target['name']}]: {len(target['visual']['steps'])} steps")
 
 
 def graph(nodes, edges, marks=None, edge_marks=None, notes=None, directed=False, label=None):

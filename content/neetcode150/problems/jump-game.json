@@ -70,182 +70,182 @@
       "java": "public boolean canJump(int[] nums) {\n    int goal = nums.length - 1;\n    for (int i = nums.length - 2; i >= 0; i--)\n        if (i + nums[i] >= goal) goal = i;\n    return goal == 0;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [3,2,1,0,4]",
+        "steps": [
+          {
+            "caption": "Goal starts at the last index. Walk backwards: any index that can reach the goal becomes the new goal.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "goal",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "found"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 3: 3 + 0 = 3 < goal 4. Cannot reach it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  },
+                  {
+                    "name": "goal",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "3": "bad",
+                  "4": "found"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 2: 2 + 1 = 3 < goal 4. Cannot reach it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  },
+                  {
+                    "name": "goal",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "2": "bad",
+                  "4": "found"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 1: 1 + 2 = 3 < goal 4. Cannot reach it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  },
+                  {
+                    "name": "goal",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "1": "bad",
+                  "4": "found"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 0: 0 + 3 = 3 < goal 4. Cannot reach it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  },
+                  {
+                    "name": "goal",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "0": "bad",
+                  "4": "found"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Goal never reached index 0 (everything stops at the 0): false.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "goal",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "3": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "answer": "false"
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "A 0 is only a problem if you cannot jump over it."
-  ],
-  "visual": {
-    "input": "nums = [3,2,1,0,4]",
-    "steps": [
-      {
-        "caption": "Goal starts at the last index. Walk backwards: any index that can reach the goal becomes the new goal.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              0,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "goal",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "found"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 3: 3 + 0 = 3 < goal 4. Cannot reach it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              0,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              },
-              {
-                "name": "goal",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "3": "bad",
-              "4": "found"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 2: 2 + 1 = 3 < goal 4. Cannot reach it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              0,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              },
-              {
-                "name": "goal",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "2": "bad",
-              "4": "found"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 1: 1 + 2 = 3 < goal 4. Cannot reach it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              0,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              },
-              {
-                "name": "goal",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "1": "bad",
-              "4": "found"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 0: 0 + 3 = 3 < goal 4. Cannot reach it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              0,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              },
-              {
-                "name": "goal",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "0": "bad",
-              "4": "found"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Goal never reached index 0 (everything stops at the 0): false.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              0,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "goal",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "3": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "answer": "false"
-        }
-      }
-    ]
-  }
+  ]
 }

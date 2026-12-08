@@ -450,7 +450,7 @@ for r in range(3):
     else: continue
     break
 S.add(f'Whole word found: {"".join(board[a][b] for a, b in path)}. Return true.', grid(board, {p: 'found' for p in path}))
-save('word-search', 'board 3×4, word = "ABCCED"', S)
+save('word-search', 'board 3×4, word = "ABCCED"', S, approach='Backtracking DFS')
 
 # ---------------------------------------------------------------- Palindrome Partitioning
 P('palindrome-partitioning', ['backtracking', 'dynamic-programming', 'string'],

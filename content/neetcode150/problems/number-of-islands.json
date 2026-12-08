@@ -72,249 +72,249 @@
       "java": "public int numIslands(char[][] grid) {\n    int count = 0;\n    for (int r = 0; r < grid.length; r++)\n        for (int c = 0; c < grid[0].length; c++)\n            if (grid[r][c] == '1') {\n                count++;\n                sink(grid, r, c);\n            }\n    return count;\n}\n\nprivate void sink(char[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != '1') return;\n    g[r][c] = '0';\n    sink(g, r + 1, c);\n    sink(g, r - 1, c);\n    sink(g, r, c + 1);\n    sink(g, r, c - 1);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "grid 4×5, three islands",
+        "steps": [
+          {
+            "caption": "Scan the grid. Every time we hit land we have not seen, that is a new island.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Land at (0,0) is new: island #1. Flood fill sinks its 4 cell(s).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "0,1": "active",
+                  "1,1": "active",
+                  "1,0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 1
+            }
+          },
+          {
+            "caption": "Land at (2,2) is new: island #2. Flood fill sinks its 1 cell(s).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "1,1": "done",
+                  "1,0": "done",
+                  "2,2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 2
+            }
+          },
+          {
+            "caption": "Land at (3,3) is new: island #3. Flood fill sinks its 2 cell(s).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "1,1": "done",
+                  "1,0": "done",
+                  "2,2": "done",
+                  "3,3": "active",
+                  "3,4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 3
+            }
+          },
+          {
+            "caption": "Scan finished: 3 islands.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "found",
+                  "0,1": "found",
+                  "1,1": "found",
+                  "1,0": "found",
+                  "2,2": "found",
+                  "3,3": "found",
+                  "3,4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 3
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Mark cells visited when you push them (BFS), not when you pop, or they get queued many times.",
     "Diagonals do not connect."
-  ],
-  "visual": {
-    "input": "grid 4×5, three islands",
-    "steps": [
-      {
-        "caption": "Scan the grid. Every time we hit land we have not seen, that is a new island.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "1",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "0",
-                "1",
-                "1"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Land at (0,0) is new: island #1. Flood fill sinks its 4 cell(s).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "1",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "0",
-                "1",
-                "1"
-              ]
-            ],
-            "marks": {
-              "0,0": "active",
-              "0,1": "active",
-              "1,1": "active",
-              "1,0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "islands": 1
-        }
-      },
-      {
-        "caption": "Land at (2,2) is new: island #2. Flood fill sinks its 1 cell(s).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "1",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "0",
-                "1",
-                "1"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "1,1": "done",
-              "1,0": "done",
-              "2,2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "islands": 2
-        }
-      },
-      {
-        "caption": "Land at (3,3) is new: island #3. Flood fill sinks its 2 cell(s).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "1",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "0",
-                "1",
-                "1"
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "1,1": "done",
-              "1,0": "done",
-              "2,2": "done",
-              "3,3": "active",
-              "3,4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "islands": 3
-        }
-      },
-      {
-        "caption": "Scan finished: 3 islands.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "1",
-                "1",
-                "0",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "1",
-                "0",
-                "0"
-              ],
-              [
-                "0",
-                "0",
-                "0",
-                "1",
-                "1"
-              ]
-            ],
-            "marks": {
-              "0,0": "found",
-              "0,1": "found",
-              "1,1": "found",
-              "1,0": "found",
-              "2,2": "found",
-              "3,3": "found",
-              "3,4": "found"
-            }
-          }
-        ],
-        "vars": {
-          "islands": 3
-        }
-      }
-    ]
-  }
+  ]
 }

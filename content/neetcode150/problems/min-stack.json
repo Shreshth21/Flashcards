@@ -56,165 +56,165 @@
       "java": "class MinStack {\n\n    Stack<Integer> st = new Stack<>();\n    int min = Integer.MAX_VALUE;\n\n    public MinStack() {\n\n    }\n\n    public void push(int val) {\n        if(val<=min){\n            st.push(min);\n            min = val;\n        }\n        st.push(val);\n    }\n\n    public void pop() {\n        if(st.pop()==min) min = st.pop();\n    }\n\n    public int top() {\n        return st.peek();\n    }\n\n    public int getMin() {\n        return min;\n    }\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "push(-2), push(0), push(-3), getMin, pop, top, getMin",
+        "steps": [
+          {
+            "caption": "One stack plus a min variable. Pushing a new minimum first saves the old min underneath it.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": []
+              }
+            ],
+            "vars": {
+              "min": "∞"
+            }
+          },
+          {
+            "caption": "push(-2): -2 ≤ min, so push the old min (∞) first, then -2. min = -2.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2"
+                ],
+                "marks": {
+                  "0": "compare",
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": -2
+            }
+          },
+          {
+            "caption": "push(0): not a new minimum, just push it.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2",
+                  "0"
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": -2
+            }
+          },
+          {
+            "caption": "push(-3): -3 ≤ min, so push the old min (-2) first, then -3. min = -3.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2",
+                  "0",
+                  "-2",
+                  "-3"
+                ],
+                "marks": {
+                  "3": "compare",
+                  "4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": -3
+            }
+          },
+          {
+            "caption": "getMin() = -3, read straight from the variable.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2",
+                  "0",
+                  "-2",
+                  "-3"
+                ]
+              }
+            ],
+            "vars": {
+              "min": -3
+            }
+          },
+          {
+            "caption": "pop(): removed -3, which was the min, so pop again to restore the saved min -2.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2",
+                  "0"
+                ]
+              }
+            ],
+            "vars": {
+              "min": -2
+            }
+          },
+          {
+            "caption": "top() = 0.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2",
+                  "0"
+                ],
+                "marks": {
+                  "2": "good"
+                }
+              }
+            ],
+            "vars": {
+              "min": -2
+            }
+          },
+          {
+            "caption": "getMin() = -2, read straight from the variable.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "∞",
+                  "-2",
+                  "0"
+                ]
+              }
+            ],
+            "vars": {
+              "min": -2
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Use <= (not <) when pushing, so duplicate minimums each save their own previous min.",
     "With Deque<Integer>, compare with ==  only after unboxing to int (st.pop() == min works because min is an int)."
-  ],
-  "visual": {
-    "input": "push(-2), push(0), push(-3), getMin, pop, top, getMin",
-    "steps": [
-      {
-        "caption": "One stack plus a min variable. Pushing a new minimum first saves the old min underneath it.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": []
-          }
-        ],
-        "vars": {
-          "min": "∞"
-        }
-      },
-      {
-        "caption": "push(-2): -2 ≤ min, so push the old min (∞) first, then -2. min = -2.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2"
-            ],
-            "marks": {
-              "0": "compare",
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": -2
-        }
-      },
-      {
-        "caption": "push(0): not a new minimum, just push it.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2",
-              "0"
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": -2
-        }
-      },
-      {
-        "caption": "push(-3): -3 ≤ min, so push the old min (-2) first, then -3. min = -3.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2",
-              "0",
-              "-2",
-              "-3"
-            ],
-            "marks": {
-              "3": "compare",
-              "4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": -3
-        }
-      },
-      {
-        "caption": "getMin() = -3, read straight from the variable.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2",
-              "0",
-              "-2",
-              "-3"
-            ]
-          }
-        ],
-        "vars": {
-          "min": -3
-        }
-      },
-      {
-        "caption": "pop(): removed -3, which was the min, so pop again to restore the saved min -2.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2",
-              "0"
-            ]
-          }
-        ],
-        "vars": {
-          "min": -2
-        }
-      },
-      {
-        "caption": "top() = 0.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2",
-              "0"
-            ],
-            "marks": {
-              "2": "good"
-            }
-          }
-        ],
-        "vars": {
-          "min": -2
-        }
-      },
-      {
-        "caption": "getMin() = -2, read straight from the variable.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "∞",
-              "-2",
-              "0"
-            ]
-          }
-        ],
-        "vars": {
-          "min": -2
-        }
-      }
-    ]
-  }
+  ]
 }

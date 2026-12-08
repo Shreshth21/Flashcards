@@ -61,204 +61,204 @@
       "java": "public boolean isValidBST(TreeNode root) {\n    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);\n}\n\nprivate boolean valid(TreeNode n, long low, long high) {\n    if (n == null) return true;\n    if (n.val <= low || n.val >= high) return false;\n    return valid(n.left, low, n.val) && valid(n.right, n.val, high);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "root = [5,1,4,null,null,3,6]",
+        "steps": [
+          {
+            "caption": "Each node must sit strictly inside (low, high) inherited from its ancestors.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "5 must be in (-∞, ∞): ok.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "good"
+                },
+                "notes": {
+                  "t0": "(-∞,∞)"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "1 must be in (-∞, 5): ok.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "good",
+                  "t1": "good"
+                },
+                "notes": {
+                  "t0": "(-∞,∞)",
+                  "t1": "(-∞,5)"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "4 must be in (5, ∞): it is not. Invalid BST.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "good",
+                  "t1": "good",
+                  "t2": "bad"
+                },
+                "notes": {
+                  "t0": "(-∞,∞)",
+                  "t1": "(-∞,5)",
+                  "t2": "(5,∞)"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Checking only node vs. its children is the classic wrong answer.",
     "Use long bounds: values can be Integer.MIN_VALUE / MAX_VALUE."
-  ],
-  "visual": {
-    "input": "root = [5,1,4,null,null,3,6]",
-    "steps": [
-      {
-        "caption": "Each node must sit strictly inside (low, high) inherited from its ancestors.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
-              {
-                "id": "t0",
-                "val": "5",
-                "left": "t1",
-                "right": "t2"
-              },
-              {
-                "id": "t1",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t2",
-                "val": "4",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "3",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "6",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "5 must be in (-∞, ∞): ok.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
-              {
-                "id": "t0",
-                "val": "5",
-                "left": "t1",
-                "right": "t2"
-              },
-              {
-                "id": "t1",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t2",
-                "val": "4",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "3",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "6",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "t0": "good"
-            },
-            "notes": {
-              "t0": "(-∞,∞)"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "1 must be in (-∞, 5): ok.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
-              {
-                "id": "t0",
-                "val": "5",
-                "left": "t1",
-                "right": "t2"
-              },
-              {
-                "id": "t1",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t2",
-                "val": "4",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "3",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "6",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "t0": "good",
-              "t1": "good"
-            },
-            "notes": {
-              "t0": "(-∞,∞)",
-              "t1": "(-∞,5)"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "4 must be in (5, ∞): it is not. Invalid BST.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
-              {
-                "id": "t0",
-                "val": "5",
-                "left": "t1",
-                "right": "t2"
-              },
-              {
-                "id": "t1",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t2",
-                "val": "4",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "3",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "6",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "t0": "good",
-              "t1": "good",
-              "t2": "bad"
-            },
-            "notes": {
-              "t0": "(-∞,∞)",
-              "t1": "(-∞,5)",
-              "t2": "(5,∞)"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

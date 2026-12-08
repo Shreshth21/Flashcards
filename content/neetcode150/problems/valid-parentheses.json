@@ -64,361 +64,361 @@
       "java": "public boolean isValid(String s) {\n\n    Stack<Character> stack = new Stack<>();\n\n    for(char x: s.toCharArray()){\n        if(x=='(' || x=='{' || x=='['){\n            stack.push(x);\n        }\n\n        else if(!stack.isEmpty() && x==')' && stack.peek()=='(') stack.pop();\n\n        else if(!stack.isEmpty() && x=='}' && stack.peek()=='{') stack.pop();\n\n        else if(!stack.isEmpty() && x==']' && stack.peek()=='[') stack.pop();\n\n        else return false;\n\n    }\n\n    return stack.isEmpty() ? true : false;\n\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "s = \"([{}])[]\"",
+        "steps": [
+          {
+            "caption": "Push openers. A closer must match the opener on top of the stack.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "\"(\" opens: push.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "("
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"[\" opens: push.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "(",
+                  "["
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"{\" opens: push.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "(",
+                  "[",
+                  "{"
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"}\" closes and the top is \"{\": they match, pop.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "good"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "(",
+                  "["
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "\"]\" closes and the top is \"[\": they match, pop.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "good"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "("
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "\")\" closes and the top is \"(\": they match, pop.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "5": "good"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "\"[\" opens: push.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "marks": {
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": [
+                  "["
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"]\" closes and the top is \"[\": they match, pop.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 7
+                  }
+                ],
+                "marks": {
+                  "7": "good"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "The stack is empty at the end: valid.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "[",
+                  "{",
+                  "}",
+                  "]",
+                  ")",
+                  "[",
+                  "]"
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good",
+                  "4": "good",
+                  "5": "good",
+                  "6": "good",
+                  "7": "good"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "stack",
+                "items": []
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "true"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Check the stack is empty before peeking: \")\" alone must return false, not crash.",
     "Return stack.isEmpty() at the end; \"((\" has no mismatch but is still invalid."
-  ],
-  "visual": {
-    "input": "s = \"([{}])[]\"",
-    "steps": [
-      {
-        "caption": "Push openers. A closer must match the opener on top of the stack.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ]
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": []
-          }
-        ]
-      },
-      {
-        "caption": "\"(\" opens: push.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "("
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"[\" opens: push.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "(",
-              "["
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"{\" opens: push.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "(",
-              "[",
-              "{"
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"}\" closes and the top is \"{\": they match, pop.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "good"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "(",
-              "["
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "\"]\" closes and the top is \"[\": they match, pop.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "good"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "("
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "\")\" closes and the top is \"(\": they match, pop.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "5": "good"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": []
-          }
-        ]
-      },
-      {
-        "caption": "\"[\" opens: push.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 6
-              }
-            ],
-            "marks": {
-              "6": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": [
-              "["
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"]\" closes and the top is \"[\": they match, pop.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 7
-              }
-            ],
-            "marks": {
-              "7": "good"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": []
-          }
-        ]
-      },
-      {
-        "caption": "The stack is empty at the end: valid.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "(",
-              "[",
-              "{",
-              "}",
-              "]",
-              ")",
-              "[",
-              "]"
-            ],
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good",
-              "3": "good",
-              "4": "good",
-              "5": "good",
-              "6": "good",
-              "7": "good"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "stack",
-            "items": []
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "true"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

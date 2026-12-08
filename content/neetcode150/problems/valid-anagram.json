@@ -81,636 +81,636 @@
       "codeBy": "you",
       "fixes": [
         "Added the length check at the top: without it, t.charAt(i) can run past the end of t (or a longer t is never fully counted)."
-      ]
+      ],
+      "visual": {
+        "input": "s = \"anagram\", t = \"nagaram\"",
+        "steps": [
+          {
+            "caption": "Same length, so compare letter counts: +1 for each letter of s, −1 for each letter of t.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t"
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": []
+              }
+            ]
+          },
+          {
+            "caption": "i = 0: count['a'] += 1, count['n'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "n",
+                    "-1"
+                  ]
+                ],
+                "marks": {
+                  "a": "active",
+                  "n": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 1: count['n'] += 1, count['a'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "a": "active",
+                  "n": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 2: count['a'] += 1, count['g'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "g",
+                    "-1"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "a": "active",
+                  "g": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 3: count['g'] += 1, count['a'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "g",
+                    "0"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "a": "active",
+                  "g": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 4: count['r'] += 1, count['r'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "g",
+                    "0"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ],
+                  [
+                    "r",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "r": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 5: count['a'] += 1, count['a'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "g",
+                    "0"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ],
+                  [
+                    "r",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "a": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 6: count['m'] += 1, count['m'] -= 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "marks": {
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "marks": {
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count (s adds, t subtracts)",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "g",
+                    "0"
+                  ],
+                  [
+                    "m",
+                    "0"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ],
+                  [
+                    "r",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "m": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Every count is back to 0, so t is an anagram of s. Return true.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "a",
+                  "n",
+                  "a",
+                  "g",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "s",
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good",
+                  "4": "good",
+                  "5": "good",
+                  "6": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "n",
+                  "a",
+                  "g",
+                  "a",
+                  "r",
+                  "a",
+                  "m"
+                ],
+                "label": "t",
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good",
+                  "4": "good",
+                  "5": "good",
+                  "6": "good"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "g",
+                    "0"
+                  ],
+                  [
+                    "m",
+                    "0"
+                  ],
+                  [
+                    "n",
+                    "0"
+                  ],
+                  [
+                    "r",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "a": "good",
+                  "n": "good",
+                  "g": "good",
+                  "r": "good",
+                  "m": "good"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Check lengths first; otherwise \"ab\" vs \"abc\" can slip through the decrement loop.",
     "The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap."
-  ],
-  "visual": {
-    "input": "s = \"anagram\", t = \"nagaram\"",
-    "steps": [
-      {
-        "caption": "Same length, so compare letter counts: +1 for each letter of s, −1 for each letter of t.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t"
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": []
-          }
-        ]
-      },
-      {
-        "caption": "i = 0: count['a'] += 1, count['n'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "n",
-                "-1"
-              ]
-            ],
-            "marks": {
-              "a": "active",
-              "n": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 1: count['n'] += 1, count['a'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "n",
-                "0"
-              ]
-            ],
-            "marks": {
-              "a": "active",
-              "n": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 2: count['a'] += 1, count['g'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "g",
-                "-1"
-              ],
-              [
-                "n",
-                "0"
-              ]
-            ],
-            "marks": {
-              "a": "active",
-              "g": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 3: count['g'] += 1, count['a'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "g",
-                "0"
-              ],
-              [
-                "n",
-                "0"
-              ]
-            ],
-            "marks": {
-              "a": "active",
-              "g": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 4: count['r'] += 1, count['r'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "g",
-                "0"
-              ],
-              [
-                "n",
-                "0"
-              ],
-              [
-                "r",
-                "0"
-              ]
-            ],
-            "marks": {
-              "r": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 5: count['a'] += 1, count['a'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "5": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "5": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "g",
-                "0"
-              ],
-              [
-                "n",
-                "0"
-              ],
-              [
-                "r",
-                "0"
-              ]
-            ],
-            "marks": {
-              "a": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 6: count['m'] += 1, count['m'] -= 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 6
-              }
-            ],
-            "marks": {
-              "6": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 6
-              }
-            ],
-            "marks": {
-              "6": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count (s adds, t subtracts)",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "g",
-                "0"
-              ],
-              [
-                "m",
-                "0"
-              ],
-              [
-                "n",
-                "0"
-              ],
-              [
-                "r",
-                "0"
-              ]
-            ],
-            "marks": {
-              "m": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Every count is back to 0, so t is an anagram of s. Return true.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "a",
-              "n",
-              "a",
-              "g",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "s",
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good",
-              "3": "good",
-              "4": "good",
-              "5": "good",
-              "6": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "n",
-              "a",
-              "g",
-              "a",
-              "r",
-              "a",
-              "m"
-            ],
-            "label": "t",
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good",
-              "3": "good",
-              "4": "good",
-              "5": "good",
-              "6": "good"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "g",
-                "0"
-              ],
-              [
-                "m",
-                "0"
-              ],
-              [
-                "n",
-                "0"
-              ],
-              [
-                "r",
-                "0"
-              ]
-            ],
-            "marks": {
-              "a": "good",
-              "n": "good",
-              "g": "good",
-              "r": "good",
-              "m": "good"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

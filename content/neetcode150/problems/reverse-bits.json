@@ -36,7 +36,254 @@
       ],
       "java": "public int reverseBits(int n) {\n    int res = 0;\n    for (int i = 0; i < 32; i++) {\n        res = (res << 1) | (n & 1);\n        n >>>= 1;\n    }\n    return res;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "8-bit example n = 00001101",
+        "steps": [
+          {
+            "caption": "8-bit example 00001101: move bits one at a time from the right of n to the right of res.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ],
+                "label": "n"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "res"
+              }
+            ]
+          },
+          {
+            "caption": "Take bit 1 from n, shift res left and append it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0
+                ],
+                "label": "n"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "label": "res",
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Take bit 0 from n, shift res left and append it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1
+                ],
+                "label": "n"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Take bit 1 from n, shift res left and append it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1
+                ],
+                "label": "n"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1
+                ],
+                "label": "res",
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Take bit 1 from n, shift res left and append it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  1,
+                  1
+                ],
+                "label": "res",
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Take bit 0 from n, shift res left and append it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Reversed: 10110000.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found",
+                  "5": "found",
+                  "6": "found",
+                  "7": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Swap halves with masks",
@@ -59,252 +306,5 @@
   "pitfalls": [
     "Java has no unsigned int: the result may print as negative, but the bits are right.",
     "Use >>> so the sign bit is not copied in."
-  ],
-  "visual": {
-    "input": "8-bit example n = 00001101",
-    "steps": [
-      {
-        "caption": "8-bit example 00001101: move bits one at a time from the right of n to the right of res.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              1,
-              1,
-              0,
-              1
-            ],
-            "label": "n"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "res"
-          }
-        ]
-      },
-      {
-        "caption": "Take bit 1 from n, shift res left and append it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              1,
-              0
-            ],
-            "label": "n"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1
-            ],
-            "label": "res",
-            "marks": {
-              "7": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Take bit 0 from n, shift res left and append it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              1
-            ],
-            "label": "n"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              0
-            ],
-            "label": "res",
-            "marks": {
-              "7": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Take bit 1 from n, shift res left and append it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              1
-            ],
-            "label": "n"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              1,
-              0,
-              1
-            ],
-            "label": "res",
-            "marks": {
-              "7": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Take bit 1 from n, shift res left and append it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "n"
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              1,
-              0,
-              1,
-              1
-            ],
-            "label": "res",
-            "marks": {
-              "7": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Take bit 0 from n, shift res left and append it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "n"
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              1,
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "res",
-            "marks": {
-              "7": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Reversed: 10110000.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              1,
-              0,
-              0,
-              0,
-              0
-            ],
-            "label": "res",
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found",
-              "3": "found",
-              "4": "found",
-              "5": "found",
-              "6": "found",
-              "7": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

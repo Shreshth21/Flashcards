@@ -54,98 +54,98 @@
       "java": "public int[] plusOne(int[] digits) {\n    for (int i = digits.length - 1; i >= 0; i--) {\n        if (digits[i] < 9) {\n            digits[i]++;\n            return digits;\n        }\n        digits[i] = 0;\n    }\n    int[] res = new int[digits.length + 1];\n    res[0] = 1;\n    return res;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "digits = [4,3,9,9]",
+        "steps": [
+          {
+            "caption": "Add one at the right end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  3,
+                  9,
+                  9
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "9 + 1 = 10: write 0, carry left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  3,
+                  9,
+                  0
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "9 + 1 = 10: write 0, carry left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  3,
+                  0,
+                  0
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "3 < 9: make it 4 and stop.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  4,
+                  0,
+                  0
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Converting to int/long overflows for 100 digits."
-  ],
-  "visual": {
-    "input": "digits = [4,3,9,9]",
-    "steps": [
-      {
-        "caption": "Add one at the right end.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              3,
-              9,
-              9
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "9 + 1 = 10: write 0, carry left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              3,
-              9,
-              0
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "9 + 1 = 10: write 0, carry left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              3,
-              0,
-              0
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "3 < 9: make it 4 and stop.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              4,
-              0,
-              0
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

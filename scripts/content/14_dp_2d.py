@@ -89,7 +89,7 @@ for r in range(m):
     else:
         S.add(f'Row {r}: each cell = above + left.' + (' First column is 1 (keep going down).' if r == 1 else ''), table(dp, (r, n - 1), [(r - 1, n - 1), (r, n - 2)]))
 S.add(f'Bottom-right: {dp[m - 1][n - 1]} paths. (Formula: C(6, 2) = 15.)', table(dp, found=(m - 1, n - 1)))
-save('unique-paths', 'm = 3, n = 5', S)
+save('unique-paths', 'm = 3, n = 5', S, approach='2-D table')
 
 # ---------------------------------------------------------------- Longest Common Subsequence
 P('longest-common-subsequence', ['dynamic-programming', 'string'],
@@ -179,7 +179,7 @@ for i in range(1, 6):
     if a[i - 1] not in b:
         S.add(f'Row "{a[i - 1]}": no match in "ace", so each cell copies max(up, left).', table(dp, (i, 3), [(i - 1, 3), (i, 2)], label='dp (rows: ·abcde, cols: ·ace)'))
 S.add('LCS length = 3 ("ace").', table(dp, found=(5, 3), label='dp (rows: ·abcde, cols: ·ace)'))
-save('longest-common-subsequence', 'text1 = "abcde", text2 = "ace"', S)
+save('longest-common-subsequence', 'text1 = "abcde", text2 = "ace"', S, approach='2-D table')
 
 # ---------------------------------------------------------------- Best Time to Buy and Sell Stock with Cooldown
 P('best-time-to-buy-and-sell-stock-with-cooldown', ['dynamic-programming', 'state-machine'],
@@ -469,7 +469,7 @@ for i in range(3):
         dp[i][j] = 'T' if ok else 'F'
     S.add(f'Row {i}: ' + ('using only s2.' if i == 0 else f'using s1[:{i}] = "{s1[:i]}".'), table(dp, (i, 2), label='dp (rows ·ab, cols ·bc)'))
 S.add('dp[2][2] is true: "babc" = b (s2) + a (s1) + b (s1) + c (s2).', table(dp, found=(2, 2), label='dp (rows ·ab, cols ·bc)'))
-save('interleaving-string', 's1 = "ab", s2 = "bc", s3 = "babc"', S)
+save('interleaving-string', 's1 = "ab", s2 = "bc", s3 = "babc"', S, approach='2-D table')
 
 # ---------------------------------------------------------------- Longest Increasing Path in a Matrix
 P('longest-increasing-path-in-a-matrix', ['dynamic-programming', 'dfs', 'topological-sort', 'matrix'],
@@ -756,7 +756,7 @@ for i in range(1, 6):
         dp[i][j] = dp[i - 1][j - 1] if a[i - 1] == b[j - 1] else 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])
     S.add(f'Row "{a[i - 1]}": ' + ('matches give a free diagonal step; others take 1 + min(up, left, diagonal).' if any(a[i - 1] == c for c in b) else 'no matches, each cell = 1 + min(up, left, diagonal).'), table(dp, (i, 3), [(i - 1, 3), (i, 2), (i - 1, 2)], label='dp (rows ·horse, cols ·ros)'))
 S.add('3 edits: horse → rorse (replace) → rose (delete r) → ros (delete e).', table(dp, found=(5, 3), label='dp (rows ·horse, cols ·ros)'))
-save('edit-distance', 'word1 = "horse", word2 = "ros"', S)
+save('edit-distance', 'word1 = "horse", word2 = "ros"', S, approach='2-D table')
 
 # ---------------------------------------------------------------- Burst Balloons
 P('burst-balloons', ['dynamic-programming', 'interval-dp'],

@@ -59,458 +59,458 @@
       "java": "public int swimInWater(int[][] grid) {\n    int n = grid.length;\n    boolean[][] seen = new boolean[n][n];\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    heap.add(new int[]{grid[0][0], 0, 0});\n    seen[0][0] = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!heap.isEmpty()) {\n        int[] cur = heap.poll();\n        int t = cur[0], r = cur[1], c = cur[2];\n        if (r == n - 1 && c == n - 1) return t;\n        for (int[] d : dirs) {\n            int nr = r + d[0], nc = c + d[1];\n            if (nr < 0 || nc < 0 || nr >= n || nc >= n || seen[nr][nc]) continue;\n            seen[nr][nc] = true;\n            heap.add(new int[]{Math.max(t, grid[nr][nc]), nr, nc});\n        }\n    }\n    return -1;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "5×5 spiral grid",
+        "steps": [
+          {
+            "caption": "Water level must reach the highest cell on your path. Dijkstra: always expand the reachable cell with the lowest \"level needed\".",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Level rises to 1 to reach (0,1).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "level": 1
+            }
+          },
+          {
+            "caption": "Level rises to 2 to reach (0,2).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "level": 2
+            }
+          },
+          {
+            "caption": "Level rises to 3 to reach (0,3).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "0,3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "level": 3
+            }
+          },
+          {
+            "caption": "Level rises to 4 to reach (0,4).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "0,3": "window",
+                  "0,4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "level": 4
+            }
+          },
+          {
+            "caption": "Level rises to 5 to reach (1,4).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "0,3": "window",
+                  "0,4": "window",
+                  "1,4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "level": 5
+            }
+          },
+          {
+            "caption": "Level rises to 16 to reach (2,4).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "0,3": "window",
+                  "0,4": "window",
+                  "1,4": "window",
+                  "2,4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "level": 16
+            }
+          },
+          {
+            "caption": "Bottom-right reached. Least time = 16.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  [
+                    24,
+                    23,
+                    22,
+                    21,
+                    5
+                  ],
+                  [
+                    12,
+                    13,
+                    14,
+                    15,
+                    16
+                  ],
+                  [
+                    11,
+                    17,
+                    18,
+                    19,
+                    20
+                  ],
+                  [
+                    10,
+                    9,
+                    8,
+                    7,
+                    6
+                  ]
+                ],
+                "marks": {
+                  "0,0": "window",
+                  "0,1": "window",
+                  "0,2": "window",
+                  "0,3": "window",
+                  "0,4": "window",
+                  "1,4": "window",
+                  "2,4": "window",
+                  "2,3": "window",
+                  "2,2": "window",
+                  "2,1": "window",
+                  "2,0": "window",
+                  "3,0": "window",
+                  "4,0": "window",
+                  "4,1": "window",
+                  "4,2": "window",
+                  "4,3": "window",
+                  "4,4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "level": 16
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "The start cell's own height counts (you cannot leave before t ≥ grid[0][0]).",
     "Cost is max along the path, not a sum."
-  ],
-  "visual": {
-    "input": "5×5 spiral grid",
-    "steps": [
-      {
-        "caption": "Water level must reach the highest cell on your path. Dijkstra: always expand the reachable cell with the lowest \"level needed\".",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Level rises to 1 to reach (0,1).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "level": 1
-        }
-      },
-      {
-        "caption": "Level rises to 2 to reach (0,2).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "level": 2
-        }
-      },
-      {
-        "caption": "Level rises to 3 to reach (0,3).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "0,3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "level": 3
-        }
-      },
-      {
-        "caption": "Level rises to 4 to reach (0,4).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "0,3": "window",
-              "0,4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "level": 4
-        }
-      },
-      {
-        "caption": "Level rises to 5 to reach (1,4).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "0,3": "window",
-              "0,4": "window",
-              "1,4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "level": 5
-        }
-      },
-      {
-        "caption": "Level rises to 16 to reach (2,4).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "0,3": "window",
-              "0,4": "window",
-              "1,4": "window",
-              "2,4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "level": 16
-        }
-      },
-      {
-        "caption": "Bottom-right reached. Least time = 16.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                3,
-                4
-              ],
-              [
-                24,
-                23,
-                22,
-                21,
-                5
-              ],
-              [
-                12,
-                13,
-                14,
-                15,
-                16
-              ],
-              [
-                11,
-                17,
-                18,
-                19,
-                20
-              ],
-              [
-                10,
-                9,
-                8,
-                7,
-                6
-              ]
-            ],
-            "marks": {
-              "0,0": "window",
-              "0,1": "window",
-              "0,2": "window",
-              "0,3": "window",
-              "0,4": "window",
-              "1,4": "window",
-              "2,4": "window",
-              "2,3": "window",
-              "2,2": "window",
-              "2,1": "window",
-              "2,0": "window",
-              "3,0": "window",
-              "4,0": "window",
-              "4,1": "window",
-              "4,2": "window",
-              "4,3": "window",
-              "4,4": "found"
-            }
-          }
-        ],
-        "vars": {
-          "level": 16
-        }
-      }
-    ]
-  }
+  ]
 }

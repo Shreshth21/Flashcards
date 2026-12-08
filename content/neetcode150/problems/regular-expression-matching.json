@@ -76,380 +76,380 @@
       "java": "public boolean isMatch(String s, String p) {\n    int m = s.length(), n = p.length();\n    boolean[][] dp = new boolean[m + 1][n + 1];\n    dp[m][n] = true;\n    for (int i = m; i >= 0; i--)\n        for (int j = n - 1; j >= 0; j--) {\n            boolean first = i < m && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');\n            if (j + 1 < n && p.charAt(j + 1) == '*') dp[i][j] = dp[i][j + 2] || (first && dp[i + 1][j]);\n            else dp[i][j] = first && dp[i + 1][j + 1];\n        }\n    return dp[0][0];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"aab\", p = \"c*a*b\"",
+        "steps": [
+          {
+            "caption": "dp[i][j]: does s[i:] match p[j:]? Bottom-right (both empty) is true; a non-empty string vs empty pattern is false.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,5": "done",
+                  "1,5": "done",
+                  "2,5": "done",
+                  "3,5": "done"
+                },
+                "label": "dp (rows s=aab·, cols p=c*a*b·)"
+              }
+            ]
+          },
+          {
+            "caption": "Row i = 3 (s[i:] = \"\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,5": "done",
+                  "1,5": "done",
+                  "2,5": "done",
+                  "3,0": "active",
+                  "3,1": "done",
+                  "3,2": "done",
+                  "3,3": "done",
+                  "3,4": "done",
+                  "3,5": "done"
+                },
+                "label": "dp (rows s=aab·, cols p=c*a*b·)"
+              }
+            ]
+          },
+          {
+            "caption": "Row i = 2 (s[i:] = \"b\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,5": "done",
+                  "1,5": "done",
+                  "2,0": "active",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "done",
+                  "2,4": "done",
+                  "2,5": "done",
+                  "3,0": "done",
+                  "3,1": "done",
+                  "3,2": "done",
+                  "3,3": "done",
+                  "3,4": "done",
+                  "3,5": "done"
+                },
+                "label": "dp (rows s=aab·, cols p=c*a*b·)"
+              }
+            ]
+          },
+          {
+            "caption": "Row i = 1 (s[i:] = \"ab\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,5": "done",
+                  "1,0": "active",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "done",
+                  "1,4": "done",
+                  "1,5": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "done",
+                  "2,4": "done",
+                  "2,5": "done",
+                  "3,0": "done",
+                  "3,1": "done",
+                  "3,2": "done",
+                  "3,3": "done",
+                  "3,4": "done",
+                  "3,5": "done"
+                },
+                "label": "dp (rows s=aab·, cols p=c*a*b·)"
+              }
+            ]
+          },
+          {
+            "caption": "Row i = 0 (s[i:] = \"aab\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "done",
+                  "0,5": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "done",
+                  "1,4": "done",
+                  "1,5": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "done",
+                  "2,4": "done",
+                  "2,5": "done",
+                  "3,0": "done",
+                  "3,1": "done",
+                  "3,2": "done",
+                  "3,3": "done",
+                  "3,4": "done",
+                  "3,5": "done"
+                },
+                "label": "dp (rows s=aab·, cols p=c*a*b·)"
+              }
+            ]
+          },
+          {
+            "caption": "dp[0][0] is true: c* matches nothing, a* matches \"aa\", b matches \"b\".",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "F",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "found",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "done",
+                  "0,5": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "done",
+                  "1,4": "done",
+                  "1,5": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "done",
+                  "2,4": "done",
+                  "2,5": "done",
+                  "3,0": "done",
+                  "3,1": "done",
+                  "3,2": "done",
+                  "3,3": "done",
+                  "3,4": "done",
+                  "3,5": "done"
+                },
+                "label": "dp (rows s=aab·, cols p=c*a*b·)"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "\"x*\" can match zero characters, so a pattern can match an empty string (\"a*b*\" matches \"\").",
     "i runs all the way to m (empty remaining string) in the table."
-  ],
-  "visual": {
-    "input": "s = \"aab\", p = \"c*a*b\"",
-    "steps": [
-      {
-        "caption": "dp[i][j]: does s[i:] match p[j:]? Bottom-right (both empty) is true; a non-empty string vs empty pattern is false.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,5": "done",
-              "1,5": "done",
-              "2,5": "done",
-              "3,5": "done"
-            },
-            "label": "dp (rows s=aab·, cols p=c*a*b·)"
-          }
-        ]
-      },
-      {
-        "caption": "Row i = 3 (s[i:] = \"\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "F",
-                "F",
-                "F",
-                "F",
-                "F",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,5": "done",
-              "1,5": "done",
-              "2,5": "done",
-              "3,0": "active",
-              "3,1": "done",
-              "3,2": "done",
-              "3,3": "done",
-              "3,4": "done",
-              "3,5": "done"
-            },
-            "label": "dp (rows s=aab·, cols p=c*a*b·)"
-          }
-        ]
-      },
-      {
-        "caption": "Row i = 2 (s[i:] = \"b\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "F",
-                "F",
-                "F",
-                "F",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,5": "done",
-              "1,5": "done",
-              "2,0": "active",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "done",
-              "2,4": "done",
-              "2,5": "done",
-              "3,0": "done",
-              "3,1": "done",
-              "3,2": "done",
-              "3,3": "done",
-              "3,4": "done",
-              "3,5": "done"
-            },
-            "label": "dp (rows s=aab·, cols p=c*a*b·)"
-          }
-        ]
-      },
-      {
-        "caption": "Row i = 1 (s[i:] = \"ab\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "·",
-                "·",
-                "·",
-                "·",
-                "·",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "F",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "F",
-                "F",
-                "F",
-                "F",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,5": "done",
-              "1,0": "active",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "done",
-              "1,4": "done",
-              "1,5": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "done",
-              "2,4": "done",
-              "2,5": "done",
-              "3,0": "done",
-              "3,1": "done",
-              "3,2": "done",
-              "3,3": "done",
-              "3,4": "done",
-              "3,5": "done"
-            },
-            "label": "dp (rows s=aab·, cols p=c*a*b·)"
-          }
-        ]
-      },
-      {
-        "caption": "Row i = 0 (s[i:] = \"aab\"): \"x*\" cells can skip (j + 2) or eat one char (i + 1).",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "F",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "F",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "F",
-                "F",
-                "F",
-                "F",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,0": "active",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "done",
-              "0,5": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "done",
-              "1,4": "done",
-              "1,5": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "done",
-              "2,4": "done",
-              "2,5": "done",
-              "3,0": "done",
-              "3,1": "done",
-              "3,2": "done",
-              "3,3": "done",
-              "3,4": "done",
-              "3,5": "done"
-            },
-            "label": "dp (rows s=aab·, cols p=c*a*b·)"
-          }
-        ]
-      },
-      {
-        "caption": "dp[0][0] is true: c* matches nothing, a* matches \"aa\", b matches \"b\".",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "F",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "F",
-                "F"
-              ],
-              [
-                "T",
-                "F",
-                "T",
-                "F",
-                "T",
-                "F"
-              ],
-              [
-                "F",
-                "F",
-                "F",
-                "F",
-                "F",
-                "T"
-              ]
-            ],
-            "marks": {
-              "0,0": "found",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "done",
-              "0,5": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "done",
-              "1,4": "done",
-              "1,5": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "done",
-              "2,4": "done",
-              "2,5": "done",
-              "3,0": "done",
-              "3,1": "done",
-              "3,2": "done",
-              "3,3": "done",
-              "3,4": "done",
-              "3,5": "done"
-            },
-            "label": "dp (rows s=aab·, cols p=c*a*b·)"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { IconBack, IconChevron, IconPlay } from '../components/icons'
 import type { ArrayPanel, GraphPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
 
@@ -423,7 +423,7 @@ function PanelView({ panel }: { panel: Panel }) {
 }
 
 /** Step-through player: Back / Play / Next, a caption per step and the variables at that moment. */
-export default function Player({ visual }: { visual: Visual }) {
+export default function Player({ visual, picker, title = 'Walkthrough' }: { visual: Visual; picker?: ReactNode; title?: string }) {
   const [i, setI] = useState(0)
   const [playing, setPlaying] = useState(false)
   const n = visual.steps.length
@@ -460,9 +460,10 @@ export default function Player({ visual }: { visual: Visual }) {
       aria-label="Visual walkthrough. Use the left and right arrow keys to step."
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="flex-none text-xs font-semibold tracking-[0.06em] text-muted uppercase">Walkthrough</span>
+        <span className="flex-none text-xs font-semibold tracking-[0.06em] text-muted uppercase">{title}</span>
         <span className="min-w-0 truncate font-mono text-xs text-muted" title={visual.input}>{visual.input}</span>
       </div>
+      {picker}
 
       <div className="flex min-h-[120px] flex-col gap-4 overflow-x-auto">
         {step.panels.map((p, k) => (

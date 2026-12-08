@@ -70,102 +70,102 @@
       "java": "public int findKthLargest(int[] nums, int k) {\n    int target = nums.length - k, lo = 0, hi = nums.length - 1;\n    Random rnd = new Random(42);\n    while (true) {\n        int pi = lo + rnd.nextInt(hi - lo + 1);\n        swap(nums, pi, hi);\n        int pivot = nums[hi], store = lo;\n        for (int i = lo; i < hi; i++) if (nums[i] < pivot) swap(nums, i, store++);\n        swap(nums, store, hi);\n        if (store == target) return nums[store];\n        if (store < target) lo = store + 1;\n        else hi = store - 1;\n    }\n}\n\nprivate void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [3,2,1,5,6,4], k = 2 (last element as pivot)",
+        "steps": [
+          {
+            "caption": "The 2nd largest is the value at index n − k = 4 after sorting. Partition until a pivot lands there.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "range": [
+                  0,
+                  5
+                ]
+              }
+            ],
+            "vars": {
+              "target": 4
+            }
+          },
+          {
+            "caption": "Pivot 4: smaller values moved left; it lands at index 3. Target 4 is right of it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  4,
+                  6,
+                  5
+                ],
+                "pointers": [
+                  {
+                    "name": "pivot",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  5
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "compare"
+                }
+              }
+            ],
+            "vars": {
+              "target": 4
+            }
+          },
+          {
+            "caption": "Pivot 5 lands at index 4 = target. Answer 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  4,
+                  5,
+                  6
+                ],
+                "pointers": [
+                  {
+                    "name": "pivot",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "target": 4
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "A random pivot avoids the O(n²) worst case on sorted input.",
     "Index n − k in ascending order is the k-th largest."
-  ],
-  "visual": {
-    "input": "nums = [3,2,1,5,6,4], k = 2 (last element as pivot)",
-    "steps": [
-      {
-        "caption": "The 2nd largest is the value at index n − k = 4 after sorting. Partition until a pivot lands there.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              5,
-              6,
-              4
-            ],
-            "range": [
-              0,
-              5
-            ]
-          }
-        ],
-        "vars": {
-          "target": 4
-        }
-      },
-      {
-        "caption": "Pivot 4: smaller values moved left; it lands at index 3. Target 4 is right of it.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              4,
-              6,
-              5
-            ],
-            "pointers": [
-              {
-                "name": "pivot",
-                "index": 3
-              }
-            ],
-            "range": [
-              0,
-              5
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "compare"
-            }
-          }
-        ],
-        "vars": {
-          "target": 4
-        }
-      },
-      {
-        "caption": "Pivot 5 lands at index 4 = target. Answer 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              4,
-              5,
-              6
-            ],
-            "pointers": [
-              {
-                "name": "pivot",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "found"
-            }
-          }
-        ],
-        "vars": {
-          "target": 4
-        }
-      }
-    ]
-  }
+  ]
 }

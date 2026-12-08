@@ -57,214 +57,214 @@
       "java": "public int lastStoneWeight(int[] stones) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n    for (int s : stones) heap.add(s);\n    while (heap.size() > 1) {\n        int y = heap.poll(), x = heap.poll();\n        if (y != x) heap.add(y - x);\n    }\n    return heap.isEmpty() ? 0 : heap.peek();\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "stones = [2,7,4,1,8,1]",
+        "steps": [
+          {
+            "caption": "Put every stone in a max-heap.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "8",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "7",
+                    "left": "h3",
+                    "right": "h4"
+                  },
+                  {
+                    "id": "h2",
+                    "val": "4",
+                    "left": "h5",
+                    "right": null
+                  },
+                  {
+                    "id": "h3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h4",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h5",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "max-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Smash 8 and 7: push back 1.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "4",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "2",
+                    "left": "h3",
+                    "right": "h4"
+                  },
+                  {
+                    "id": "h2",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h4",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "max-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Smash 4 and 2: push back 2.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "2",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "1",
+                    "left": "h3",
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "max-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Smash 2 and 1: push back 1.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "1",
+                    "left": "h1",
+                    "right": "h2"
+                  },
+                  {
+                    "id": "h1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "h2",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "max-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Smash 1 and 1: equal, both destroyed.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "max-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Last stone: 1.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "h0": "found"
+                },
+                "label": "max-heap"
+              }
+            ],
+            "vars": {
+              "answer": 1
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Java's PriorityQueue is a min-heap by default: pass Collections.reverseOrder().",
     "Return 0 when the heap ends empty."
-  ],
-  "visual": {
-    "input": "stones = [2,7,4,1,8,1]",
-    "steps": [
-      {
-        "caption": "Put every stone in a max-heap.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "8",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "7",
-                "left": "h3",
-                "right": "h4"
-              },
-              {
-                "id": "h2",
-                "val": "4",
-                "left": "h5",
-                "right": null
-              },
-              {
-                "id": "h3",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h4",
-                "val": "2",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h5",
-                "val": "1",
-                "left": null,
-                "right": null
-              }
-            ],
-            "label": "max-heap"
-          }
-        ]
-      },
-      {
-        "caption": "Smash 8 and 7: push back 1.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "4",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "2",
-                "left": "h3",
-                "right": "h4"
-              },
-              {
-                "id": "h2",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h3",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h4",
-                "val": "1",
-                "left": null,
-                "right": null
-              }
-            ],
-            "label": "max-heap"
-          }
-        ]
-      },
-      {
-        "caption": "Smash 4 and 2: push back 2.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "2",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "1",
-                "left": "h3",
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h3",
-                "val": "1",
-                "left": null,
-                "right": null
-              }
-            ],
-            "label": "max-heap"
-          }
-        ]
-      },
-      {
-        "caption": "Smash 2 and 1: push back 1.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "1",
-                "left": "h1",
-                "right": "h2"
-              },
-              {
-                "id": "h1",
-                "val": "1",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "h2",
-                "val": "1",
-                "left": null,
-                "right": null
-              }
-            ],
-            "label": "max-heap"
-          }
-        ]
-      },
-      {
-        "caption": "Smash 1 and 1: equal, both destroyed.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "1",
-                "left": null,
-                "right": null
-              }
-            ],
-            "label": "max-heap"
-          }
-        ]
-      },
-      {
-        "caption": "Last stone: 1.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "h0",
-            "nodes": [
-              {
-                "id": "h0",
-                "val": "1",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "h0": "found"
-            },
-            "label": "max-heap"
-          }
-        ],
-        "vars": {
-          "answer": 1
-        }
-      }
-    ]
-  }
+  ]
 }

@@ -74,219 +74,219 @@
       "java": "public int maxProfit(int[] prices) {\n\n    int maxProfit = 0;\n    int minPriceYet = prices[0];\n    int n = prices.length;\n\n    for(int i=1; i<n; i++){\n        int profit = prices[i] - minPriceYet;\n        maxProfit = Math.max(profit, maxProfit);\n        minPriceYet = Math.min(prices[i], minPriceYet);\n    }\n\n    return maxProfit;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "prices = [7,1,5,3,6,4]",
+        "steps": [
+          {
+            "caption": "Track the cheapest price so far; selling today earns price − cheapest.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "compare"
+                }
+              }
+            ],
+            "vars": {
+              "min": 7,
+              "best": 0
+            }
+          },
+          {
+            "caption": "Sell at 1: profit 1 − 7 = -6. 1 is the new cheapest price.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "compare"
+                }
+              }
+            ],
+            "vars": {
+              "min": 1,
+              "best": 0
+            }
+          },
+          {
+            "caption": "Sell at 5: profit 5 − 1 = 4, new best 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "1": "compare",
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": 1,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Sell at 3: profit 3 − 1 = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "1": "compare",
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": 1,
+              "best": 4
+            }
+          },
+          {
+            "caption": "Sell at 6: profit 6 − 1 = 5, new best 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "1": "compare",
+                  "4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": 1,
+              "best": 5
+            }
+          },
+          {
+            "caption": "Sell at 4: profit 4 − 1 = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "1": "compare",
+                  "5": "active"
+                }
+              }
+            ],
+            "vars": {
+              "min": 1,
+              "best": 5
+            }
+          },
+          {
+            "caption": "Max profit = 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  7,
+                  1,
+                  5,
+                  3,
+                  6,
+                  4
+                ],
+                "marks": {
+                  "1": "good",
+                  "4": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "5"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Profit can never be negative: start best at 0.",
     "You must buy before you sell, so a later low price cannot pair with an earlier high one."
-  ],
-  "visual": {
-    "input": "prices = [7,1,5,3,6,4]",
-    "steps": [
-      {
-        "caption": "Track the cheapest price so far; selling today earns price − cheapest.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "compare"
-            }
-          }
-        ],
-        "vars": {
-          "min": 7,
-          "best": 0
-        }
-      },
-      {
-        "caption": "Sell at 1: profit 1 − 7 = -6. 1 is the new cheapest price.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "compare"
-            }
-          }
-        ],
-        "vars": {
-          "min": 1,
-          "best": 0
-        }
-      },
-      {
-        "caption": "Sell at 5: profit 5 − 1 = 4, new best 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "1": "compare",
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": 1,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Sell at 3: profit 3 − 1 = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "1": "compare",
-              "3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": 1,
-          "best": 4
-        }
-      },
-      {
-        "caption": "Sell at 6: profit 6 − 1 = 5, new best 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "1": "compare",
-              "4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": 1,
-          "best": 5
-        }
-      },
-      {
-        "caption": "Sell at 4: profit 4 − 1 = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "1": "compare",
-              "5": "active"
-            }
-          }
-        ],
-        "vars": {
-          "min": 1,
-          "best": 5
-        }
-      },
-      {
-        "caption": "Max profit = 5.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              7,
-              1,
-              5,
-              3,
-              6,
-              4
-            ],
-            "marks": {
-              "1": "good",
-              "4": "good"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "5"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

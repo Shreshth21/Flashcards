@@ -72,7 +72,195 @@
       ],
       "java": "public int numDecodings(String s) {\n    int n = s.length();\n    int[] dp = new int[n + 1];\n    dp[n] = 1;\n    for (int i = n - 1; i >= 0; i--) {\n        if (s.charAt(i) == '0') continue;\n        dp[i] = dp[i + 1];\n        if (i + 1 < n && (s.charAt(i) == '1' || (s.charAt(i) == '2' && s.charAt(i + 1) <= '6'))) dp[i] += dp[i + 2];\n    }\n    return dp[0];\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"226\"",
+        "steps": [
+          {
+            "caption": "dp[i] = ways to decode s[i..]. Empty suffix: 1 way.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "2",
+                  "6"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "·",
+                  "·",
+                  "·",
+                  1
+                ],
+                "label": "dp",
+                "marks": {
+                  "3": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 2: \"6\" alone → dp[3] = 1. dp[2] = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "2",
+                  "6"
+                ],
+                "label": "s",
+                "range": [
+                  2,
+                  2
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "·",
+                  "·",
+                  1,
+                  1
+                ],
+                "label": "dp",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active",
+                  "3": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 1: \"2\" alone → dp[2] = 1; \"26\" is a letter → + dp[3] = 1. dp[1] = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "2",
+                  "6"
+                ],
+                "label": "s",
+                "range": [
+                  1,
+                  2
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "·",
+                  2,
+                  1,
+                  1
+                ],
+                "label": "dp",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active",
+                  "2": "done",
+                  "3": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 0: \"2\" alone → dp[1] = 2; \"22\" is a letter → + dp[2] = 1. dp[0] = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "2",
+                  "6"
+                ],
+                "label": "s",
+                "range": [
+                  0,
+                  1
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  1
+                ],
+                "label": "dp",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "3 decodings: BBF, VF, BZ.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "2",
+                  "6"
+                ],
+                "label": "s"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  1
+                ],
+                "label": "dp",
+                "marks": {
+                  "0": "found",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Two variables",
@@ -95,193 +283,5 @@
   "pitfalls": [
     "A \"0\" can only be the second digit of 10 or 20.",
     "\"27\" and above are not a valid pair."
-  ],
-  "visual": {
-    "input": "s = \"226\"",
-    "steps": [
-      {
-        "caption": "dp[i] = ways to decode s[i..]. Empty suffix: 1 way.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "2",
-              "6"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "·",
-              "·",
-              "·",
-              1
-            ],
-            "label": "dp",
-            "marks": {
-              "3": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 2: \"6\" alone → dp[3] = 1. dp[2] = 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "2",
-              "6"
-            ],
-            "label": "s",
-            "range": [
-              2,
-              2
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "·",
-              "·",
-              1,
-              1
-            ],
-            "label": "dp",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active",
-              "3": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 1: \"2\" alone → dp[2] = 1; \"26\" is a letter → + dp[3] = 1. dp[1] = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "2",
-              "6"
-            ],
-            "label": "s",
-            "range": [
-              1,
-              2
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "·",
-              2,
-              1,
-              1
-            ],
-            "label": "dp",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active",
-              "2": "done",
-              "3": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "i = 0: \"2\" alone → dp[1] = 2; \"22\" is a letter → + dp[2] = 1. dp[0] = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "2",
-              "6"
-            ],
-            "label": "s",
-            "range": [
-              0,
-              1
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              1
-            ],
-            "label": "dp",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active",
-              "1": "done",
-              "2": "done",
-              "3": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "3 decodings: BBF, VF, BZ.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "2",
-              "6"
-            ],
-            "label": "s"
-          },
-          {
-            "kind": "array",
-            "items": [
-              3,
-              2,
-              1,
-              1
-            ],
-            "label": "dp",
-            "marks": {
-              "0": "found",
-              "1": "done",
-              "2": "done",
-              "3": "done"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

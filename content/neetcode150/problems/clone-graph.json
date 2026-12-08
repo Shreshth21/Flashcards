@@ -66,864 +66,864 @@
       "java": "private final Map<Node, Node> copies = new HashMap<>();\n\npublic Node cloneGraph(Node node) {\n    if (node == null) return null;\n    if (copies.containsKey(node)) return copies.get(node);\n    Node copy = new Node(node.val);\n    copies.put(node, copy);\n    for (Node nb : node.neighbors) copy.neighbors.add(cloneGraph(nb));\n    return copy;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
-    }
-  ],
-  "pitfalls": [
-    "Put the copy in the map before visiting neighbours, or a cycle recurses forever."
-  ],
-  "visual": {
-    "input": "adjList = [[2,4],[1,3],[2,4],[1,3]]",
-    "steps": [
-      {
-        "caption": "Original graph: a square 1–2–3–4. We will copy it with DFS and a map old → copy.",
-        "panels": [
+      "codeBy": "claude",
+      "visual": {
+        "input": "adjList = [[2,4],[1,3],[2,4],[1,3]]",
+        "steps": [
           {
-            "kind": "graph",
-            "nodes": [
+            "caption": "Original graph: a square 1–2–3–4. We will copy it with DFS and a map old → copy.",
+            "panels": [
               {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "label": "original"
               },
               {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": []
               }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "label": "original"
-          },
-          {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": []
-          }
-        ]
-      },
-      {
-        "caption": "Create copy 1′ and put it in the map before visiting neighbours [2, 4].",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ]
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Create copy 2′ and put it in the map before visiting neighbours [1, 3].",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "done",
-              "2": "active"
-            },
-            "edgeMarks": {
-              "1-2": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ]
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "1 is already in the map: reuse its copy 1′ (this is how the cycle ends).",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "active",
-              "2": "done"
-            },
-            "edgeMarks": {
-              "2-1": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ]
             ]
-          }
-        ]
-      },
-      {
-        "caption": "Create copy 3′ and put it in the map before visiting neighbours [2, 4].",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "active"
-            },
-            "edgeMarks": {
-              "2-3": "active"
-            }
           },
           {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ]
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "2 is already in the map: reuse its copy 2′ (this is how the cycle ends).",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
+            "caption": "Create copy 1′ and put it in the map before visiting neighbours [2, 4].",
+            "panels": [
               {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
               },
               {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ]
+                ],
+                "marks": {
+                  "1": "active"
+                }
               }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "done",
-              "2": "active",
-              "3": "done"
-            },
-            "edgeMarks": {
-              "3-2": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ]
             ]
-          }
-        ]
-      },
-      {
-        "caption": "Create copy 4′ and put it in the map before visiting neighbours [1, 3].",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "active"
-            },
-            "edgeMarks": {
-              "3-4": "active"
-            }
           },
           {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ],
-              [
-                "4",
-                "4′"
-              ]
-            ],
-            "marks": {
-              "4": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "1 is already in the map: reuse its copy 1′ (this is how the cycle ends).",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
+            "caption": "Create copy 2′ and put it in the map before visiting neighbours [1, 3].",
+            "panels": [
               {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "done",
+                  "2": "active"
+                },
+                "edgeMarks": {
+                  "1-2": "active"
+                }
               },
               {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ]
+                ],
+                "marks": {
+                  "2": "active"
+                }
               }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "active",
-              "2": "done",
-              "3": "done",
-              "4": "done"
-            },
-            "edgeMarks": {
-              "4-1": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ],
-              [
-                "4",
-                "4′"
-              ]
             ]
-          }
-        ]
-      },
-      {
-        "caption": "3 is already in the map: reuse its copy 3′ (this is how the cycle ends).",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "active",
-              "4": "done"
-            },
-            "edgeMarks": {
-              "4-3": "active"
-            }
           },
           {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ],
-              [
-                "4",
-                "4′"
-              ]
+            "caption": "1 is already in the map: reuse its copy 1′ (this is how the cycle ends).",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "active",
+                  "2": "done"
+                },
+                "edgeMarks": {
+                  "2-1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ]
+                ]
+              }
             ]
-          }
-        ]
-      },
-      {
-        "caption": "4 is already in the map: reuse its copy 4′ (this is how the cycle ends).",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "active"
-            },
-            "edgeMarks": {
-              "1-4": "active"
-            }
           },
           {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ],
-              [
-                "4",
-                "4′"
-              ]
+            "caption": "Create copy 3′ and put it in the map before visiting neighbours [2, 4].",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "active"
+                },
+                "edgeMarks": {
+                  "2-3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ]
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
             ]
-          }
-        ]
-      },
-      {
-        "caption": "Every node copied and every neighbour list wired to copies. Return 1′.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "1",
-                "label": "1",
-                "x": 0,
-                "y": 0
-              },
-              {
-                "id": "2",
-                "label": "2",
-                "x": 2,
-                "y": 0
-              },
-              {
-                "id": "3",
-                "label": "3",
-                "x": 2,
-                "y": 2
-              },
-              {
-                "id": "4",
-                "label": "4",
-                "x": 0,
-                "y": 2
-              }
-            ],
-            "edges": [
-              {
-                "from": "1",
-                "to": "2"
-              },
-              {
-                "from": "2",
-                "to": "3"
-              },
-              {
-                "from": "3",
-                "to": "4"
-              },
-              {
-                "from": "4",
-                "to": "1"
-              }
-            ],
-            "marks": {
-              "1": "found",
-              "2": "found",
-              "3": "found",
-              "4": "found"
-            }
           },
           {
-            "kind": "map",
-            "label": "map old → copy",
-            "entries": [
-              [
-                "1",
-                "1′"
-              ],
-              [
-                "2",
-                "2′"
-              ],
-              [
-                "3",
-                "3′"
-              ],
-              [
-                "4",
-                "4′"
-              ]
+            "caption": "2 is already in the map: reuse its copy 2′ (this is how the cycle ends).",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "done",
+                  "2": "active",
+                  "3": "done"
+                },
+                "edgeMarks": {
+                  "3-2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Create copy 4′ and put it in the map before visiting neighbours [1, 3].",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "active"
+                },
+                "edgeMarks": {
+                  "3-4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ],
+                  [
+                    "4",
+                    "4′"
+                  ]
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "1 is already in the map: reuse its copy 1′ (this is how the cycle ends).",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "active",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done"
+                },
+                "edgeMarks": {
+                  "4-1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ],
+                  [
+                    "4",
+                    "4′"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "3 is already in the map: reuse its copy 3′ (this is how the cycle ends).",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "active",
+                  "4": "done"
+                },
+                "edgeMarks": {
+                  "4-3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ],
+                  [
+                    "4",
+                    "4′"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "4 is already in the map: reuse its copy 4′ (this is how the cycle ends).",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "active"
+                },
+                "edgeMarks": {
+                  "1-4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ],
+                  [
+                    "4",
+                    "4′"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Every node copied and every neighbour list wired to copies. Return 1′.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": 0
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 2
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 0,
+                    "y": 2
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "4"
+                  },
+                  {
+                    "from": "4",
+                    "to": "1"
+                  }
+                ],
+                "marks": {
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "map old → copy",
+                "entries": [
+                  [
+                    "1",
+                    "1′"
+                  ],
+                  [
+                    "2",
+                    "2′"
+                  ],
+                  [
+                    "3",
+                    "3′"
+                  ],
+                  [
+                    "4",
+                    "4′"
+                  ]
+                ]
+              }
             ]
           }
         ]
       }
-    ]
-  }
+    }
+  ],
+  "pitfalls": [
+    "Put the copy in the map before visiting neighbours, or a cycle recurses forever."
+  ]
 }

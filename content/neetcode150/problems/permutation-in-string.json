@@ -81,406 +81,406 @@
       "java": "public boolean checkInclusion(String s1, String s2) {\n\n    int len1 = s1.length();\n    int len2 = s2.length();\n\n    int[] map = new int[26];\n\n    int left = 0;\n\n    for(int i=0; i<len1; i++){\n        map[s1.charAt(i) - 'a']++;\n    }\n\n    for(int right=0; right<len2; right++){\n        int rChar = s2.charAt(right) - 'a';\n        map[rChar]--;\n\n        while(map[rChar] < 0){\n            map[s2.charAt(left) - 'a']++;\n            left++;\n        }\n\n        if(right-left+1 == len1){\n            return true;\n        }\n    }\n\n    return false;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "s1 = \"ab\", s2 = \"eidbaooo\"",
+        "steps": [
+          {
+            "caption": "count = letters s1 still needs. Each new char uses one; if a count goes negative, shrink from the left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "\"e\" made a count negative: drop 'e' from the left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "pointers": [
+                  {
+                    "name": "left",
+                    "index": 1
+                  },
+                  {
+                    "name": "right",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "bad"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ],
+                  [
+                    "e",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "e": "bad"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"i\" made a count negative: drop 'i' from the left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "pointers": [
+                  {
+                    "name": "left",
+                    "index": 2
+                  },
+                  {
+                    "name": "right",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "bad"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ],
+                  [
+                    "e",
+                    "0"
+                  ],
+                  [
+                    "i",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "i": "bad"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "\"d\" made a count negative: drop 'd' from the left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "pointers": [
+                  {
+                    "name": "left",
+                    "index": 3
+                  },
+                  {
+                    "name": "right",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "bad"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ],
+                  [
+                    "d",
+                    "0"
+                  ],
+                  [
+                    "e",
+                    "0"
+                  ],
+                  [
+                    "i",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "d": "bad"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Take \"b\" (count 0). Window \"b\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "pointers": [
+                  {
+                    "name": "left",
+                    "index": 3
+                  },
+                  {
+                    "name": "right",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  3,
+                  3
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "0"
+                  ],
+                  [
+                    "d",
+                    "0"
+                  ],
+                  [
+                    "e",
+                    "0"
+                  ],
+                  [
+                    "i",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "b": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Take \"a\" (count 0). Window \"ba\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "pointers": [
+                  {
+                    "name": "left",
+                    "index": 3
+                  },
+                  {
+                    "name": "right",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "b",
+                    "0"
+                  ],
+                  [
+                    "d",
+                    "0"
+                  ],
+                  [
+                    "e",
+                    "0"
+                  ],
+                  [
+                    "i",
+                    "0"
+                  ]
+                ],
+                "marks": {
+                  "a": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Window \"ba\" has length 2 with no negative counts: a permutation. Return true.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "pointers": [
+                  {
+                    "name": "left",
+                    "index": 3
+                  },
+                  {
+                    "name": "right",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "3": "found",
+                  "4": "found"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "count",
+                "entries": [
+                  [
+                    "a",
+                    "0"
+                  ],
+                  [
+                    "b",
+                    "0"
+                  ],
+                  [
+                    "d",
+                    "0"
+                  ],
+                  [
+                    "e",
+                    "0"
+                  ],
+                  [
+                    "i",
+                    "0"
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Why the guard works: no count is ever negative, so a window of exactly |s1| chars must have used each s1 letter exactly as often as needed.",
     "Return false early when s1 is longer than s2."
-  ],
-  "visual": {
-    "input": "s1 = \"ab\", s2 = \"eidbaooo\"",
-    "steps": [
-      {
-        "caption": "count = letters s1 still needs. Each new char uses one; if a count goes negative, shrink from the left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ]
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "b",
-                "1"
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "\"e\" made a count negative: drop 'e' from the left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ],
-            "pointers": [
-              {
-                "name": "left",
-                "index": 1
-              },
-              {
-                "name": "right",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "bad"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "b",
-                "1"
-              ],
-              [
-                "e",
-                "0"
-              ]
-            ],
-            "marks": {
-              "e": "bad"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"i\" made a count negative: drop 'i' from the left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ],
-            "pointers": [
-              {
-                "name": "left",
-                "index": 2
-              },
-              {
-                "name": "right",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "bad"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "b",
-                "1"
-              ],
-              [
-                "e",
-                "0"
-              ],
-              [
-                "i",
-                "0"
-              ]
-            ],
-            "marks": {
-              "i": "bad"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "\"d\" made a count negative: drop 'd' from the left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ],
-            "pointers": [
-              {
-                "name": "left",
-                "index": 3
-              },
-              {
-                "name": "right",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "bad"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "b",
-                "1"
-              ],
-              [
-                "d",
-                "0"
-              ],
-              [
-                "e",
-                "0"
-              ],
-              [
-                "i",
-                "0"
-              ]
-            ],
-            "marks": {
-              "d": "bad"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Take \"b\" (count 0). Window \"b\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ],
-            "pointers": [
-              {
-                "name": "left",
-                "index": 3
-              },
-              {
-                "name": "right",
-                "index": 3
-              }
-            ],
-            "range": [
-              3,
-              3
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "1"
-              ],
-              [
-                "b",
-                "0"
-              ],
-              [
-                "d",
-                "0"
-              ],
-              [
-                "e",
-                "0"
-              ],
-              [
-                "i",
-                "0"
-              ]
-            ],
-            "marks": {
-              "b": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Take \"a\" (count 0). Window \"ba\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ],
-            "pointers": [
-              {
-                "name": "left",
-                "index": 3
-              },
-              {
-                "name": "right",
-                "index": 4
-              }
-            ],
-            "range": [
-              3,
-              4
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "b",
-                "0"
-              ],
-              [
-                "d",
-                "0"
-              ],
-              [
-                "e",
-                "0"
-              ],
-              [
-                "i",
-                "0"
-              ]
-            ],
-            "marks": {
-              "a": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Window \"ba\" has length 2 with no negative counts: a permutation. Return true.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "e",
-              "i",
-              "d",
-              "b",
-              "a",
-              "o",
-              "o",
-              "o"
-            ],
-            "pointers": [
-              {
-                "name": "left",
-                "index": 3
-              },
-              {
-                "name": "right",
-                "index": 4
-              }
-            ],
-            "range": [
-              3,
-              4
-            ],
-            "marks": {
-              "3": "found",
-              "4": "found"
-            }
-          },
-          {
-            "kind": "map",
-            "label": "count",
-            "entries": [
-              [
-                "a",
-                "0"
-              ],
-              [
-                "b",
-                "0"
-              ],
-              [
-                "d",
-                "0"
-              ],
-              [
-                "e",
-                "0"
-              ],
-              [
-                "i",
-                "0"
-              ]
-            ]
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

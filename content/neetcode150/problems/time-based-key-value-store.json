@@ -73,232 +73,232 @@
       "java": "class Data {\n    String value;\n    Integer time;\n\n    public Data(String value, Integer time){\n        this.value = value;\n        this.time = time;\n    }\n}\n\nclass TimeMap {\n\n    HashMap<String, List<Data>> map;\n\n    public TimeMap() {\n        map = new HashMap<>();\n    }\n\n    public void set(String key, String value, int timestamp) {\n        if(!map.containsKey(key)){\n            map.put(key, new ArrayList<Data>());\n        }\n        map.get(key).add(new Data(value, timestamp));\n    }\n\n    public String get(String key, int timestamp) {\n        List<Data> arr = map.get(key);\n        if(arr == null) return \"\";\n        return binarySearch(arr, timestamp);\n    }\n\n    public String binarySearch(List<Data> arr, int time) {\n        int low = 0;\n        int high = arr.size() - 1;\n        String res = \"\";\n\n        while (low <= high) {\n            int mid = low + (high - low) / 2;\n\n            if (arr.get(mid).time == time) {\n                return arr.get(mid).value; // Exact match found\n            } else if (arr.get(mid).time < time) {\n                res = arr.get(mid).value;  // This is a valid floor candidate\n                low = mid + 1; // Try to find a larger valid timestamp\n            } else {\n                high = mid - 1; // Too big, search left\n            }\n        }\n        return res;\n    }\n\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "set foo at times 1, 4, 7; get at 5 and 0",
+        "steps": [
+          {
+            "caption": "Each key keeps a list of (time, value). set() appends, so the list stays sorted by time.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [],
+                "label": "foo"
+              }
+            ]
+          },
+          {
+            "caption": "set(\"foo\", \"bar\", 1): append.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar"
+                ],
+                "label": "foo  (time:value)",
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "set(\"foo\", \"bar2\", 4): append.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2"
+                ],
+                "label": "foo  (time:value)",
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "set(\"foo\", \"bar3\", 7): append.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)",
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "get(\"foo\", 5): time 4 ≤ 5, a candidate (\"bar2\"). Look right for a later one.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)",
+                "pointers": [
+                  {
+                    "name": "mid",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  0,
+                  2
+                ],
+                "marks": {
+                  "1": "good"
+                }
+              }
+            ],
+            "vars": {
+              "answer": "\"bar2\""
+            }
+          },
+          {
+            "caption": "get(\"foo\", 5): time 7 > 5, too late. Look left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)",
+                "pointers": [
+                  {
+                    "name": "mid",
+                    "index": 2
+                  }
+                ],
+                "range": [
+                  2,
+                  2
+                ],
+                "marks": {
+                  "2": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "answer": "\"bar2\""
+            }
+          },
+          {
+            "caption": "get(\"foo\", 5) returns \"bar2\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)"
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "\"bar2\""
+              }
+            ]
+          },
+          {
+            "caption": "get(\"foo\", 0): time 4 > 0, too late. Look left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)",
+                "pointers": [
+                  {
+                    "name": "mid",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  0,
+                  2
+                ],
+                "marks": {
+                  "1": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "answer": "\"\""
+            }
+          },
+          {
+            "caption": "get(\"foo\", 0): time 1 > 0, too late. Look left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)",
+                "pointers": [
+                  {
+                    "name": "mid",
+                    "index": 0
+                  }
+                ],
+                "range": [
+                  0,
+                  0
+                ],
+                "marks": {
+                  "0": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "answer": "\"\""
+            }
+          },
+          {
+            "caption": "get(\"foo\", 0) returns \"\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "1:bar",
+                  "4:bar2",
+                  "7:bar3"
+                ],
+                "label": "foo  (time:value)"
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "\"\""
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "The guarantee that set timestamps increase is what makes the list sorted; without it you would need a TreeMap (floorEntry).",
     "A key that does not exist returns \"\", not null."
-  ],
-  "visual": {
-    "input": "set foo at times 1, 4, 7; get at 5 and 0",
-    "steps": [
-      {
-        "caption": "Each key keeps a list of (time, value). set() appends, so the list stays sorted by time.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [],
-            "label": "foo"
-          }
-        ]
-      },
-      {
-        "caption": "set(\"foo\", \"bar\", 1): append.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar"
-            ],
-            "label": "foo  (time:value)",
-            "marks": {
-              "0": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "set(\"foo\", \"bar2\", 4): append.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2"
-            ],
-            "label": "foo  (time:value)",
-            "marks": {
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "set(\"foo\", \"bar3\", 7): append.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)",
-            "marks": {
-              "2": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "get(\"foo\", 5): time 4 ≤ 5, a candidate (\"bar2\"). Look right for a later one.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)",
-            "pointers": [
-              {
-                "name": "mid",
-                "index": 1
-              }
-            ],
-            "range": [
-              0,
-              2
-            ],
-            "marks": {
-              "1": "good"
-            }
-          }
-        ],
-        "vars": {
-          "answer": "\"bar2\""
-        }
-      },
-      {
-        "caption": "get(\"foo\", 5): time 7 > 5, too late. Look left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)",
-            "pointers": [
-              {
-                "name": "mid",
-                "index": 2
-              }
-            ],
-            "range": [
-              2,
-              2
-            ],
-            "marks": {
-              "2": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "answer": "\"bar2\""
-        }
-      },
-      {
-        "caption": "get(\"foo\", 5) returns \"bar2\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)"
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "\"bar2\""
-          }
-        ]
-      },
-      {
-        "caption": "get(\"foo\", 0): time 4 > 0, too late. Look left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)",
-            "pointers": [
-              {
-                "name": "mid",
-                "index": 1
-              }
-            ],
-            "range": [
-              0,
-              2
-            ],
-            "marks": {
-              "1": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "answer": "\"\""
-        }
-      },
-      {
-        "caption": "get(\"foo\", 0): time 1 > 0, too late. Look left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)",
-            "pointers": [
-              {
-                "name": "mid",
-                "index": 0
-              }
-            ],
-            "range": [
-              0,
-              0
-            ],
-            "marks": {
-              "0": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "answer": "\"\""
-        }
-      },
-      {
-        "caption": "get(\"foo\", 0) returns \"\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "1:bar",
-              "4:bar2",
-              "7:bar3"
-            ],
-            "label": "foo  (time:value)"
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "\"\""
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

@@ -65,375 +65,375 @@
       "java": "class Trie {\n    private static class Node {\n        Node[] child = new Node[26];\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void insert(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) {\n            if (n.child[c - 'a'] == null) n.child[c - 'a'] = new Node();\n            n = n.child[c - 'a'];\n        }\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        Node n = find(word);\n        return n != null && n.end;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Node find(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.child[c - 'a'];\n            if (n == null) return null;\n        }\n        return n;\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
-    }
-  ],
-  "pitfalls": [
-    "search must check the end flag: \"app\" is a prefix of \"apple\" but not a stored word until inserted."
-  ],
-  "visual": {
-    "input": "insert apple, search app, startsWith app, insert app, search app",
-    "steps": [
-      {
-        "caption": "Each node is a letter; * marks the end of a stored word.",
-        "panels": [
+      "codeBy": "claude",
+      "visual": {
+        "input": "insert apple, search app, startsWith app, insert app, search app",
+        "steps": [
           {
-            "kind": "tree",
-            "root": "r",
-            "nodes": [
+            "caption": "Each node is a letter; * marks the end of a stored word.",
+            "panels": [
               {
-                "id": "r",
-                "val": "•",
-                "left": null,
-                "right": null,
-                "children": []
+                "kind": "tree",
+                "root": "r",
+                "nodes": [
+                  {
+                    "id": "r",
+                    "val": "•",
+                    "left": null,
+                    "right": null,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "insert(\"apple\"): create a node per letter, mark the last one.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "r",
+                "nodes": [
+                  {
+                    "id": "r",
+                    "val": "•",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x1"
+                    ]
+                  },
+                  {
+                    "id": "x1",
+                    "val": "a",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x2"
+                    ]
+                  },
+                  {
+                    "id": "x2",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x3"
+                    ]
+                  },
+                  {
+                    "id": "x3",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x4"
+                    ]
+                  },
+                  {
+                    "id": "x4",
+                    "val": "l",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x5"
+                    ]
+                  },
+                  {
+                    "id": "x5",
+                    "val": "e*",
+                    "left": null,
+                    "right": null,
+                    "children": []
+                  }
+                ],
+                "marks": {
+                  "x1": "active",
+                  "x2": "active",
+                  "x3": "active",
+                  "x4": "active",
+                  "x5": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "search(\"app\"): the path exists, but the last p has no end mark → false.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "r",
+                "nodes": [
+                  {
+                    "id": "r",
+                    "val": "•",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x1"
+                    ]
+                  },
+                  {
+                    "id": "x1",
+                    "val": "a",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x2"
+                    ]
+                  },
+                  {
+                    "id": "x2",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x3"
+                    ]
+                  },
+                  {
+                    "id": "x3",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x4"
+                    ]
+                  },
+                  {
+                    "id": "x4",
+                    "val": "l",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x5"
+                    ]
+                  },
+                  {
+                    "id": "x5",
+                    "val": "e*",
+                    "left": null,
+                    "right": null,
+                    "children": []
+                  }
+                ],
+                "marks": {
+                  "x1": "compare",
+                  "x2": "compare",
+                  "x3": "bad"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "startsWith(\"app\"): the path exists → true.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "r",
+                "nodes": [
+                  {
+                    "id": "r",
+                    "val": "•",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x1"
+                    ]
+                  },
+                  {
+                    "id": "x1",
+                    "val": "a",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x2"
+                    ]
+                  },
+                  {
+                    "id": "x2",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x3"
+                    ]
+                  },
+                  {
+                    "id": "x3",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x4"
+                    ]
+                  },
+                  {
+                    "id": "x4",
+                    "val": "l",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x5"
+                    ]
+                  },
+                  {
+                    "id": "x5",
+                    "val": "e*",
+                    "left": null,
+                    "right": null,
+                    "children": []
+                  }
+                ],
+                "marks": {
+                  "x1": "good",
+                  "x2": "good",
+                  "x3": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "insert(\"app\"): the nodes already exist; just mark the second p as an end.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "r",
+                "nodes": [
+                  {
+                    "id": "r",
+                    "val": "•",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x1"
+                    ]
+                  },
+                  {
+                    "id": "x1",
+                    "val": "a",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x2"
+                    ]
+                  },
+                  {
+                    "id": "x2",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x3"
+                    ]
+                  },
+                  {
+                    "id": "x3",
+                    "val": "p*",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x4"
+                    ]
+                  },
+                  {
+                    "id": "x4",
+                    "val": "l",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x5"
+                    ]
+                  },
+                  {
+                    "id": "x5",
+                    "val": "e*",
+                    "left": null,
+                    "right": null,
+                    "children": []
+                  }
+                ],
+                "marks": {
+                  "x1": "active",
+                  "x2": "active",
+                  "x3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "search(\"app\"): path exists and ends on a marked node → true.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "r",
+                "nodes": [
+                  {
+                    "id": "r",
+                    "val": "•",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x1"
+                    ]
+                  },
+                  {
+                    "id": "x1",
+                    "val": "a",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x2"
+                    ]
+                  },
+                  {
+                    "id": "x2",
+                    "val": "p",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x3"
+                    ]
+                  },
+                  {
+                    "id": "x3",
+                    "val": "p*",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x4"
+                    ]
+                  },
+                  {
+                    "id": "x4",
+                    "val": "l",
+                    "left": null,
+                    "right": null,
+                    "children": [
+                      "x5"
+                    ]
+                  },
+                  {
+                    "id": "x5",
+                    "val": "e*",
+                    "left": null,
+                    "right": null,
+                    "children": []
+                  }
+                ],
+                "marks": {
+                  "x1": "compare",
+                  "x2": "compare",
+                  "x3": "found"
+                }
               }
             ]
           }
         ]
-      },
-      {
-        "caption": "insert(\"apple\"): create a node per letter, mark the last one.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "r",
-            "nodes": [
-              {
-                "id": "r",
-                "val": "•",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x1"
-                ]
-              },
-              {
-                "id": "x1",
-                "val": "a",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x2"
-                ]
-              },
-              {
-                "id": "x2",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x3"
-                ]
-              },
-              {
-                "id": "x3",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x4"
-                ]
-              },
-              {
-                "id": "x4",
-                "val": "l",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x5"
-                ]
-              },
-              {
-                "id": "x5",
-                "val": "e*",
-                "left": null,
-                "right": null,
-                "children": []
-              }
-            ],
-            "marks": {
-              "x1": "active",
-              "x2": "active",
-              "x3": "active",
-              "x4": "active",
-              "x5": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "search(\"app\"): the path exists, but the last p has no end mark → false.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "r",
-            "nodes": [
-              {
-                "id": "r",
-                "val": "•",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x1"
-                ]
-              },
-              {
-                "id": "x1",
-                "val": "a",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x2"
-                ]
-              },
-              {
-                "id": "x2",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x3"
-                ]
-              },
-              {
-                "id": "x3",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x4"
-                ]
-              },
-              {
-                "id": "x4",
-                "val": "l",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x5"
-                ]
-              },
-              {
-                "id": "x5",
-                "val": "e*",
-                "left": null,
-                "right": null,
-                "children": []
-              }
-            ],
-            "marks": {
-              "x1": "compare",
-              "x2": "compare",
-              "x3": "bad"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "startsWith(\"app\"): the path exists → true.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "r",
-            "nodes": [
-              {
-                "id": "r",
-                "val": "•",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x1"
-                ]
-              },
-              {
-                "id": "x1",
-                "val": "a",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x2"
-                ]
-              },
-              {
-                "id": "x2",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x3"
-                ]
-              },
-              {
-                "id": "x3",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x4"
-                ]
-              },
-              {
-                "id": "x4",
-                "val": "l",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x5"
-                ]
-              },
-              {
-                "id": "x5",
-                "val": "e*",
-                "left": null,
-                "right": null,
-                "children": []
-              }
-            ],
-            "marks": {
-              "x1": "good",
-              "x2": "good",
-              "x3": "good"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "insert(\"app\"): the nodes already exist; just mark the second p as an end.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "r",
-            "nodes": [
-              {
-                "id": "r",
-                "val": "•",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x1"
-                ]
-              },
-              {
-                "id": "x1",
-                "val": "a",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x2"
-                ]
-              },
-              {
-                "id": "x2",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x3"
-                ]
-              },
-              {
-                "id": "x3",
-                "val": "p*",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x4"
-                ]
-              },
-              {
-                "id": "x4",
-                "val": "l",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x5"
-                ]
-              },
-              {
-                "id": "x5",
-                "val": "e*",
-                "left": null,
-                "right": null,
-                "children": []
-              }
-            ],
-            "marks": {
-              "x1": "active",
-              "x2": "active",
-              "x3": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "search(\"app\"): path exists and ends on a marked node → true.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "r",
-            "nodes": [
-              {
-                "id": "r",
-                "val": "•",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x1"
-                ]
-              },
-              {
-                "id": "x1",
-                "val": "a",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x2"
-                ]
-              },
-              {
-                "id": "x2",
-                "val": "p",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x3"
-                ]
-              },
-              {
-                "id": "x3",
-                "val": "p*",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x4"
-                ]
-              },
-              {
-                "id": "x4",
-                "val": "l",
-                "left": null,
-                "right": null,
-                "children": [
-                  "x5"
-                ]
-              },
-              {
-                "id": "x5",
-                "val": "e*",
-                "left": null,
-                "right": null,
-                "children": []
-              }
-            ],
-            "marks": {
-              "x1": "compare",
-              "x2": "compare",
-              "x3": "found"
-            }
-          }
-        ]
       }
-    ]
-  }
+    }
+  ],
+  "pitfalls": [
+    "search must check the end flag: \"app\" is a prefix of \"apple\" but not a stored word until inserted."
+  ]
 }

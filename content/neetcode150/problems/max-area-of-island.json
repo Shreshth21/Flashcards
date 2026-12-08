@@ -57,203 +57,203 @@
       "java": "public int maxAreaOfIsland(int[][] grid) {\n    int best = 0;\n    for (int r = 0; r < grid.length; r++)\n        for (int c = 0; c < grid[0].length; c++)\n            best = Math.max(best, area(grid, r, c));\n    return best;\n}\n\nprivate int area(int[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] == 0) return 0;\n    g[r][c] = 0;\n    return 1 + area(g, r + 1, c) + area(g, r - 1, c) + area(g, r, c + 1) + area(g, r, c - 1);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "4×5 grid",
+        "steps": [
+          {
+            "caption": "Find every island and measure it; keep the biggest.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Island from (0,2) has area 5. Best so far: 5.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "1,2": "active",
+                  "1,1": "active",
+                  "0,2": "active",
+                  "2,2": "active",
+                  "1,3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "area": 5,
+              "best": 5
+            }
+          },
+          {
+            "caption": "Island from (3,0) has area 2. Best so far: 5.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "1,2": "done",
+                  "3,1": "active",
+                  "1,1": "done",
+                  "3,0": "active",
+                  "0,2": "done",
+                  "2,2": "done",
+                  "1,3": "done"
+                }
+              }
+            ],
+            "vars": {
+              "area": 2,
+              "best": 5
+            }
+          },
+          {
+            "caption": "Largest island: 5.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    1,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "1,2": "done",
+                  "3,1": "done",
+                  "1,1": "done",
+                  "3,0": "done",
+                  "0,2": "done",
+                  "2,2": "done",
+                  "1,3": "done"
+                }
+              }
+            ],
+            "vars": {
+              "best": 5
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Sink before recursing, or two neighbours count each other."
-  ],
-  "visual": {
-    "input": "4×5 grid",
-    "steps": [
-      {
-        "caption": "Find every island and measure it; keep the biggest.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0,
-                0
-              ]
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Island from (0,2) has area 5. Best so far: 5.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0,
-                0
-              ]
-            ],
-            "marks": {
-              "1,2": "active",
-              "1,1": "active",
-              "0,2": "active",
-              "2,2": "active",
-              "1,3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "area": 5,
-          "best": 5
-        }
-      },
-      {
-        "caption": "Island from (3,0) has area 2. Best so far: 5.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0,
-                0
-              ]
-            ],
-            "marks": {
-              "1,2": "done",
-              "3,1": "active",
-              "1,1": "done",
-              "3,0": "active",
-              "0,2": "done",
-              "2,2": "done",
-              "1,3": "done"
-            }
-          }
-        ],
-        "vars": {
-          "area": 2,
-          "best": 5
-        }
-      },
-      {
-        "caption": "Largest island: 5.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                0,
-                1,
-                1,
-                1,
-                0
-              ],
-              [
-                0,
-                0,
-                1,
-                0,
-                0
-              ],
-              [
-                1,
-                1,
-                0,
-                0,
-                0
-              ]
-            ],
-            "marks": {
-              "1,2": "done",
-              "3,1": "done",
-              "1,1": "done",
-              "3,0": "done",
-              "0,2": "done",
-              "2,2": "done",
-              "1,3": "done"
-            }
-          }
-        ],
-        "vars": {
-          "best": 5
-        }
-      }
-    ]
-  }
+  ]
 }

@@ -59,193 +59,193 @@
       "java": "public List<List<Integer>> combinationSum2(int[] candidates, int target) {\n    Arrays.sort(candidates);\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(candidates, 0, target, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] c, int start, int remaining, List<Integer> cur, List<List<Integer>> res) {\n    if (remaining == 0) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    for (int i = start; i < c.length; i++) {\n        if (i > start && c[i] == c[i - 1]) continue;\n        if (c[i] > remaining) break;\n        cur.add(c[i]);\n        dfs(c, i + 1, remaining - c[i], cur, res);\n        cur.remove(cur.size() - 1);\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "candidates = [10,1,2,7,6,1,5], target = 8",
+        "steps": [
+          {
+            "caption": "Sorted: [1, 1, 2, 5, 6, 7, 10]. Each number used at most once; equal numbers are not tried twice at the same level.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  5,
+                  6,
+                  7,
+                  10
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "remaining": 8
+            }
+          },
+          {
+            "caption": "Remaining 0: record [1, 1, 6].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  5,
+                  6,
+                  7,
+                  10
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1,1,6]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[1,1,6]]"
+              }
+            ]
+          },
+          {
+            "caption": "Remaining 0: record [1, 2, 5].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  5,
+                  6,
+                  7,
+                  10
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1,2,5]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[1,1,6],[1,2,5]]"
+              }
+            ]
+          },
+          {
+            "caption": "Remaining 0: record [1, 7].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  5,
+                  6,
+                  7,
+                  10
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[1,7]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[1,1,6],[1,2,5],[1,7]]"
+              }
+            ]
+          },
+          {
+            "caption": "Skip the second 1 at this level (duplicate choice).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  5,
+                  6,
+                  7,
+                  10
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "muted"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[1,1,6],[1,2,5],[1,7]]"
+              }
+            ],
+            "vars": {
+              "remaining": 8
+            }
+          },
+          {
+            "caption": "Remaining 0: record [2, 6].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  5,
+                  6,
+                  7,
+                  10
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,6]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[1,1,6],[1,2,5],[1,7],[2,6]]"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Recurse with i + 1 (each candidate used once), unlike Combination Sum.",
     "Skip with i > start, not i > 0, or you lose combinations like [1,1,6]."
-  ],
-  "visual": {
-    "input": "candidates = [10,1,2,7,6,1,5], target = 8",
-    "steps": [
-      {
-        "caption": "Sorted: [1, 1, 2, 5, 6, 7, 10]. Each number used at most once; equal numbers are not tried twice at the same level.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              5,
-              6,
-              7,
-              10
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[]"
-          }
-        ],
-        "vars": {
-          "remaining": 8
-        }
-      },
-      {
-        "caption": "Remaining 0: record [1, 1, 6].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              5,
-              6,
-              7,
-              10
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1,1,6]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[1,1,6]]"
-          }
-        ]
-      },
-      {
-        "caption": "Remaining 0: record [1, 2, 5].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              5,
-              6,
-              7,
-              10
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1,2,5]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[1,1,6],[1,2,5]]"
-          }
-        ]
-      },
-      {
-        "caption": "Remaining 0: record [1, 7].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              5,
-              6,
-              7,
-              10
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[1,7]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[1,1,6],[1,2,5],[1,7]]"
-          }
-        ]
-      },
-      {
-        "caption": "Skip the second 1 at this level (duplicate choice).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              5,
-              6,
-              7,
-              10
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "muted"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[1,1,6],[1,2,5],[1,7]]"
-          }
-        ],
-        "vars": {
-          "remaining": 8
-        }
-      },
-      {
-        "caption": "Remaining 0: record [2, 6].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              2,
-              5,
-              6,
-              7,
-              10
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "[2,6]"
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[[1,1,6],[1,2,5],[1,7],[2,6]]"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

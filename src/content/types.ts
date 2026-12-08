@@ -32,6 +32,8 @@ export interface Approach {
   codeBy?: 'you' | 'claude'
   /** Plain-English notes on changes made to the user's code so it compiles and is correct. */
   fixes?: string[]
+  /** Step-by-step walkthrough of this approach. */
+  visual?: Visual
 }
 
 export interface Example {
@@ -50,8 +52,6 @@ export interface ProblemContent {
   pattern: { names: string[]; insight: string }
   approaches: Approach[]
   pitfalls: string[]
-  /** Step-by-step walkthrough of the optimal approach. */
-  visual?: Visual
 }
 
 export type Problem = CatalogEntry & {

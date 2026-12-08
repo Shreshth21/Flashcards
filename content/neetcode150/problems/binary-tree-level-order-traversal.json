@@ -57,242 +57,242 @@
       "java": "public List<List<Integer>> levelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    if (root == null) return res;\n    Deque<TreeNode> q = new ArrayDeque<>();\n    q.add(root);\n    while (!q.isEmpty()) {\n        List<Integer> level = new ArrayList<>();\n        for (int i = q.size(); i > 0; i--) {\n            TreeNode n = q.poll();\n            level.add(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        res.add(level);\n    }\n    return res;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
-    }
-  ],
-  "pitfalls": [
-    "Capture q.size() before the inner loop; the queue grows while you process it."
-  ],
-  "visual": {
-    "input": "root = [3,9,20,null,null,15,7]",
-    "steps": [
-      {
-        "caption": "Queue from the root. At the start of each level, the queue size is the number of nodes in that level.",
-        "panels": [
+      "codeBy": "claude",
+      "visual": {
+        "input": "root = [3,9,20,null,null,15,7]",
+        "steps": [
           {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
+            "caption": "Queue from the root. At the start of each level, the queue size is the number of nodes in that level.",
+            "panels": [
               {
-                "id": "t0",
-                "val": "3",
-                "left": "t1",
-                "right": "t2"
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ]
               },
               {
-                "id": "t1",
-                "val": "9",
-                "left": null,
-                "right": null
+                "kind": "stack",
+                "label": "queue",
+                "items": [
+                  "3"
+                ],
+                "horizontal": true
               },
               {
-                "id": "t2",
-                "val": "20",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "15",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "7",
-                "left": null,
-                "right": null
+                "kind": "text",
+                "label": "result",
+                "text": "[]"
               }
             ]
           },
           {
-            "kind": "stack",
-            "label": "queue",
-            "items": [
-              "3"
-            ],
-            "horizontal": true
-          },
-          {
-            "kind": "text",
-            "label": "result",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Process 1 node(s): [3]. Their children join the queue.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
+            "caption": "Process 1 node(s): [3]. Their children join the queue.",
+            "panels": [
               {
-                "id": "t0",
-                "val": "3",
-                "left": "t1",
-                "right": "t2"
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "good"
+                }
               },
               {
-                "id": "t1",
-                "val": "9",
-                "left": null,
-                "right": null
+                "kind": "stack",
+                "label": "queue",
+                "items": [
+                  "9",
+                  "20"
+                ],
+                "horizontal": true
               },
               {
-                "id": "t2",
-                "val": "20",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "15",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "7",
-                "left": null,
-                "right": null
+                "kind": "text",
+                "label": "result",
+                "text": "[[3]]"
               }
-            ],
-            "marks": {
-              "t0": "good"
-            }
+            ]
           },
           {
-            "kind": "stack",
-            "label": "queue",
-            "items": [
-              "9",
-              "20"
-            ],
-            "horizontal": true
-          },
-          {
-            "kind": "text",
-            "label": "result",
-            "text": "[[3]]"
-          }
-        ]
-      },
-      {
-        "caption": "Process 2 node(s): [9, 20]. Their children join the queue.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
+            "caption": "Process 2 node(s): [9, 20]. Their children join the queue.",
+            "panels": [
               {
-                "id": "t0",
-                "val": "3",
-                "left": "t1",
-                "right": "t2"
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t1": "good",
+                  "t2": "good"
+                }
               },
               {
-                "id": "t1",
-                "val": "9",
-                "left": null,
-                "right": null
+                "kind": "stack",
+                "label": "queue",
+                "items": [
+                  "15",
+                  "7"
+                ],
+                "horizontal": true
               },
               {
-                "id": "t2",
-                "val": "20",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "15",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "7",
-                "left": null,
-                "right": null
+                "kind": "text",
+                "label": "result",
+                "text": "[[3],[9,20]]"
               }
-            ],
-            "marks": {
-              "t1": "good",
-              "t2": "good"
-            }
+            ]
           },
           {
-            "kind": "stack",
-            "label": "queue",
-            "items": [
-              "15",
-              "7"
-            ],
-            "horizontal": true
-          },
-          {
-            "kind": "text",
-            "label": "result",
-            "text": "[[3],[9,20]]"
-          }
-        ]
-      },
-      {
-        "caption": "Process 2 node(s): [15, 7]. Their children join the queue.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "t0",
-            "nodes": [
+            "caption": "Process 2 node(s): [15, 7]. Their children join the queue.",
+            "panels": [
               {
-                "id": "t0",
-                "val": "3",
-                "left": "t1",
-                "right": "t2"
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t5": "good",
+                  "t6": "good"
+                }
               },
               {
-                "id": "t1",
-                "val": "9",
-                "left": null,
-                "right": null
+                "kind": "stack",
+                "label": "queue",
+                "items": [],
+                "horizontal": true
               },
               {
-                "id": "t2",
-                "val": "20",
-                "left": "t5",
-                "right": "t6"
-              },
-              {
-                "id": "t5",
-                "val": "15",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "t6",
-                "val": "7",
-                "left": null,
-                "right": null
+                "kind": "text",
+                "label": "result",
+                "text": "[[3],[9,20],[15,7]]"
               }
-            ],
-            "marks": {
-              "t5": "good",
-              "t6": "good"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "queue",
-            "items": [],
-            "horizontal": true
-          },
-          {
-            "kind": "text",
-            "label": "result",
-            "text": "[[3],[9,20],[15,7]]"
+            ]
           }
         ]
       }
-    ]
-  }
+    }
+  ],
+  "pitfalls": [
+    "Capture q.size() before the inner loop; the queue grows while you process it."
+  ]
 }

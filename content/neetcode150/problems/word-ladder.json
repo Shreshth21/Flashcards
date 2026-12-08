@@ -85,711 +85,711 @@
       "java": "public int ladderLength(String beginWord, String endWord, List<String> wordList) {\n    Set<String> dict = new HashSet<>(wordList);\n    if (!dict.contains(endWord)) return 0;\n    dict.remove(endWord);\n    dict.remove(beginWord);\n    Set<String> front = new HashSet<>(List.of(beginWord)), back = new HashSet<>(List.of(endWord));\n    for (int steps = 1; !front.isEmpty() && !back.isEmpty(); steps++) {\n        if (front.size() > back.size()) {\n            Set<String> t = front; front = back; back = t;\n        }\n        Set<String> next = new HashSet<>();\n        for (String w : front) {\n            char[] cs = w.toCharArray();\n            for (int i = 0; i < cs.length; i++) {\n                char orig = cs[i];\n                for (char ch = 'a'; ch <= 'z'; ch++) {\n                    cs[i] = ch;\n                    String x = new String(cs);\n                    if (back.contains(x)) return steps + 1;\n                    if (dict.remove(x)) next.add(x);\n                }\n                cs[i] = orig;\n            }\n        }\n        front = next;\n    }\n    return 0;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "hit → cog",
+        "steps": [
+          {
+            "caption": "Words are nodes; edges join words one letter apart. BFS from \"hit\" finds the shortest path.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Level 1: hit.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "active"
+                }
+              }
+            ],
+            "vars": {
+              "words": 1
+            }
+          },
+          {
+            "caption": "Level 2: hot.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "done",
+                  "hot": "active"
+                }
+              }
+            ],
+            "vars": {
+              "words": 2
+            }
+          },
+          {
+            "caption": "Level 3: dot, lot.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "done",
+                  "hot": "done",
+                  "dot": "active",
+                  "lot": "active"
+                }
+              }
+            ],
+            "vars": {
+              "words": 3
+            }
+          },
+          {
+            "caption": "Level 4: dog, log.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "done",
+                  "hot": "done",
+                  "dot": "done",
+                  "lot": "done",
+                  "dog": "active",
+                  "log": "active"
+                }
+              }
+            ],
+            "vars": {
+              "words": 4
+            }
+          },
+          {
+            "caption": "Level 5: cog. Reached \"cog\"!",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "done",
+                  "hot": "done",
+                  "dot": "done",
+                  "lot": "done",
+                  "dog": "done",
+                  "log": "done",
+                  "cog": "found"
+                }
+              }
+            ],
+            "vars": {
+              "words": 5
+            }
+          },
+          {
+            "caption": "Shortest sequence has 5 words: hit → hot → dot → dog → cog.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "hit",
+                    "label": "hit",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "hot",
+                    "label": "hot",
+                    "x": 1.5,
+                    "y": 1
+                  },
+                  {
+                    "id": "dot",
+                    "label": "dot",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "lot",
+                    "label": "lot",
+                    "x": 3,
+                    "y": 2
+                  },
+                  {
+                    "id": "dog",
+                    "label": "dog",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "log",
+                    "label": "log",
+                    "x": 4.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "cog",
+                    "label": "cog",
+                    "x": 6,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "hit",
+                    "to": "hot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "dot"
+                  },
+                  {
+                    "from": "hot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "lot"
+                  },
+                  {
+                    "from": "dot",
+                    "to": "dog"
+                  },
+                  {
+                    "from": "lot",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "log"
+                  },
+                  {
+                    "from": "dog",
+                    "to": "cog"
+                  },
+                  {
+                    "from": "log",
+                    "to": "cog"
+                  }
+                ],
+                "marks": {
+                  "hit": "found",
+                  "hot": "found",
+                  "dot": "found",
+                  "dog": "found",
+                  "cog": "found"
+                },
+                "edgeMarks": {
+                  "hit-hot": "good",
+                  "hot-dot": "good",
+                  "dot-dog": "good",
+                  "dog-cog": "good"
+                }
+              }
+            ],
+            "vars": {
+              "words": 5
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "The answer counts WORDS, so begin alone is 1.",
     "If endWord is not in the list, the answer is 0 immediately.",
     "Remove words from the set when you queue them, not when you pop them."
-  ],
-  "visual": {
-    "input": "hit → cog",
-    "steps": [
-      {
-        "caption": "Words are nodes; edges join words one letter apart. BFS from \"hit\" finds the shortest path.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Level 1: hit.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "active"
-            }
-          }
-        ],
-        "vars": {
-          "words": 1
-        }
-      },
-      {
-        "caption": "Level 2: hot.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "done",
-              "hot": "active"
-            }
-          }
-        ],
-        "vars": {
-          "words": 2
-        }
-      },
-      {
-        "caption": "Level 3: dot, lot.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "done",
-              "hot": "done",
-              "dot": "active",
-              "lot": "active"
-            }
-          }
-        ],
-        "vars": {
-          "words": 3
-        }
-      },
-      {
-        "caption": "Level 4: dog, log.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "done",
-              "hot": "done",
-              "dot": "done",
-              "lot": "done",
-              "dog": "active",
-              "log": "active"
-            }
-          }
-        ],
-        "vars": {
-          "words": 4
-        }
-      },
-      {
-        "caption": "Level 5: cog. Reached \"cog\"!",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "done",
-              "hot": "done",
-              "dot": "done",
-              "lot": "done",
-              "dog": "done",
-              "log": "done",
-              "cog": "found"
-            }
-          }
-        ],
-        "vars": {
-          "words": 5
-        }
-      },
-      {
-        "caption": "Shortest sequence has 5 words: hit → hot → dot → dog → cog.",
-        "panels": [
-          {
-            "kind": "graph",
-            "nodes": [
-              {
-                "id": "hit",
-                "label": "hit",
-                "x": 0,
-                "y": 1
-              },
-              {
-                "id": "hot",
-                "label": "hot",
-                "x": 1.5,
-                "y": 1
-              },
-              {
-                "id": "dot",
-                "label": "dot",
-                "x": 3,
-                "y": 0
-              },
-              {
-                "id": "lot",
-                "label": "lot",
-                "x": 3,
-                "y": 2
-              },
-              {
-                "id": "dog",
-                "label": "dog",
-                "x": 4.5,
-                "y": 0
-              },
-              {
-                "id": "log",
-                "label": "log",
-                "x": 4.5,
-                "y": 2
-              },
-              {
-                "id": "cog",
-                "label": "cog",
-                "x": 6,
-                "y": 1
-              }
-            ],
-            "edges": [
-              {
-                "from": "hit",
-                "to": "hot"
-              },
-              {
-                "from": "hot",
-                "to": "dot"
-              },
-              {
-                "from": "hot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "lot"
-              },
-              {
-                "from": "dot",
-                "to": "dog"
-              },
-              {
-                "from": "lot",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "log"
-              },
-              {
-                "from": "dog",
-                "to": "cog"
-              },
-              {
-                "from": "log",
-                "to": "cog"
-              }
-            ],
-            "marks": {
-              "hit": "found",
-              "hot": "found",
-              "dot": "found",
-              "dog": "found",
-              "cog": "found"
-            },
-            "edgeMarks": {
-              "hit-hot": "good",
-              "hot-dot": "good",
-              "dot-dog": "good",
-              "dog-cog": "good"
-            }
-          }
-        ],
-        "vars": {
-          "words": 5
-        }
-      }
-    ]
-  }
+  ]
 }

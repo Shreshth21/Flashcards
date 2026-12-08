@@ -73,149 +73,149 @@
       "java": "public double myPow(double x, int n) {\n    long N = Math.abs((long) n);\n    double res = 1;\n    while (N > 0) {\n        if ((N & 1) == 1) res *= x;\n        x *= x;\n        N >>= 1;\n    }\n    return n < 0 ? 1 / res : res;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "x = 2, n = 10",
+        "steps": [
+          {
+            "caption": "2^10: walk the bits of 10 = 1010₂. Square x each step; multiply into the result when the bit is 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "bits of n"
+              }
+            ],
+            "vars": {
+              "res": 1,
+              "x": 2,
+              "n": 10
+            }
+          },
+          {
+            "caption": "Low bit 0: skip. Square x → 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "bits of n",
+                "marks": {
+                  "3": "muted"
+                }
+              }
+            ],
+            "vars": {
+              "res": 1,
+              "x": 4,
+              "n": 5
+            }
+          },
+          {
+            "caption": "Low bit 1: result ×= 4 → 4. Square x → 16.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "bits of n",
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "res": 4,
+              "x": 16,
+              "n": 2
+            }
+          },
+          {
+            "caption": "Low bit 0: skip. Square x → 256.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "bits of n",
+                "marks": {
+                  "1": "muted"
+                }
+              }
+            ],
+            "vars": {
+              "res": 4,
+              "x": 256,
+              "n": 1
+            }
+          },
+          {
+            "caption": "Low bit 1: result ×= 256 → 1024. Square x → 65536.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "bits of n",
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "res": 1024,
+              "x": 65536,
+              "n": 0
+            }
+          },
+          {
+            "caption": "2^10 = 1024 in 4 steps instead of 10.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  0
+                ],
+                "label": "bits of n",
+                "marks": {
+                  "0": "found",
+                  "2": "found"
+                }
+              }
+            ],
+            "vars": {
+              "res": 1024
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "−2³¹ cannot be negated as an int: widen to long first."
-  ],
-  "visual": {
-    "input": "x = 2, n = 10",
-    "steps": [
-      {
-        "caption": "2^10: walk the bits of 10 = 1010₂. Square x each step; multiply into the result when the bit is 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "bits of n"
-          }
-        ],
-        "vars": {
-          "res": 1,
-          "x": 2,
-          "n": 10
-        }
-      },
-      {
-        "caption": "Low bit 0: skip. Square x → 4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "bits of n",
-            "marks": {
-              "3": "muted"
-            }
-          }
-        ],
-        "vars": {
-          "res": 1,
-          "x": 4,
-          "n": 5
-        }
-      },
-      {
-        "caption": "Low bit 1: result ×= 4 → 4. Square x → 16.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "bits of n",
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "res": 4,
-          "x": 16,
-          "n": 2
-        }
-      },
-      {
-        "caption": "Low bit 0: skip. Square x → 256.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "bits of n",
-            "marks": {
-              "1": "muted"
-            }
-          }
-        ],
-        "vars": {
-          "res": 4,
-          "x": 256,
-          "n": 1
-        }
-      },
-      {
-        "caption": "Low bit 1: result ×= 256 → 1024. Square x → 65536.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "bits of n",
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "res": 1024,
-          "x": 65536,
-          "n": 0
-        }
-      },
-      {
-        "caption": "2^10 = 1024 in 4 steps instead of 10.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1,
-              0
-            ],
-            "label": "bits of n",
-            "marks": {
-              "0": "found",
-              "2": "found"
-            }
-          }
-        ],
-        "vars": {
-          "res": 1024
-        }
-      }
-    ]
-  }
+  ]
 }

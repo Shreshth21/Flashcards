@@ -3,12 +3,12 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconClose, IconExternal, IconEye } from '../components/icons'
 import { CodeToggle, Complexity, NoteEditor, Pattern, ProblemLinks, Statement } from '../components/problem'
 import { DifficultyBadge, Page, ProgressBar } from '../components/ui'
-import { optimalApproach, problemBySlug } from '../content'
+import { hasWalkthrough, optimalApproach, problemBySlug } from '../content'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../data/actions'
 import { useCard } from '../data/hooks'
 import type { RatingName } from '../data/types'
 import { orderSession } from '../srs/queue'
-import Player from '../visual/Player'
+import Walkthroughs from '../visual/Walkthroughs'
 import { formatInterval, previewIntervals } from '../srs/scheduler'
 
 interface Result {
@@ -180,7 +180,7 @@ export default function Review() {
               </div>
               <Complexity a={best} />
               <NoteEditor key={slug} slug={slug!} note={card.note} />
-              {c.visual && (
+              {hasWalkthrough(c) && (
                 <button
                   type="button"
                   onClick={() => setShowVisual((v) => !v)}
@@ -190,7 +190,7 @@ export default function Review() {
                   {showVisual ? 'Hide walkthrough' : 'Watch it run'}
                 </button>
               )}
-              {c.visual && showVisual && <Player key={slug} visual={c.visual} />}
+              {hasWalkthrough(c) && showVisual && <Walkthroughs key={slug} c={c} />}
               {c.approaches.length > 1 && (
                 <Link to={`/p/${slug}?tab=algorithm`} className="flex items-center gap-1.5 text-sm font-semibold text-accent">
                   See all {c.approaches.length} approaches <IconExternal size={14} />

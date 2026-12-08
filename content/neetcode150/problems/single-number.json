@@ -65,252 +65,252 @@
       "java": "public int singleNumber(int[] nums) {\n    int res = 0;\n    for (int x : nums) res ^= x;\n    return res;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [4,1,2,1,2]",
+        "steps": [
+          {
+            "caption": "XOR all numbers. Equal pairs cancel to 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ]
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 0
+            }
+          },
+          {
+            "caption": "res ^= 4 (100) → 4 (100).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 4
+            }
+          },
+          {
+            "caption": "res ^= 1 (001) → 5 (101).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 5
+            }
+          },
+          {
+            "caption": "res ^= 2 (010) → 7 (111).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 7
+            }
+          },
+          {
+            "caption": "res ^= 1 (001) → 6 (110).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  0
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 6
+            }
+          },
+          {
+            "caption": "res ^= 2 (010) → 4 (100).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 4
+            }
+          },
+          {
+            "caption": "The 1s and 2s cancelled; 4 is left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  1,
+                  2,
+                  1,
+                  2
+                ],
+                "marks": {
+                  "0": "found"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res (binary)"
+              }
+            ],
+            "vars": {
+              "res": 4
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Works for negative numbers too: XOR is bitwise."
-  ],
-  "visual": {
-    "input": "nums = [4,1,2,1,2]",
-    "steps": [
-      {
-        "caption": "XOR all numbers. Equal pairs cancel to 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ]
-          },
-          {
-            "kind": "array",
-            "items": [
-              0,
-              0,
-              0
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 0
-        }
-      },
-      {
-        "caption": "res ^= 4 (100) → 4 (100).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              0
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 4
-        }
-      },
-      {
-        "caption": "res ^= 1 (001) → 5 (101).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              1
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 5
-        }
-      },
-      {
-        "caption": "res ^= 2 (010) → 7 (111).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              1
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 7
-        }
-      },
-      {
-        "caption": "res ^= 1 (001) → 6 (110).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              1,
-              0
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 6
-        }
-      },
-      {
-        "caption": "res ^= 2 (010) → 4 (100).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              0
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 4
-        }
-      },
-      {
-        "caption": "The 1s and 2s cancelled; 4 is left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              1,
-              2,
-              1,
-              2
-            ],
-            "marks": {
-              "0": "found"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              1,
-              0,
-              0
-            ],
-            "label": "res (binary)"
-          }
-        ],
-        "vars": {
-          "res": 4
-        }
-      }
-    ]
-  }
+  ]
 }

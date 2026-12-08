@@ -55,222 +55,222 @@
       "java": "public int canCompleteCircuit(int[] gas, int[] cost) {\n    int total = 0, tank = 0, start = 0;\n    for (int i = 0; i < gas.length; i++) {\n        int diff = gas[i] - cost[i];\n        total += diff;\n        tank += diff;\n        if (tank < 0) {\n            tank = 0;\n            start = i + 1;\n        }\n    }\n    return total < 0 ? -1 : start;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "gas = [1,2,3,4,5], cost = [3,4,5,1,2]",
+        "steps": [
+          {
+            "caption": "gas − cost per station. Total = 0 ≥ 0, so some start works.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost"
+              }
+            ],
+            "vars": {
+              "tank": 0,
+              "start": 0
+            }
+          },
+          {
+            "caption": "Station 0: tank = -2 < 0. None of 0..0 can be the start: restart at 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "range": [
+                  0,
+                  0
+                ],
+                "marks": {
+                  "0": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "tank": -2,
+              "start": 1
+            }
+          },
+          {
+            "caption": "Station 1: tank = -2 < 0. None of 1..1 can be the start: restart at 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  1,
+                  1
+                ],
+                "marks": {
+                  "1": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "tank": -2,
+              "start": 2
+            }
+          },
+          {
+            "caption": "Station 2: tank = -2 < 0. None of 2..2 can be the start: restart at 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "range": [
+                  2,
+                  2
+                ],
+                "marks": {
+                  "2": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "tank": -2,
+              "start": 3
+            }
+          },
+          {
+            "caption": "Station 3: tank = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  3,
+                  3
+                ],
+                "marks": {
+                  "3": "good"
+                }
+              }
+            ],
+            "vars": {
+              "tank": 3,
+              "start": 3
+            }
+          },
+          {
+            "caption": "Station 4: tank = 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "4": "good"
+                }
+              }
+            ],
+            "vars": {
+              "tank": 6,
+              "start": 3
+            }
+          },
+          {
+            "caption": "Answer: start at station 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -2,
+                  -2,
+                  -2,
+                  3,
+                  3
+                ],
+                "label": "gas − cost",
+                "marks": {
+                  "3": "found"
+                }
+              }
+            ],
+            "vars": {
+              "start": 3
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Why skip all of start..i? Each of them started with a non-negative tank from the earlier stations, and still failed by i, so starting there with less fuel fails too."
-  ],
-  "visual": {
-    "input": "gas = [1,2,3,4,5], cost = [3,4,5,1,2]",
-    "steps": [
-      {
-        "caption": "gas − cost per station. Total = 0 ≥ 0, so some start works.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost"
-          }
-        ],
-        "vars": {
-          "tank": 0,
-          "start": 0
-        }
-      },
-      {
-        "caption": "Station 0: tank = -2 < 0. None of 0..0 can be the start: restart at 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "range": [
-              0,
-              0
-            ],
-            "marks": {
-              "0": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "tank": -2,
-          "start": 1
-        }
-      },
-      {
-        "caption": "Station 1: tank = -2 < 0. None of 1..1 can be the start: restart at 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "range": [
-              1,
-              1
-            ],
-            "marks": {
-              "1": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "tank": -2,
-          "start": 2
-        }
-      },
-      {
-        "caption": "Station 2: tank = -2 < 0. None of 2..2 can be the start: restart at 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "range": [
-              2,
-              2
-            ],
-            "marks": {
-              "2": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "tank": -2,
-          "start": 3
-        }
-      },
-      {
-        "caption": "Station 3: tank = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "range": [
-              3,
-              3
-            ],
-            "marks": {
-              "3": "good"
-            }
-          }
-        ],
-        "vars": {
-          "tank": 3,
-          "start": 3
-        }
-      },
-      {
-        "caption": "Station 4: tank = 6.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "range": [
-              3,
-              4
-            ],
-            "marks": {
-              "4": "good"
-            }
-          }
-        ],
-        "vars": {
-          "tank": 6,
-          "start": 3
-        }
-      },
-      {
-        "caption": "Answer: start at station 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -2,
-              -2,
-              -2,
-              3,
-              3
-            ],
-            "label": "gas − cost",
-            "marks": {
-              "3": "found"
-            }
-          }
-        ],
-        "vars": {
-          "start": 3
-        }
-      }
-    ]
-  }
+  ]
 }

@@ -66,232 +66,232 @@
       "java": "public void setZeroes(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    boolean firstCol = false;\n    for (int r = 0; r < m; r++) {\n        if (matrix[r][0] == 0) firstCol = true;\n        for (int c = 1; c < n; c++)\n            if (matrix[r][c] == 0) matrix[r][0] = matrix[0][c] = 0;\n    }\n    for (int r = m - 1; r >= 0; r--) {\n        for (int c = n - 1; c >= 1; c--)\n            if (matrix[r][0] == 0 || matrix[0][c] == 0) matrix[r][c] = 0;\n        if (firstCol) matrix[r][0] = 0;\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
+        "steps": [
+          {
+            "caption": "Zeros at (0,0) and (0,3). Use row 0 / column 0 as markers.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    4,
+                    5,
+                    2
+                  ],
+                  [
+                    1,
+                    3,
+                    1,
+                    5
+                  ]
+                ],
+                "marks": {
+                  "0,0": "bad",
+                  "0,3": "bad"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Column 0 contains a zero → firstCol = true. Markers: row 0 is marked by m[0][0], columns 0 and 3 by m[0][0] and m[0][3].",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    4,
+                    5,
+                    2
+                  ],
+                  [
+                    1,
+                    3,
+                    1,
+                    5
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "0,3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "firstCol": "true"
+            }
+          },
+          {
+            "caption": "Row 2: zero cells whose row or column is marked; firstCol zeroes m[2][0].",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    0
+                  ],
+                  [
+                    3,
+                    4,
+                    5,
+                    2
+                  ],
+                  [
+                    0,
+                    3,
+                    1,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "2,0": "active",
+                  "2,1": "active",
+                  "2,2": "active",
+                  "2,3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "firstCol": "true"
+            }
+          },
+          {
+            "caption": "Row 1: zero cells whose row or column is marked; firstCol zeroes m[1][0].",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    1,
+                    2,
+                    0
+                  ],
+                  [
+                    0,
+                    4,
+                    5,
+                    0
+                  ],
+                  [
+                    0,
+                    3,
+                    1,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "1,0": "active",
+                  "1,1": "active",
+                  "1,2": "active",
+                  "1,3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "firstCol": "true"
+            }
+          },
+          {
+            "caption": "Row 0: zero cells whose row or column is marked; firstCol zeroes m[0][0].",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    4,
+                    5,
+                    0
+                  ],
+                  [
+                    0,
+                    3,
+                    1,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "0,1": "active",
+                  "0,2": "active",
+                  "0,3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "firstCol": "true"
+            }
+          },
+          {
+            "caption": "Done in place.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    4,
+                    5,
+                    0
+                  ],
+                  [
+                    0,
+                    3,
+                    1,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "0,0": "found",
+                  "0,1": "found",
+                  "0,2": "found",
+                  "0,3": "found",
+                  "1,0": "found",
+                  "1,3": "found",
+                  "2,0": "found",
+                  "2,3": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "m[0][0] cannot represent both \"row 0\" and \"column 0\": that is why firstCol exists.",
     "Process row 0 last (bottom-up), since it holds the column markers."
-  ],
-  "visual": {
-    "input": "matrix = [[0,1,2,0],[3,4,5,2],[1,3,1,5]]",
-    "steps": [
-      {
-        "caption": "Zeros at (0,0) and (0,3). Use row 0 / column 0 as markers.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                0
-              ],
-              [
-                3,
-                4,
-                5,
-                2
-              ],
-              [
-                1,
-                3,
-                1,
-                5
-              ]
-            ],
-            "marks": {
-              "0,0": "bad",
-              "0,3": "bad"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Column 0 contains a zero → firstCol = true. Markers: row 0 is marked by m[0][0], columns 0 and 3 by m[0][0] and m[0][3].",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                0
-              ],
-              [
-                3,
-                4,
-                5,
-                2
-              ],
-              [
-                1,
-                3,
-                1,
-                5
-              ]
-            ],
-            "marks": {
-              "0,0": "active",
-              "0,3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "firstCol": "true"
-        }
-      },
-      {
-        "caption": "Row 2: zero cells whose row or column is marked; firstCol zeroes m[2][0].",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                0
-              ],
-              [
-                3,
-                4,
-                5,
-                2
-              ],
-              [
-                0,
-                3,
-                1,
-                0
-              ]
-            ],
-            "marks": {
-              "2,0": "active",
-              "2,1": "active",
-              "2,2": "active",
-              "2,3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "firstCol": "true"
-        }
-      },
-      {
-        "caption": "Row 1: zero cells whose row or column is marked; firstCol zeroes m[1][0].",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                1,
-                2,
-                0
-              ],
-              [
-                0,
-                4,
-                5,
-                0
-              ],
-              [
-                0,
-                3,
-                1,
-                0
-              ]
-            ],
-            "marks": {
-              "1,0": "active",
-              "1,1": "active",
-              "1,2": "active",
-              "1,3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "firstCol": "true"
-        }
-      },
-      {
-        "caption": "Row 0: zero cells whose row or column is marked; firstCol zeroes m[0][0].",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                4,
-                5,
-                0
-              ],
-              [
-                0,
-                3,
-                1,
-                0
-              ]
-            ],
-            "marks": {
-              "0,0": "active",
-              "0,1": "active",
-              "0,2": "active",
-              "0,3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "firstCol": "true"
-        }
-      },
-      {
-        "caption": "Done in place.",
-        "panels": [
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                0,
-                0,
-                0,
-                0
-              ],
-              [
-                0,
-                4,
-                5,
-                0
-              ],
-              [
-                0,
-                3,
-                1,
-                0
-              ]
-            ],
-            "marks": {
-              "0,0": "found",
-              "0,1": "found",
-              "0,2": "found",
-              "0,3": "found",
-              "1,0": "found",
-              "1,3": "found",
-              "2,0": "found",
-              "2,3": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

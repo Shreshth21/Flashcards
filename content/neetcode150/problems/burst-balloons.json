@@ -70,501 +70,501 @@
       "java": "public int maxCoins(int[] nums) {\n    int n = nums.length;\n    int[] v = new int[n + 2];\n    v[0] = v[n + 1] = 1;\n    for (int i = 0; i < n; i++) v[i + 1] = nums[i];\n    int[][] dp = new int[n + 2][n + 2];\n    for (int len = 2; len <= n + 1; len++)\n        for (int l = 0; l + len <= n + 1; l++) {\n            int r = l + len;\n            for (int k = l + 1; k < r; k++)\n                dp[l][r] = Math.max(dp[l][r], dp[l][k] + v[l] * v[k] * v[r] + dp[k][r]);\n        }\n    return dp[0][n + 1];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [3,1,5,8]",
+        "steps": [
+          {
+            "caption": "Pad with 1s: [1,3,1,5,8,1]. dp[l][r] = best coins bursting everything strictly between l and r.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  5,
+                  8,
+                  1
+                ],
+                "label": "values"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "",
+                    0,
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    0,
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    0,
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    0,
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    0
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "0,2": "done",
+                  "0,3": "done",
+                  "0,4": "done",
+                  "0,5": "done",
+                  "1,0": "done",
+                  "1,1": "done",
+                  "1,2": "done",
+                  "1,3": "done",
+                  "1,4": "done",
+                  "1,5": "done",
+                  "2,0": "done",
+                  "2,1": "done",
+                  "2,2": "done",
+                  "2,3": "done",
+                  "2,4": "done",
+                  "2,5": "done",
+                  "3,0": "done",
+                  "3,1": "done",
+                  "3,2": "done",
+                  "3,3": "done",
+                  "3,4": "done",
+                  "3,5": "done",
+                  "4,0": "done",
+                  "4,1": "done",
+                  "4,2": "done",
+                  "4,3": "done",
+                  "4,4": "done",
+                  "4,5": "done",
+                  "5,0": "done",
+                  "5,1": "done",
+                  "5,2": "done",
+                  "5,3": "done",
+                  "5,4": "done",
+                  "5,5": "done"
+                },
+                "label": "dp[l][r]"
+              }
+            ]
+          },
+          {
+            "caption": "Intervals of length 2: try each balloon as the last one burst inside.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  5,
+                  8,
+                  1
+                ],
+                "label": "values"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "",
+                    0,
+                    3,
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    0,
+                    15,
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    0,
+                    40,
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    0,
+                    40
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    0
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ],
+                "marks": {
+                  "0,2": "active",
+                  "1,3": "active",
+                  "2,4": "active",
+                  "3,5": "active"
+                },
+                "label": "dp[l][r]"
+              }
+            ]
+          },
+          {
+            "caption": "Intervals of length 3: try each balloon as the last one burst inside.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  5,
+                  8,
+                  1
+                ],
+                "label": "values"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "",
+                    0,
+                    3,
+                    30,
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    0,
+                    15,
+                    135,
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    0,
+                    40,
+                    48
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    0,
+                    40
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    0
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ],
+                "marks": {
+                  "0,3": "active",
+                  "1,4": "active",
+                  "2,5": "active"
+                },
+                "label": "dp[l][r]"
+              }
+            ]
+          },
+          {
+            "caption": "Intervals of length 4: try each balloon as the last one burst inside.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  5,
+                  8,
+                  1
+                ],
+                "label": "values"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "",
+                    0,
+                    3,
+                    30,
+                    159,
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    0,
+                    15,
+                    135,
+                    159
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    0,
+                    40,
+                    48
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    0,
+                    40
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    0
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ],
+                "marks": {
+                  "0,4": "active",
+                  "1,5": "active"
+                },
+                "label": "dp[l][r]"
+              }
+            ]
+          },
+          {
+            "caption": "Intervals of length 5: try each balloon as the last one burst inside.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  5,
+                  8,
+                  1
+                ],
+                "label": "values"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "",
+                    0,
+                    3,
+                    30,
+                    159,
+                    167
+                  ],
+                  [
+                    "",
+                    "",
+                    0,
+                    15,
+                    135,
+                    159
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    0,
+                    40,
+                    48
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    0,
+                    40
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    0
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ],
+                "marks": {
+                  "0,5": "active"
+                },
+                "label": "dp[l][r]"
+              }
+            ]
+          },
+          {
+            "caption": "dp[0][5] = 167: burst 1, then 5, then 3, then 8.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  3,
+                  1,
+                  5,
+                  8,
+                  1
+                ],
+                "label": "values"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "",
+                    0,
+                    3,
+                    30,
+                    159,
+                    167
+                  ],
+                  [
+                    "",
+                    "",
+                    0,
+                    15,
+                    135,
+                    159
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    0,
+                    40,
+                    48
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    0,
+                    40
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    0
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ]
+                ],
+                "marks": {
+                  "0,5": "found"
+                },
+                "label": "dp[l][r]"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Choosing the FIRST balloon to burst does not split the problem (neighbours change); choosing the LAST one does.",
     "Intervals are open: l and r themselves are not burst."
-  ],
-  "visual": {
-    "input": "nums = [3,1,5,8]",
-    "steps": [
-      {
-        "caption": "Pad with 1s: [1,3,1,5,8,1]. dp[l][r] = best coins bursting everything strictly between l and r.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              5,
-              8,
-              1
-            ],
-            "label": "values"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "",
-                0,
-                "·",
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "",
-                "",
-                0,
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "",
-                "",
-                "",
-                0,
-                "·",
-                "·"
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                0,
-                "·"
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                0
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-              ]
-            ],
-            "marks": {
-              "0,0": "done",
-              "0,1": "done",
-              "0,2": "done",
-              "0,3": "done",
-              "0,4": "done",
-              "0,5": "done",
-              "1,0": "done",
-              "1,1": "done",
-              "1,2": "done",
-              "1,3": "done",
-              "1,4": "done",
-              "1,5": "done",
-              "2,0": "done",
-              "2,1": "done",
-              "2,2": "done",
-              "2,3": "done",
-              "2,4": "done",
-              "2,5": "done",
-              "3,0": "done",
-              "3,1": "done",
-              "3,2": "done",
-              "3,3": "done",
-              "3,4": "done",
-              "3,5": "done",
-              "4,0": "done",
-              "4,1": "done",
-              "4,2": "done",
-              "4,3": "done",
-              "4,4": "done",
-              "4,5": "done",
-              "5,0": "done",
-              "5,1": "done",
-              "5,2": "done",
-              "5,3": "done",
-              "5,4": "done",
-              "5,5": "done"
-            },
-            "label": "dp[l][r]"
-          }
-        ]
-      },
-      {
-        "caption": "Intervals of length 2: try each balloon as the last one burst inside.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              5,
-              8,
-              1
-            ],
-            "label": "values"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "",
-                0,
-                3,
-                "·",
-                "·",
-                "·"
-              ],
-              [
-                "",
-                "",
-                0,
-                15,
-                "·",
-                "·"
-              ],
-              [
-                "",
-                "",
-                "",
-                0,
-                40,
-                "·"
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                0,
-                40
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                0
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-              ]
-            ],
-            "marks": {
-              "0,2": "active",
-              "1,3": "active",
-              "2,4": "active",
-              "3,5": "active"
-            },
-            "label": "dp[l][r]"
-          }
-        ]
-      },
-      {
-        "caption": "Intervals of length 3: try each balloon as the last one burst inside.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              5,
-              8,
-              1
-            ],
-            "label": "values"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "",
-                0,
-                3,
-                30,
-                "·",
-                "·"
-              ],
-              [
-                "",
-                "",
-                0,
-                15,
-                135,
-                "·"
-              ],
-              [
-                "",
-                "",
-                "",
-                0,
-                40,
-                48
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                0,
-                40
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                0
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-              ]
-            ],
-            "marks": {
-              "0,3": "active",
-              "1,4": "active",
-              "2,5": "active"
-            },
-            "label": "dp[l][r]"
-          }
-        ]
-      },
-      {
-        "caption": "Intervals of length 4: try each balloon as the last one burst inside.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              5,
-              8,
-              1
-            ],
-            "label": "values"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "",
-                0,
-                3,
-                30,
-                159,
-                "·"
-              ],
-              [
-                "",
-                "",
-                0,
-                15,
-                135,
-                159
-              ],
-              [
-                "",
-                "",
-                "",
-                0,
-                40,
-                48
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                0,
-                40
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                0
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-              ]
-            ],
-            "marks": {
-              "0,4": "active",
-              "1,5": "active"
-            },
-            "label": "dp[l][r]"
-          }
-        ]
-      },
-      {
-        "caption": "Intervals of length 5: try each balloon as the last one burst inside.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              5,
-              8,
-              1
-            ],
-            "label": "values"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "",
-                0,
-                3,
-                30,
-                159,
-                167
-              ],
-              [
-                "",
-                "",
-                0,
-                15,
-                135,
-                159
-              ],
-              [
-                "",
-                "",
-                "",
-                0,
-                40,
-                48
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                0,
-                40
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                0
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-              ]
-            ],
-            "marks": {
-              "0,5": "active"
-            },
-            "label": "dp[l][r]"
-          }
-        ]
-      },
-      {
-        "caption": "dp[0][5] = 167: burst 1, then 5, then 3, then 8.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              3,
-              1,
-              5,
-              8,
-              1
-            ],
-            "label": "values"
-          },
-          {
-            "kind": "grid",
-            "cells": [
-              [
-                "",
-                0,
-                3,
-                30,
-                159,
-                167
-              ],
-              [
-                "",
-                "",
-                0,
-                15,
-                135,
-                159
-              ],
-              [
-                "",
-                "",
-                "",
-                0,
-                40,
-                48
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                0,
-                40
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                0
-              ],
-              [
-                "",
-                "",
-                "",
-                "",
-                "",
-                ""
-              ]
-            ],
-            "marks": {
-              "0,5": "found"
-            },
-            "label": "dp[l][r]"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

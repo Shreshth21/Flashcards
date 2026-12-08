@@ -79,281 +79,281 @@
       "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    int target = total / 2;\n    boolean[] dp = new boolean[target + 1];\n    dp[0] = true;\n    for (int x : nums)\n        for (int s = target; s >= x; s--)\n            dp[s] = dp[s] || dp[s - x];\n    return dp[target];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [1,5,11,5]",
+        "steps": [
+          {
+            "caption": "Total 22, so we need a subset summing to 11. dp[s] = sum s is reachable.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  5,
+                  11,
+                  5
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp[0..11]",
+                "marks": {
+                  "0": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Use 1: newly reachable sums [1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  5,
+                  11,
+                  5
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp[0..11]",
+                "marks": {
+                  "0": "done",
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Use 5: newly reachable sums [5, 6].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  5,
+                  11,
+                  5
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp[0..11]",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "5": "active",
+                  "6": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Use 11: newly reachable sums [11]. 11 reached!",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  5,
+                  11,
+                  5
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "T"
+                ],
+                "label": "dp[0..11]",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "5": "done",
+                  "6": "done",
+                  "11": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Use 5: newly reachable sums [10].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  5,
+                  11,
+                  5
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "T",
+                  "T"
+                ],
+                "label": "dp[0..11]",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "5": "done",
+                  "6": "done",
+                  "10": "active",
+                  "11": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "dp[11] is true: [11] vs [1,5,5].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  5,
+                  11,
+                  5
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "T",
+                  "T",
+                  "·",
+                  "·",
+                  "·",
+                  "T",
+                  "T"
+                ],
+                "label": "dp[0..11]",
+                "marks": {
+                  "11": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Loop sums downwards so each number is used at most once (upwards would reuse it).",
     "Odd total → false immediately."
-  ],
-  "visual": {
-    "input": "nums = [1,5,11,5]",
-    "steps": [
-      {
-        "caption": "Total 22, so we need a subset summing to 11. dp[s] = sum s is reachable.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              5,
-              11,
-              5
-            ],
-            "label": "nums"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·"
-            ],
-            "label": "dp[0..11]",
-            "marks": {
-              "0": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Use 1: newly reachable sums [1].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              5,
-              11,
-              5
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·"
-            ],
-            "label": "dp[0..11]",
-            "marks": {
-              "0": "done",
-              "1": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Use 5: newly reachable sums [5, 6].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              5,
-              11,
-              5
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "·",
-              "·"
-            ],
-            "label": "dp[0..11]",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "5": "active",
-              "6": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Use 11: newly reachable sums [11]. 11 reached!",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              5,
-              11,
-              5
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "·",
-              "T"
-            ],
-            "label": "dp[0..11]",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "5": "done",
-              "6": "done",
-              "11": "active"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "Use 5: newly reachable sums [10].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              5,
-              11,
-              5
-            ],
-            "label": "nums",
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "T",
-              "T"
-            ],
-            "label": "dp[0..11]",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "5": "done",
-              "6": "done",
-              "10": "active",
-              "11": "done"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "dp[11] is true: [11] vs [1,5,5].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              5,
-              11,
-              5
-            ],
-            "label": "nums"
-          },
-          {
-            "kind": "array",
-            "items": [
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "T",
-              "T",
-              "·",
-              "·",
-              "·",
-              "T",
-              "T"
-            ],
-            "label": "dp[0..11]",
-            "marks": {
-              "11": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

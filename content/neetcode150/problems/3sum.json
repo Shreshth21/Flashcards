@@ -86,369 +86,369 @@
       "java": "public List<List<Integer>> threeSum(int[] nums) {\n    int n = nums.length;\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n\n    for(int i=0; i<n-2; i++){\n        if(i>0 && nums[i]==nums[i-1]){\n                continue;\n        }\n\n        int low = i+1;\n        int high = n-1;\n\n        while(low<high){\n            int sum = nums[high] + nums[low] + nums[i];\n            if(sum == 0 ){\n                List<Integer> temp = Arrays.asList(nums[i], nums[low], nums[high]);\n                res.add(temp);\n\n                while(low<high && nums[low]==nums[low+1]){\n                    low++;\n                }\n                while(low<high && nums[high]==nums[high-1]){\n                    high--;\n                }\n\n                high--;\n                low++;\n            }\n            if(sum > 0){\n                high--;\n            }\n            if(sum < 0){\n                low++;\n            }\n        }\n    }\n    return res;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "nums = [-1,0,1,2,-1,-4]",
+        "steps": [
+          {
+            "caption": "Sort first: [-4, -1, -1, 0, 1, 2]. Fix i, then two-pointer the rest for a sum of −nums[i].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Sum -3 < 0: move lo right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  },
+                  {
+                    "name": "lo",
+                    "index": 1
+                  },
+                  {
+                    "name": "hi",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "0": "active",
+                  "1": "bad",
+                  "5": "compare"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Sum -3 < 0: move lo right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  },
+                  {
+                    "name": "lo",
+                    "index": 2
+                  },
+                  {
+                    "name": "hi",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "0": "active",
+                  "2": "bad",
+                  "5": "compare"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Sum -2 < 0: move lo right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  },
+                  {
+                    "name": "lo",
+                    "index": 3
+                  },
+                  {
+                    "name": "hi",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "0": "active",
+                  "3": "bad",
+                  "5": "compare"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Sum -1 < 0: move lo right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  },
+                  {
+                    "name": "lo",
+                    "index": 4
+                  },
+                  {
+                    "name": "hi",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "0": "active",
+                  "4": "bad",
+                  "5": "compare"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "-1 + -1 + 2 = 0: record it, skip equal values, move both.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  },
+                  {
+                    "name": "lo",
+                    "index": 2
+                  },
+                  {
+                    "name": "hi",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "1": "found",
+                  "2": "found",
+                  "5": "found"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[[-1,-1,2]]"
+              }
+            ]
+          },
+          {
+            "caption": "-1 + 0 + 1 = 0: record it, skip equal values, move both.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  },
+                  {
+                    "name": "lo",
+                    "index": 3
+                  },
+                  {
+                    "name": "hi",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "1": "found",
+                  "3": "found",
+                  "4": "found"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[[-1,-1,2],[-1,0,1]]"
+              }
+            ]
+          },
+          {
+            "caption": "nums[2] = -1 equals the previous value: skip it to avoid duplicates.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "muted"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[[-1,-1,2],[-1,0,1]]"
+              }
+            ]
+          },
+          {
+            "caption": "Sum 3 > 0: move hi left.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  },
+                  {
+                    "name": "lo",
+                    "index": 4
+                  },
+                  {
+                    "name": "hi",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "3": "active",
+                  "4": "compare",
+                  "5": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[[-1,-1,2],[-1,0,1]]"
+              }
+            ]
+          },
+          {
+            "caption": "Done: [[-1, -1, 2], [-1, 0, 1]].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  -4,
+                  -1,
+                  -1,
+                  0,
+                  1,
+                  2
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[[-1,-1,2],[-1,0,1]]"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Skip duplicates for the fixed pointer (nums[i] == nums[i−1]) AND for lo/hi after a match.",
     "Use else-if after a match; otherwise the same iteration also moves a pointer for sum > 0 or < 0.",
     "Early exit: if nums[i] > 0 after sorting, no more triplets are possible."
-  ],
-  "visual": {
-    "input": "nums = [-1,0,1,2,-1,-4]",
-    "steps": [
-      {
-        "caption": "Sort first: [-4, -1, -1, 0, 1, 2]. Fix i, then two-pointer the rest for a sum of −nums[i].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Sum -3 < 0: move lo right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              },
-              {
-                "name": "lo",
-                "index": 1
-              },
-              {
-                "name": "hi",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "0": "active",
-              "1": "bad",
-              "5": "compare"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Sum -3 < 0: move lo right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              },
-              {
-                "name": "lo",
-                "index": 2
-              },
-              {
-                "name": "hi",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "0": "active",
-              "2": "bad",
-              "5": "compare"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Sum -2 < 0: move lo right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              },
-              {
-                "name": "lo",
-                "index": 3
-              },
-              {
-                "name": "hi",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "0": "active",
-              "3": "bad",
-              "5": "compare"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Sum -1 < 0: move lo right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              },
-              {
-                "name": "lo",
-                "index": 4
-              },
-              {
-                "name": "hi",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "0": "active",
-              "4": "bad",
-              "5": "compare"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "-1 + -1 + 2 = 0: record it, skip equal values, move both.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              },
-              {
-                "name": "lo",
-                "index": 2
-              },
-              {
-                "name": "hi",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "1": "found",
-              "2": "found",
-              "5": "found"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[[-1,-1,2]]"
-          }
-        ]
-      },
-      {
-        "caption": "-1 + 0 + 1 = 0: record it, skip equal values, move both.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              },
-              {
-                "name": "lo",
-                "index": 3
-              },
-              {
-                "name": "hi",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "1": "found",
-              "3": "found",
-              "4": "found"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[[-1,-1,2],[-1,0,1]]"
-          }
-        ]
-      },
-      {
-        "caption": "nums[2] = -1 equals the previous value: skip it to avoid duplicates.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "muted"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[[-1,-1,2],[-1,0,1]]"
-          }
-        ]
-      },
-      {
-        "caption": "Sum 3 > 0: move hi left.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              },
-              {
-                "name": "lo",
-                "index": 4
-              },
-              {
-                "name": "hi",
-                "index": 5
-              }
-            ],
-            "marks": {
-              "3": "active",
-              "4": "compare",
-              "5": "bad"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[[-1,-1,2],[-1,0,1]]"
-          }
-        ]
-      },
-      {
-        "caption": "Done: [[-1, -1, 2], [-1, 0, 1]].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              -4,
-              -1,
-              -1,
-              0,
-              1,
-              2
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[[-1,-1,2],[-1,0,1]]"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

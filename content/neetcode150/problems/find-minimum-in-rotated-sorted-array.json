@@ -59,202 +59,202 @@
       "java": "public int findMin(int[] nums) {\n    int n = nums.length;\n    int low = 0;\n    int high = n-1;\n    int min = nums[0];\n\n    while(low <= high){\n        int mid = low + (high-low)/2;\n\n        //first half sorted\n        if(nums[low] <= nums[mid]){\n            min = Math.min(nums[low], min);\n            low = mid+1;\n        }\n\n        //second half sorted\n        else{\n            min = Math.min(nums[mid], min);\n            high = mid-1;\n        }\n    }\n\n    return min;\n}",
       "source": "notes",
       "optimal": true,
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "nums = [4,5,6,7,0,1,2]",
+        "steps": [
+          {
+            "caption": "One half around mid is always sorted; its first element is its minimum.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "low",
+                    "index": 0
+                  },
+                  {
+                    "name": "high",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  0,
+                  6
+                ]
+              }
+            ],
+            "vars": {
+              "ans": 4
+            }
+          },
+          {
+            "caption": "nums[low] 4 ≤ nums[mid] 7: left half sorted, its min is 4. Search right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "low",
+                    "index": 0
+                  },
+                  {
+                    "name": "mid",
+                    "index": 3
+                  },
+                  {
+                    "name": "high",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  0,
+                  6
+                ],
+                "marks": {
+                  "0": "compare",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done"
+                }
+              }
+            ],
+            "vars": {
+              "ans": 4
+            }
+          },
+          {
+            "caption": "nums[low] 0 ≤ nums[mid] 1: left half sorted, its min is 0. Search right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "low",
+                    "index": 4
+                  },
+                  {
+                    "name": "mid",
+                    "index": 5
+                  },
+                  {
+                    "name": "high",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  4,
+                  6
+                ],
+                "marks": {
+                  "4": "compare",
+                  "5": "done"
+                }
+              }
+            ],
+            "vars": {
+              "ans": 0
+            }
+          },
+          {
+            "caption": "nums[low] 2 ≤ nums[mid] 2: left half sorted, its min is 2. Search right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  0,
+                  1,
+                  2
+                ],
+                "pointers": [
+                  {
+                    "name": "low",
+                    "index": 6
+                  },
+                  {
+                    "name": "mid",
+                    "index": 6
+                  },
+                  {
+                    "name": "high",
+                    "index": 6
+                  }
+                ],
+                "range": [
+                  6,
+                  6
+                ],
+                "marks": {
+                  "6": "compare"
+                }
+              }
+            ],
+            "vars": {
+              "ans": 0
+            }
+          },
+          {
+            "caption": "Minimum = 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  4,
+                  5,
+                  6,
+                  7,
+                  0,
+                  1,
+                  2
+                ],
+                "marks": {
+                  "4": "found"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "answer",
+                "text": "0"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Use <= in nums[low] <= nums[mid]: when low == mid the left \"half\" is one element and still sorted.",
     "An array rotated n times is just sorted; the code handles it with no special case."
-  ],
-  "visual": {
-    "input": "nums = [4,5,6,7,0,1,2]",
-    "steps": [
-      {
-        "caption": "One half around mid is always sorted; its first element is its minimum.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              5,
-              6,
-              7,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "low",
-                "index": 0
-              },
-              {
-                "name": "high",
-                "index": 6
-              }
-            ],
-            "range": [
-              0,
-              6
-            ]
-          }
-        ],
-        "vars": {
-          "ans": 4
-        }
-      },
-      {
-        "caption": "nums[low] 4 ≤ nums[mid] 7: left half sorted, its min is 4. Search right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              5,
-              6,
-              7,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "low",
-                "index": 0
-              },
-              {
-                "name": "mid",
-                "index": 3
-              },
-              {
-                "name": "high",
-                "index": 6
-              }
-            ],
-            "range": [
-              0,
-              6
-            ],
-            "marks": {
-              "0": "compare",
-              "1": "done",
-              "2": "done",
-              "3": "done"
-            }
-          }
-        ],
-        "vars": {
-          "ans": 4
-        }
-      },
-      {
-        "caption": "nums[low] 0 ≤ nums[mid] 1: left half sorted, its min is 0. Search right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              5,
-              6,
-              7,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "low",
-                "index": 4
-              },
-              {
-                "name": "mid",
-                "index": 5
-              },
-              {
-                "name": "high",
-                "index": 6
-              }
-            ],
-            "range": [
-              4,
-              6
-            ],
-            "marks": {
-              "4": "compare",
-              "5": "done"
-            }
-          }
-        ],
-        "vars": {
-          "ans": 0
-        }
-      },
-      {
-        "caption": "nums[low] 2 ≤ nums[mid] 2: left half sorted, its min is 2. Search right.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              5,
-              6,
-              7,
-              0,
-              1,
-              2
-            ],
-            "pointers": [
-              {
-                "name": "low",
-                "index": 6
-              },
-              {
-                "name": "mid",
-                "index": 6
-              },
-              {
-                "name": "high",
-                "index": 6
-              }
-            ],
-            "range": [
-              6,
-              6
-            ],
-            "marks": {
-              "6": "compare"
-            }
-          }
-        ],
-        "vars": {
-          "ans": 0
-        }
-      },
-      {
-        "caption": "Minimum = 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              4,
-              5,
-              6,
-              7,
-              0,
-              1,
-              2
-            ],
-            "marks": {
-              "4": "found"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "answer",
-            "text": "0"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

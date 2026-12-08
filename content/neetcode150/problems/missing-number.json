@@ -83,123 +83,123 @@
       "java": "public int missingNumber(int[] nums) {\n    int res = nums.length;\n    for (int i = 0; i < nums.length; i++) res ^= i ^ nums[i];\n    return res;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [3,0,1]",
+        "steps": [
+          {
+            "caption": "Start with res = n = 3, then XOR in every index and every value.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  0,
+                  1
+                ]
+              }
+            ],
+            "vars": {
+              "res": 3
+            }
+          },
+          {
+            "caption": "res ^= index 0 ^ value 3 → 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  0,
+                  1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "res": 0
+            }
+          },
+          {
+            "caption": "res ^= index 1 ^ value 0 → 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  0,
+                  1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "res": 1
+            }
+          },
+          {
+            "caption": "res ^= index 2 ^ value 1 → 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  0,
+                  1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "res": 2
+            }
+          },
+          {
+            "caption": "0, 1 and 3 each appeared as both an index/n and a value and cancelled. 2 is missing.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  0,
+                  1
+                ]
+              }
+            ],
+            "vars": {
+              "res": 2
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "The sum version can overflow for large n in other settings; XOR never does.",
     "Start res at n because indices only go to n − 1."
-  ],
-  "visual": {
-    "input": "nums = [3,0,1]",
-    "steps": [
-      {
-        "caption": "Start with res = n = 3, then XOR in every index and every value.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              0,
-              1
-            ]
-          }
-        ],
-        "vars": {
-          "res": 3
-        }
-      },
-      {
-        "caption": "res ^= index 0 ^ value 3 → 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              0,
-              1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "res": 0
-        }
-      },
-      {
-        "caption": "res ^= index 1 ^ value 0 → 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              0,
-              1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "res": 1
-        }
-      },
-      {
-        "caption": "res ^= index 2 ^ value 1 → 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              0,
-              1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "res": 2
-        }
-      },
-      {
-        "caption": "0, 1 and 3 each appeared as both an index/n and a value and cancelled. 2 is missing.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              0,
-              1
-            ]
-          }
-        ],
-        "vars": {
-          "res": 2
-        }
-      }
-    ]
-  }
+  ]
 }

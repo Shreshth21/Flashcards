@@ -72,202 +72,202 @@
       "java": "public int eraseOverlapIntervals(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));\n    int kept = 0;\n    long lastEnd = Long.MIN_VALUE;\n    for (int[] iv : intervals)\n        if (iv[0] >= lastEnd) {\n            kept++;\n            lastEnd = iv[1];\n        }\n    return intervals.length - kept;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "intervals = [[1,2],[2,3],[3,4],[1,3]]",
+        "steps": [
+          {
+            "caption": "Sorted by end. Keep an interval if it starts at or after the last kept end.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 2
+                  },
+                  {
+                    "start": 2,
+                    "end": 3
+                  },
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 3,
+                    "end": 4
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "[1,2] starts at or after nothing kept yet: keep it.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 2
+                  },
+                  {
+                    "start": 2,
+                    "end": 3
+                  },
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 3,
+                    "end": 4
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                },
+                "cursor": 2
+              }
+            ]
+          },
+          {
+            "caption": "[2,3] starts at or after the last kept end 2: keep it.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 2
+                  },
+                  {
+                    "start": 2,
+                    "end": 3
+                  },
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 3,
+                    "end": 4
+                  }
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "active"
+                },
+                "cursor": 3
+              }
+            ]
+          },
+          {
+            "caption": "[1,3] starts before the last kept end 3: remove it.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 2
+                  },
+                  {
+                    "start": 2,
+                    "end": 3
+                  },
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 3,
+                    "end": 4
+                  }
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "bad"
+                },
+                "cursor": 3
+              }
+            ]
+          },
+          {
+            "caption": "[3,4] starts at or after the last kept end 3: keep it.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 2
+                  },
+                  {
+                    "start": 2,
+                    "end": 3
+                  },
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 3,
+                    "end": 4
+                  }
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "3": "active"
+                },
+                "cursor": 4
+              }
+            ]
+          },
+          {
+            "caption": "Kept 3 of 4 → remove 1.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 1,
+                    "end": 2
+                  },
+                  {
+                    "start": 2,
+                    "end": 3
+                  },
+                  {
+                    "start": 1,
+                    "end": 3
+                  },
+                  {
+                    "start": 3,
+                    "end": 4
+                  }
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "muted",
+                  "3": "found"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 1
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Use >= so touching intervals are kept.",
     "Compare with Integer.compare to avoid overflow on extreme values."
-  ],
-  "visual": {
-    "input": "intervals = [[1,2],[2,3],[3,4],[1,3]]",
-    "steps": [
-      {
-        "caption": "Sorted by end. Keep an interval if it starts at or after the last kept end.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 2
-              },
-              {
-                "start": 2,
-                "end": 3
-              },
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 3,
-                "end": 4
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "[1,2] starts at or after nothing kept yet: keep it.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 2
-              },
-              {
-                "start": 2,
-                "end": 3
-              },
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 3,
-                "end": 4
-              }
-            ],
-            "marks": {
-              "0": "active"
-            },
-            "cursor": 2
-          }
-        ]
-      },
-      {
-        "caption": "[2,3] starts at or after the last kept end 2: keep it.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 2
-              },
-              {
-                "start": 2,
-                "end": 3
-              },
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 3,
-                "end": 4
-              }
-            ],
-            "marks": {
-              "0": "good",
-              "1": "active"
-            },
-            "cursor": 3
-          }
-        ]
-      },
-      {
-        "caption": "[1,3] starts before the last kept end 3: remove it.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 2
-              },
-              {
-                "start": 2,
-                "end": 3
-              },
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 3,
-                "end": 4
-              }
-            ],
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "bad"
-            },
-            "cursor": 3
-          }
-        ]
-      },
-      {
-        "caption": "[3,4] starts at or after the last kept end 3: keep it.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 2
-              },
-              {
-                "start": 2,
-                "end": 3
-              },
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 3,
-                "end": 4
-              }
-            ],
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "3": "active"
-            },
-            "cursor": 4
-          }
-        ]
-      },
-      {
-        "caption": "Kept 3 of 4 → remove 1.",
-        "panels": [
-          {
-            "kind": "intervals",
-            "items": [
-              {
-                "start": 1,
-                "end": 2
-              },
-              {
-                "start": 2,
-                "end": 3
-              },
-              {
-                "start": 1,
-                "end": 3
-              },
-              {
-                "start": 3,
-                "end": 4
-              }
-            ],
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "muted",
-              "3": "found"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 1
-        }
-      }
-    ]
-  }
+  ]
 }

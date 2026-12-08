@@ -40,143 +40,143 @@
       "java": "public boolean mergeTriplets(int[][] triplets, int[] target) {\n    boolean[] good = new boolean[3];\n    for (int[] t : triplets) {\n        if (t[0] > target[0] || t[1] > target[1] || t[2] > target[2]) continue;\n        for (int k = 0; k < 3; k++) if (t[k] == target[k]) good[k] = true;\n    }\n    return good[0] && good[1] && good[2];\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "target = [2,7,5]",
+        "steps": [
+          {
+            "caption": "Target [2,7,5]. A triplet with any value above the target can never be merged in.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "triplets",
+                "text": "[[2,5,3],[1,8,4],[1,7,5]]"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  5
+                ],
+                "label": "target"
+              }
+            ]
+          },
+          {
+            "caption": "[2, 5, 3] is safe; it provides positions [0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  5,
+                  3
+                ],
+                "label": "triplet",
+                "marks": {
+                  "0": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  5
+                ],
+                "label": "target",
+                "marks": {
+                  "0": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "[1, 8, 4]: 8 > 7, unusable. Skip.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  8,
+                  4
+                ],
+                "label": "triplet",
+                "marks": {
+                  "1": "bad"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  5
+                ],
+                "label": "target",
+                "marks": {
+                  "0": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "[1, 7, 5] is safe; it provides positions [1, 2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  7,
+                  5
+                ],
+                "label": "triplet",
+                "marks": {
+                  "1": "good",
+                  "2": "good"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  5
+                ],
+                "label": "target",
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "All three target values covered by safe triplets: true.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  5
+                ],
+                "label": "target",
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Merging is only ever helpful with \"safe\" triplets; one unsafe value ruins the result permanently."
-  ],
-  "visual": {
-    "input": "target = [2,7,5]",
-    "steps": [
-      {
-        "caption": "Target [2,7,5]. A triplet with any value above the target can never be merged in.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "triplets",
-            "text": "[[2,5,3],[1,8,4],[1,7,5]]"
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              5
-            ],
-            "label": "target"
-          }
-        ]
-      },
-      {
-        "caption": "[2, 5, 3] is safe; it provides positions [0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              5,
-              3
-            ],
-            "label": "triplet",
-            "marks": {
-              "0": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              5
-            ],
-            "label": "target",
-            "marks": {
-              "0": "good"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "[1, 8, 4]: 8 > 7, unusable. Skip.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              8,
-              4
-            ],
-            "label": "triplet",
-            "marks": {
-              "1": "bad"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              5
-            ],
-            "label": "target",
-            "marks": {
-              "0": "good"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "[1, 7, 5] is safe; it provides positions [1, 2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              7,
-              5
-            ],
-            "label": "triplet",
-            "marks": {
-              "1": "good",
-              "2": "good"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              5
-            ],
-            "label": "target",
-            "marks": {
-              "0": "good",
-              "1": "good",
-              "2": "good"
-            }
-          }
-        ]
-      },
-      {
-        "caption": "All three target values covered by safe triplets: true.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              7,
-              5
-            ],
-            "label": "target",
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

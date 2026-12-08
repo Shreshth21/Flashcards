@@ -66,212 +66,212 @@
       "java": "public int maxProfit(int[] prices) {\n    int hold = Integer.MIN_VALUE / 2, sold = 0, rest = 0;\n    for (int p : prices) {\n        int prevHold = hold, prevSold = sold;\n        hold = Math.max(hold, rest - p);\n        sold = prevHold + p;\n        rest = Math.max(rest, prevSold);\n    }\n    return Math.max(sold, rest);\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "prices = [1,2,3,0,2]",
+        "steps": [
+          {
+            "caption": "Three states: holding a share, just sold (cooldown tomorrow), resting (free to buy).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices"
+              }
+            ],
+            "vars": {
+              "hold": "−∞",
+              "sold": 0,
+              "rest": 0
+            }
+          },
+          {
+            "caption": "Day 0 (price 1): hold = max(hold, rest − 1) = -1; sold = old hold + 1 = −∞; rest = 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices",
+                "pointers": [
+                  {
+                    "name": "day",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hold": -1,
+              "sold": "−∞",
+              "rest": 0
+            }
+          },
+          {
+            "caption": "Day 1 (price 2): hold = max(hold, rest − 2) = -1; sold = old hold + 2 = 1; rest = 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices",
+                "pointers": [
+                  {
+                    "name": "day",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hold": -1,
+              "sold": 1,
+              "rest": 0
+            }
+          },
+          {
+            "caption": "Day 2 (price 3): hold = max(hold, rest − 3) = -1; sold = old hold + 3 = 2; rest = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices",
+                "pointers": [
+                  {
+                    "name": "day",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hold": -1,
+              "sold": 2,
+              "rest": 1
+            }
+          },
+          {
+            "caption": "Day 3 (price 0): hold = max(hold, rest − 0) = 1; sold = old hold + 0 = -1; rest = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices",
+                "pointers": [
+                  {
+                    "name": "day",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hold": 1,
+              "sold": -1,
+              "rest": 2
+            }
+          },
+          {
+            "caption": "Day 4 (price 2): hold = max(hold, rest − 2) = 1; sold = old hold + 2 = 3; rest = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices",
+                "pointers": [
+                  {
+                    "name": "day",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hold": 1,
+              "sold": 3,
+              "rest": 2
+            }
+          },
+          {
+            "caption": "Best profit = max(sold, rest) = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  0,
+                  2
+                ],
+                "label": "prices",
+                "marks": {
+                  "0": "good",
+                  "1": "bad",
+                  "3": "good",
+                  "4": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 3
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Buying uses yesterday's \"rest\", never yesterday's \"sold\": that is the cooldown.",
     "Update from saved copies of yesterday's values."
-  ],
-  "visual": {
-    "input": "prices = [1,2,3,0,2]",
-    "steps": [
-      {
-        "caption": "Three states: holding a share, just sold (cooldown tomorrow), resting (free to buy).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices"
-          }
-        ],
-        "vars": {
-          "hold": "−∞",
-          "sold": 0,
-          "rest": 0
-        }
-      },
-      {
-        "caption": "Day 0 (price 1): hold = max(hold, rest − 1) = -1; sold = old hold + 1 = −∞; rest = 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices",
-            "pointers": [
-              {
-                "name": "day",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hold": -1,
-          "sold": "−∞",
-          "rest": 0
-        }
-      },
-      {
-        "caption": "Day 1 (price 2): hold = max(hold, rest − 2) = -1; sold = old hold + 2 = 1; rest = 0.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices",
-            "pointers": [
-              {
-                "name": "day",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hold": -1,
-          "sold": 1,
-          "rest": 0
-        }
-      },
-      {
-        "caption": "Day 2 (price 3): hold = max(hold, rest − 3) = -1; sold = old hold + 3 = 2; rest = 1.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices",
-            "pointers": [
-              {
-                "name": "day",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hold": -1,
-          "sold": 2,
-          "rest": 1
-        }
-      },
-      {
-        "caption": "Day 3 (price 0): hold = max(hold, rest − 0) = 1; sold = old hold + 0 = -1; rest = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices",
-            "pointers": [
-              {
-                "name": "day",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hold": 1,
-          "sold": -1,
-          "rest": 2
-        }
-      },
-      {
-        "caption": "Day 4 (price 2): hold = max(hold, rest − 2) = 1; sold = old hold + 2 = 3; rest = 2.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices",
-            "pointers": [
-              {
-                "name": "day",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hold": 1,
-          "sold": 3,
-          "rest": 2
-        }
-      },
-      {
-        "caption": "Best profit = max(sold, rest) = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              1,
-              2,
-              3,
-              0,
-              2
-            ],
-            "label": "prices",
-            "marks": {
-              "0": "good",
-              "1": "bad",
-              "3": "good",
-              "4": "bad"
-            }
-          }
-        ],
-        "vars": {
-          "answer": 3
-        }
-      }
-    ]
-  }
+  ]
 }

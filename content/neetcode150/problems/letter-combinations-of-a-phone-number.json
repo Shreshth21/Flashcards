@@ -55,338 +55,338 @@
       "java": "private static final String[] KEYS = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n\npublic List<String> letterCombinations(String digits) {\n    List<String> res = new ArrayList<>();\n    if (!digits.isEmpty()) dfs(digits, 0, new StringBuilder(), res);\n    return res;\n}\n\nprivate void dfs(String digits, int i, StringBuilder cur, List<String> res) {\n    if (i == digits.length()) {\n        res.add(cur.toString());\n        return;\n    }\n    for (char ch : KEYS[digits.charAt(i) - '0'].toCharArray()) {\n        cur.append(ch);\n        dfs(digits, i + 1, cur, res);\n        cur.deleteCharAt(cur.length() - 1);\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "digits = \"23\"",
+        "steps": [
+          {
+            "caption": "2 → abc, 3 → def. One level per digit, one branch per letter.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "keys",
+                "entries": [
+                  [
+                    "2",
+                    "abc"
+                  ],
+                  [
+                    "3",
+                    "def"
+                  ]
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Digit 2: pick \"a\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"a\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"ad\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"ad\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"ae\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"ae\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"af\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"af\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Digit 2: pick \"b\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"b\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"bd\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"bd\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"be\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"be\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"bf\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"bf\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Digit 2: pick \"c\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"c\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"cd\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"cd\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"ce\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"ce\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\"]"
+              }
+            ]
+          },
+          {
+            "caption": "Full length: record \"cf\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "\"cf\""
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Empty input must return [], not [\"\"].",
     "7 and 9 have four letters."
-  ],
-  "visual": {
-    "input": "digits = \"23\"",
-    "steps": [
-      {
-        "caption": "2 → abc, 3 → def. One level per digit, one branch per letter.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "map",
-            "label": "keys",
-            "entries": [
-              [
-                "2",
-                "abc"
-              ],
-              [
-                "3",
-                "def"
-              ]
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Digit 2: pick \"a\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"a\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"ad\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"ad\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"ae\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"ae\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"af\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"af\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Digit 2: pick \"b\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"b\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"bd\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"bd\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"be\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"be\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"bf\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"bf\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Digit 2: pick \"c\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"c\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"cd\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"cd\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"ce\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"ce\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\"]"
-          }
-        ]
-      },
-      {
-        "caption": "Full length: record \"cf\".",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              "2",
-              "3"
-            ]
-          },
-          {
-            "kind": "text",
-            "label": "current",
-            "text": "\"cf\""
-          },
-          {
-            "kind": "text",
-            "label": "results",
-            "text": "[\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]"
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

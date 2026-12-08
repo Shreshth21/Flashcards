@@ -61,104 +61,104 @@
       "java": "public int reverse(int x) {\n    int res = 0;\n    while (x != 0) {\n        int d = x % 10;\n        x /= 10;\n        if (res > Integer.MAX_VALUE / 10 || res < Integer.MIN_VALUE / 10) return 0;\n        res = res * 10 + d;\n    }\n    return res;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "x = 1234",
+        "steps": [
+          {
+            "caption": "Pop the last digit of x, push it onto res.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "x",
+                "text": "1234"
+              },
+              {
+                "kind": "text",
+                "label": "res",
+                "text": "0"
+              }
+            ]
+          },
+          {
+            "caption": "Pop 4: x = 123, res = res × 10 + 4 = 4. (Overflow check: res ≤ MAX/10 before multiplying.)",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "x",
+                "text": "123"
+              },
+              {
+                "kind": "text",
+                "label": "res",
+                "text": "4"
+              }
+            ]
+          },
+          {
+            "caption": "Pop 3: x = 12, res = res × 10 + 3 = 43. (Overflow check: res ≤ MAX/10 before multiplying.)",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "x",
+                "text": "12"
+              },
+              {
+                "kind": "text",
+                "label": "res",
+                "text": "43"
+              }
+            ]
+          },
+          {
+            "caption": "Pop 2: x = 1, res = res × 10 + 2 = 432. (Overflow check: res ≤ MAX/10 before multiplying.)",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "x",
+                "text": "1"
+              },
+              {
+                "kind": "text",
+                "label": "res",
+                "text": "432"
+              }
+            ]
+          },
+          {
+            "caption": "Pop 1: x = 0, res = res × 10 + 1 = 4321. (Overflow check: res ≤ MAX/10 before multiplying.)",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "x",
+                "text": "0"
+              },
+              {
+                "kind": "text",
+                "label": "res",
+                "text": "4321"
+              }
+            ]
+          },
+          {
+            "caption": "x is 0: answer 4321.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "res",
+                "text": "4321"
+              }
+            ],
+            "vars": {
+              "answer": 4321
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Checking res against MAX/10 is enough: the last digit of a reversed in-range number can never push it over when res == MAX/10.",
     "Negative numbers work digit by digit because % keeps the sign in Java."
-  ],
-  "visual": {
-    "input": "x = 1234",
-    "steps": [
-      {
-        "caption": "Pop the last digit of x, push it onto res.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "x",
-            "text": "1234"
-          },
-          {
-            "kind": "text",
-            "label": "res",
-            "text": "0"
-          }
-        ]
-      },
-      {
-        "caption": "Pop 4: x = 123, res = res × 10 + 4 = 4. (Overflow check: res ≤ MAX/10 before multiplying.)",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "x",
-            "text": "123"
-          },
-          {
-            "kind": "text",
-            "label": "res",
-            "text": "4"
-          }
-        ]
-      },
-      {
-        "caption": "Pop 3: x = 12, res = res × 10 + 3 = 43. (Overflow check: res ≤ MAX/10 before multiplying.)",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "x",
-            "text": "12"
-          },
-          {
-            "kind": "text",
-            "label": "res",
-            "text": "43"
-          }
-        ]
-      },
-      {
-        "caption": "Pop 2: x = 1, res = res × 10 + 2 = 432. (Overflow check: res ≤ MAX/10 before multiplying.)",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "x",
-            "text": "1"
-          },
-          {
-            "kind": "text",
-            "label": "res",
-            "text": "432"
-          }
-        ]
-      },
-      {
-        "caption": "Pop 1: x = 0, res = res × 10 + 1 = 4321. (Overflow check: res ≤ MAX/10 before multiplying.)",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "x",
-            "text": "0"
-          },
-          {
-            "kind": "text",
-            "label": "res",
-            "text": "4321"
-          }
-        ]
-      },
-      {
-        "caption": "x is 0: answer 4321.",
-        "panels": [
-          {
-            "kind": "text",
-            "label": "res",
-            "text": "4321"
-          }
-        ],
-        "vars": {
-          "answer": 4321
-        }
-      }
-    ]
-  }
+  ]
 }

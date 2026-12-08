@@ -64,440 +64,440 @@
       "java": "private int p = 0;\nprivate final Map<Integer, Integer> pos = new HashMap<>();\n\npublic TreeNode buildTree(int[] preorder, int[] inorder) {\n    for (int i = 0; i < inorder.length; i++) pos.put(inorder[i], i);\n    return build(preorder, 0, inorder.length - 1);\n}\n\nprivate TreeNode build(int[] preorder, int lo, int hi) {\n    if (lo > hi) return null;\n    TreeNode root = new TreeNode(preorder[p++]);\n    int m = pos.get(root.val);\n    root.left = build(preorder, lo, m - 1);\n    root.right = build(preorder, m + 1, hi);\n    return root;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]",
+        "steps": [
+          {
+            "caption": "preorder[p] is the next root; its position in inorder splits left and right subtrees.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  9,
+                  20,
+                  15,
+                  7
+                ],
+                "label": "preorder",
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 0
+                  }
+                ]
+              },
+              {
+                "kind": "array",
+                "items": [
+                  9,
+                  3,
+                  15,
+                  20,
+                  7
+                ],
+                "label": "inorder"
+              },
+              {
+                "kind": "text",
+                "label": "tree",
+                "text": "empty"
+              }
+            ]
+          },
+          {
+            "caption": "Root 3; inorder index 1. Left subtree = inorder[0..0], right = inorder[2..4].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  9,
+                  20,
+                  15,
+                  7
+                ],
+                "label": "preorder",
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "0": "done"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  9,
+                  3,
+                  15,
+                  20,
+                  7
+                ],
+                "label": "inorder",
+                "range": [
+                  0,
+                  4
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "v3",
+                "nodes": [
+                  {
+                    "id": "v3",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Root 9; inorder index 0. Left subtree = inorder[0..-1], right = inorder[1..0].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  9,
+                  20,
+                  15,
+                  7
+                ],
+                "label": "preorder",
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  9,
+                  3,
+                  15,
+                  20,
+                  7
+                ],
+                "label": "inorder",
+                "range": [
+                  0,
+                  0
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "v3",
+                "nodes": [
+                  {
+                    "id": "v3",
+                    "val": "3",
+                    "left": "v9",
+                    "right": null
+                  },
+                  {
+                    "id": "v9",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Root 20; inorder index 3. Left subtree = inorder[2..2], right = inorder[4..4].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  9,
+                  20,
+                  15,
+                  7
+                ],
+                "label": "preorder",
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  9,
+                  3,
+                  15,
+                  20,
+                  7
+                ],
+                "label": "inorder",
+                "range": [
+                  2,
+                  4
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "v3",
+                "nodes": [
+                  {
+                    "id": "v3",
+                    "val": "3",
+                    "left": "v9",
+                    "right": "v20"
+                  },
+                  {
+                    "id": "v9",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "v20",
+                    "val": "20",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Root 15; inorder index 2. Left subtree = inorder[2..1], right = inorder[3..2].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  9,
+                  20,
+                  15,
+                  7
+                ],
+                "label": "preorder",
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  9,
+                  3,
+                  15,
+                  20,
+                  7
+                ],
+                "label": "inorder",
+                "range": [
+                  2,
+                  2
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "v3",
+                "nodes": [
+                  {
+                    "id": "v3",
+                    "val": "3",
+                    "left": "v9",
+                    "right": "v20"
+                  },
+                  {
+                    "id": "v9",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "v20",
+                    "val": "20",
+                    "left": "v15",
+                    "right": null
+                  },
+                  {
+                    "id": "v15",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Root 7; inorder index 4. Left subtree = inorder[4..3], right = inorder[5..4].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  9,
+                  20,
+                  15,
+                  7
+                ],
+                "label": "preorder",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  9,
+                  3,
+                  15,
+                  20,
+                  7
+                ],
+                "label": "inorder",
+                "range": [
+                  4,
+                  4
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "v3",
+                "nodes": [
+                  {
+                    "id": "v3",
+                    "val": "3",
+                    "left": "v9",
+                    "right": "v20"
+                  },
+                  {
+                    "id": "v9",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "v20",
+                    "val": "20",
+                    "left": "v15",
+                    "right": "v7"
+                  },
+                  {
+                    "id": "v15",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "v7",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "All preorder values used: tree rebuilt.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "v3",
+                "nodes": [
+                  {
+                    "id": "v3",
+                    "val": "3",
+                    "left": "v9",
+                    "right": "v20"
+                  },
+                  {
+                    "id": "v9",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "v20",
+                    "val": "20",
+                    "left": "v15",
+                    "right": "v7"
+                  },
+                  {
+                    "id": "v15",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "v7",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "v3": "good",
+                  "v9": "good",
+                  "v20": "good",
+                  "v15": "good",
+                  "v7": "good"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Build the LEFT subtree before the right: the preorder pointer must consume left-subtree values first."
-  ],
-  "visual": {
-    "input": "preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]",
-    "steps": [
-      {
-        "caption": "preorder[p] is the next root; its position in inorder splits left and right subtrees.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              9,
-              20,
-              15,
-              7
-            ],
-            "label": "preorder",
-            "pointers": [
-              {
-                "name": "p",
-                "index": 0
-              }
-            ]
-          },
-          {
-            "kind": "array",
-            "items": [
-              9,
-              3,
-              15,
-              20,
-              7
-            ],
-            "label": "inorder"
-          },
-          {
-            "kind": "text",
-            "label": "tree",
-            "text": "empty"
-          }
-        ]
-      },
-      {
-        "caption": "Root 3; inorder index 1. Left subtree = inorder[0..0], right = inorder[2..4].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              9,
-              20,
-              15,
-              7
-            ],
-            "label": "preorder",
-            "pointers": [
-              {
-                "name": "p",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "0": "done"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              9,
-              3,
-              15,
-              20,
-              7
-            ],
-            "label": "inorder",
-            "range": [
-              0,
-              4
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "tree",
-            "root": "v3",
-            "nodes": [
-              {
-                "id": "v3",
-                "val": "3",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Root 9; inorder index 0. Left subtree = inorder[0..-1], right = inorder[1..0].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              9,
-              20,
-              15,
-              7
-            ],
-            "label": "preorder",
-            "pointers": [
-              {
-                "name": "p",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              9,
-              3,
-              15,
-              20,
-              7
-            ],
-            "label": "inorder",
-            "range": [
-              0,
-              0
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "tree",
-            "root": "v3",
-            "nodes": [
-              {
-                "id": "v3",
-                "val": "3",
-                "left": "v9",
-                "right": null
-              },
-              {
-                "id": "v9",
-                "val": "9",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Root 20; inorder index 3. Left subtree = inorder[2..2], right = inorder[4..4].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              9,
-              20,
-              15,
-              7
-            ],
-            "label": "preorder",
-            "pointers": [
-              {
-                "name": "p",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              9,
-              3,
-              15,
-              20,
-              7
-            ],
-            "label": "inorder",
-            "range": [
-              2,
-              4
-            ],
-            "marks": {
-              "3": "active"
-            }
-          },
-          {
-            "kind": "tree",
-            "root": "v3",
-            "nodes": [
-              {
-                "id": "v3",
-                "val": "3",
-                "left": "v9",
-                "right": "v20"
-              },
-              {
-                "id": "v9",
-                "val": "9",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "v20",
-                "val": "20",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Root 15; inorder index 2. Left subtree = inorder[2..1], right = inorder[3..2].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              9,
-              20,
-              15,
-              7
-            ],
-            "label": "preorder",
-            "pointers": [
-              {
-                "name": "p",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              9,
-              3,
-              15,
-              20,
-              7
-            ],
-            "label": "inorder",
-            "range": [
-              2,
-              2
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "tree",
-            "root": "v3",
-            "nodes": [
-              {
-                "id": "v3",
-                "val": "3",
-                "left": "v9",
-                "right": "v20"
-              },
-              {
-                "id": "v9",
-                "val": "9",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "v20",
-                "val": "20",
-                "left": "v15",
-                "right": null
-              },
-              {
-                "id": "v15",
-                "val": "15",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "Root 7; inorder index 4. Left subtree = inorder[4..3], right = inorder[5..4].",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              3,
-              9,
-              20,
-              15,
-              7
-            ],
-            "label": "preorder",
-            "marks": {
-              "0": "done",
-              "1": "done",
-              "2": "done",
-              "3": "done",
-              "4": "done"
-            }
-          },
-          {
-            "kind": "array",
-            "items": [
-              9,
-              3,
-              15,
-              20,
-              7
-            ],
-            "label": "inorder",
-            "range": [
-              4,
-              4
-            ],
-            "marks": {
-              "4": "active"
-            }
-          },
-          {
-            "kind": "tree",
-            "root": "v3",
-            "nodes": [
-              {
-                "id": "v3",
-                "val": "3",
-                "left": "v9",
-                "right": "v20"
-              },
-              {
-                "id": "v9",
-                "val": "9",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "v20",
-                "val": "20",
-                "left": "v15",
-                "right": "v7"
-              },
-              {
-                "id": "v15",
-                "val": "15",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "v7",
-                "val": "7",
-                "left": null,
-                "right": null
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "caption": "All preorder values used: tree rebuilt.",
-        "panels": [
-          {
-            "kind": "tree",
-            "root": "v3",
-            "nodes": [
-              {
-                "id": "v3",
-                "val": "3",
-                "left": "v9",
-                "right": "v20"
-              },
-              {
-                "id": "v9",
-                "val": "9",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "v20",
-                "val": "20",
-                "left": "v15",
-                "right": "v7"
-              },
-              {
-                "id": "v15",
-                "val": "15",
-                "left": null,
-                "right": null
-              },
-              {
-                "id": "v7",
-                "val": "7",
-                "left": null,
-                "right": null
-              }
-            ],
-            "marks": {
-              "v3": "good",
-              "v9": "good",
-              "v20": "good",
-              "v15": "good",
-              "v7": "good"
-            }
-          }
-        ]
-      }
-    ]
-  }
+  ]
 }

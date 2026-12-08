@@ -70,190 +70,190 @@
       "java": "public int maxProduct(int[] nums) {\n    int hi = nums[0], lo = nums[0], best = nums[0];\n    for (int i = 1; i < nums.length; i++) {\n        int x = nums[i];\n        int a = x * hi, b = x * lo;\n        hi = Math.max(x, Math.max(a, b));\n        lo = Math.min(x, Math.min(a, b));\n        best = Math.max(best, hi);\n    }\n    return best;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [2,3,-2,4,-1]",
+        "steps": [
+          {
+            "caption": "Carry the max and the min product of a subarray ending here (a negative flips them).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  -2,
+                  4,
+                  -1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hi": 2,
+              "lo": 2,
+              "best": 2
+            }
+          },
+          {
+            "caption": "x = 3: candidates 3, 3×max, 3×min = [3, 6, 6]. max = 6, min = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  -2,
+                  4,
+                  -1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hi": 6,
+              "lo": 3,
+              "best": 6
+            }
+          },
+          {
+            "caption": "x = -2: candidates -2, -2×max, -2×min = [-2, -12, -6]. max = -2, min = -12.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  -2,
+                  4,
+                  -1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hi": -2,
+              "lo": -12,
+              "best": 6
+            }
+          },
+          {
+            "caption": "x = 4: candidates 4, 4×max, 4×min = [4, -8, -48]. max = 4, min = -48.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  -2,
+                  4,
+                  -1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hi": 4,
+              "lo": -48,
+              "best": 6
+            }
+          },
+          {
+            "caption": "x = -1: candidates -1, -1×max, -1×min = [-1, -4, 48]. max = 48, min = -4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  -2,
+                  4,
+                  -1
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              }
+            ],
+            "vars": {
+              "hi": 48,
+              "lo": -4,
+              "best": 48
+            }
+          },
+          {
+            "caption": "Best product: 48 (the whole array: the two negatives cancel).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  -2,
+                  4,
+                  -1
+                ],
+                "range": [
+                  0,
+                  4
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "best": 48
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Compute both new values from the OLD hi and lo (use temporaries).",
     "A zero resets everything; the x candidate handles that."
-  ],
-  "visual": {
-    "input": "nums = [2,3,-2,4,-1]",
-    "steps": [
-      {
-        "caption": "Carry the max and the min product of a subarray ending here (a negative flips them).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              -2,
-              4,
-              -1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 0
-              }
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hi": 2,
-          "lo": 2,
-          "best": 2
-        }
-      },
-      {
-        "caption": "x = 3: candidates 3, 3×max, 3×min = [3, 6, 6]. max = 6, min = 3.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              -2,
-              4,
-              -1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 1
-              }
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hi": 6,
-          "lo": 3,
-          "best": 6
-        }
-      },
-      {
-        "caption": "x = -2: candidates -2, -2×max, -2×min = [-2, -12, -6]. max = -2, min = -12.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              -2,
-              4,
-              -1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 2
-              }
-            ],
-            "marks": {
-              "2": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hi": -2,
-          "lo": -12,
-          "best": 6
-        }
-      },
-      {
-        "caption": "x = 4: candidates 4, 4×max, 4×min = [4, -8, -48]. max = 4, min = -48.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              -2,
-              4,
-              -1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 3
-              }
-            ],
-            "marks": {
-              "3": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hi": 4,
-          "lo": -48,
-          "best": 6
-        }
-      },
-      {
-        "caption": "x = -1: candidates -1, -1×max, -1×min = [-1, -4, 48]. max = 48, min = -4.",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              -2,
-              4,
-              -1
-            ],
-            "pointers": [
-              {
-                "name": "i",
-                "index": 4
-              }
-            ],
-            "marks": {
-              "4": "active"
-            }
-          }
-        ],
-        "vars": {
-          "hi": 48,
-          "lo": -4,
-          "best": 48
-        }
-      },
-      {
-        "caption": "Best product: 48 (the whole array: the two negatives cancel).",
-        "panels": [
-          {
-            "kind": "array",
-            "items": [
-              2,
-              3,
-              -2,
-              4,
-              -1
-            ],
-            "range": [
-              0,
-              4
-            ],
-            "marks": {
-              "0": "found",
-              "1": "found",
-              "2": "found",
-              "3": "found",
-              "4": "found"
-            }
-          }
-        ],
-        "vars": {
-          "best": 48
-        }
-      }
-    ]
-  }
+  ]
 }

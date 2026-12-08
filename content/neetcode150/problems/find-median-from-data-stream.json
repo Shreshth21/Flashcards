@@ -53,173 +53,173 @@
       "java": "class MedianFinder {\n    private final PriorityQueue<Integer> small = new PriorityQueue<>(Collections.reverseOrder());\n    private final PriorityQueue<Integer> large = new PriorityQueue<>();\n\n    public void addNum(int num) {\n        small.add(num);\n        large.add(small.poll());\n        if (large.size() > small.size()) small.add(large.poll());\n    }\n\n    public double findMedian() {\n        if (small.size() > large.size()) return small.peek();\n        return (small.peek() + large.peek()) / 2.0;\n    }\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "add 5, 15, 1, 3, 8",
+        "steps": [
+          {
+            "caption": "Lower half in a max-heap, upper half in a min-heap. Their tops are the middle values.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "small (max-heap, lower half)",
+                "items": []
+              },
+              {
+                "kind": "stack",
+                "label": "large (min-heap, upper half)",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "addNum(5): push to small, move small's top (5) to large, large is bigger so move 5 back. Median = 5.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "small (max-heap, lower half)",
+                "items": [
+                  "5"
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "large (min-heap, upper half)",
+                "items": []
+              }
+            ],
+            "vars": {
+              "median": 5
+            }
+          },
+          {
+            "caption": "addNum(15): push to small, move small's top (15) to large. Median = 10.0.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "small (max-heap, lower half)",
+                "items": [
+                  "5"
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "large (min-heap, upper half)",
+                "items": [
+                  "15"
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "median": 10.0
+            }
+          },
+          {
+            "caption": "addNum(1): push to small, move small's top (5) to large, large is bigger so move 5 back. Median = 5.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "small (max-heap, lower half)",
+                "items": [
+                  "1",
+                  "5"
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "large (min-heap, upper half)",
+                "items": [
+                  "15"
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "median": 5
+            }
+          },
+          {
+            "caption": "addNum(3): push to small, move small's top (5) to large. Median = 4.0.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "small (max-heap, lower half)",
+                "items": [
+                  "1",
+                  "3"
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "large (min-heap, upper half)",
+                "items": [
+                  "15",
+                  "5"
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "median": 4.0
+            }
+          },
+          {
+            "caption": "addNum(8): push to small, move small's top (8) to large, large is bigger so move 5 back. Median = 5.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "small (max-heap, lower half)",
+                "items": [
+                  "1",
+                  "3",
+                  "5"
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "large (min-heap, upper half)",
+                "items": [
+                  "15",
+                  "8"
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "median": 5
+            }
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [
     "Always route the new number through small then large, or the halves can get out of order.",
     "Divide by 2.0 for the even case.",
     "Follow-up: if all numbers are in [0, 100], a counting array gives O(1) adds."
-  ],
-  "visual": {
-    "input": "add 5, 15, 1, 3, 8",
-    "steps": [
-      {
-        "caption": "Lower half in a max-heap, upper half in a min-heap. Their tops are the middle values.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "small (max-heap, lower half)",
-            "items": []
-          },
-          {
-            "kind": "stack",
-            "label": "large (min-heap, upper half)",
-            "items": []
-          }
-        ]
-      },
-      {
-        "caption": "addNum(5): push to small, move small's top (5) to large, large is bigger so move 5 back. Median = 5.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "small (max-heap, lower half)",
-            "items": [
-              "5"
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "large (min-heap, upper half)",
-            "items": []
-          }
-        ],
-        "vars": {
-          "median": 5
-        }
-      },
-      {
-        "caption": "addNum(15): push to small, move small's top (15) to large. Median = 10.0.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "small (max-heap, lower half)",
-            "items": [
-              "5"
-            ],
-            "marks": {
-              "0": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "large (min-heap, upper half)",
-            "items": [
-              "15"
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "median": 10.0
-        }
-      },
-      {
-        "caption": "addNum(1): push to small, move small's top (5) to large, large is bigger so move 5 back. Median = 5.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "small (max-heap, lower half)",
-            "items": [
-              "1",
-              "5"
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "large (min-heap, upper half)",
-            "items": [
-              "15"
-            ],
-            "marks": {
-              "0": "active"
-            }
-          }
-        ],
-        "vars": {
-          "median": 5
-        }
-      },
-      {
-        "caption": "addNum(3): push to small, move small's top (5) to large. Median = 4.0.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "small (max-heap, lower half)",
-            "items": [
-              "1",
-              "3"
-            ],
-            "marks": {
-              "1": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "large (min-heap, upper half)",
-            "items": [
-              "15",
-              "5"
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "median": 4.0
-        }
-      },
-      {
-        "caption": "addNum(8): push to small, move small's top (8) to large, large is bigger so move 5 back. Median = 5.",
-        "panels": [
-          {
-            "kind": "stack",
-            "label": "small (max-heap, lower half)",
-            "items": [
-              "1",
-              "3",
-              "5"
-            ],
-            "marks": {
-              "2": "active"
-            }
-          },
-          {
-            "kind": "stack",
-            "label": "large (min-heap, upper half)",
-            "items": [
-              "15",
-              "8"
-            ],
-            "marks": {
-              "1": "active"
-            }
-          }
-        ],
-        "vars": {
-          "median": 5
-        }
-      }
-    ]
-  }
+  ]
 }
