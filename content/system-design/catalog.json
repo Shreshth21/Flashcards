@@ -20,6 +20,12 @@
    "kind": "concept"
   },
   {
+   "slug": "rate-limiter",
+   "title": "Design a Rate Limiter",
+   "number": 4,
+   "kind": "design"
+  },
+  {
    "slug": "consistent-hashing",
    "title": "Consistent Hashing",
    "number": 5,

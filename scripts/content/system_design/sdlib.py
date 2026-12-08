@@ -11,6 +11,7 @@ OUT = os.path.join(ROOT, 'content', 'system-design')
 
 # Chapters in book order. More chapters slot in here as they are written.
 CATALOG = [
+    {'slug': 'rate-limiter', 'title': 'Design a Rate Limiter', 'number': 4, 'kind': 'design'},
     {'slug': 'consistent-hashing', 'title': 'Consistent Hashing', 'number': 5, 'kind': 'concept'},
     {'slug': 'url-shortener', 'title': 'Design a URL Shortener', 'number': 8, 'kind': 'design'},
     {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
@@ -120,6 +121,23 @@ def check_flow(nodes, hops, width, height):
         if A['y'] == B['y']:
             room = 8 * len(hs) + 24
             assert A['y'] - room >= 0 and A['y'] + room <= height, ('no room for badges beside', a, b)
+    # Chips sit under their box: no arrow may run through them.
+    chip_boxes = {}
+    for h in hops:
+        if h['from'] == h['to'] and h['n'] > 0:
+            nd = by[h['from']]
+            x0, _, _, y1 = _rect(nd)
+            k = sum(1 for g in hops if g['from'] == g['to'] == h['from'] and g['n'] < h['n'])
+            w = len(f"{h['n']} · {h.get('note', '')}") * 6.4 + 16
+            assert x0 + w <= width - 2, ('chip too wide', h)
+            chip_boxes[h['n']] = (x0, y1 + 7 + k * 23, x0 + w, y1 + 26 + k * 23)
+    for h in hops:
+        if h['from'] == h['to']:
+            continue
+        pts0 = h.get('points') or [(by[h['from']]['x'], by[h['from']]['y']), (by[h['to']]['x'], by[h['to']]['y'])]
+        for (ax, ay), (bx, byy) in zip(pts0, pts0[1:]):
+            for n, r in chip_boxes.items():
+                assert not _seg_hits_rect(ax, ay, bx, byy, r), ('arrow crosses chip', h, n)
     for h in hops:
         if h['from'] == h['to']:
             continue

@@ -1,0 +1,1721 @@
+{
+ "slug": "rate-limiter",
+ "title": "Design a Rate Limiter",
+ "kind": "design",
+ "blurb": "Cap how many requests a client can make in a time window, across many servers, with almost no added latency.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Limit requests per client (user, API key or IP) per time window, to stop abuse, protect downstream services and control cost. Rejected requests get HTTP 429."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "500,000 requests/s at peak → about 1,000,000 counter operations/s.",
+    "40M active keys × ~120 bytes ≈ 5 GB of counters: fits in memory on a small Redis cluster."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "A limiter in front of the API servers (middleware or the API gateway).",
+    "Rules (limits per endpoint and client type) are loaded from config and cached in each limiter.",
+    "Counters live in a shared in-memory store (Redis) with expiring keys, updated atomically."
+   ]
+  },
+  {
+   "heading": "Algorithms",
+   "bullets": [
+    "Token bucket: allows bursts up to the bucket size, then the refill rate. The common default.",
+    "Leaking bucket: a queue drained at a fixed rate, so output is smooth.",
+    "Fixed window counter: simplest, but bursts at window edges.",
+    "Sliding window log: exact, but stores a timestamp per request.",
+    "Sliding window counter: a cheap approximation of the log."
+   ]
+  },
+  {
+   "heading": "Hard parts",
+   "bullets": [
+    "Races between check and increment: use atomic operations or Lua scripts.",
+    "Many limiter instances: one shared store, or sync between data centres.",
+    "Fail open or closed when the store is down."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Where can a rate limiter live, and which is usually best?",
+   "a": "In the client (easy to bypass), in each server, or as middleware/API gateway in front of the servers. Server-side middleware or the gateway is usual: you control it and it protects everything behind it.",
+   "diagram": "allowed"
+  },
+  {
+   "id": "c02",
+   "q": "How does the token bucket algorithm work?",
+   "a": "A bucket holds up to N tokens and refills at R tokens per second. Each request takes a token; with none left, it is rejected.",
+   "bullets": [
+    "Allows short bursts (up to N), then limits to R.",
+    "Two parameters; tuning them well takes care."
+   ],
+   "diagram": "token-bucket"
+  },
+  {
+   "id": "c03",
+   "q": "How does a leaking bucket differ from a token bucket?",
+   "a": "Requests join a fixed-size queue that is processed at a constant rate; when the queue is full, new requests are dropped. Output is smooth, but bursts fill the queue with old requests."
+  },
+  {
+   "id": "c04",
+   "q": "What is wrong with a fixed window counter?",
+   "a": "Traffic just before and just after a window boundary both count against separate windows, so up to twice the limit can pass in a short span.",
+   "diagram": "windows"
+  },
+  {
+   "id": "c05",
+   "q": "Sliding window log vs sliding window counter?",
+   "a": "The log keeps every request timestamp and counts those in the last window: exact, but memory-hungry. The counter blends the current and previous window counts by overlap: approximate, but needs just two numbers.",
+   "diagram": "windows"
+  },
+  {
+   "id": "c06",
+   "q": "Why store counters in Redis rather than a database or local memory?",
+   "a": "It is in-memory and fast, supports atomic INCR and key expiry, and is shared by every limiter instance. Local memory gives each server its own count; a database is too slow for every request.",
+   "diagram": "allowed"
+  },
+  {
+   "id": "c07",
+   "q": "What race condition can break a distributed rate limiter, and how do you fix it?",
+   "a": "Two requests read the same counter, both see \"under the limit\", and both increment, so the limit is exceeded. Make check-and-increment atomic: a Lua script in Redis, or atomic sorted-set operations."
+  },
+  {
+   "id": "c08",
+   "q": "What should a rejected client receive?",
+   "a": "HTTP 429 Too Many Requests, plus headers such as remaining quota, the limit, and Retry-After so well-behaved clients back off.",
+   "diagram": "blocked"
+  },
+  {
+   "id": "c09",
+   "q": "Hard vs soft rate limiting?",
+   "a": "Hard: never exceed the limit. Soft: allow a short overshoot. Soft limits are friendlier to bursts and easier to implement across many nodes."
+  },
+  {
+   "id": "c10",
+   "q": "What should happen if the counter store goes down?",
+   "a": "Decide up front: fail open (let traffic through, risking overload) or fail closed (reject, risking an outage). Many systems fail open and fall back to coarse local limits."
+  }
+ ],
+ "design": {
+  "prompt": "Design a server-side rate limiter for a public API.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What must it do, and how much traffic?",
+    "bullets": [
+     "Limit by user, API key or IP, with different rules per endpoint.",
+     "Works across many servers and data centres; adds very little latency.",
+     "Tell clients clearly when they are throttled; keep working if the limiter itself has trouble.",
+     "500,000 req/s peak → ~1,000,000 counter ops/s; 40M keys ≈ 5 GB in memory."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "What does it store, and what do clients see?",
+    "bullets": [
+     "Rules in config: domain, key (user/IP/API key), limit, window (e.g. messages: 10 per minute).",
+     "Counter key: rate:{client}:{endpoint}:{window start} → count, with TTL = window.",
+     "Responses: 429 with X-Ratelimit-Limit, -Remaining, Retry-After."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Where does it sit, and what happens per request?",
+    "bullets": [
+     "Clients → rate-limiter middleware (or API gateway) → API servers.",
+     "Rules loaded from a config store into each limiter's memory.",
+     "Per request: atomic increment in Redis → allow, or 429 / queue."
+    ],
+    "diagram": "allowed"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Which algorithm, and how does it hold up at scale?",
+    "bullets": [
+     "Algorithm: token bucket for burst-friendly limits; sliding window counter for smooth, cheap accuracy.",
+     "Races: Lua scripts or atomic ops make check-and-increment one step.",
+     "Multi-DC: route clients to the nearest limiter, sync counters asynchronously (eventual consistency).",
+     "Failure: fail open with local fallback limits; monitor rejection rates to tune rules."
+    ],
+    "diagram": "token-bucket"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "allowed",
+   "title": "A request under the limit",
+   "visual": {
+    "input": "10 requests per minute, request 7",
+    "steps": [
+     {
+      "caption": "The rate limiter sits in front of the API (often inside the API gateway). Counters live in a shared Redis so every limiter instance sees the same numbers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The client calls POST /v1/messages with its API key.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The limiter finds the rule for this key and endpoint (10 per minute) and asks Redis to increment the key's counter for the current window.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Redis increments atomically: this is request 7 of 10 in the window.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Redis returns the new count.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "5 · Under the limit, so the request goes on to the API servers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The API answers normally.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "request under the limit"
+       }
+      ]
+     },
+     {
+      "caption": "7 · The limiter adds headers (X-Ratelimit-Remaining: 3) and passes the response back.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 7 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "api"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 7,
+        "label": "request under the limit"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "blocked",
+   "title": "A request over the limit",
+   "visual": {
+    "input": "10 requests per minute, request 11",
+    "steps": [
+     {
+      "caption": "Same client, same minute, after 10 requests have already gone through.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 11 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "marks": {
+         "api": "muted"
+        },
+        "label": "request over the limit"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The 11th request of the minute arrives.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 11 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "marks": {
+         "api": "muted"
+        },
+        "label": "request over the limit"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The limiter increments the counter again.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 11 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "marks": {
+         "api": "muted"
+        },
+        "label": "request over the limit"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The count is now 11: over the limit of 10.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 11 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "marks": {
+         "api": "muted"
+        },
+        "label": "request over the limit"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Redis returns 11.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 11 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "marks": {
+         "api": "muted"
+        },
+        "label": "request over the limit"
+       }
+      ]
+     },
+     {
+      "caption": "5 · The limiter answers 429 Too Many Requests with Retry-After. The API servers never see the request (it can also be queued instead of dropped).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 304.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "rl",
+          "label": "Rate limiter",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "redis",
+          "label": "Redis counters",
+          "x": 250,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 70,
+          "y": 270,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "rl"
+         },
+         {
+          "n": 2,
+          "from": "rl",
+          "to": "redis"
+         },
+         {
+          "n": 3,
+          "from": "redis",
+          "to": "redis",
+          "note": "count 11 of 10"
+         },
+         {
+          "n": 4,
+          "from": "redis",
+          "to": "rl",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "rl",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "marks": {
+         "api": "muted"
+        },
+        "label": "request over the limit"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "token-bucket",
+   "title": "Token bucket",
+   "visual": {
+    "input": "4 tokens, refill 2/s",
+    "steps": [
+     {
+      "caption": "Token bucket: holds up to 4 tokens and refills 2 per second. Each request takes one token; no token, no entry. It starts full.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "●",
+         "●",
+         "●"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "good",
+         "2": "good",
+         "3": "good"
+        },
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "tokens": 4
+      }
+     },
+     {
+      "caption": "t = 0.0s: a token is available, the request passes. 3 left.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "●",
+         "●",
+         "○"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "good",
+         "2": "good"
+        },
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "0.0s",
+       "result": "allowed"
+      }
+     },
+     {
+      "caption": "t = 0.1s: a token is available, the request passes. 2 left.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "●",
+         "○",
+         "○"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "good"
+        },
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "0.1s",
+       "result": "allowed"
+      }
+     },
+     {
+      "caption": "t = 0.2s: a token is available, the request passes. 1 left.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "○",
+         "○",
+         "○"
+        ],
+        "marks": {
+         "0": "good"
+        },
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "0.2s",
+       "result": "allowed"
+      }
+     },
+     {
+      "caption": "t = 0.3s: a token is available, the request passes. 0 left.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "0.3s",
+       "result": "allowed"
+      }
+     },
+     {
+      "caption": "t = 0.4s: the bucket is empty, the request is rejected (429).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "0.4s",
+       "result": "rejected"
+      }
+     },
+     {
+      "caption": "t = 0.6s: a token is available, the request passes. 0 left.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "0.6s",
+       "result": "allowed"
+      }
+     },
+     {
+      "caption": "t = 1.0s: a token is available, the request passes. 0 left.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "1.0s",
+       "result": "allowed"
+      }
+     },
+     {
+      "caption": "t = 1.1s: the bucket is empty, the request is rejected (429).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "1.1s",
+       "result": "rejected"
+      }
+     },
+     {
+      "caption": "t = 1.2s: the bucket is empty, the request is rejected (429).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ],
+      "vars": {
+       "time": "1.2s",
+       "result": "rejected"
+      }
+     },
+     {
+      "caption": "The full bucket let a burst of 4 through at once; after that, traffic is held to the refill rate. Two settings to tune: bucket size and refill rate.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket",
+        "indices": false
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "windows",
+   "title": "Fixed vs sliding window",
+   "visual": {
+    "input": "limit 10 per minute",
+    "steps": [
+     {
+      "caption": "Fixed window: count requests per calendar minute, limit 10. Simple, one counter per key.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "counts",
+        "entries": [
+         [
+          "12:00 – 12:01",
+          "0"
+         ],
+         [
+          "12:01 – 12:02",
+          "0"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "10 requests arrive at 12:00:58. All allowed: the 12:00 minute is now full.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "counts",
+        "entries": [
+         [
+          "12:00 – 12:01",
+          "10"
+         ],
+         [
+          "12:01 – 12:02",
+          "0"
+         ]
+        ],
+        "marks": {
+         "12:00 – 12:01": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "At 12:01:00 the counter resets, and another 10 arrive. All allowed again.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "counts",
+        "entries": [
+         [
+          "12:00 – 12:01",
+          "10"
+         ],
+         [
+          "12:01 – 12:02",
+          "10"
+         ]
+        ],
+        "marks": {
+         "12:01 – 12:02": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "That is 20 requests in about 2 seconds, double the intended rate. Bursts at window edges are the flaw.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "counts",
+        "entries": [
+         [
+          "12:00 – 12:01",
+          "10"
+         ],
+         [
+          "12:01 – 12:02",
+          "10"
+         ]
+        ],
+        "marks": {
+         "12:00 – 12:01": "bad",
+         "12:01 – 12:02": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Sliding window counter fixes it cheaply: estimate = current + previous × the share of the previous window still inside the last minute.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "formula",
+        "text": "current + previous × (1 − position in window)"
+       }
+      ]
+     },
+     {
+      "caption": "Example: previous minute had 8, this minute has 4 so far, and we are 40% into it: 4 + 8 × 0.6 = 8.8 < 10, so allow.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "counts",
+        "entries": [
+         [
+          "previous minute",
+          "8"
+         ],
+         [
+          "current minute",
+          "4"
+         ],
+         [
+          "estimate",
+          "8.8"
+         ]
+        ],
+        "marks": {
+         "estimate": "good"
+        }
+       }
+      ],
+      "vars": {
+       "estimate": "8.8"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
