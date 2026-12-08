@@ -45,7 +45,402 @@
       ],
       "java": "public boolean canFinish(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    for (int[] p : prerequisites) adj.get(p[1]).add(p[0]);\n    int[] state = new int[numCourses];\n    for (int u = 0; u < numCourses; u++) if (!dfs(u, adj, state)) return false;\n    return true;\n}\n\nprivate boolean dfs(int u, List<List<Integer>> adj, int[] state) {\n    if (state[u] == 1) return false;\n    if (state[u] == 2) return true;\n    state[u] = 1;\n    for (int v : adj.get(u)) if (!dfs(v, adj, state)) return false;\n    state[u] = 2;\n    return true;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "numCourses = 4, prerequisites = [[1,0],[3,1],[2,3],[1,2]]",
+        "steps": [
+          {
+            "caption": "Prereqs [[1,0],[3,1],[2,3],[1,2]]: 1 → 3 → 2 → 1 is a loop. DFS marks nodes \"on path\" while exploring them.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 1.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 3,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1"
+                  },
+                  {
+                    "from": "1",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "1"
+                  }
+                ],
+                "directed": true,
+                "notes": {
+                  "0": "unvisited",
+                  "1": "unvisited",
+                  "2": "unvisited",
+                  "3": "unvisited"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Enter 0: mark it on the path.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 1.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 3,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1"
+                  },
+                  {
+                    "from": "1",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "1"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "active"
+                },
+                "notes": {
+                  "0": "on path",
+                  "1": "unvisited",
+                  "2": "unvisited",
+                  "3": "unvisited"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Enter 1: mark it on the path.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 1.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 3,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1"
+                  },
+                  {
+                    "from": "1",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "1"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "active",
+                  "1": "active"
+                },
+                "edgeMarks": {
+                  "0-1": "active"
+                },
+                "notes": {
+                  "0": "on path",
+                  "1": "on path",
+                  "2": "unvisited",
+                  "3": "unvisited"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Enter 3: mark it on the path.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 1.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 3,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1"
+                  },
+                  {
+                    "from": "1",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "1"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "active",
+                  "1": "active",
+                  "3": "active"
+                },
+                "edgeMarks": {
+                  "1-3": "active"
+                },
+                "notes": {
+                  "0": "on path",
+                  "1": "on path",
+                  "2": "unvisited",
+                  "3": "on path"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Enter 2: mark it on the path.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 1.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 3,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1"
+                  },
+                  {
+                    "from": "1",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "1"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "active",
+                  "1": "active",
+                  "2": "active",
+                  "3": "active"
+                },
+                "edgeMarks": {
+                  "3-2": "active"
+                },
+                "notes": {
+                  "0": "on path",
+                  "1": "on path",
+                  "2": "on path",
+                  "3": "on path"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Edge 2 → 1 reaches 1, which is still on the current path: a cycle. Return false.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "0",
+                    "label": "0",
+                    "x": 0,
+                    "y": 1
+                  },
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 1.5,
+                    "y": 2
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 3,
+                    "y": 1
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "0",
+                    "to": "1"
+                  },
+                  {
+                    "from": "1",
+                    "to": "3"
+                  },
+                  {
+                    "from": "3",
+                    "to": "2"
+                  },
+                  {
+                    "from": "2",
+                    "to": "1"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "0": "active",
+                  "1": "bad",
+                  "2": "active",
+                  "3": "active"
+                },
+                "edgeMarks": {
+                  "2-1": "bad"
+                },
+                "notes": {
+                  "0": "on path",
+                  "1": "on path",
+                  "2": "on path",
+                  "3": "on path"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Kahn's algorithm (BFS on in-degrees)",

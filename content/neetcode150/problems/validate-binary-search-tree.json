@@ -44,7 +44,205 @@
       ],
       "java": "private Integer prev = null;\n\npublic boolean isValidBST(TreeNode root) {\n    if (root == null) return true;\n    if (!isValidBST(root.left)) return false;\n    if (prev != null && root.val <= prev) return false;\n    prev = root.val;\n    return isValidBST(root.right);\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "root = [5,1,4,null,null,3,6]",
+        "steps": [
+          {
+            "caption": "In-order (left, node, right) visits a valid BST in strictly increasing order. Check each value against the previous one.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "in-order so far",
+                "text": "[]"
+              }
+            ]
+          },
+          {
+            "caption": "Visit 1: bigger than the previous value. OK.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t1": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "in-order so far",
+                "text": "[1]"
+              }
+            ]
+          },
+          {
+            "caption": "Visit 5: bigger than the previous value. OK.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "in-order so far",
+                "text": "[1,5]"
+              }
+            ]
+          },
+          {
+            "caption": "Visit 3: not bigger than the previous 5. Not a BST → false.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "4",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t5": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "in-order so far",
+                "text": "[1,5,3]"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "DFS with min/max bounds",

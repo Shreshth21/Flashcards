@@ -47,7 +47,488 @@
       ],
       "java": "private final Map<Character, Set<Character>> adj = new HashMap<>();\nprivate final Map<Character, Integer> state = new HashMap<>();\nprivate final StringBuilder out = new StringBuilder();\n\npublic String alienOrder(String[] words) {\n    for (String w : words) for (char c : w.toCharArray()) adj.putIfAbsent(c, new HashSet<>());\n    for (int i = 0; i + 1 < words.length; i++) {\n        String a = words[i], b = words[i + 1];\n        if (a.length() > b.length() && a.startsWith(b)) return \"\";\n        for (int j = 0; j < Math.min(a.length(), b.length()); j++)\n            if (a.charAt(j) != b.charAt(j)) {\n                adj.get(a.charAt(j)).add(b.charAt(j));\n                break;\n            }\n    }\n    for (char c : adj.keySet()) if (!dfs(c)) return \"\";\n    return out.reverse().toString();\n}\n\nprivate boolean dfs(char c) {\n    int s = state.getOrDefault(c, 0);\n    if (s == 1) return false;\n    if (s == 2) return true;\n    state.put(c, 1);\n    for (char nb : adj.get(c)) if (!dfs(nb)) return false;\n    state.put(c, 2);\n    out.append(c);\n    return true;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "words = [\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"]",
+        "steps": [
+          {
+            "caption": "Edges from neighbouring words: t<f, w<e, r<t, e<r. DFS each letter; a letter finishes after everything that must come after it.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true
+              },
+              {
+                "kind": "text",
+                "label": "finish order",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "caption": "Enter \"t\".",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "t": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "finish order",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "caption": "Enter \"f\".",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "f": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "finish order",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "caption": "Enter \"w\".",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "f": "done",
+                  "t": "done",
+                  "w": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "finish order",
+                "text": "ft"
+              }
+            ]
+          },
+          {
+            "caption": "Enter \"e\".",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "f": "done",
+                  "t": "done",
+                  "e": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "finish order",
+                "text": "ft"
+              }
+            ]
+          },
+          {
+            "caption": "Enter \"r\".",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "f": "done",
+                  "t": "done",
+                  "r": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "finish order",
+                "text": "ft"
+              }
+            ]
+          },
+          {
+            "caption": "Finish order \"ftrew\"; reversed it is the alphabet \"wertf\". A node still \"on path\" when revisited would mean a contradiction → \"\".",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "w",
+                    "label": "w",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "e",
+                    "label": "e",
+                    "x": 1.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "r",
+                    "label": "r",
+                    "x": 3,
+                    "y": 0
+                  },
+                  {
+                    "id": "t",
+                    "label": "t",
+                    "x": 4.5,
+                    "y": 0
+                  },
+                  {
+                    "id": "f",
+                    "label": "f",
+                    "x": 6,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "t",
+                    "to": "f"
+                  },
+                  {
+                    "from": "w",
+                    "to": "e"
+                  },
+                  {
+                    "from": "r",
+                    "to": "t"
+                  },
+                  {
+                    "from": "e",
+                    "to": "r"
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "f": "found",
+                  "t": "found",
+                  "r": "found",
+                  "e": "found",
+                  "w": "found"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "alphabet",
+                "text": "wertf"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Kahn's algorithm",

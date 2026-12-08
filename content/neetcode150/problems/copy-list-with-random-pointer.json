@@ -54,7 +54,728 @@
       ],
       "java": "public Node copyRandomList(Node head) {\n    Map<Node, Node> map = new HashMap<>();\n    for (Node p = head; p != null; p = p.next) map.put(p, new Node(p.val));\n    for (Node p = head; p != null; p = p.next) {\n        map.get(p).next = map.get(p.next);\n        map.get(p).random = map.get(p.random);\n    }\n    return map.get(head);\n}",
       "source": "notes",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "head = [[7,null],[13,0],[11,4],[10,2],[1,0]]",
+        "steps": [
+          {
+            "caption": "Pass 1: create a copy of every node and remember original → copy in a map.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "o0",
+                    "val": "7",
+                    "next": "o1"
+                  },
+                  {
+                    "id": "o1",
+                    "val": "13",
+                    "next": "o2"
+                  },
+                  {
+                    "id": "o2",
+                    "val": "11",
+                    "next": "o3"
+                  },
+                  {
+                    "id": "o3",
+                    "val": "10",
+                    "next": "o4"
+                  },
+                  {
+                    "id": "o4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "o0",
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
+                ],
+                "label": "original"
+              },
+              {
+                "kind": "text",
+                "label": "random",
+                "text": "7→null, 13→7, 11→1, 10→11, 1→7"
+              }
+            ]
+          },
+          {
+            "caption": "Copy 7.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "o0",
+                    "val": "7",
+                    "next": "o1"
+                  },
+                  {
+                    "id": "o1",
+                    "val": "13",
+                    "next": "o2"
+                  },
+                  {
+                    "id": "o2",
+                    "val": "11",
+                    "next": "o3"
+                  },
+                  {
+                    "id": "o3",
+                    "val": "10",
+                    "next": "o4"
+                  },
+                  {
+                    "id": "o4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "o0",
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
+                ],
+                "label": "original",
+                "marks": {
+                  "o0": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "original → copy",
+                "entries": [
+                  [
+                    "7",
+                    "7′"
+                  ]
+                ],
+                "marks": {
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Copy 13.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "o0",
+                    "val": "7",
+                    "next": "o1"
+                  },
+                  {
+                    "id": "o1",
+                    "val": "13",
+                    "next": "o2"
+                  },
+                  {
+                    "id": "o2",
+                    "val": "11",
+                    "next": "o3"
+                  },
+                  {
+                    "id": "o3",
+                    "val": "10",
+                    "next": "o4"
+                  },
+                  {
+                    "id": "o4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "o0",
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
+                ],
+                "label": "original",
+                "marks": {
+                  "o1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "original → copy",
+                "entries": [
+                  [
+                    "7",
+                    "7′"
+                  ],
+                  [
+                    "13",
+                    "13′"
+                  ]
+                ],
+                "marks": {
+                  "13": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Copy 11.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "o0",
+                    "val": "7",
+                    "next": "o1"
+                  },
+                  {
+                    "id": "o1",
+                    "val": "13",
+                    "next": "o2"
+                  },
+                  {
+                    "id": "o2",
+                    "val": "11",
+                    "next": "o3"
+                  },
+                  {
+                    "id": "o3",
+                    "val": "10",
+                    "next": "o4"
+                  },
+                  {
+                    "id": "o4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "o0",
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
+                ],
+                "label": "original",
+                "marks": {
+                  "o2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "original → copy",
+                "entries": [
+                  [
+                    "7",
+                    "7′"
+                  ],
+                  [
+                    "13",
+                    "13′"
+                  ],
+                  [
+                    "11",
+                    "11′"
+                  ]
+                ],
+                "marks": {
+                  "11": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Copy 10.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "o0",
+                    "val": "7",
+                    "next": "o1"
+                  },
+                  {
+                    "id": "o1",
+                    "val": "13",
+                    "next": "o2"
+                  },
+                  {
+                    "id": "o2",
+                    "val": "11",
+                    "next": "o3"
+                  },
+                  {
+                    "id": "o3",
+                    "val": "10",
+                    "next": "o4"
+                  },
+                  {
+                    "id": "o4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "o0",
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
+                ],
+                "label": "original",
+                "marks": {
+                  "o3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "original → copy",
+                "entries": [
+                  [
+                    "7",
+                    "7′"
+                  ],
+                  [
+                    "13",
+                    "13′"
+                  ],
+                  [
+                    "11",
+                    "11′"
+                  ],
+                  [
+                    "10",
+                    "10′"
+                  ]
+                ],
+                "marks": {
+                  "10": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Copy 1.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "o0",
+                    "val": "7",
+                    "next": "o1"
+                  },
+                  {
+                    "id": "o1",
+                    "val": "13",
+                    "next": "o2"
+                  },
+                  {
+                    "id": "o2",
+                    "val": "11",
+                    "next": "o3"
+                  },
+                  {
+                    "id": "o3",
+                    "val": "10",
+                    "next": "o4"
+                  },
+                  {
+                    "id": "o4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "o0",
+                  "o1",
+                  "o2",
+                  "o3",
+                  "o4"
+                ],
+                "label": "original",
+                "marks": {
+                  "o4": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "original → copy",
+                "entries": [
+                  [
+                    "7",
+                    "7′"
+                  ],
+                  [
+                    "13",
+                    "13′"
+                  ],
+                  [
+                    "11",
+                    "11′"
+                  ],
+                  [
+                    "10",
+                    "10′"
+                  ],
+                  [
+                    "1",
+                    "1′"
+                  ]
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 2: copy.next = map[orig.next], copy.random = map[orig.random].",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": null
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": null
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": null
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": null
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies"
+              },
+              {
+                "kind": "text",
+                "label": "random",
+                "text": "7→null, 13→7, 11→1, 10→11, 1→7"
+              }
+            ]
+          },
+          {
+            "caption": "7′.next = 13′, 7′.random = null.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": null
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": null
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": null
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies",
+                "marks": {
+                  "c0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "13′.next = 11′, 13′.random = 7′.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": null
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": null
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies",
+                "marks": {
+                  "c1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "11′.next = 10′, 11′.random = 1′.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": null
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies",
+                "marks": {
+                  "c2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "10′.next = 1′, 10′.random = 11′.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies",
+                "marks": {
+                  "c3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "1′.next = null, 1′.random = 7′.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies",
+                "marks": {
+                  "c4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "A full deep copy. O(n) time, O(n) for the map; interweaving avoids the map.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7′",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13′",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11′",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10′",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1′",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copies",
+                "marks": {
+                  "c0": "found",
+                  "c1": "found",
+                  "c2": "found",
+                  "c3": "found",
+                  "c4": "found"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "random (copies)",
+                "text": "7′→null, 13′→7′, 11′→1′, 10′→11′, 1′→7′"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Interweave copies",

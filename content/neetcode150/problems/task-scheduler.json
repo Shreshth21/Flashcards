@@ -46,7 +46,309 @@
       ],
       "java": "public int leastInterval(char[] tasks, int n) {\n    int[] count = new int[26];\n    for (char t : tasks) count[t - 'A']++;\n    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n    for (int c : count) if (c > 0) heap.add(c);\n    Deque<int[]> cool = new ArrayDeque<>();\n    int time = 0;\n    while (!heap.isEmpty() || !cool.isEmpty()) {\n        time++;\n        if (!heap.isEmpty()) {\n            int c = heap.poll() - 1;\n            if (c > 0) cool.add(new int[]{c, time + n});\n        }\n        if (!cool.isEmpty() && cool.peek()[1] == time) heap.add(cool.poll()[0]);\n    }\n    return time;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "tasks = [\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"], n = 2",
+        "steps": [
+          {
+            "caption": "Max-heap of remaining counts. A task that just ran waits in a queue until it may run again (n = 2 later).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "A×3",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "B×3",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "caption": "Time 1: run A. A cools until time 3.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "B×3",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [
+                  "A×2 @3"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A"
+              }
+            ],
+            "vars": {
+              "time": 1
+            }
+          },
+          {
+            "caption": "Time 2: run B. B cools until time 4.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": null,
+                "nodes": [],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [
+                  "A×2 @3",
+                  "B×2 @4"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B"
+              }
+            ],
+            "vars": {
+              "time": 2
+            }
+          },
+          {
+            "caption": "Time 3: everything is cooling: idle. A is ready again.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "A×2",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [
+                  "B×2 @4"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle"
+              }
+            ],
+            "vars": {
+              "time": 3
+            }
+          },
+          {
+            "caption": "Time 4: run A. A cools until time 6. B is ready again.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "B×2",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [
+                  "A×1 @6"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle A"
+              }
+            ],
+            "vars": {
+              "time": 4
+            }
+          },
+          {
+            "caption": "Time 5: run B. B cools until time 7.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": null,
+                "nodes": [],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [
+                  "A×1 @6",
+                  "B×1 @7"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle A B"
+              }
+            ],
+            "vars": {
+              "time": 5
+            }
+          },
+          {
+            "caption": "Time 6: everything is cooling: idle. A is ready again.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "A×1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [
+                  "B×1 @7"
+                ],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle A B idle"
+              }
+            ],
+            "vars": {
+              "time": 6
+            }
+          },
+          {
+            "caption": "Time 7: run A. No more of it. B is ready again.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "B×1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle A B idle A"
+              }
+            ],
+            "vars": {
+              "time": 7
+            }
+          },
+          {
+            "caption": "Time 8: run B. No more of it.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": null,
+                "nodes": [],
+                "label": "heap"
+              },
+              {
+                "kind": "stack",
+                "label": "cooling",
+                "items": [],
+                "horizontal": true
+              },
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle A B idle A B"
+              }
+            ],
+            "vars": {
+              "time": 8
+            }
+          },
+          {
+            "caption": "Finished at time 8. The formula gets this without simulating.",
+            "panels": [
+              {
+                "kind": "text",
+                "label": "schedule",
+                "text": "A B idle A B idle A B"
+              }
+            ],
+            "vars": {
+              "time": 8
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Counting formula",

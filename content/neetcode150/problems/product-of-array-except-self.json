@@ -51,7 +51,360 @@
       ],
       "java": "public int[] productExceptSelf(int[] nums) {\n    List<Integer> productFromLeft = new ArrayList<>();\n    List<Integer> productFromRight = new ArrayList<>();\n\n    int n = nums.length;\n    productFromLeft.add(1);\n    productFromRight.add(1);\n\n    int product = 1;\n    for(int i=1; i<n; i++){\n        product *= nums[i-1];\n        productFromLeft.add(product);\n    }\n\n    product = 1;\n    for(int i=n-2; i>=0; i--){\n        product *= nums[i+1];\n        productFromRight.add(0, product);\n    }\n\n    int[] res = new int[n];\n    for(int i=0; i<n; i++){\n        res[i] = productFromLeft.get(i)*productFromRight.get(i);\n    }\n\n    return res;\n\n}",
       "source": "notes",
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "nums = [1,2,3,4]",
+        "steps": [
+          {
+            "caption": "prefix[i] = product of everything left of i; suffix[i] = product of everything right of i. Answer = prefix × suffix.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums"
+              }
+            ]
+          },
+          {
+            "caption": "Left to right: prefix[i] = prefix[i−1] × nums[i−1] → [1, 1, 2, 6].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "prefix"
+              }
+            ]
+          },
+          {
+            "caption": "Right to left: suffix[i] = suffix[i+1] × nums[i+1] → [24, 12, 4, 1].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "prefix"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  4,
+                  1
+                ],
+                "label": "suffix"
+              }
+            ]
+          },
+          {
+            "caption": "res[0] = 1 × 24 = 24.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "muted"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "prefix",
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  4,
+                  1
+                ],
+                "label": "suffix",
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "res",
+                "marks": {
+                  "0": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "res[1] = 1 × 12 = 12.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "muted"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "prefix",
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  4,
+                  1
+                ],
+                "label": "suffix",
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  "·",
+                  "·"
+                ],
+                "label": "res",
+                "marks": {
+                  "1": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "res[2] = 2 × 4 = 8.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "muted"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "prefix",
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  4,
+                  1
+                ],
+                "label": "suffix",
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  8,
+                  "·"
+                ],
+                "label": "res",
+                "marks": {
+                  "2": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "res[3] = 6 × 1 = 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "muted"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  2,
+                  6
+                ],
+                "label": "prefix",
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  4,
+                  1
+                ],
+                "label": "suffix",
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  8,
+                  6
+                ],
+                "label": "res",
+                "marks": {
+                  "3": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Same answer as the optimal version, which saves memory by folding the suffix product into a single variable.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  24,
+                  12,
+                  8,
+                  6
+                ],
+                "label": "res",
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Prefix in output, suffix on the fly",

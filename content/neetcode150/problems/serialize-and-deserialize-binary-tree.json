@@ -35,7 +35,366 @@
       ],
       "java": "public String serialize(TreeNode root) {\n    if (root == null) return \"\";\n    StringBuilder sb = new StringBuilder();\n    Deque<TreeNode> q = new LinkedList<>();\n    q.add(root);\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll();\n        if (n == null) { sb.append(\"N,\"); continue; }\n        sb.append(n.val).append(',');\n        q.add(n.left);\n        q.add(n.right);\n    }\n    return sb.toString();\n}\n\npublic TreeNode deserialize(String data) {\n    if (data.isEmpty()) return null;\n    String[] t = data.split(\",\");\n    TreeNode root = new TreeNode(Integer.parseInt(t[0]));\n    Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n    int i = 1;\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll();\n        if (!t[i].equals(\"N\")) { n.left = new TreeNode(Integer.parseInt(t[i])); q.add(n.left); }\n        i++;\n        if (!t[i].equals(\"N\")) { n.right = new TreeNode(Integer.parseInt(t[i])); q.add(n.right); }\n        i++;\n    }\n    return root;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "root = [1,2,3,null,null,4,5]",
+        "steps": [
+          {
+            "caption": "Serialize with BFS: write each node's value, or N for a missing child, in level order.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"\""
+              }
+            ]
+          },
+          {
+            "caption": "Take 1; queue its two child slots (N for empty).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"1\""
+              }
+            ]
+          },
+          {
+            "caption": "Take 2; queue its two child slots (N for empty).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "done",
+                  "t1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"1,2\""
+              }
+            ]
+          },
+          {
+            "caption": "Take 3; queue its two child slots (N for empty).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "done",
+                  "t1": "done",
+                  "t2": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"1,2,3\""
+              }
+            ]
+          },
+          {
+            "caption": "Take 4; queue its two child slots (N for empty).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "done",
+                  "t1": "done",
+                  "t2": "done",
+                  "t5": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"1,2,3,N,N,4\""
+              }
+            ]
+          },
+          {
+            "caption": "Take 5; queue its two child slots (N for empty).",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "done",
+                  "t1": "done",
+                  "t2": "done",
+                  "t5": "done",
+                  "t6": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"1,2,3,N,N,4,5\""
+              }
+            ]
+          },
+          {
+            "caption": "Deserialize reads the same order back: each node takes the next two tokens as its children.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "1",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "3",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "found",
+                  "t1": "found",
+                  "t2": "found",
+                  "t5": "found",
+                  "t6": "found"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "output",
+                "text": "\"1,2,3,N,N,4,5,N,N,N,N\""
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Pre-order DFS",

@@ -70,7 +70,515 @@
       ],
       "java": "public int largestRectangleArea(int[] heights) {\n    int n = heights.length;\n    int[] leftPrefix = new int[n];\n    int[] rightPrefix = new int[n];\n\n    Stack<Integer> st = new Stack<>();\n\n    for(int i=0; i<n; i++){\n        while(!st.isEmpty() && st.peek()!= -1 && heights[st.peek()] >= heights[i]){\n            st.pop();\n        }\n        leftPrefix[i] = st.isEmpty() ? 0 : st.peek()+1;\n        st.push(i);\n    }\n\n    st.clear();\n\n    for(int i=n-1; i>=0; i--){\n        while(!st.isEmpty() && st.peek()!= -1 && heights[st.peek()] >= heights[i]){\n            st.pop();\n        }\n        rightPrefix[i] = st.isEmpty() ? n-1 : st.peek()-1;\n        st.push(i);\n    }\n\n    int res = 0;\n    for(int i=0; i<n; i++){\n        int area = (rightPrefix[i] - leftPrefix[i] + 1) * heights[i];\n        res = Math.max(res, area);\n    }\n\n    return res;\n}",
       "source": "notes",
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "heights = [2,1,5,6,2,3]",
+        "steps": [
+          {
+            "caption": "The biggest rectangle using bar i as its height stretches until a shorter bar on each side.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true
+              }
+            ]
+          },
+          {
+            "caption": "left[i] = index of the previous shorter bar (−1 if none), found with an increasing stack.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left"
+              }
+            ]
+          },
+          {
+            "caption": "right[i] = index of the next shorter bar (6 if none), same stack from the right.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right"
+              }
+            ]
+          },
+          {
+            "caption": "Bar 0 (height 2): width = 1 − (-1) − 1 = 1, area 2. Best 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "range": [
+                  0,
+                  0
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left",
+                "marks": {
+                  "0": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right",
+                "marks": {
+                  "0": "window"
+                }
+              }
+            ],
+            "vars": {
+              "best": 2
+            }
+          },
+          {
+            "caption": "Bar 1 (height 1): width = 6 − (-1) − 1 = 6, area 6. Best 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  0,
+                  5
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left",
+                "marks": {
+                  "1": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right",
+                "marks": {
+                  "1": "window"
+                }
+              }
+            ],
+            "vars": {
+              "best": 6
+            }
+          },
+          {
+            "caption": "Bar 2 (height 5): width = 4 − (1) − 1 = 2, area 10. Best 10.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "range": [
+                  2,
+                  3
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left",
+                "marks": {
+                  "2": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right",
+                "marks": {
+                  "2": "window"
+                }
+              }
+            ],
+            "vars": {
+              "best": 10
+            }
+          },
+          {
+            "caption": "Bar 3 (height 6): width = 4 − (2) − 1 = 1, area 6. Best 10.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  3,
+                  3
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left",
+                "marks": {
+                  "3": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right",
+                "marks": {
+                  "3": "window"
+                }
+              }
+            ],
+            "vars": {
+              "best": 10
+            }
+          },
+          {
+            "caption": "Bar 4 (height 2): width = 6 − (1) − 1 = 4, area 8. Best 10.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "range": [
+                  2,
+                  5
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left",
+                "marks": {
+                  "4": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right",
+                "marks": {
+                  "4": "window"
+                }
+              }
+            ],
+            "vars": {
+              "best": 10
+            }
+          },
+          {
+            "caption": "Bar 5 (height 3): width = 6 − (4) − 1 = 1, area 3. Best 10.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "range": [
+                  5,
+                  5
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  -1,
+                  -1,
+                  1,
+                  2,
+                  1,
+                  4
+                ],
+                "label": "left",
+                "marks": {
+                  "5": "window"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  6,
+                  4,
+                  4,
+                  6,
+                  6
+                ],
+                "label": "right",
+                "marks": {
+                  "5": "window"
+                }
+              }
+            ],
+            "vars": {
+              "best": 10
+            }
+          },
+          {
+            "caption": "Largest rectangle: 10 (bars 5 and 6, width 2).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  1,
+                  5,
+                  6,
+                  2,
+                  3
+                ],
+                "label": "heights",
+                "bars": true,
+                "range": [
+                  2,
+                  3
+                ],
+                "marks": {
+                  "2": "found",
+                  "3": "found"
+                }
+              }
+            ],
+            "vars": {
+              "best": 10
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Single-pass monotonic stack",

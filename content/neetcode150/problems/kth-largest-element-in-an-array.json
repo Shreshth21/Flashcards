@@ -53,7 +53,322 @@
       ],
       "java": "public int findKthLargest(int[] nums, int k) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int x : nums) {\n        heap.add(x);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.peek();\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [3,2,1,5,6,4], k = 2",
+        "steps": [
+          {
+            "caption": "Keep only the k = 2 largest values in a min-heap. Its top is the smallest of them: the k-th largest.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ]
+              },
+              {
+                "kind": "tree",
+                "root": null,
+                "nodes": [],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Push 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Push 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "2",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Push 1; size 3 > k, so pop the smallest (1).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "2",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Push 5; size 3 > k, so pop the smallest (2).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "3",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "5",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Push 6; size 3 > k, so pop the smallest (3).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "5",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Push 4; size 3 > k, so pop the smallest (4).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  5,
+                  6,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "5",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "min-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Top = 5: the 2nd largest. O(n log k), always.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "5",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "h0": "found"
+                },
+                "label": "min-heap"
+              }
+            ],
+            "vars": {
+              "answer": 5
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Quickselect",

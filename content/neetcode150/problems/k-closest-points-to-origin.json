@@ -244,7 +244,147 @@
       ],
       "java": "public int[][] kClosest(int[][] points, int k) {\n    int lo = 0, hi = points.length - 1;\n    while (lo < hi) {\n        int p = partition(points, lo, hi);\n        if (p == k) break;\n        if (p < k) lo = p + 1;\n        else hi = p - 1;\n    }\n    return Arrays.copyOfRange(points, 0, k);\n}\n\nprivate int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }\n\nprivate int partition(int[][] pts, int lo, int hi) {\n    int pivot = dist(pts[hi]), store = lo;\n    for (int i = lo; i < hi; i++) {\n        if (dist(pts[i]) < pivot) {\n            int[] t = pts[i]; pts[i] = pts[store]; pts[store] = t;\n            store++;\n        }\n    }\n    int[] t = pts[hi]; pts[hi] = pts[store]; pts[store] = t;\n    return store;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "points = [[3,3],[5,-1],[-2,4],[1,1]], k = 2",
+        "steps": [
+          {
+            "caption": "Partition by squared distance (last point is the pivot). Smaller distances go left. Stop when the pivot lands at index k.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(3,3) d=18",
+                  "(5,-1) d=26",
+                  "(-2,4) d=20",
+                  "(1,1) d=2"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Partition [0, 3] around d = 2: it lands at index 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(1,1) d=2",
+                  "(5,-1) d=26",
+                  "(-2,4) d=20",
+                  "(3,3) d=18"
+                ],
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 0
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Partition [1, 3] around d = 18: it lands at index 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(1,1) d=2",
+                  "(3,3) d=18",
+                  "(-2,4) d=20",
+                  "(5,-1) d=26"
+                ],
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 1
+                  }
+                ],
+                "range": [
+                  1,
+                  3
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Partition [2, 3] around d = 26: it lands at index 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(1,1) d=2",
+                  "(3,3) d=18",
+                  "(-2,4) d=20",
+                  "(5,-1) d=26"
+                ],
+                "pointers": [
+                  {
+                    "name": "p",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  2,
+                  3
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "3 > k = 2: the answer is further left. hi = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(1,1) d=2",
+                  "(3,3) d=18",
+                  "(-2,4) d=20",
+                  "(5,-1) d=26"
+                ],
+                "range": [
+                  2,
+                  2
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Everything before index 2 is closer than everything after: answer = first 2. Average O(n).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(1,1) d=2",
+                  "(3,3) d=18",
+                  "(-2,4) d=20",
+                  "(5,-1) d=26"
+                ],
+                "range": [
+                  0,
+                  1
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [

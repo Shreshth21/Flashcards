@@ -40,7 +40,397 @@
       ],
       "java": "public int networkDelayTime(int[][] times, int n, int k) {\n    int INF = Integer.MAX_VALUE;\n    int[] dist = new int[n + 1];\n    Arrays.fill(dist, INF);\n    dist[k] = 0;\n    for (int round = 1; round < n; round++)\n        for (int[] t : times)\n            if (dist[t[0]] != INF && dist[t[0]] + t[2] < dist[t[1]]) dist[t[1]] = dist[t[0]] + t[2];\n    int ans = 0;\n    for (int i = 1; i <= n; i++) ans = Math.max(ans, dist[i]);\n    return ans == INF ? -1 : ans;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "4 nodes, start k = 1",
+        "steps": [
+          {
+            "caption": "Bellman-Ford: relax every edge in input order, n − 1 = 3 times. After round r, every best path using up to r edges is known.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "active"
+                },
+                "notes": {
+                  "1": "0",
+                  "2": "∞",
+                  "3": "∞",
+                  "4": "∞"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "edge order",
+                "text": "3→4, 2→4, 2→3, 1→3, 1→2"
+              }
+            ]
+          },
+          {
+            "caption": "Round 1: 3: ∞ → 4 via 1; 2: ∞ → 1 via 1.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done"
+                },
+                "edgeMarks": {
+                  "1-3": "active",
+                  "1-2": "active"
+                },
+                "notes": {
+                  "1": "0",
+                  "2": "1",
+                  "3": "4",
+                  "4": "∞"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Round 2: 4: ∞ → 5 via 3; 3: 4 → 3 via 2.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done"
+                },
+                "edgeMarks": {
+                  "3-4": "active",
+                  "2-3": "active"
+                },
+                "notes": {
+                  "1": "0",
+                  "2": "1",
+                  "3": "3",
+                  "4": "5"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Round 3: 4: 5 → 4 via 3.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done"
+                },
+                "edgeMarks": {
+                  "3-4": "active"
+                },
+                "notes": {
+                  "1": "0",
+                  "2": "1",
+                  "3": "3",
+                  "4": "4"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Last node hears it at time 4. O(V·E): slower than Dijkstra, but it also works with negative weights.",
+            "panels": [
+              {
+                "kind": "graph",
+                "nodes": [
+                  {
+                    "id": "1",
+                    "label": "1",
+                    "x": 0,
+                    "y": 0
+                  },
+                  {
+                    "id": "2",
+                    "label": "2",
+                    "x": 2,
+                    "y": -1
+                  },
+                  {
+                    "id": "3",
+                    "label": "3",
+                    "x": 2,
+                    "y": 1
+                  },
+                  {
+                    "id": "4",
+                    "label": "4",
+                    "x": 4,
+                    "y": 0
+                  }
+                ],
+                "edges": [
+                  {
+                    "from": "1",
+                    "to": "2",
+                    "w": 1
+                  },
+                  {
+                    "from": "1",
+                    "to": "3",
+                    "w": 4
+                  },
+                  {
+                    "from": "2",
+                    "to": "3",
+                    "w": 2
+                  },
+                  {
+                    "from": "2",
+                    "to": "4",
+                    "w": 6
+                  },
+                  {
+                    "from": "3",
+                    "to": "4",
+                    "w": 1
+                  }
+                ],
+                "directed": true,
+                "marks": {
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found"
+                },
+                "notes": {
+                  "1": "0",
+                  "2": "1",
+                  "3": "3",
+                  "4": "4"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 4
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Dijkstra with a min-heap",

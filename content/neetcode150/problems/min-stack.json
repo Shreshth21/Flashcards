@@ -36,7 +36,197 @@
       ],
       "java": "class MinStack {\n    private final Deque<Integer> vals = new ArrayDeque<>(), mins = new ArrayDeque<>();\n\n    public void push(int val) {\n        vals.push(val);\n        mins.push(mins.isEmpty() ? val : Math.min(val, mins.peek()));\n    }\n    public void pop() { vals.pop(); mins.pop(); }\n    public int top() { return vals.peek(); }\n    public int getMin() { return mins.peek(); }\n}",
       "source": "notes",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "push(-2), push(0), push(-3), getMin, pop, top, getMin",
+        "steps": [
+          {
+            "caption": "Two stacks side by side: vals, and mins[i] = the minimum of vals[0..i].",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": []
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "push(-2): vals gets -2; mins gets min(-2, previous min) = -2.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "push(0): vals gets 0; mins gets min(0, previous min) = -2.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2",
+                  "0"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2",
+                  "-2"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "push(-3): vals gets -3; mins gets min(-3, previous min) = -3.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2",
+                  "0",
+                  "-3"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2",
+                  "-2",
+                  "-3"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "getMin() = top of mins = -3.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2",
+                  "0",
+                  "-3"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2",
+                  "-2",
+                  "-3"
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "returned",
+                "text": "[-3]"
+              }
+            ]
+          },
+          {
+            "caption": "pop(): remove -3 from vals and -3 from mins together. The old minimum comes back by itself.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2",
+                  "0"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2",
+                  "-2"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "top() = 0.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2",
+                  "0"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2",
+                  "-2"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "returned",
+                "text": "[-3,0]"
+              }
+            ]
+          },
+          {
+            "caption": "getMin() = top of mins = -2.",
+            "panels": [
+              {
+                "kind": "stack",
+                "label": "vals",
+                "items": [
+                  "-2",
+                  "0"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "mins",
+                "items": [
+                  "-2",
+                  "-2"
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "returned",
+                "text": "[-3,0,-2]"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "One stack, store previous min in pairs",

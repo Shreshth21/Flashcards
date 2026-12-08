@@ -556,7 +556,399 @@
       ],
       "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length, hottest = 0;\n    int[] res = new int[n];\n    for (int i = n - 1; i >= 0; i--) {\n        if (t[i] >= hottest) {\n            hottest = t[i];\n            continue;\n        }\n        int j = i + 1;\n        while (t[j] <= t[i]) j += res[j];\n        res[i] = j - i;\n    }\n    return res;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "temperatures = [73,74,75,71,69,72,76,73]",
+        "steps": [
+          {
+            "caption": "Fill answers from the right. To find a warmer day for i, hop through answers already known: j → j + res[j].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "res"
+              }
+            ]
+          },
+          {
+            "caption": "i = 6 (76): check 7. Nothing warmer: res = 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "marks": {
+                  "7": "window",
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "6": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 5 (72): check 6. Day 6 (76) is warmer: res = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "6": "good",
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "5": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 4 (69): check 5. Day 5 (72) is warmer: res = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "5": "good",
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 3 (71): check 4 → 5. Day 5 (72) is warmer: res = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "4": "window",
+                  "5": "good",
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 2 (75): check 3 → 5 → 6. Day 6 (76) is warmer: res = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "3": "window",
+                  "5": "window",
+                  "6": "good",
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  4,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 1 (74): check 2. Day 2 (75) is warmer: res = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "2": "good",
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  4,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "i = 0 (73): check 1. Day 1 (74) is warmer: res = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  73,
+                  74,
+                  75,
+                  71,
+                  69,
+                  72,
+                  76,
+                  73
+                ],
+                "label": "temps",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "1": "good",
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  4,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "res = [1, 1, 4, 2, 1, 1, 0, 0]. The jumps skip days that cannot be the answer, so it stays O(n) with O(1) extra space.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  4,
+                  2,
+                  1,
+                  1,
+                  0,
+                  0
+                ],
+                "label": "res",
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found",
+                  "5": "found",
+                  "6": "found",
+                  "7": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [

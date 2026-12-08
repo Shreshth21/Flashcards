@@ -52,7 +52,129 @@
       ],
       "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    res.add(new ArrayList<>());\n    for (int x : nums) {\n        int size = res.size();\n        for (int i = 0; i < size; i++) {\n            List<Integer> next = new ArrayList<>(res.get(i));\n            next.add(x);\n            res.add(next);\n        }\n    }\n    return res;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [1,2,3]",
+        "steps": [
+          {
+            "caption": "Start with just the empty subset.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "subsets",
+                "text": "[[]]"
+              }
+            ]
+          },
+          {
+            "caption": "Add 1 to a copy of every subset so far: [[1]]. Total 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3
+                ],
+                "pointers": [
+                  {
+                    "name": "x",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "subsets",
+                "text": "[[],[1]]"
+              }
+            ]
+          },
+          {
+            "caption": "Add 2 to a copy of every subset so far: [[2], [1, 2]]. Total 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3
+                ],
+                "pointers": [
+                  {
+                    "name": "x",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "subsets",
+                "text": "[[],[1],[2],[1,2]]"
+              }
+            ]
+          },
+          {
+            "caption": "Add 3 to a copy of every subset so far: [[3], [1, 3], [2, 3], [1, 2, 3]]. Total 8.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3
+                ],
+                "pointers": [
+                  {
+                    "name": "x",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "subsets",
+                "text": "[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]"
+              }
+            ]
+          },
+          {
+            "caption": "Each number doubles the list: 2³ = 8 subsets, no recursion.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  2,
+                  3
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "subsets",
+                "text": "[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Backtracking",

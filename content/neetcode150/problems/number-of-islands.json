@@ -56,7 +56,384 @@
       ],
       "java": "public int numIslands(char[][] grid) {\n    int m = grid.length, n = grid[0].length, count = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] != '1') continue;\n            count++;\n            grid[r][c] = '0';\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != '1') continue;\n                    grid[nr][nc] = '0';\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n    return count;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "grid 4×5, three islands",
+        "steps": [
+          {
+            "caption": "Scan the grid. New land starts an island; a queue spreads to its neighbours level by level.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Land at (0,0): island #1. Queue it.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 1
+            }
+          },
+          {
+            "caption": "Wave 1: queue 2 neighbouring land cell(s), marking them when queued.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "1,0": "active",
+                  "0,1": "active",
+                  "0,0": "done"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 1
+            }
+          },
+          {
+            "caption": "Wave 2: queue 1 neighbouring land cell(s), marking them when queued.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "1,0": "done",
+                  "0,1": "done",
+                  "1,1": "active",
+                  "0,0": "done"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 1
+            }
+          },
+          {
+            "caption": "Land at (2,2): island #2. Queue it.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,1": "done",
+                  "0,0": "done",
+                  "1,1": "done",
+                  "2,2": "active",
+                  "1,0": "done"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 2
+            }
+          },
+          {
+            "caption": "Land at (3,3): island #3. Queue it.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,1": "done",
+                  "0,0": "done",
+                  "1,1": "done",
+                  "3,3": "active",
+                  "2,2": "done",
+                  "1,0": "done"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 3
+            }
+          },
+          {
+            "caption": "Wave 1: queue 1 neighbouring land cell(s), marking them when queued.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,1": "done",
+                  "3,4": "active",
+                  "0,0": "done",
+                  "1,1": "done",
+                  "3,3": "done",
+                  "2,2": "done",
+                  "1,0": "done"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 3
+            }
+          },
+          {
+            "caption": "3 islands. Same O(m·n) as DFS, with a queue instead of recursion.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "1",
+                    "1",
+                    "0",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "1",
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "0",
+                    "0",
+                    "0",
+                    "1",
+                    "1"
+                  ]
+                ],
+                "marks": {
+                  "0,1": "found",
+                  "3,4": "found",
+                  "0,0": "found",
+                  "1,1": "found",
+                  "3,3": "found",
+                  "2,2": "found",
+                  "1,0": "found"
+                }
+              }
+            ],
+            "vars": {
+              "islands": 3
+            }
+          }
+        ]
+      }
     },
     {
       "name": "DFS flood fill",

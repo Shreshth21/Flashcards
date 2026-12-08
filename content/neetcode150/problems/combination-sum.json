@@ -40,7 +40,657 @@
       ],
       "java": "public List<List<Integer>> combinationSum(int[] candidates, int target) {\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(candidates, target, 0, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] c, int target, int i, int total, List<Integer> cur, List<List<Integer>> res) {\n    if (total == target) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    if (i >= c.length || total > target) return;\n    cur.add(c[i]);\n    dfs(c, target, i, total + c[i], cur, res);\n    cur.remove(cur.size() - 1);\n    dfs(c, target, i + 1, total, cur, res);\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "candidates = [2,3,6,7], target = 7",
+        "steps": [
+          {
+            "caption": "At each step: take candidate i again (stay on i), or move on to i + 1 for good.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "total": 0
+            }
+          },
+          {
+            "caption": "Take 2 (stay on it): [2], total 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "total": 2
+            }
+          },
+          {
+            "caption": "Take 2 (stay on it): [2, 2], total 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "total": 4
+            }
+          },
+          {
+            "caption": "Take 2 (stay on it): [2, 2, 2], total 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "total": 6
+            }
+          },
+          {
+            "caption": "From [2, 2, 2] (total 6), taking any of [2, 3, 6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "0": "bad",
+                  "1": "bad",
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "total": 6
+            }
+          },
+          {
+            "caption": "Take 3 (stay on it): [2, 2, 3], total 7.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2,3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[]"
+              }
+            ],
+            "vars": {
+              "total": 7
+            }
+          },
+          {
+            "caption": "Total hits 7: record [2, 2, 3].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2,3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 7
+            }
+          },
+          {
+            "caption": "From [2, 2] (total 4), taking any of [6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 4
+            }
+          },
+          {
+            "caption": "Take 3 (stay on it): [2, 3], total 5.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 5
+            }
+          },
+          {
+            "caption": "From [2, 3] (total 5), taking any of [3, 6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "1": "bad",
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2,3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 5
+            }
+          },
+          {
+            "caption": "From [2] (total 2), taking any of [6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[2]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 2
+            }
+          },
+          {
+            "caption": "Take 3 (stay on it): [3], total 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 3
+            }
+          },
+          {
+            "caption": "Take 3 (stay on it): [3, 3], total 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[3,3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 6
+            }
+          },
+          {
+            "caption": "From [3, 3] (total 6), taking any of [3, 6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "1": "bad",
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[3,3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 6
+            }
+          },
+          {
+            "caption": "From [3] (total 3), taking any of [6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[3]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 3
+            }
+          },
+          {
+            "caption": "Take 6 (stay on it): [6], total 6.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[6]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 6
+            }
+          },
+          {
+            "caption": "From [6] (total 6), taking any of [6, 7] goes past 7: each is a dead end.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "marks": {
+                  "2": "bad",
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[6]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 6
+            }
+          },
+          {
+            "caption": "Take 7 (stay on it): [7], total 7.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[7]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3]]"
+              }
+            ],
+            "vars": {
+              "total": 7
+            }
+          },
+          {
+            "caption": "Total hits 7: record [7].",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "current",
+                "text": "[7]"
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3],[7]]"
+              }
+            ],
+            "vars": {
+              "total": 7
+            }
+          },
+          {
+            "caption": "Both combinations found. Without sorting, this tree must try every overshooting branch one by one; the sorted loop stops at the first.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  3,
+                  6,
+                  7
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "results",
+                "text": "[[2,2,3],[7]]"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Sorted loop with pruning",

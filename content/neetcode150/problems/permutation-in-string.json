@@ -62,7 +62,265 @@
       ],
       "java": "public boolean checkInclusion(String s1, String s2) {\n    int n = s2.length();\n    int windowSize = s1.length();\n\n    if(windowSize > n) return false;\n\n    int[] s1Map = new int[26];\n    int[] s2Map = new int[26];\n\n    int low = 0;\n    int high = windowSize-1;\n\n    int matches = 0;\n\n    for(int i=0; i<windowSize; i++){\n        s1Map[s1.charAt(i) - 'a']++;\n        s2Map[s2.charAt(i) - 'a']++;\n    }\n\n    for(int i=0; i<26; i++){\n        if(s1Map[i]==s2Map[i]){\n            matches++;\n        }\n    }\n\n    while(high < n){\n        if(matches == 26){\n            return true;\n        }\n\n        if(high == n-1) break;\n\n        int lowIndx = s2.charAt(low) - 'a';\n        int highIndx = s2.charAt(high+1) - 'a';\n\n        if(s1Map[lowIndx] == s2Map[lowIndx]) matches--;\n        s2Map[lowIndx]--;\n        if(s1Map[lowIndx] == s2Map[lowIndx]) matches++;\n\n        if(s1Map[highIndx] == s2Map[highIndx]) matches--;\n        s2Map[highIndx]++;\n        if(s1Map[highIndx] == s2Map[highIndx]) matches++;\n\n        low++;\n        high++;\n    }\n\n    return false;\n}",
       "source": "notes",
-      "codeBy": "you"
+      "codeBy": "you",
+      "visual": {
+        "input": "s1 = \"ab\", s2 = \"eidbaooo\"",
+        "steps": [
+          {
+            "caption": "Counts for s1 and for the first window \"ei\". matches = letters (of 26) whose counts agree = 22.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "range": [
+                  0,
+                  1
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "s1 counts",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ]
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "window counts",
+                "entries": [
+                  [
+                    "e",
+                    "1"
+                  ],
+                  [
+                    "i",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "matches": 22
+            }
+          },
+          {
+            "caption": "Slide: add \"d\", remove \"e\". Each change updates matches only for that letter → 22.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "range": [
+                  1,
+                  2
+                ],
+                "marks": {
+                  "2": "active",
+                  "0": "muted"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "s1 counts",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ]
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "window counts",
+                "entries": [
+                  [
+                    "d",
+                    "1"
+                  ],
+                  [
+                    "i",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "matches": 22
+            }
+          },
+          {
+            "caption": "Slide: add \"b\", remove \"i\". Each change updates matches only for that letter → 24.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "range": [
+                  2,
+                  3
+                ],
+                "marks": {
+                  "3": "active",
+                  "1": "muted"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "s1 counts",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ]
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "window counts",
+                "entries": [
+                  [
+                    "b",
+                    "1"
+                  ],
+                  [
+                    "d",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "matches": 24
+            }
+          },
+          {
+            "caption": "Slide: add \"a\", remove \"d\". Each change updates matches only for that letter → 26. All 26 agree: found!",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "4": "active",
+                  "2": "muted"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "s1 counts",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ]
+                ]
+              },
+              {
+                "kind": "map",
+                "label": "window counts",
+                "entries": [
+                  [
+                    "a",
+                    "1"
+                  ],
+                  [
+                    "b",
+                    "1"
+                  ]
+                ]
+              }
+            ],
+            "vars": {
+              "matches": 26
+            }
+          },
+          {
+            "caption": "Window \"ba\" is a permutation of \"ab\": true.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "e",
+                  "i",
+                  "d",
+                  "b",
+                  "a",
+                  "o",
+                  "o",
+                  "o"
+                ],
+                "range": [
+                  3,
+                  4
+                ],
+                "marks": {
+                  "3": "found",
+                  "4": "found"
+                }
+              }
+            ],
+            "vars": {
+              "matches": 26
+            }
+          }
+        ]
+      }
     },
     {
       "name": "One count array with a guard",

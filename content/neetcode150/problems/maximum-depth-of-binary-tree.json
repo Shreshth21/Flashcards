@@ -37,7 +37,289 @@
       ],
       "java": "public int maxDepth(TreeNode root) {\n    if (root == null) return 0;\n    Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n    int depth = 0;\n    while (!q.isEmpty()) {\n        for (int i = q.size(); i > 0; i--) {\n            TreeNode n = q.poll();\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        depth++;\n    }\n    return depth;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "root = [3,9,20,null,null,15,7]",
+        "steps": [
+          {
+            "caption": "BFS one level at a time. Each full level processed adds 1 to the depth.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "queue",
+                "items": [
+                  "3"
+                ],
+                "horizontal": true
+              }
+            ],
+            "vars": {
+              "depth": 0
+            }
+          },
+          {
+            "caption": "Level 1: 3. Queue their children.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "queue",
+                "items": [
+                  "9",
+                  "20"
+                ],
+                "horizontal": true
+              }
+            ],
+            "vars": {
+              "depth": 1
+            }
+          },
+          {
+            "caption": "Level 2: 9, 20. Queue their children.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "done",
+                  "t1": "active",
+                  "t2": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "queue",
+                "items": [
+                  "15",
+                  "7"
+                ],
+                "horizontal": true
+              }
+            ],
+            "vars": {
+              "depth": 2
+            }
+          },
+          {
+            "caption": "Level 3: 15, 7. Queue their children.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "done",
+                  "t1": "done",
+                  "t2": "done",
+                  "t5": "active",
+                  "t6": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "queue",
+                "items": [],
+                "horizontal": true
+              }
+            ],
+            "vars": {
+              "depth": 3
+            }
+          },
+          {
+            "caption": "Queue empty: depth = 3. Uses O(width) memory instead of recursion.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "3",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t2",
+                    "val": "20",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t5",
+                    "val": "15",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "7",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "found",
+                  "t1": "found",
+                  "t2": "found",
+                  "t5": "found",
+                  "t6": "found"
+                }
+              }
+            ],
+            "vars": {
+              "depth": 3
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Iterative DFS with a stack",
