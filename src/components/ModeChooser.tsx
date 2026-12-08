@@ -4,14 +4,20 @@ import { Link, useNavigate } from 'react-router-dom'
 import { SD_DECK } from '../content/sd'
 import { loadSize, practiceUrl, saveSize, SIZES, type ReviseMode } from '../data/practice'
 import { weakGroups } from '../data/practiceSets'
-import { Card, Segmented, Sheet } from './ui'
+import { PillChoice, Segmented, Sheet } from './ui'
+import { IconShuffle } from './icons'
+import { DECKS, setDeck, useDeck } from '../data/deck'
+import { useCards } from '../data/hooks'
 
 /**
- * "More ways to revise" on the Revise screen: Weak spots, Random and Interview sessions.
- * They are extra practice: the default plan above is the only thing that moves the schedule.
+ * "Revise differently" on the Practice tab: Weak spots, Random and Interview sessions for
+ * either deck. They are extra practice: only the daily plan on Revise moves the schedule.
  */
-export function ModeChooser({ deck, hasCards }: { deck: string; hasCards: boolean }) {
+export function ModeChooser() {
+  const deck = useDeck()
+  const cards = useCards(deck)
   const sd = deck === SD_DECK
+  const hasCards = [...(cards?.values() ?? [])].some((c) => c.solved)
   const [size, setSize] = useState(loadSize)
   const [weakOpen, setWeakOpen] = useState(false)
   const navigate = useNavigate()
@@ -31,11 +37,24 @@ export function ModeChooser({ deck, hasCards }: { deck: string; hasCards: boolea
   ]
 
   return (
-    <Card className="flex flex-col gap-3.5 rounded-[20px] p-5">
-      <div className="flex flex-col gap-1">
-        <h2 className="m-0 text-[17px] font-semibold">More ways to revise</h2>
-        <p className="m-0 text-[13px] leading-relaxed text-muted">Extra practice. Only the plan above changes your schedule.</p>
+    <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-5">
+      <div className="flex items-start gap-3">
+        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-accent-soft text-[#B7C5FF]">
+          <IconShuffle size={22} />
+        </span>
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2 className="m-0 text-[17px] font-semibold">Revise differently</h2>
+          <p className="m-0 text-sm leading-relaxed text-ink-2">
+            Weak spots, a random mix, or an interview-style round. Extra practice: only the daily plan on Revise changes your schedule.
+          </p>
+        </div>
       </div>
+      <PillChoice
+        label="Deck"
+        value={deck}
+        onChange={setDeck}
+        options={DECKS.map((d) => ({ value: d.id, label: d.short }))}
+      />
       {!hasCards ? (
         <p className="m-0 text-sm text-ink-2">{sd ? 'Mark a chapter as read to unlock these.' : 'Mark problems as solved to unlock these.'}</p>
       ) : (
@@ -105,6 +124,6 @@ export function ModeChooser({ deck, hasCards }: { deck: string; hasCards: boolea
           )}
         </div>
       </Sheet>
-    </Card>
+    </section>
   )
 }

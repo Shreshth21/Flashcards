@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconCheck } from '../../components/icons'
-import { DeckSwitcher } from '../../components/DeckSwitcher'
-import { Page, ProgressBar, Segmented } from '../../components/ui'
+import { DeckHeader } from '../../components/DeckSwitcher'
+import { Page, ProgressBar, TextTabs } from '../../components/ui'
 import { SD_DECK, blocks, cardsOf, chapterBySlug, chapters, shortTitle, type Chapter } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead } from '../../data/sd'
@@ -24,16 +24,14 @@ export default function Chapters() {
 
   return (
     <Page width={view === 'grid' ? 'wide' : 'medium'}>
-      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] text-muted">System Design Interview, Vol. 1</span>
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">{VIEWS.find((v) => v.value === view)!.label}</h1>
-        </div>
-        <DeckSwitcher />
-      </header>
-      <div className="md:max-w-md">
-        <Segmented label="View" value={view} onChange={setView} options={VIEWS} />
-      </div>
+      <DeckHeader title="Browse" overline="System Design Interview, Vol. 1" />
+      <TextTabs
+        label="View"
+        value={view}
+        onChange={setView}
+        options={VIEWS}
+        right={`${chapters.filter((c) => cards?.get(c.slug)?.solved).length} / ${chapters.length} read`}
+      />
 
       {view === 'chapters' && (
         <>

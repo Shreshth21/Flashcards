@@ -131,3 +131,15 @@ export const IconTimer = (p: P) => (
     <path d="M12 9v4l2.5 1.5M9.5 3h5" />
   </Svg>
 )
+
+export const IconFilter = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 6h16M7 12h10M10 18h4" />
+  </Svg>
+)
+
+export const IconShuffle = (p: P) => (
+  <Svg {...p}>
+    <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+  </Svg>
+)

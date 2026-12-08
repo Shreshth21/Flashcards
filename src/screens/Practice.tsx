@@ -2,6 +2,7 @@ import { useCachedLiveQuery } from '../data/cache'
 import { Link } from 'react-router-dom'
 import { IconArrow, IconTarget, IconTimer } from '../components/icons'
 import { Page } from '../components/ui'
+import { ModeChooser } from '../components/ModeChooser'
 import { db } from '../data/db'
 import { summariseDrill } from '../data/drill'
 import { DRILL_DECK, ESTIMATE_DECK } from '../data/practice'
@@ -19,7 +20,7 @@ export default function Practice() {
     <Page>
       <header className="flex flex-col gap-1 pt-1">
         <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Practice</h1>
-        <p className="m-0 text-sm text-muted">Short drills for the skills interviews test. None of this changes your review schedule.</p>
+        <p className="m-0 text-sm text-muted">Drills and extra revision. None of this changes your review schedule.</p>
       </header>
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
@@ -89,6 +90,8 @@ export default function Practice() {
             Start a drill <IconArrow size={18} />
           </Link>
         </section>
+
+        <ModeChooser />
       </div>
     </Page>
   )

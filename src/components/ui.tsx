@@ -114,3 +114,68 @@ export function ProgressBar({ value, color = 'bg-accent', className = 'h-2' }: {
     </div>
   )
 }
+
+/** Text tabs with an underline for the active one. Optional text on the right of the same row. */
+export function TextTabs<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  right,
+}: {
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (v: T) => void
+  label: string
+  right?: ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-end gap-x-5 gap-y-1 border-b border-line">
+      <div role="tablist" aria-label={label} className="flex gap-5">
+        {options.map((o) => (
+          <button
+            key={o.value}
+            type="button"
+            role="tab"
+            aria-selected={value === o.value}
+            onClick={() => onChange(o.value)}
+            className={`-mb-px min-h-11 border-b-2 px-0.5 text-[15px] font-semibold transition-colors ${value === o.value ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink'}`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {right && <span className="ml-auto pb-3 text-[13px] text-muted">{right}</span>}
+    </div>
+  )
+}
+
+/** Small pill choices (one selected), quieter than Segmented. */
+export function PillChoice<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T
+  options: { value: T; label: string }[]
+  onChange: (v: T) => void
+  label: string
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+      {options.map((o) => (
+        <button
+          key={o.value}
+          type="button"
+          role="radio"
+          aria-checked={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={`min-h-9 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${value === o.value ? 'border-line-2 bg-line-2 text-ink' : 'border-line text-muted hover:border-line-2 hover:text-ink'}`}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}

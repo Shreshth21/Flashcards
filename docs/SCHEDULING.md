@@ -86,7 +86,7 @@ If you say yes, the new-cards limit rises to 3 (adjustable in Settings) **only w
 
 ## The forecast
 
-The **Forecast** card (on Revise and Stats) answers: *at my current settings, how long until I've been through everything once?*
+The **Forecast** card (on Stats) answers: *at my current settings, how long until I've been through everything once?*
 
 - **Every solved problem reviewed at least once:** counted from today, every problem you've marked comes up at least once.
 - **All 150, if all were solved:** the same, as if you marked the rest today (the guesstimate for the whole list).
@@ -96,7 +96,7 @@ It doesn't just divide by your daily limit. That would be far too optimistic, be
 
 ## Goal pacing
 
-Set an optional **goal date** per deck in Settings. Revise then shows a **Goal** card under the forecast with the days left and, for the same two targets (your cards, and the whole deck), whether today's daily limits finish by that date (**On track** / **Behind**, with how many days the current settings take).
+Set an optional **goal date** per deck in Settings. Stats then shows a **Goal** card next to the forecast (and Revise shows a one-line nudge only when you're behind) with the days left and, for the same two targets (your cards, and the whole deck), whether today's daily limits finish by that date (**On track** / **Behind**, with how many days the current settings take).
 
 When you're behind, it works out the smallest change that would get you there, using the same simulation:
 

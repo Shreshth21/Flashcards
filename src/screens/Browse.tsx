@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { IconCheck, IconExternal, IconSearch } from '../components/icons'
+import { IconCheck, IconExternal, IconFilter, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
 import { DeckPanes } from '../components/DeckPanes'
-import { DeckSwitcher } from '../components/DeckSwitcher'
+import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
-import { Chip, Page, Segmented, Sheet } from '../components/ui'
+import { Chip, Page, PillChoice, Sheet, TextTabs } from '../components/ui'
 import { diffText } from '../components/styles'
 import { allTags, categories, problems } from '../content'
 import type { Difficulty, Problem } from '../content/types'
@@ -70,8 +70,8 @@ function BrowseDSA() {
   const solved = (p: Problem) => !!cards?.get(p.slug)?.solved
   const solvedCount = problems.filter(solved).length
   const view = params.get('view') === 'patterns' ? 'patterns' : 'problems'
-  const viewToggle = (
-    <Segmented
+  const viewTabs = (
+    <TextTabs
       label="View"
       value={view}
       onChange={(v) => setParams(v === 'patterns' ? { view: 'patterns' } : {}, { replace: true })}
@@ -79,6 +79,7 @@ function BrowseDSA() {
         { value: 'problems', label: 'Problems' },
         { value: 'patterns', label: 'Patterns' },
       ]}
+      right={`${solvedCount} solved · ${problems.length - solvedCount} to go`}
     />
   )
 
@@ -169,27 +170,16 @@ function BrowseDSA() {
   if (view === 'patterns')
     return (
       <Page className="gap-3">
-        <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Browse</h1>
-          <DeckSwitcher />
-        </header>
-        <div className="md:max-w-[300px]">{viewToggle}</div>
+        <DeckHeader title="Browse" />
+        {viewTabs}
         <PatternList />
       </Page>
     )
 
   return (
     <Page className="gap-3">
-      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
-        <div className="flex items-baseline justify-between gap-4">
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Browse</h1>
-          <span className="text-[13px] text-muted">
-            {solvedCount} solved · {problems.length - solvedCount} to go
-          </span>
-        </div>
-        <DeckSwitcher />
-      </header>
-      <div className="md:max-w-[300px]">{viewToggle}</div>
+      <DeckHeader title="Browse" />
+      {viewTabs}
 
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
       <aside aria-label="Filters" className="hidden max-h-[calc(100dvh-4rem)] flex-col gap-5 overflow-y-auto rounded-[20px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:flex">
@@ -204,18 +194,31 @@ function BrowseDSA() {
         {filterGroups}
       </aside>
       <div className="flex min-w-0 flex-col gap-3">
-      <label className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted">
-        <IconSearch size={18} />
-        <input
-          value={f.q}
-          onChange={(e) => setF({ ...f, q: e.target.value })}
-          placeholder="Search title or number"
-          aria-label="Search problems"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none"
-        />
-      </label>
+      <div className="flex gap-2">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted">
+          <IconSearch size={18} />
+          <input
+            value={f.q}
+            onChange={(e) => setF({ ...f, q: e.target.value })}
+            placeholder="Search title or number"
+            aria-label="Search problems"
+            className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none"
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => setMoreOpen(true)}
+          aria-label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'}
+          className={`relative flex h-11 w-11 flex-none items-center justify-center rounded-xl border transition-colors lg:hidden ${filterCount > 0 ? 'border-accent text-accent' : 'border-line bg-surface text-muted hover:text-ink'}`}
+        >
+          <IconFilter size={19} />
+          {filterCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-bg">{filterCount}</span>
+          )}
+        </button>
+      </div>
 
-      <Segmented
+      <PillChoice
         label="Status"
         value={f.status}
         onChange={(status) => setF({ ...f, status })}
@@ -226,12 +229,8 @@ function BrowseDSA() {
         ]}
       />
 
+      {filterCount > 0 && (
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="lg:hidden">
-          <Chip onClick={() => setMoreOpen(true)} active={filterCount > 0}>
-            Filters{filterCount > 0 ? ` · ${filterCount}` : ''}
-          </Chip>
-        </span>
         {f.cats.map((id) => (
           <Chip key={id} active onClick={() => setF({ ...f, cats: toggle(f.cats, id) })}>
             {categories.find((c) => c.id === id)?.name} ×
@@ -247,12 +246,11 @@ function BrowseDSA() {
             {d} ×
           </Chip>
         ))}
-        {filterCount > 0 && (
-          <button type="button" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="min-h-9 px-2 text-xs text-muted">
-            Clear
-          </button>
-        )}
+        <button type="button" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="min-h-9 px-2 text-xs text-muted">
+          Clear
+        </button>
       </div>
+      )}
 
       <div className="-mx-4 flex flex-col md:mx-0">
         {groups.map(({ cat, items }) => {

@@ -1,10 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow } from '../../components/icons'
-import { ModeChooser } from '../../components/ModeChooser'
-import { ForecastCard } from '../../components/Forecast'
-import { GoalCard } from '../../components/GoalCard'
-import { DeckSwitcher } from '../../components/DeckSwitcher'
+import { GoalLine } from '../../components/GoalCard'
+import { DeckHeader } from '../../components/DeckSwitcher'
 import { Card, Page, ProgressBar } from '../../components/ui'
 import { SD_DECK, cardsOf, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
 import { extendPlan } from '../../data/actions'
@@ -37,13 +35,7 @@ export default function TodaySD() {
 
   return (
     <Page>
-      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] text-muted">{date}</span>
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Revise</h1>
-        </div>
-        <DeckSwitcher />
-      </header>
+      <DeckHeader title="Revise" overline={date} />
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
         <div className="flex flex-col gap-4 lg:sticky lg:top-8">
@@ -89,6 +81,7 @@ export default function TodaySD() {
                 <Link to="/review/sd" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
                   Start review <IconArrow size={18} />
                 </Link>
+                <GoalLine deck={SD_DECK} />
               </>
             ) : (
               <>
@@ -103,13 +96,11 @@ export default function TodaySD() {
                     {extending ? 'Finding cards…' : 'Keep going: 3 more'}
                   </button>
                 )}
+                <GoalLine deck={SD_DECK} />
               </>
             )}
           </Card>
         )}
-        {cards && <ModeChooser deck={SD_DECK} hasCards={read.length > 0} />}
-        {cards && <ForecastCard deck={SD_DECK} />}
-        {cards && <GoalCard deck={SD_DECK} />}
         </div>
 
         <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">

@@ -30,9 +30,9 @@ A chapter has:
 - **Diagrams:** step-through animations in the same player as the DSA walkthroughs, including a hash-ring view (round server dots, the ring coloured by the range each server owns) and an architecture flow view. The flow view uses hand-placed boxes with numbered hops: step N of the player shows hop N in the accent colour, earlier hops stay dimmed with their numbers, and later hops are faint. Each hop has its own arrow (requests solid, replies dashed, repeated calls between the same two boxes on parallel lanes), its number sits beside the arrow, and work done inside a box appears as a numbered chip under it (several chips on one box stack in hop order). The same view also draws static architecture pictures with plain, unnumbered connections (for example, how a system grows from one server, or the transcoding DAG in Design YouTube). Other diagrams reuse the DSA panels: tables, arrays, trees (Merkle trees, tries), graphs and timelines. On the hash ring, a key's label moves further inside only when it would otherwise overlap a neighbour's label. The diagram generators check every flow layout (boxes inside the canvas, no overlapping boxes or chips, no arrow through an unrelated box or chip, room for every step number) before writing a chapter.
 - **Notes:** your own note on the chapter, plus notes on individual cards during review.
 
-**Deck switcher.** Revise, Browse and Stats have a DSA / System Design toggle; the choice is remembered on the device, and the sidebar's Start review follows it.
+**Deck switcher.** Revise, Browse and Stats have a small DSA / System Design pill next to the page title; the choice is remembered on the device, and the sidebar's Start review follows it.
 
-**Browse (System Design)** has three views, switched by **Chapters / Building blocks / Grid** (kept in the URL as `?view=blocks` / `?view=grid`):
+**Browse (System Design)** has three views, switched by **Chapters / Building blocks / Grid** text tabs with the chapters-read count on the same row (kept in the URL as `?view=blocks` / `?view=grid`):
 
 - **Chapters:** the book's chapters in order with a one-line blurb, "x/y learned" progress (cards last rated Hard, Good or Easy) and a **Mark read** button.
 - **Building blocks:** twelve components that recur across chapters (caching, CDN, load balancing, message queues, replication, sharding, consistency and quorums, rate limiting, unique IDs, blob storage, indexes and fast lookups, real-time connections), each with a blurb, "Used in N chapters", progress and **Mark read**. Two columns on laptops.
@@ -64,32 +64,29 @@ When nothing is left it shows "All done for today" (or "Nothing due today") with
 
 When no problem is marked solved yet, it shows a prompt pointing to Browse instead.
 
-A **Forecast** card (also on Stats, for the deck shown) gives two estimates at the current daily settings: how many days until every solved problem (System Design: every card from read chapters) has been reviewed at least once, counting from today, and the same for the whole deck as if everything were solved or read today. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change. Without a goal date it ends with a **Set a goal date** link to Settings.
+When the deck has a goal date and the current daily limits miss it, one line under the review card says **Behind your <date> goal** with a **use X/day** suggestion; tapping it asks to confirm before changing the deck's daily limits. When you're on track, or no goal is set, the line is hidden. The full Forecast and Goal cards are on Stats.
 
-A **Goal** card appears under it when the deck has a goal date (set per deck in Settings, optional, with a Clear button). It shows the date and days left, and for your cards and for the whole deck whether the current limits finish in time (**On track** / **Behind**, with the days they take). When behind it suggests the smallest change that does (keep today's total and raise new cards if that's enough, otherwise the smallest total with the fewest new cards), with a **Use X/day · Y new** button that updates the deck's daily limits; nothing changes until it's tapped. See [SCHEDULING.md](SCHEDULING.md#goal-pacing).
-
-Below the review card, **More ways to revise** offers three extra-practice sessions for the current deck, with a 5 / 10 / 20 cards-per-session switch (remembered on the device):
-
-- **Weak spots:** cards forgotten before (lapses), last rated Again or Hard, or rated Again or Hard in the last 30 days (scheduled reviews and practice alike), weakest first. A sheet offers "weakest first" across everything, or one group: by pattern for DSA, by chapter for System Design. The tile shows how many weak cards there are.
-- **Random:** any solved problem (DSA) or any card from a read chapter (System Design).
-- **Interview:** DSA picks medium and hard problems spread across as many patterns as possible; System Design picks design walkthroughs only.
-
-These sessions use the normal review screen with a "Practice · …" badge and the note that ratings don't change the schedule. Their ratings never touch a card's schedule, today's plan, the streak or recall: they are stored as review-log rows under their own deck (`practice:<deck>`), sync like reviews, feed Weak spots and show separately on Stats. There is no "Keep going" at the end. A pattern page's **Revise these** starts a Random session limited to that pattern.
-
-Below that is overall progress (solved / 150) and a solved/total bar for each category; complete categories turn green. Tapping a category opens Browse filtered to it.
+Next to it (below on phones) is overall progress (solved / 150) and a solved/total bar for each category; complete categories turn green. Tapping a category opens Browse filtered to it.
 
 ## Practice
 
-A tab of drills that train a skill rather than recall a card; none of them changes the review schedule.
+A tab of drills and extra revision; none of it changes the review schedule.
 
 - **Pattern drill** (`/practice/patterns`): ten problem statements (summary, examples, the example diagram and constraints, but no title), each with four patterns to choose from: the right one plus three it is easy to confuse with (from the pattern's look-alike list; the problem's secondary pattern is never offered, since it would also be a fair answer). The setup screen picks the pool (all 150, solved only, or one category) and a timer per question (off, 20, 30 or 45 seconds; remembered on the device); the timer starts once the statement is on screen and running out counts as a miss. After each answer the right option turns green (a wrong pick red), and a panel shows the verdict, the key insight from the write-up, any secondary pattern, the problem title (linked) and a link to the pattern's page. Titles stay hidden, but each question has a **Show title** button (key T) that reveals it before answering; such answers are marked "title shown" in the feedback and on the end screen, recorded with the answer, and left out of the pattern-drill accuracy, times and most-missed lists on Stats (which says how many were left out). Keys 1–4 answer and Space moves on on laptops. The end screen shows the score, average answer time and each miss (what you picked and the right pattern, linking to its page), plus the score without the title when some titles were shown, with **Another 10** and **Done**. Started from a pattern page, about half the questions are that pattern and the rest come from its look-alikes. Answers are stored as review-log rows under `drill:patterns` (picked and expected pattern, time) and sync like reviews. The Practice card shows overall accuracy, average answer time and the last drill's score.
 - **Estimation drill** (`/practice/estimation`): five back-of-the-envelope questions. Each fixes its assumptions (randomised every time: users, actions per user, read/write ratio, peak factor, record size, retention, replication) and asks for one to three numbers. Five general types are always available (peak read/write QPS, storage over the retention period, peak bandwidth, web servers for peak traffic, cache memory); ten chapter types unlock once their System Design chapter is marked read (URL shortener code length, chat connections/message rate/servers, video upload storage and CDN egress, rate-limiter counter memory and nodes, news-feed fan-out writes, Drive storage after dedupe, notification send rate and workers, crawler pages per second and storage, autocomplete suggestion QPS, IDs per machine for a time-ordered ID). Each number is typed with a unit picker (/s, K/s, M/s, B/s; KB to PB; KB/s to TB/s; plain counts) on a numeric keyboard. Answers are graded by how far off they are: within 2× green (correct), within 10× amber (close), further red; code lengths must be exact (±1 is amber). Feedback shows your number, the worked answer, how many times too high or low, a hint for the likely slip (about 1000× → a unit step, 86,400× → per day vs per second, 8× → bits vs bytes, the question's peak factor, replication or ratio), and the worked solution step by step (with the quick ÷ 10⁵ version next to ÷ 86,400). Enter checks and moves on. The end screen counts green/amber/red and lists every number against the worked answer. Answers are stored as review-log rows under `drill:estimation` (one per number: type, your value, the answer) and sync like reviews. The Practice card shows the share within 2×, numbers answered and the last drill's score; Stats (System Design) shows the within-2× and within-10× shares, recent drills and each question type, weakest first.
+
+- **Revise differently:** extra-practice sessions for either deck (a DSA / System Design choice inside the card), with a 5 / 10 / 20 cards-per-session switch remembered on the device:
+  - **Weak spots:** cards forgotten before (lapses), last rated Again or Hard, or rated Again or Hard in the last 30 days (scheduled reviews and practice alike), weakest first. A sheet offers "weakest first" across everything, or one group: by pattern for DSA, by chapter for System Design. The tile shows how many weak cards there are.
+  - **Random:** any solved problem (DSA) or any card from a read chapter (System Design).
+  - **Interview:** DSA picks medium and hard problems spread across as many patterns as possible; System Design picks design walkthroughs only.
+
+  These sessions use the normal review screen with a "Practice · …" badge and the note that ratings don't change the schedule. Their ratings never touch a card's schedule, today's plan, the streak or recall: they are stored as review-log rows under their own deck (`practice:<deck>`), sync like reviews, feed Weak spots and show separately on Stats. There is no "Keep going" at the end. A pattern page's **Revise these** starts a Random session limited to that pattern.
 
 ## Patterns
 
 Every problem is filed under one of 29 interview patterns (hashing & counting, two pointers, sliding window, prefix sums, stack, monotonic stack, binary search, binary search on the answer, fast & slow pointers, linked-list rewiring, tree DFS, tree BFS, BST property, trie, heap / top-k, two heaps, backtracking, graph BFS / DFS, topological sort, union-find, shortest path, minimum spanning tree, 1-D DP, 2-D DP, greedy, intervals, bit manipulation, math & matrix, data-structure design), plus an optional secondary pattern. The list, groups, look-alikes and per-problem mapping are generated by `scripts/content/patterns.py` into `content/patterns/`.
 
-Browse (DSA) has a **Problems / Patterns** switch. Patterns lists the patterns by group, each with a solved/total bar for its problems (and "+n" problems where it is the secondary pattern). A pattern page (`/pattern/<id>`) shows when to reach for it, signals in the question, a code skeleton (pseudocode / Java toggle, with its complexity), common traps, and every problem that uses it (easiest first, then those where it plays a secondary part) with solved status and difficulty. **Drill this pattern** and **Revise these** start a focused drill or a Random session (once at least one is solved). On laptops the template and the problem list sit side by side. Template pages load on demand and are precached for offline use.
+Browse (DSA) has **Problems / Patterns** text tabs, with the solved and to-do counts on the same row. Patterns lists the patterns by group, each with a solved/total bar for its problems (and "+n" problems where it is the secondary pattern). A pattern page (`/pattern/<id>`) shows when to reach for it, signals in the question, a code skeleton (pseudocode / Java toggle, with its complexity), common traps, and every problem that uses it (easiest first, then those where it plays a secondary part) with solved status and difficulty. **Drill this pattern** and **Revise these** start a focused drill or a Random session (once at least one is solved). On laptops the template and the problem list sit side by side. Template pages load on demand and are precached for offline use.
 
 ## Review session
 
@@ -156,9 +153,9 @@ Problems solved outside the NeetCode 150 are ignored. The app never receives the
 
 ## Browse
 
-Header with solved and to-do counts, a search box (title or LeetCode number), and an All / Solved / To do switch with counts.
+Under the tabs: a search box (title or LeetCode number) with a filter button beside it on phones, and All / Solved / To do chips with counts.
 
-On phones a **Filters** sheet offers sort (NeetCode order, difficulty, next due, weakest first), difficulty, category, and tags with a Match any / Match all switch. On laptops the same filters sit in a permanent side panel. Active filters show as removable chips with a Clear button. Filters persist between visits (except the search text).
+On phones the filter button (showing how many filters are on) opens a sheet with sort (NeetCode order, difficulty, next due, weakest first), difficulty, category, and tags with a Match any / Match all switch. On laptops the same filters sit in a permanent side panel. Active filters show as removable chips with a Clear button. Filters persist between visits (except the search text).
 
 In NeetCode order the list is grouped by category under sticky headers showing the solved count and a Mark all solved action. Each row has the solved circle, title, difficulty and up to three tags, and a LeetCode link.
 
@@ -172,7 +169,8 @@ Stats follow the deck switcher; for System Design, weakest groups are chapters a
 - **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews).
 - **Pattern drill** (DSA): overall accuracy, average answer time, number of answers, the accuracy of the last ten drills as bars, the most-missed patterns (at least two attempts) and the slowest to spot, each linking to its pattern page.
 - **Extra practice:** how many cards were done in Weak spots, Random or Interview in the last 30 days and the share recalled; these never count towards the streak, recall or charts above.
-- **Forecast:** the same card as on Revise, for the deck shown.
+- **Forecast:** for the deck shown, how many days until every solved problem (System Design: every card from read chapters) has been reviewed at least once, and the same for the whole deck as if everything were solved or read today. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change.
+- **Goal:** next to the Forecast. With a goal date it shows the date and days left, and for your cards and for the whole deck whether the current limits finish in time (**On track** / **Behind**, with the days they take). When behind it suggests the smallest change that does (keep today's total and raise new cards if that's enough, otherwise the smallest total with the fewest new cards), with a **Use X/day · Y new** button that updates the deck's daily limits; nothing changes until it's tapped. See [SCHEDULING.md](SCHEDULING.md#goal-pacing). Without a goal date it points to Settings.
 - **Couldn't recall this week:** problems rated Again or Hard in the last 7 days with miss counts, and a **Drill these N now** button that starts a session with exactly those cards, weakest first.
 
 ## Settings
@@ -181,7 +179,7 @@ Stats follow the deck switcher; for System Design, weakest groups are chapters a
 - **New cards per day** (0 to cards per day, default 1).
 - **Catch up on imports** (DSA, shown while imported problems wait for a first review or while it's on): on/off, and how many new cards a day while catching up (default 3). Turns itself off when the backlog is done.
 - **System Design cards per day** (1–30, default 8) and **new cards per day** (0 to that, default 4).
-- **Goal date** (per deck, optional, with Clear): turns on the Goal card on Revise.
+- **Goal date** (per deck, optional, with Clear): turns on the Goal card on Stats and the behind-goal line on Revise.
 - **Day starts at** (12–6 am, default 4 am); reviews before then count for the previous day.
 - **Session order:** Warm-up mix (default), Weakest first, or Shuffle.
 - **Default code view:** Pseudocode or Java.

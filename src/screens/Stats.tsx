@@ -6,7 +6,8 @@ import { summariseDrill } from '../data/drill'
 import { DRILL_DECK, ESTIMATE_DECK, practiceDeck } from '../data/practice'
 import { summariseEstimates } from '../data/estimates'
 import { Card, Page, ProgressBar } from '../components/ui'
-import { DeckSwitcher } from '../components/DeckSwitcher'
+import { DeckHeader } from '../components/DeckSwitcher'
+import { GoalCard } from '../components/GoalCard'
 import { ForecastCard } from '../components/Forecast'
 import { categories, problemBySlug } from '../content'
 import { SD_DECK, allChapters, sdCardBySlug } from '../content/sd'
@@ -89,10 +90,7 @@ export default function Stats() {
 
   return (
     <Page>
-      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
-        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Stats</h1>
-        <DeckSwitcher />
-      </header>
+      <DeckHeader title="Stats" />
 
       <div className="grid grid-cols-3 gap-2 md:gap-4">
         {[
@@ -111,7 +109,10 @@ export default function Stats() {
         <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
       )}
 
-      <ForecastCard deck={deck} />
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
+        <ForecastCard deck={deck} />
+        <GoalOrHint deck={deck} />
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
       <Card className="flex flex-col gap-2.5">
@@ -329,5 +330,24 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
         </Card>
       )}
     </>
+  )
+}
+
+/** The goal card, or a short pointer to Settings when no goal date is set. */
+function GoalOrHint({ deck }: { deck: string }) {
+  const settings = useSettings()
+  const goal = deck === SD_DECK ? settings.sdGoalDate : settings.goalDate
+  if (goal) return <GoalCard deck={deck} />
+  return (
+    <Card className="flex flex-col gap-1.5">
+      <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Goal</span>
+      <p className="m-0 text-sm leading-relaxed text-ink-2">
+        Set a target date in{' '}
+        <Link to="/settings" className="font-semibold text-accent">
+          Settings
+        </Link>{' '}
+        to see whether your daily limits get you there in time.
+      </p>
+    </Card>
   )
 }

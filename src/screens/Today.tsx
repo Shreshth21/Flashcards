@@ -6,11 +6,9 @@ import { categories, DECK, preloadProblems, problemBySlug, problems } from '../c
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
-import { ModeChooser } from '../components/ModeChooser'
 import { CatchUpOffer } from '../components/CatchUp'
-import { ForecastCard } from '../components/Forecast'
-import { GoalCard } from '../components/GoalCard'
-import { DeckSwitcher } from '../components/DeckSwitcher'
+import { GoalLine } from '../components/GoalCard'
+import { DeckHeader } from '../components/DeckSwitcher'
 import { DeckPanes } from '../components/DeckPanes'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
@@ -54,13 +52,7 @@ function TodayDSA() {
 
   return (
     <Page>
-      <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
-        <div className="flex flex-col gap-0.5">
-          <span className="text-[13px] text-muted">{date}</span>
-          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Revise</h1>
-        </div>
-        <DeckSwitcher />
-      </header>
+      <DeckHeader title="Revise" overline={date} />
 
       <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
       <div className="flex flex-col gap-4 lg:sticky lg:top-8">
@@ -117,6 +109,7 @@ function TodayDSA() {
               <Link to="/review" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
                 Start review <IconArrow size={18} />
               </Link>
+              <GoalLine deck={DECK} />
             </>
           ) : (
             <>
@@ -136,13 +129,11 @@ function TodayDSA() {
                   {extending ? 'Finding cards…' : 'Keep going: 5 more'}
                 </button>
               )}
+              <GoalLine deck={DECK} />
             </>
           )}
         </Card>
       )}
-      {cards && <ModeChooser deck={DECK} hasCards={solvedCount > 0} />}
-      {cards && <ForecastCard deck={DECK} />}
-      {cards && <GoalCard deck={DECK} />}
 
       </div>
       <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">
@@ -169,9 +160,11 @@ function TodayDSA() {
             )
           })}
         </div>
-        <p className="m-0 text-xs text-muted">
-          Problem write-ups available for {written} of {problems.length}. The rest are being written; you can still track them.
-        </p>
+        {written < problems.length && (
+          <p className="m-0 text-xs text-muted">
+            Problem write-ups available for {written} of {problems.length}. The rest are being written; you can still track them.
+          </p>
+        )}
       </section>
       </div>
     </Page>
