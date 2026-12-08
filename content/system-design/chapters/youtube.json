@@ -1265,73 +1265,97 @@
     "input": "one upload",
     "steps": [
      {
-      "caption": "Transcoding as a DAG (directed acyclic graph): each node is a task, and an edge means \"needs the output of\".",
+      "caption": "Transcoding as a DAG (directed acyclic graph): each box is a task, and a line means the lower task needs the output of the upper one.",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -1342,11 +1366,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -1385,7 +1409,6 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "label": "transcoding tasks"
        }
       ]
@@ -1394,70 +1417,94 @@
       "caption": "The original file arrives.",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -1468,11 +1515,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -1511,7 +1558,6 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "marks": {
          "orig": "active"
         },
@@ -1523,70 +1569,94 @@
       "caption": "The preprocessor splits it into video, audio and metadata (and into short GOP chunks so work runs in parallel).",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -1597,11 +1667,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -1640,13 +1710,9 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "marks": {
          "orig": "done",
          "split": "active"
-        },
-        "edgeMarks": {
-         "orig-split": "active"
         },
         "label": "transcoding tasks"
        }
@@ -1656,70 +1722,94 @@
       "caption": "Each stream gets its own tasks. The DAG is set by the creator's settings: which resolutions, thumbnails, watermark…",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -1730,11 +1820,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -1773,18 +1863,12 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "marks": {
          "orig": "done",
          "split": "done",
          "v": "active",
-         "a": "active",
-         "meta": "active"
-        },
-        "edgeMarks": {
-         "split-v": "active",
-         "split-a": "active",
-         "split-meta": "active"
+         "meta": "active",
+         "a": "active"
         },
         "label": "transcoding tasks"
        }
@@ -1794,70 +1878,94 @@
       "caption": "Independent tasks run in parallel on workers: encode 360p and 720p, make thumbnails, encode audio.",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -1868,11 +1976,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -1911,23 +2019,16 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "marks": {
          "orig": "done",
          "split": "done",
          "v": "done",
-         "a": "done",
          "meta": "done",
+         "a": "done",
          "e360": "active",
          "e720": "active",
          "thumb": "active",
          "aac": "active"
-        },
-        "edgeMarks": {
-         "v-e360": "active",
-         "v-e720": "active",
-         "v-thumb": "active",
-         "a-aac": "active"
         },
         "label": "transcoding tasks"
        }
@@ -1937,70 +2038,94 @@
       "caption": "When all inputs of \"merge\" are done, the outputs are assembled into the final renditions.",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -2011,11 +2136,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -2054,25 +2179,17 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "marks": {
          "orig": "done",
          "split": "done",
          "v": "done",
-         "a": "done",
          "meta": "done",
+         "a": "done",
          "e360": "done",
          "e720": "done",
          "thumb": "done",
          "aac": "done",
          "merge": "active"
-        },
-        "edgeMarks": {
-         "e360-merge": "active",
-         "e720-merge": "active",
-         "thumb-merge": "active",
-         "aac-merge": "active",
-         "meta-merge": "active"
         },
         "label": "transcoding tasks"
        }
@@ -2082,70 +2199,94 @@
       "caption": "A scheduler hands ready tasks to a resource manager, which places them on free workers. Different videos get different DAGs.",
       "panels": [
        {
-        "kind": "graph",
+        "kind": "flow",
+        "width": 340,
+        "height": 418.0,
         "nodes": [
          {
           "id": "orig",
-          "label": "src",
-          "x": 0,
-          "y": 1.6
+          "label": "Original file",
+          "x": 170,
+          "y": 26,
+          "w": 124,
+          "shape": "box"
          },
          {
           "id": "split",
-          "label": "split",
-          "x": 1.2,
-          "y": 1.6
+          "label": "Split",
+          "x": 170,
+          "y": 112,
+          "w": 96,
+          "shape": "box"
          },
          {
           "id": "v",
-          "label": "video",
-          "x": 2.4,
-          "y": 0.6
-         },
-         {
-          "id": "a",
-          "label": "audio",
-          "x": 2.4,
-          "y": 2.7
+          "label": "Video",
+          "x": 58,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "meta",
-          "label": "meta",
-          "x": 2.4,
-          "y": 1.6
+          "label": "Metadata",
+          "x": 170,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
+         },
+         {
+          "id": "a",
+          "label": "Audio",
+          "x": 282,
+          "y": 200,
+          "w": 92,
+          "shape": "box"
          },
          {
           "id": "e360",
           "label": "360p",
-          "x": 3.7,
-          "y": 0.0
+          "x": 44,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "e720",
           "label": "720p",
-          "x": 3.7,
-          "y": 0.9
+          "x": 124,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "thumb",
-          "label": "thumb",
-          "x": 3.7,
-          "y": 2.25
+          "label": "Thumbs",
+          "x": 216,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "aac",
-          "label": "aac",
-          "x": 3.7,
-          "y": 3.15
+          "label": "AAC",
+          "x": 296,
+          "y": 292,
+          "w": 70,
+          "shape": "box"
          },
          {
           "id": "merge",
-          "label": "merge",
-          "x": 5.0,
-          "y": 1.6
+          "label": "Merge",
+          "x": 170,
+          "y": 384,
+          "w": 110,
+          "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [],
+        "current": 0,
+        "links": [
          {
           "from": "orig",
           "to": "split"
@@ -2156,11 +2297,11 @@
          },
          {
           "from": "split",
-          "to": "a"
+          "to": "meta"
          },
          {
           "from": "split",
-          "to": "meta"
+          "to": "a"
          },
          {
           "from": "v",
@@ -2199,13 +2340,12 @@
           "to": "merge"
          }
         ],
-        "directed": true,
         "marks": {
          "orig": "found",
          "split": "found",
          "v": "found",
-         "a": "found",
          "meta": "found",
+         "a": "found",
          "e360": "found",
          "e720": "found",
          "thumb": "found",

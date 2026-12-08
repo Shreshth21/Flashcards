@@ -1,5 +1,5 @@
 """Chapter 14: Design YouTube (design chapter)."""
-from sdlib import Steps, H, arr, diagram, graph, mp, node, play_flow, text, save_chapter, write_catalog
+from sdlib import Steps, H, L_, arch, arr, diagram, mp, node, play_flow, text, save_chapter, write_catalog
 
 # ---------------------------------------------------------------- sizing (our own assumptions)
 DAU = 8_000_000
@@ -35,23 +35,27 @@ play_flow(S1, N1, [
 d_upload = diagram('upload', 'Uploading a video', '250 MB upload → ready to stream', S1)
 
 # ---------------------------------------------------------------- diagram 2: transcoding DAG
-G = {'orig': ('src', 0, 1.6), 'split': ('split', 1.2, 1.6), 'v': ('video', 2.4, 0.6), 'a': ('audio', 2.4, 2.7), 'meta': ('meta', 2.4, 1.6),
-     'e360': ('360p', 3.7, 0.0), 'e720': ('720p', 3.7, 0.9), 'thumb': ('thumb', 3.7, 2.25), 'aac': ('aac', 3.7, 3.15), 'merge': ('merge', 5.0, 1.6)}
-E = [('orig', 'split'), ('split', 'v'), ('split', 'a'), ('split', 'meta'), ('v', 'e360'), ('v', 'e720'), ('v', 'thumb'), ('a', 'aac'),
-     ('e360', 'merge'), ('e720', 'merge'), ('thumb', 'merge'), ('aac', 'merge'), ('meta', 'merge')]
-stages = [['orig'], ['split'], ['v', 'a', 'meta'], ['e360', 'e720', 'thumb', 'aac'], ['merge']]
+# Drawn as an architecture picture (boxes and arrows) so task names stay readable on a phone.
+DN = {'orig': node('orig', 'Original file', 170, 26, w=124), 'split': node('split', 'Split', 170, 112, w=96),
+      'v': node('v', 'Video', 58, 200, w=92), 'meta': node('meta', 'Metadata', 170, 200, w=92), 'a': node('a', 'Audio', 282, 200, w=92),
+      'e360': node('e360', '360p', 44, 292, w=70), 'e720': node('e720', '720p', 124, 292, w=70), 'thumb': node('thumb', 'Thumbs', 216, 292, w=70),
+      'aac': node('aac', 'AAC', 296, 292, w=70), 'merge': node('merge', 'Merge', 170, 384, w=110)}
+DE = [('orig', 'split'), ('split', 'v'), ('split', 'meta'), ('split', 'a'), ('v', 'e360'), ('v', 'e720'), ('v', 'thumb'), ('a', 'aac'),
+      ('e360', 'merge'), ('e720', 'merge'), ('thumb', 'merge'), ('aac', 'merge'), ('meta', 'merge')]
+stages = [['orig'], ['split'], ['v', 'meta', 'a'], ['e360', 'e720', 'thumb', 'aac'], ['merge']]
 caps = ['The original file arrives.', 'The preprocessor splits it into video, audio and metadata (and into short GOP chunks so work runs in parallel).',
         'Each stream gets its own tasks. The DAG is set by the creator\'s settings: which resolutions, thumbnails, watermark…',
         'Independent tasks run in parallel on workers: encode 360p and 720p, make thumbnails, encode audio.',
         'When all inputs of "merge" are done, the outputs are assembled into the final renditions.']
+dag = lambda marks: arch(list(DN.values()), [L_(a, b) for a, b in DE], marks, 'transcoding tasks')
 S2 = Steps()
-S2.add('Transcoding as a DAG (directed acyclic graph): each node is a task, and an edge means "needs the output of".', graph(G, E, directed=True, label='transcoding tasks'))
+S2.add('Transcoding as a DAG (directed acyclic graph): each box is a task, and a line means the lower task needs the output of the upper one.', dag({}))
 done = []
-for st, cap in zip(stages, caps):
-    S2.add(cap, graph(G, E, {**{x: 'done' for x in done}, **{x: 'active' for x in st}}, {e: 'active' for e in E if e[1] in st}, directed=True, label='transcoding tasks'))
-    done += st
+for st_, cap in zip(stages, caps):
+    S2.add(cap, dag({**{x: 'done' for x in done}, **{x: 'active' for x in st_}}))
+    done += st_
 S2.add('A scheduler hands ready tasks to a resource manager, which places them on free workers. Different videos get different DAGs.',
-       graph(G, E, {x: 'found' for x in done}, directed=True, label='transcoding tasks'))
+       dag({x: 'found' for x in done}))
 d_dag = diagram('dag', 'Transcoding as a DAG', 'one upload', S2)
 
 # ---------------------------------------------------------------- diagram 3: adaptive bitrate streaming

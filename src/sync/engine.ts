@@ -78,15 +78,17 @@ export async function syncOnce(db: FlashcardsDB, backend: SyncBackend, userId: s
     if (settingsChanged) await db.plans.clear()
   })
 
-  // 2. Push what changed locally since the last push.
+  // 2. Push what changed locally since the last push, minus anything the server just sent us unchanged.
   const since = meta.pushedUpTo
+  const remoteCardAt = new Map(remote.cards.map((c) => [c.key, c.updatedAt]))
+  const remoteReviewIds = new Set(remote.reviews.map((r) => r.id))
   const changes: LocalChanges = {
-    cards: await db.cards.filter((c) => c.updatedAt >= since).toArray(),
-    reviews: await db.reviews.where('reviewedAt').aboveOrEqual(since).toArray(),
+    cards: await db.cards.filter((c) => c.updatedAt >= since && remoteCardAt.get(c.key) !== c.updatedAt).toArray(),
+    reviews: (await db.reviews.where('reviewedAt').aboveOrEqual(since).toArray()).filter((r) => !remoteReviewIds.has(r.id)),
     settings: null,
   }
   const s = await db.settings.get('settings')
-  if (s && (s.updatedAt ?? 0) >= since) {
+  if (s && (s.updatedAt ?? 0) >= since && (s.updatedAt ?? 0) !== remote.settings?.updatedAt) {
     const { id: _id, updatedAt, ...data } = s
     changes.settings = { data: { ...DEFAULT_SETTINGS, ...data }, updatedAt: updatedAt ?? 0 }
   }

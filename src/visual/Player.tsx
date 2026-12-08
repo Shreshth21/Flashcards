@@ -424,8 +424,15 @@ function RingView({ p }: { p: RingPanel }) {
   const sortedKeys = [...keys].sort((a, b) => a.pos - b.pos)
   sortedKeys.forEach((k, i) => {
     const prev = sortedKeys[i - 1]
-    const near = prev && k.pos - prev.pos < 16
-    labelR.set(k.id, near && labelR.get(prev.id) === R - 20 ? R - 36 : R - 20)
+    const inner = R - 20
+    let r = inner
+    if (prev && labelR.get(prev.id) === inner) {
+      // Only move inward when the two labels would actually touch.
+      const a = at(k.pos, inner), b = at(prev.pos, inner)
+      // Labels are about 20 × 10 px: they collide only if their boxes overlap.
+      if (Math.abs(a.x - b.x) < 22 && Math.abs(a.y - b.y) < 12) r = R - 36
+    }
+    labelR.set(k.id, r)
   })
   return (
     <div>

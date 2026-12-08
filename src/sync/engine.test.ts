@@ -115,10 +115,29 @@ describe('syncOnce', () => {
   it('re-sends everything after an import or when a different account signs in', async () => {
     await phone.cards.put(card('a', 100))
     await syncOnce(phone, server, 'u1', 200)
+    // An imported backup brings a card with an old timestamp the server has never seen.
+    await phone.cards.put(card('imported', 50))
     await markAllForPush(phone)
     expect((await syncOnce(phone, server, 'u1', 300)).pushed).toBe(1)
+    expect(server.cards.has('neetcode150:imported')).toBe(true)
     const other = new MemoryBackend()
-    expect((await syncOnce(phone, other, 'u2', 400)).pushed).toBe(1)
-    expect(other.cards.size).toBe(1)
+    expect((await syncOnce(phone, other, 'u2', 400)).pushed).toBe(2)
+    expect(other.cards.size).toBe(2)
+  })
+
+  it('does not send back what it just downloaded', async () => {
+    await phone.cards.put(card('a', 100))
+    await phone.reviews.put(review('r1', 'a', 100))
+    await phone.settings.put({ id: 'settings', ...DEFAULT_SETTINGS, updatedAt: 100 })
+    await syncOnce(phone, server, 'u1', 200)
+    const pushesBefore = server.pushes
+    // A fresh device downloads everything; nothing of it should be pushed straight back.
+    const res = await syncOnce(laptop, server, 'u1', 300)
+    expect(res.pulled).toBe(3)
+    expect(res.pushed).toBe(0)
+    expect(server.pushes).toBe(pushesBefore)
+    // A real local change afterwards still goes up.
+    await laptop.cards.put(card('a', 400, { note: 'edited' }))
+    expect((await syncOnce(laptop, server, 'u1', 500)).pushed).toBe(1)
   })
 })
