@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow } from '../../components/icons'
-import { DeckSwitcher } from '../../components/sd'
+import { DeckSwitcher } from '../../components/DeckSwitcher'
 import { Card, Page, ProgressBar } from '../../components/ui'
-import { SD_DECK, cardsOf, chapters, sdCardBySlug } from '../../content/sd'
+import { SD_DECK, cardsOf, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
 import { extendPlan } from '../../data/actions'
 import { useCards } from '../../data/hooks'
 import { usePlan } from '../../data/usePlan'
@@ -16,6 +16,11 @@ export default function TodaySD() {
 
   const read = chapters.filter((c) => cards?.get(c.slug)?.solved)
   const remaining = plan?.remaining ?? []
+  // Fetch today's chapters in the background so the review opens instantly.
+  const chaptersKey = [...new Set(remaining.map((s) => sdCardBySlug.get(s)?.chapter.slug).filter(Boolean))].join(',')
+  useEffect(() => {
+    if (chaptersKey) preloadChapters(chaptersKey.split(','))
+  }, [chaptersKey])
   const doneToday = plan ? plan.slugs.length - remaining.length : 0
   const designs = remaining.filter((s) => sdCardBySlug.get(s)?.kind === 'design').length
   const date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })

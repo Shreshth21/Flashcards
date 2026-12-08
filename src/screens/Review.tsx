@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconClose, IconDown, IconEye } from '../components/icons'
 import { ApproachList, CodeToggle, Complexity, NoteEditor, Pattern, ProblemLinks, Statement } from '../components/problem'
 import { DifficultyBadge, Page, ProgressBar } from '../components/ui'
-import { DECK, hasWalkthrough, optimalApproach, problemBySlug } from '../content'
+import { DECK, hasWalkthrough, optimalApproach, preloadProblems, problemBySlug, useProblemContent } from '../content'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../data/actions'
 import { useCard } from '../data/hooks'
 import { clearSession, loadSession, saveSession } from '../data/session'
@@ -94,6 +94,12 @@ export default function Review() {
   const slug = queue?.[index]
   const card = useCard(slug)
   const problem = slug ? problemBySlug.get(slug) : undefined
+  const content = useProblemContent(slug)
+
+  // Fetch the rest of the session's write-ups in the background so each card opens instantly.
+  useEffect(() => {
+    if (queue) preloadProblems(queue)
+  }, [queue])
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -150,8 +156,8 @@ export default function Review() {
     }} onDone={() => navigate('/')} />
   }
 
-  if (!problem?.content || !card?.fsrs) return <Page><p className="text-muted">Loading…</p></Page>
-  const c = problem.content
+  if (!problem || !content || !card?.fsrs) return <Page><p className="text-muted">Loading…</p></Page>
+  const c = content
   const best = optimalApproach(c)
   const intervals = previewIntervals(card.fsrs, Date.now())
 

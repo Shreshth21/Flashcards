@@ -8,6 +8,8 @@
  *   <chapter>            the chapter itself: solved = "marked as read", plus the chapter note. No FSRS state.
  *   <chapter>/<cardId>   one reviewable card (concept cards c01…, the design card "design").
  */
+import { useEffect, useState } from 'react'
+import { chapters as index } from 'virtual:content-index'
 import catalogJson from '../../content/system-design/catalog.json'
 import type { Visual } from '../visual/types'
 
@@ -72,21 +74,37 @@ export interface ChapterEntry {
   kind: 'concept' | 'design'
 }
 
-export type Chapter = ChapterEntry & { content?: ChapterContent }
+/** A chapter as listed (from the build-time index); load the full text with loadChapter / useChapterContent. */
+export type Chapter = ChapterEntry & {
+  blurb: string
+  readMinutes: number
+  hasContent: boolean
+  cardRefs: { id: string; q: string }[]
+  hasDesign: boolean
+}
 
-/** One reviewable card, resolved to its chapter. */
+/** One reviewable card, known from the index (enough for scheduling, lists and stats). */
+export interface SdCardRef {
+  slug: string
+  chapter: Chapter
+  kind: 'concept' | 'design'
+  id: string
+  /** The question (concept cards) or "<chapter>: design" (design card). */
+  q: string
+}
+
+/** A card with its full text, once the chapter is loaded. */
 export type SdCard =
-  | { slug: string; chapter: Chapter; kind: 'concept'; card: ConceptCard }
-  | { slug: string; chapter: Chapter; kind: 'design'; design: DesignCard }
-
-const files = import.meta.glob<ChapterContent>('../../content/system-design/chapters/*.json', { eager: true, import: 'default' })
-const contentBySlug = new Map<string, ChapterContent>()
-for (const c of Object.values(files)) contentBySlug.set(c.slug, c)
+  | (SdCardRef & { kind: 'concept'; content: ChapterContent; card: ConceptCard })
+  | (SdCardRef & { kind: 'design'; content: ChapterContent; design: DesignCard })
 
 export const chapters: Chapter[] = (catalogJson.chapters as ChapterEntry[])
   .slice()
   .sort((a, b) => a.number - b.number)
-  .map((c) => ({ ...c, content: contentBySlug.get(c.slug) }))
+  .map((c) => {
+    const i = index[c.slug]
+    return { ...c, blurb: i?.blurb ?? '', readMinutes: i?.readMinutes ?? 0, hasContent: !!i, cardRefs: i?.cards ?? [], hasDesign: !!i?.hasDesign }
+  })
 
 export const chapterBySlug = new Map(chapters.map((c) => [c.slug, c]))
 
@@ -94,17 +112,66 @@ export const DESIGN_ID = 'design'
 export const cardSlug = (chapter: string, id: string) => `${chapter}/${id}`
 
 /** All reviewable cards of a chapter, in order (concept cards, then the design card). */
-export function cardsOf(chapter: Chapter): SdCard[] {
-  const c = chapter.content
-  if (!c) return []
-  const out: SdCard[] = c.cards.map((card) => ({ slug: cardSlug(chapter.slug, card.id), chapter, kind: 'concept', card }))
-  if (c.design) out.push({ slug: cardSlug(chapter.slug, DESIGN_ID), chapter, kind: 'design', design: c.design })
+export function cardsOf(chapter: Chapter): SdCardRef[] {
+  const out: SdCardRef[] = chapter.cardRefs.map((c) => ({ slug: cardSlug(chapter.slug, c.id), chapter, kind: 'concept', id: c.id, q: c.q }))
+  if (chapter.hasDesign) out.push({ slug: cardSlug(chapter.slug, DESIGN_ID), chapter, kind: 'design', id: DESIGN_ID, q: `${chapter.title}: design` })
   return out
 }
 
-export const sdCards: SdCard[] = chapters.flatMap(cardsOf)
+export const sdCards: SdCardRef[] = chapters.flatMap(cardsOf)
 export const sdCardBySlug = new Map(sdCards.map((c) => [c.slug, c]))
 
-export function diagramOf(chapter: Chapter, id: string | undefined): Diagram | undefined {
-  return id ? chapter.content?.diagrams.find((d) => d.id === id) : undefined
+/** Attach the full text to a card reference. */
+export function resolveCard(ref: SdCardRef, content: ChapterContent): SdCard | undefined {
+  if (ref.kind === 'design') return content.design ? { ...ref, kind: 'design', content, design: content.design } : undefined
+  const card = content.cards.find((c) => c.id === ref.id)
+  return card ? { ...ref, kind: 'concept', content, card } : undefined
+}
+
+export function diagramOf(content: ChapterContent | undefined, id: string | undefined): Diagram | undefined {
+  return id ? content?.diagrams.find((d) => d.id === id) : undefined
+}
+
+/** Chapters load on demand (one chunk each); the service worker keeps them all offline. */
+const loaders = import.meta.glob<ChapterContent>('../../content/system-design/chapters/*.json', { import: 'default' })
+const loaderBySlug = new Map(Object.entries(loaders).map(([path, load]) => [path.split('/').pop()!.replace(/\.json$/, ''), load]))
+const cache = new Map<string, ChapterContent>()
+const pending = new Map<string, Promise<ChapterContent | undefined>>()
+
+export function loadChapter(slug: string): Promise<ChapterContent | undefined> {
+  const hit = cache.get(slug)
+  if (hit) return Promise.resolve(hit)
+  const inFlight = pending.get(slug)
+  if (inFlight) return inFlight
+  const load = loaderBySlug.get(slug)
+  if (!load) return Promise.resolve(undefined)
+  const p = load().then((c) => {
+    cache.set(slug, c)
+    pending.delete(slug)
+    return c
+  })
+  pending.set(slug, p)
+  return p
+}
+
+export function preloadChapters(slugs: Iterable<string>) {
+  for (const s of slugs) void loadChapter(s).catch(() => undefined)
+}
+
+/** The chapter's full content: undefined while loading, null if it has none. */
+export function useChapterContent(slug: string | undefined): ChapterContent | null | undefined {
+  const initial = () => (slug ? (cache.get(slug) ?? (chapterBySlug.get(slug)?.hasContent ? undefined : null)) : null)
+  const [state, setState] = useState<{ slug?: string; content: ChapterContent | null | undefined }>(() => ({ slug, content: initial() }))
+  useEffect(() => {
+    if (!slug) return
+    let live = true
+    loadChapter(slug).then(
+      (c) => live && setState({ slug, content: c ?? null }),
+      () => live && setState({ slug, content: null }),
+    )
+    return () => {
+      live = false
+    }
+  }, [slug])
+  return state.slug === slug ? state.content : initial()
 }

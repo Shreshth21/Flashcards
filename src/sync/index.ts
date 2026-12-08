@@ -6,16 +6,43 @@ import { useSyncExternalStore } from 'react'
 import { onLocalChange } from '../data/changes'
 import { db } from '../data/db'
 import { syncOnce } from './engine'
-import { createSupabase } from './supabase'
 import type { AuthProvider, AuthUser, SyncBackend } from './types'
 
 // The publishable key is meant to be public; row-level security protects the data.
 const URL = import.meta.env.VITE_SUPABASE_URL ?? 'https://plcnnekmxhmszlxtumwb.supabase.co'
 const KEY = import.meta.env.VITE_SUPABASE_KEY ?? 'sb_publishable_pa66KTM0UCNA4MltOt2evw_Z2wrUejN'
 
-const provider: { auth: AuthProvider; backend: SyncBackend } | null = URL && KEY ? createSupabase(URL, KEY) : null
-export const auth = provider?.auth ?? null
-const backend = provider?.backend ?? null
+type Provider = { auth: AuthProvider; backend: SyncBackend }
+
+/** The backend adapter loads in its own chunk, after the first screen is up. */
+const provider: Promise<Provider> | null = URL && KEY ? import('./supabase').then((m) => m.createSupabase(URL, KEY)) : null
+
+/** Account actions. Each call waits for the adapter to load (a no-op wait after the first time). */
+export const auth: AuthProvider | null = provider && {
+  getUser: async () => (await provider).auth.getUser(),
+  onChange(cb) {
+    let unsubscribe: (() => void) | undefined
+    let cancelled = false
+    void provider.then((p) => {
+      if (!cancelled) unsubscribe = p.auth.onChange(cb)
+    })
+    return () => {
+      cancelled = true
+      unsubscribe?.()
+    }
+  },
+  signUp: async (email, password) => (await provider).auth.signUp(email, password),
+  signIn: async (email, password) => (await provider).auth.signIn(email, password),
+  signOut: async () => (await provider).auth.signOut(),
+  requestPasswordReset: async (email, redirectTo) => (await provider).auth.requestPasswordReset(email, redirectTo),
+  updatePassword: async (password) => (await provider).auth.updatePassword(password),
+}
+
+const backend: SyncBackend | null = provider && {
+  pull: async (cursor) => (await provider).backend.pull(cursor),
+  push: async (changes) => (await provider).backend.push(changes),
+  deleteAll: async () => (await provider).backend.deleteAll(),
+}
 
 export type SyncPhase = 'local' | 'idle' | 'syncing' | 'offline' | 'error'
 

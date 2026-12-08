@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconCheck, IconExternal, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
-import { DeckSwitcher } from '../components/sd'
+import { DeckSwitcher } from '../components/DeckSwitcher'
 import { SD_DECK } from '../content/sd'
 import { useDeck } from '../data/deck'
 import Chapters from './sd/Chapters'
@@ -79,7 +79,7 @@ function BrowseDSA() {
       if (f.cats.length && !f.cats.includes(p.category)) return false
       if (f.diffs.length && !f.diffs.includes(p.difficulty)) return false
       if (f.tags.length) {
-        const t = p.content?.tags ?? []
+        const t = p.tags
         if (f.tagMode === 'all' ? !f.tags.every((x) => t.includes(x)) : !f.tags.some((x) => t.includes(x))) return false
       }
       return true
@@ -272,7 +272,7 @@ function BrowseDSA() {
                       <span className="text-[15px] leading-snug font-semibold text-ink">{p.title}</span>
                       <span className="text-xs text-muted">
                         <span className={`font-semibold ${diffText[p.difficulty]}`}>{p.difficulty}</span>
-                        {p.content ? ` · ${p.content.tags.join(', ')}` : ' · write-up coming'}
+                        {p.hasContent ? ` · ${p.tags.join(', ')}` : ' · write-up coming'}
                       </span>
                     </Link>
                     <a

@@ -164,7 +164,7 @@ export async function recordReview(slug: string, rating: RatingName, durationMs:
 export async function reviewableCards(deck = DECK): Promise<CardState[]> {
   const all = await db.cards.where('deck').equals(deck).toArray()
   if (deck === SD_DECK) return all.filter((c) => c.solved && c.fsrs && sdCardBySlug.has(c.slug))
-  return all.filter((c) => c.solved && c.fsrs && problemBySlug.get(c.slug)?.content)
+  return all.filter((c) => c.solved && c.fsrs && problemBySlug.get(c.slug)?.hasContent)
 }
 
 /** Today's fixed card list; built once per day. */

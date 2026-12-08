@@ -192,7 +192,7 @@ export default function SettingsScreen() {
 
       </div>
       <p className="m-0 text-center text-xs text-muted">
-        Flashcards v{__APP_VERSION__} · {problems.filter((p) => p.content).length}/{problems.length} write-ups
+        Flashcards v{__APP_VERSION__} · {problems.filter((p) => p.hasContent).length}/{problems.length} write-ups
       </p>
 
       <Sheet open={resetOpen} onClose={() => setResetOpen(false)} title="Reset all progress?">

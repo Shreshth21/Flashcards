@@ -4,7 +4,7 @@ import { IconBack, IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { CardList, DesignStages, Diagrams, Recap } from '../../components/sd'
 import { Page, Segmented, Sheet } from '../../components/ui'
-import { SD_DECK, cardsOf, chapterBySlug } from '../../content/sd'
+import { SD_DECK, cardsOf, chapterBySlug, useChapterContent } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
 import { formatInterval } from '../../srs/scheduler'
@@ -20,8 +20,10 @@ export default function ChapterPage() {
   const [unmarkOpen, setUnmarkOpen] = useState(false)
   const [diagram, setDiagram] = useState<string>()
   const [stages, setStages] = useState(0)
+  const content = useChapterContent(ch ? slug : undefined)
 
-  if (!ch?.content)
+  if (ch && content === undefined) return <Page><p className="text-muted">Loading…</p></Page>
+  if (!ch || !content)
     return (
       <Page>
         <p className="text-muted">Chapter not found.</p>
@@ -31,7 +33,7 @@ export default function ChapterPage() {
       </Page>
     )
 
-  const c = ch.content
+  const c = content
   const tabs: { value: Tab; label: string }[] = [
     { value: 'recap', label: 'Recap' },
     { value: 'cards', label: `Cards · ${c.cards.length}` },
@@ -126,7 +128,7 @@ export default function ChapterPage() {
                 <p className="m-0 text-sm text-muted">"{c.design.prompt}" Talk through each stage before revealing it.</p>
               </div>
               <DesignStages
-                chapter={ch}
+                content={c}
                 design={c.design}
                 revealed={stages}
                 onReveal={() => setStages((s) => s + 1)}
@@ -139,7 +141,7 @@ export default function ChapterPage() {
             </section>
           )}
           <div className={`${show('cards')} flex-col lg:order-1 lg:flex`}>
-            <CardList chapter={ch} onDiagram={openDiagram} />
+            <CardList content={c} onDiagram={openDiagram} />
           </div>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconBack, IconCheck, IconExternal } from '../components/icons'
 import { ApproachList, ApproachTable, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
 import { Chip, DifficultyBadge, Page, Segmented, Sheet } from '../components/ui'
-import { categoryById, hasWalkthrough, problemBySlug } from '../content'
+import { categoryById, hasWalkthrough, problemBySlug, useProblemContent } from '../content'
 import { markSolved, unmarkSolved } from '../data/actions'
 import { db } from '../data/db'
 import { useCard, useSettings } from '../data/hooks'
@@ -19,7 +19,8 @@ export default function ProblemPage() {
   const navigate = useNavigate()
   const p = problemBySlug.get(slug)
   const tabParam = params.get('tab')
-  const tab: Tab = tabParam === 'algorithm' ? 'algorithm' : tabParam === 'visual' && p?.content && hasWalkthrough(p.content) ? 'visual' : 'problem'
+  const content = useProblemContent(p ? slug : undefined)
+  const tab: Tab = tabParam === 'algorithm' ? 'algorithm' : tabParam === 'visual' && content && hasWalkthrough(content) ? 'visual' : 'problem'
   const card = useCard(slug)
   const history = useLiveQuery(() => db.reviews.where('slug').equals(slug).reverse().sortBy('reviewedAt'), [slug])
   const [solveOpen, setSolveOpen] = useState(false)
@@ -35,7 +36,7 @@ export default function ProblemPage() {
       </Page>
     )
 
-  const c = p.content
+  const c = content ?? undefined
   const solved = !!card?.solved
   const hidden = !solved && settings.hideUnsolved && !peek
   const back = () => (window.history.length > 1 ? navigate(-1) : navigate('/browse'))
@@ -79,7 +80,9 @@ export default function ProblemPage() {
         </button>
       )}
 
-      {!c ? (
+      {content === undefined ? (
+        <p className="text-sm text-muted">Loading…</p>
+      ) : !c ? (
         <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
           <DifficultyBadge d={p.difficulty} />
           <h1 className="m-0 text-2xl leading-tight font-bold">{p.title}</h1>

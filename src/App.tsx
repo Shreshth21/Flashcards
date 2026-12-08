@@ -1,16 +1,19 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { IconList, IconSettings, IconStats, IconToday } from './components/icons'
-import Browse from './screens/Browse'
-import Import from './screens/Import'
-import ProblemPage from './screens/ProblemPage'
 import { ResetPassword, useSyncLabel } from './screens/Account'
-import Review from './screens/Review'
-import SettingsScreen from './screens/Settings'
-import Stats from './screens/Stats'
 import Today from './screens/Today'
-import ChapterPage from './screens/sd/ChapterPage'
-import ReviewSD from './screens/sd/ReviewSD'
+
+// Everything but the start screen loads in its own chunk (precached, so it still works offline).
+const Browse = lazy(() => import('./screens/Browse'))
+const Import = lazy(() => import('./screens/Import'))
+const ProblemPage = lazy(() => import('./screens/ProblemPage'))
+const Review = lazy(() => import('./screens/Review'))
+const SettingsScreen = lazy(() => import('./screens/Settings'))
+const Stats = lazy(() => import('./screens/Stats'))
+const ChapterPage = lazy(() => import('./screens/sd/ChapterPage'))
+const ReviewSD = lazy(() => import('./screens/sd/ReviewSD'))
 import { DECKS, useDeck } from './data/deck'
 import { SD_DECK } from './content/sd'
 
@@ -115,6 +118,7 @@ function Shell() {
   return (
     <div className={`${showTabs ? 'pb-24 md:pb-0' : ''} ${inReview ? '' : 'md:pl-56'}`}>
       <UpdateBar />
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Today />} />
         <Route path="/browse" element={<Browse />} />
@@ -128,6 +132,7 @@ function Shell() {
         <Route path="/p/:slug" element={<ProblemPage />} />
         <Route path="*" element={<Today />} />
       </Routes>
+      </Suspense>
       {showTabs && <TabBar />}
       {!inReview && <SideNav />}
     </div>

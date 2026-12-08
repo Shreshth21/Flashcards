@@ -57,7 +57,10 @@ export interface ProblemContent {
 }
 
 export type Problem = CatalogEntry & {
-  content?: ProblemContent
+  /** True when a write-up exists; load it with loadProblem / useProblemContent. */
+  hasContent: boolean
+  /** Tags from the write-up (empty without one). */
+  tags: string[]
   leetcodeUrl: string
   videoUrl: string
 }

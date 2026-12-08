@@ -4,11 +4,13 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vite'
 import pkg from './package.json' with { type: 'json' }
+import { contentIndex } from './build/contentIndex.ts'
 
 export default defineConfig({
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   plugins: [
     react(),
+    contentIndex(import.meta.dirname),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',

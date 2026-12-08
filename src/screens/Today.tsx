@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow, IconDevice } from '../components/icons'
 import { Card, Page, ProgressBar } from '../components/ui'
-import { categories, problemBySlug, problems } from '../content'
+import { categories, preloadProblems, problemBySlug, problems } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
-import { DeckSwitcher } from '../components/sd'
+import { DeckSwitcher } from '../components/DeckSwitcher'
 import { SD_DECK } from '../content/sd'
 import { useDeck } from '../data/deck'
 import { useSyncStatus } from '../sync'
@@ -25,8 +25,13 @@ function TodayDSA() {
 
   const solvedSet = new Set([...(cards?.values() ?? [])].filter((c) => c.solved).map((c) => c.slug))
   const solvedCount = solvedSet.size
-  const written = problems.filter((p) => p.content).length
+  const written = problems.filter((p) => p.hasContent).length
   const remaining = plan?.remaining ?? []
+  // Fetch today's write-ups in the background so the review opens instantly.
+  const remainingKey = remaining.join(',')
+  useEffect(() => {
+    if (remainingKey) preloadProblems(remainingKey.split(','))
+  }, [remainingKey])
   const doneToday = plan ? plan.slugs.length - remaining.length : 0
 
   const catCounts = new Map<string, number>()

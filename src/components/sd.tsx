@@ -1,30 +1,9 @@
 import { useState, type ReactNode } from 'react'
-import { DECKS, setDeck, useDeck } from '../data/deck'
-import type { Chapter, ConceptCard, DesignCard, Diagram, RecapSection } from '../content/sd'
+import type { ChapterContent, ConceptCard, DesignCard, Diagram, RecapSection } from '../content/sd'
 import { diagramOf } from '../content/sd'
 import Player from '../visual/Player'
 import { IconEye } from './icons'
 
-/** Compact DSA / System Design toggle used on Today, Browse and Stats. Remembered per device. */
-export function DeckSwitcher({ className = '' }: { className?: string }) {
-  const deck = useDeck()
-  return (
-    <div role="radiogroup" aria-label="Deck" className={`flex rounded-[10px] border border-line bg-surface p-[3px] md:w-[300px] ${className}`}>
-      {DECKS.map((d) => (
-        <button
-          key={d.id}
-          type="button"
-          role="radio"
-          aria-checked={deck === d.id}
-          onClick={() => setDeck(d.id)}
-          className={`h-9 flex-1 rounded-lg px-3 text-[13px] font-semibold transition-colors ${deck === d.id ? 'bg-line-2 text-ink' : 'text-muted hover:text-ink'}`}
-        >
-          {d.short}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 function Bullets({ items }: { items: string[] }) {
   return (
@@ -72,8 +51,8 @@ export function ConceptAnswer({ card }: { card: ConceptCard }) {
 }
 
 /** Every concept card in a chapter, each with its own reveal (self-test while reading). */
-export function CardList({ chapter, onDiagram }: { chapter: Chapter; onDiagram?: (id: string) => void }) {
-  const cards = chapter.content?.cards ?? []
+export function CardList({ content, onDiagram }: { content: ChapterContent; onDiagram?: (id: string) => void }) {
+  const cards = content.cards
   const [open, setOpen] = useState<Set<string>>(new Set())
   const all = open.size === cards.length
   return (
@@ -86,7 +65,7 @@ export function CardList({ chapter, onDiagram }: { chapter: Chapter; onDiagram?:
       </div>
       {cards.map((c, i) => {
         const shown = open.has(c.id)
-        const d = diagramOf(chapter, c.diagram)
+        const d = diagramOf(content, c.diagram)
         return (
           <div key={c.id} className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface p-4">
             <div className="flex gap-3">
@@ -150,13 +129,13 @@ export function Diagrams({ diagrams, selected, onSelect }: { diagrams: Diagram[]
  * ("say it before you look") and a reveal button.
  */
 export function DesignStages({
-  chapter,
+  content,
   design,
   revealed,
   onReveal,
   footer,
 }: {
-  chapter: Chapter
+  content: ChapterContent
   design: DesignCard
   revealed: number
   onReveal: () => void
@@ -167,7 +146,7 @@ export function DesignStages({
       {design.stages.map((s, i) => {
         if (i > revealed) return null
         const shown = i < revealed
-        const d = diagramOf(chapter, s.diagram)
+        const d = diagramOf(content, s.diagram)
         return (
           <section key={s.title} className={`flex flex-col gap-3 rounded-[18px] border p-4 ${shown ? 'border-line bg-surface' : 'border-dashed border-line-2 bg-surface'}`}>
             <div className="flex items-baseline gap-2.5">

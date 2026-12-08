@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { IconCheck } from '../../components/icons'
-import { DeckSwitcher } from '../../components/sd'
+import { DeckSwitcher } from '../../components/DeckSwitcher'
 import { Page, ProgressBar } from '../../components/ui'
 import { SD_DECK, cardsOf, chapters } from '../../content/sd'
 import { useCards } from '../../data/hooks'
@@ -34,7 +34,7 @@ export default function Chapters() {
                   Ch. {ch.number} · {ch.kind === 'design' ? 'Design' : 'Concept'}
                 </span>
                 <span className="text-[16px] leading-snug font-semibold">{ch.title}</span>
-                {ch.content && <span className="text-[13px] leading-snug text-ink-2">{ch.content.blurb}</span>}
+                {ch.blurb && <span className="text-[13px] leading-snug text-ink-2">{ch.blurb}</span>}
                 <div className="mt-1 flex items-center gap-2.5">
                   <ProgressBar value={own.length ? learned / own.length : 0} color={learned === own.length && own.length ? 'bg-easy' : 'bg-accent'} className="h-1.5 flex-1" />
                   <span className="font-mono text-xs text-muted">

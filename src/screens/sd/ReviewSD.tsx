@@ -4,7 +4,7 @@ import { IconClose, IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { ConceptAnswer, DesignStages } from '../../components/sd'
 import { Page, ProgressBar } from '../../components/ui'
-import { SD_DECK, diagramOf, sdCardBySlug } from '../../content/sd'
+import { SD_DECK, diagramOf, preloadChapters, resolveCard, sdCardBySlug, useChapterContent } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
 import { clearSession, loadSession, saveSession } from '../../data/session'
@@ -81,7 +81,13 @@ export default function ReviewSD() {
 
   const slug = queue?.[index]
   const card = useCard(slug, SD_DECK)
-  const item = slug ? sdCardBySlug.get(slug) : undefined
+  const ref = slug ? sdCardBySlug.get(slug) : undefined
+  const chapterContent = useChapterContent(ref?.chapter.slug)
+  const item = ref && chapterContent ? resolveCard(ref, chapterContent) : undefined
+  // Fetch the session's chapters in the background so each card opens instantly.
+  useEffect(() => {
+    if (queue) preloadChapters(new Set(queue.map((s) => sdCardBySlug.get(s)?.chapter.slug).filter((c): c is string => !!c)))
+  }, [queue])
   // Concept cards have one reveal; design cards one per stage.
   const steps = item?.kind === 'design' ? item.design.stages.length : 1
   const canRate = stage >= steps
@@ -132,7 +138,7 @@ export default function ReviewSD() {
         mode={drill ? 'drill' : 'plan'}
         titleOf={(s) => {
           const it = sdCardBySlug.get(s)
-          return it ? (it.kind === 'design' ? `${it.chapter.title}: design walkthrough` : it.card.q) : s
+          return it ? (it.kind === 'design' ? `${it.chapter.title}: design walkthrough` : it.q) : s
         }}
         linkOf={(s) => `/sd/${sdCardBySlug.get(s)?.chapter.slug}?tab=${sdCardBySlug.get(s)?.kind === 'design' ? 'design' : 'cards'}`}
         moreLabel="Keep going: 3 more"
@@ -150,7 +156,7 @@ export default function ReviewSD() {
   if (!item || !card?.fsrs) return <Page><p className="text-muted">Loading…</p></Page>
   const intervals = previewIntervals(card.fsrs, Date.now())
   const ch = item.chapter
-  const diagram = item.kind === 'concept' ? diagramOf(ch, item.card.diagram) : undefined
+  const diagram = item.kind === 'concept' ? diagramOf(item.content, item.card.diagram) : undefined
 
   const ratingRow = (
     <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-line bg-bg/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2 md:backdrop-blur-none">
@@ -236,7 +242,7 @@ export default function ReviewSD() {
               </section>
             )
           ) : (
-            <DesignStages chapter={ch} design={item.design} revealed={stage} onReveal={() => setStage((s) => s + 1)} />
+            <DesignStages content={item.content} design={item.design} revealed={stage} onReveal={() => setStage((s) => s + 1)} />
           )}
           {canRate && ratingRow}
         </div>

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Card, Page, ProgressBar } from '../components/ui'
-import { DeckSwitcher } from '../components/sd'
+import { DeckSwitcher } from '../components/DeckSwitcher'
 import { categories, problemBySlug } from '../content'
 import { SD_DECK, chapters, sdCardBySlug } from '../content/sd'
 import { useDeck } from '../data/deck'
@@ -10,7 +10,7 @@ import { addDays, dayKey } from '../srs/day'
 
 function sdTitle(slug: string) {
   const it = sdCardBySlug.get(slug)
-  return it ? (it.kind === 'design' ? `${it.chapter.title}: design` : it.card.q) : slug
+  return it ? it.q : slug
 }
 
 const recalled = (r: ReviewLog) => r.rating === 'good' || r.rating === 'easy'

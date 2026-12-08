@@ -1,8 +1,11 @@
 /**
- * Supabase adapter: the only file that imports @supabase/supabase-js.
+ * Supabase adapter: the only file that imports Supabase libraries. It uses just the
+ * auth and REST clients (not the full supabase-js bundle with storage and realtime),
+ * and is loaded lazily by ./index.ts so it never delays the first screen.
  * Tables and policies are in supabase/schema.sql.
  */
-import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js'
+import { AuthClient, type User } from '@supabase/auth-js'
+import { PostgrestClient } from '@supabase/postgrest-js'
 import type { CardState, ReviewLog, Settings } from '../data/types'
 import type { AuthProvider, AuthUser, LocalChanges, RemoteChanges, SyncBackend } from './types'
 
@@ -13,9 +16,26 @@ const OVERLAP_MS = 60_000
 const toUser = (u: User | null | undefined): AuthUser | null => (u ? { id: u.id, email: u.email ?? '' } : null)
 
 export function createSupabase(url: string, key: string): { auth: AuthProvider; backend: SyncBackend } {
-  const sb: SupabaseClient = createClient(url, key, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  // Same storage key supabase-js uses, so existing sign-ins carry over.
+  const storageKey = `sb-${new URL(url).hostname.split('.')[0]}-auth-token`
+  const authClient = new AuthClient({
+    url: `${url}/auth/v1`,
+    headers: { apikey: key, Authorization: `Bearer ${key}` },
+    storageKey,
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
   })
+  // REST calls carry the signed-in user's token so row-level security applies.
+  const authedFetch: typeof fetch = async (input, init) => {
+    const { data } = await authClient.getSession()
+    const headers = new Headers(init?.headers)
+    headers.set('apikey', key)
+    headers.set('Authorization', `Bearer ${data.session?.access_token ?? key}`)
+    return fetch(input, { ...init, headers })
+  }
+  const rest = new PostgrestClient(`${url}/rest/v1`, { fetch: authedFetch })
+  const sb = { auth: authClient, from: (table: string) => rest.from(table) }
 
   async function uid(): Promise<string> {
     const { data } = await sb.auth.getSession()
