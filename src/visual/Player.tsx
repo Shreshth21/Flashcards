@@ -419,13 +419,19 @@ function RingView({ p }: { p: RingPanel }) {
   const live = [...servers].sort((a, b) => a.pos - b.pos)
   const owned = live.map((sv, i) => ({ sv, from: live[(i - 1 + live.length) % live.length].pos, to: sv.pos }))
   const colorOf = (sv: RingPanel['points'][number]) => PALETTE[(sv.color ?? 0) % PALETTE.length]
+  // Stagger labels of keys that sit close together so they never overlap.
+  const labelR = new Map<string, number>()
+  const sortedKeys = [...keys].sort((a, b) => a.pos - b.pos)
+  sortedKeys.forEach((k, i) => {
+    const prev = sortedKeys[i - 1]
+    const near = prev && k.pos - prev.pos < 16
+    labelR.set(k.id, near && labelR.get(prev.id) === R - 20 ? R - 36 : R - 20)
+  })
   return (
     <div>
       {p.label && <Label>{p.label}</Label>}
       <svg viewBox={`0 0 ${W} ${W}`} className="mx-auto block h-auto w-full" style={{ maxWidth: 340 }} role="img" aria-label="Hash ring">
         <circle cx={cx} cy={cy} r={R} fill="none" stroke="#2A2F3A" strokeWidth={6} />
-        <text x={cx} y={cy - R - 12} textAnchor="middle" fontSize={9} fontFamily={MONO} fill="#5a6070">0</text>
-        <line x1={cx} y1={cy - R - 7} x2={cx} y2={cy - R + 7} stroke="#5a6070" strokeWidth={1} />
         {owned.map(({ sv, from, to }) =>
           live.length === 1 ? (
             <circle key={sv.id} cx={cx} cy={cy} r={R} fill="none" stroke={colorOf(sv)} strokeWidth={6} />
@@ -438,7 +444,7 @@ function RingView({ p }: { p: RingPanel }) {
         ))}
         {keys.map((k) => {
           const q = at(k.pos)
-          const lab = at(k.pos, R - 20)
+          const lab = at(k.pos, labelR.get(k.id) ?? R - 20)
           const m = p.marks?.[k.id]
           return (
             <g key={k.id}>
