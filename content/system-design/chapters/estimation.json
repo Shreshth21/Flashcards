@@ -1,0 +1,1091 @@
+{
+ "slug": "estimation",
+ "title": "Back-of-the-envelope Estimation",
+ "kind": "concept",
+ "blurb": "Quick, rounded maths for QPS, storage, bandwidth and availability, so a design is sized before it is drawn.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "Why estimate",
+   "body": [
+    "A few minutes of rough maths tells you whether you need one database or a hundred, and which part of the design deserves attention."
+   ]
+  },
+  {
+   "heading": "Tools to know by heart",
+   "bullets": [
+    "Powers of two: 2^10 ≈ thousand (KB), 2^20 ≈ million (MB), 2^30 ≈ billion (GB), 2^40 ≈ trillion (TB), 2^50 (PB).",
+    "A day has ~86,400 s ≈ 10^5 s, so 1 million requests a day ≈ 12/s.",
+    "Latency orders: memory ~100 ns, SSD read ~100 µs, same-DC round trip ~0.5 ms, cross-continent ~100 ms.",
+    "Availability: 99.9% ≈ 8.8 h of downtime a year; 99.99% ≈ 53 min."
+   ]
+  },
+  {
+   "heading": "The usual recipe",
+   "bullets": [
+    "State assumptions (users, actions per user, object size, retention).",
+    "QPS = daily actions ÷ 86,400; peak ≈ 2–3× average.",
+    "Storage = daily new data × retention × copies.",
+    "Bandwidth = QPS × object size.",
+    "Servers = peak QPS ÷ QPS one server handles."
+   ]
+  },
+  {
+   "heading": "Habits",
+   "bullets": [
+    "Round aggressively (99,987 ≈ 100,000).",
+    "Write assumptions and units down.",
+    "Sanity-check the result against something you know."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Map 2^10, 2^20, 2^30, 2^40 and 2^50 to everyday sizes.",
+   "a": "About a thousand (KB), a million (MB), a billion (GB), a trillion (TB), a quadrillion (PB).",
+   "diagram": "powers"
+  },
+  {
+   "id": "c02",
+   "q": "How do you turn \"X actions per day\" into requests per second?",
+   "a": "Divide by ~86,400 (round to 10^5). 1 million a day ≈ 12 per second; 1 billion a day ≈ 12,000 per second.",
+   "bullets": [
+    "Then multiply by 2–3 for peak traffic."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Roughly how slow is memory vs SSD vs a network round trip?",
+   "a": "Memory read ~100 ns; SSD random read ~100 µs (1,000× slower); same-DC round trip ~0.5 ms; cross-continent ~100 ms.",
+   "bullets": [
+    "Each tier is roughly 10–1000× the one before; know the order, not the digit."
+   ],
+   "diagram": "latency"
+  },
+  {
+   "id": "c04",
+   "q": "Which design habits follow from the latency ladder?",
+   "a": "Keep hot data in memory, avoid disk seeks (read sequentially), compress before sending over slow links, and avoid cross-region round trips on the request path.",
+   "diagram": "latency"
+  },
+  {
+   "id": "c05",
+   "q": "What does \"four nines\" mean in downtime?",
+   "a": "99.99% availability ≈ 53 minutes of downtime a year (99.9% ≈ 8.8 hours; 99.999% ≈ 5 minutes).",
+   "diagram": "nines"
+  },
+  {
+   "id": "c06",
+   "q": "Two services, each 99.9% available, must both work for a request. What is the combined availability?",
+   "a": "Multiply: 0.999 × 0.999 ≈ 0.998 (99.8%). Dependencies in series lower availability; redundant copies in parallel raise it.",
+   "diagram": "nines"
+  },
+  {
+   "id": "c07",
+   "q": "How do you estimate storage for 5 years?",
+   "a": "New objects per day × average size × 365 × 5 × number of copies (often 3).",
+   "bullets": [
+    "Include metadata and indexes if they matter; round the answer."
+   ],
+   "diagram": "estimate"
+  },
+  {
+   "id": "c08",
+   "q": "How do you estimate how many servers you need?",
+   "a": "Peak QPS ÷ QPS one server can handle, plus headroom (and at least one spare for failures).",
+   "bullets": [
+    "A typical web server handles hundreds to a few thousand simple requests per second."
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "How do you size a cache?",
+   "a": "Assume a small share of items gets most traffic (for example 20% of daily reads) and cache that working set: daily reads × 20% × item size."
+  },
+  {
+   "id": "c10",
+   "q": "What makes a good estimate in an interview?",
+   "a": "Stated assumptions, round numbers, units on every figure, and a quick sanity check. The process matters more than the exact result.",
+   "diagram": "estimate"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "powers",
+   "title": "Powers of two",
+   "visual": {
+    "input": "2^10 … 2^50",
+    "steps": [
+     {
+      "caption": "Data sizes grow in powers of two. Each step of 10 in the exponent is ×1,024, close enough to ×1,000.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "rule of thumb",
+        "text": "2^10 = 1,024 ≈ 10^3"
+       }
+      ]
+     },
+     {
+      "caption": "2^10 = 1,024 ≈ one thousand: a KB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "powers of two",
+        "entries": [
+         [
+          "2^10",
+          "≈ 1 thousand bytes = 1 KB"
+         ]
+        ],
+        "marks": {
+         "2^10": "active"
+        }
+       }
+      ],
+      "vars": {
+       "exponent": 10
+      }
+     },
+     {
+      "caption": "2^20 = 1,048,576 ≈ one million: a MB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "powers of two",
+        "entries": [
+         [
+          "2^10",
+          "≈ 1 thousand bytes = 1 KB"
+         ],
+         [
+          "2^20",
+          "≈ 1 million bytes = 1 MB"
+         ]
+        ],
+        "marks": {
+         "2^20": "active"
+        }
+       }
+      ],
+      "vars": {
+       "exponent": 20
+      }
+     },
+     {
+      "caption": "2^30 = 1,073,741,824 ≈ one billion: a GB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "powers of two",
+        "entries": [
+         [
+          "2^10",
+          "≈ 1 thousand bytes = 1 KB"
+         ],
+         [
+          "2^20",
+          "≈ 1 million bytes = 1 MB"
+         ],
+         [
+          "2^30",
+          "≈ 1 billion bytes = 1 GB"
+         ]
+        ],
+        "marks": {
+         "2^30": "active"
+        }
+       }
+      ],
+      "vars": {
+       "exponent": 30
+      }
+     },
+     {
+      "caption": "2^40 = 1,099,511,627,776 ≈ one trillion: a TB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "powers of two",
+        "entries": [
+         [
+          "2^10",
+          "≈ 1 thousand bytes = 1 KB"
+         ],
+         [
+          "2^20",
+          "≈ 1 million bytes = 1 MB"
+         ],
+         [
+          "2^30",
+          "≈ 1 billion bytes = 1 GB"
+         ],
+         [
+          "2^40",
+          "≈ 1 trillion bytes = 1 TB"
+         ]
+        ],
+        "marks": {
+         "2^40": "active"
+        }
+       }
+      ],
+      "vars": {
+       "exponent": 40
+      }
+     },
+     {
+      "caption": "2^50 = 1,125,899,906,842,624 ≈ one quadrillion: a PB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "powers of two",
+        "entries": [
+         [
+          "2^10",
+          "≈ 1 thousand bytes = 1 KB"
+         ],
+         [
+          "2^20",
+          "≈ 1 million bytes = 1 MB"
+         ],
+         [
+          "2^30",
+          "≈ 1 billion bytes = 1 GB"
+         ],
+         [
+          "2^40",
+          "≈ 1 trillion bytes = 1 TB"
+         ],
+         [
+          "2^50",
+          "≈ 1 quadrillion bytes = 1 PB"
+         ]
+        ],
+        "marks": {
+         "2^50": "active"
+        }
+       }
+      ],
+      "vars": {
+       "exponent": 50
+      }
+     },
+     {
+      "caption": "Trick: count zeros. 1 billion (10^9) bytes is a GB, so 5 billion 200-byte rows ≈ 1 TB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "powers of two",
+        "entries": [
+         [
+          "2^10",
+          "≈ 1 thousand bytes = 1 KB"
+         ],
+         [
+          "2^20",
+          "≈ 1 million bytes = 1 MB"
+         ],
+         [
+          "2^30",
+          "≈ 1 billion bytes = 1 GB"
+         ],
+         [
+          "2^40",
+          "≈ 1 trillion bytes = 1 TB"
+         ],
+         [
+          "2^50",
+          "≈ 1 quadrillion bytes = 1 PB"
+         ]
+        ]
+       },
+       {
+        "kind": "text",
+        "label": "example",
+        "text": "5 × 10^9 rows × 200 B = 10^12 B ≈ 1 TB"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "latency",
+   "title": "Latency ladder",
+   "visual": {
+    "input": "nanoseconds → milliseconds",
+    "steps": [
+     {
+      "caption": "Rough costs, each roughly 10× slower than the line above. Learn the order of magnitude, not exact numbers.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "scale",
+        "text": "1 ns → 1 µs → 1 ms: each step is 1,000×"
+       }
+      ]
+     },
+     {
+      "caption": "CPU cache hit: ~1 ns.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ]
+        ],
+        "marks": {
+         "CPU cache hit": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Main memory read: ~100 ns.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ]
+        ],
+        "marks": {
+         "main memory read": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Send 1 KB on a fast LAN: ~1 µs.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ]
+        ],
+        "marks": {
+         "send 1 KB on a fast LAN": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Read 1 MB from memory: ~10s of µs.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ]
+        ],
+        "marks": {
+         "read 1 MB from memory": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "SSD random read: ~100 µs.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ],
+         [
+          "SSD random read",
+          "~100 µs"
+         ]
+        ],
+        "marks": {
+         "SSD random read": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Round trip in one data centre: ~0.5 ms.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ],
+         [
+          "SSD random read",
+          "~100 µs"
+         ],
+         [
+          "round trip in one data centre",
+          "~0.5 ms"
+         ]
+        ],
+        "marks": {
+         "round trip in one data centre": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Read 1 MB from SSD: ~1 ms.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ],
+         [
+          "SSD random read",
+          "~100 µs"
+         ],
+         [
+          "round trip in one data centre",
+          "~0.5 ms"
+         ],
+         [
+          "read 1 MB from SSD",
+          "~1 ms"
+         ]
+        ],
+        "marks": {
+         "read 1 MB from SSD": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Disk seek (spinning): ~10 ms.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ],
+         [
+          "SSD random read",
+          "~100 µs"
+         ],
+         [
+          "round trip in one data centre",
+          "~0.5 ms"
+         ],
+         [
+          "read 1 MB from SSD",
+          "~1 ms"
+         ],
+         [
+          "disk seek (spinning)",
+          "~10 ms"
+         ]
+        ],
+        "marks": {
+         "disk seek (spinning)": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Round trip across a continent: ~100 ms.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ],
+         [
+          "SSD random read",
+          "~100 µs"
+         ],
+         [
+          "round trip in one data centre",
+          "~0.5 ms"
+         ],
+         [
+          "read 1 MB from SSD",
+          "~1 ms"
+         ],
+         [
+          "disk seek (spinning)",
+          "~10 ms"
+         ],
+         [
+          "round trip across a continent",
+          "~100 ms"
+         ]
+        ],
+        "marks": {
+         "round trip across a continent": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Takeaways: memory is fast, disk seeks are slow, cross-region round trips are slowest. Cache in memory, read disks sequentially, compress before sending far.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "latency, fast → slow",
+        "entries": [
+         [
+          "CPU cache hit",
+          "~1 ns"
+         ],
+         [
+          "main memory read",
+          "~100 ns"
+         ],
+         [
+          "send 1 KB on a fast LAN",
+          "~1 µs"
+         ],
+         [
+          "read 1 MB from memory",
+          "~10s of µs"
+         ],
+         [
+          "SSD random read",
+          "~100 µs"
+         ],
+         [
+          "round trip in one data centre",
+          "~0.5 ms"
+         ],
+         [
+          "read 1 MB from SSD",
+          "~1 ms"
+         ],
+         [
+          "disk seek (spinning)",
+          "~10 ms"
+         ],
+         [
+          "round trip across a continent",
+          "~100 ms"
+         ]
+        ],
+        "marks": {
+         "main memory read": "good",
+         "disk seek (spinning)": "bad",
+         "round trip across a continent": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "estimate",
+   "title": "A worked estimate",
+   "visual": {
+    "input": "200M daily users sharing photos",
+    "steps": [
+     {
+      "caption": "A photo-sharing app. Write the assumptions down first; the interviewer can then correct any of them.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "assumptions",
+        "entries": [
+         [
+          "daily active users",
+          "200M"
+         ],
+         [
+          "uploads / user / day",
+          "0.5"
+         ],
+         [
+          "views / user / day",
+          "30"
+         ],
+         [
+          "photo size",
+          "300 KB"
+         ],
+         [
+          "keep for",
+          "5 years"
+         ],
+         [
+          "copies",
+          "3"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Write QPS = 200M × 0.5 / 86,400 s ≈ 1,157/s. Peak ≈ 2× → 2,315/s.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "assumptions",
+        "entries": [
+         [
+          "daily active users",
+          "200M"
+         ],
+         [
+          "uploads / user / day",
+          "0.5"
+         ],
+         [
+          "views / user / day",
+          "30"
+         ],
+         [
+          "photo size",
+          "300 KB"
+         ],
+         [
+          "keep for",
+          "5 years"
+         ],
+         [
+          "copies",
+          "3"
+         ]
+        ],
+        "marks": {
+         "uploads / user / day": "active"
+        }
+       }
+      ],
+      "vars": {
+       "write_qps": "1,157"
+      }
+     },
+     {
+      "caption": "Read QPS = 200M × 30 / 86,400 ≈ 69,444/s: 60× the writes, so plan caches and a CDN.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "assumptions",
+        "entries": [
+         [
+          "daily active users",
+          "200M"
+         ],
+         [
+          "uploads / user / day",
+          "0.5"
+         ],
+         [
+          "views / user / day",
+          "30"
+         ],
+         [
+          "photo size",
+          "300 KB"
+         ],
+         [
+          "keep for",
+          "5 years"
+         ],
+         [
+          "copies",
+          "3"
+         ]
+        ],
+        "marks": {
+         "views / user / day": "active"
+        }
+       }
+      ],
+      "vars": {
+       "read_qps": "69,444"
+      }
+     },
+     {
+      "caption": "New storage per day = 100M photos × 300 KB ≈ 30 TB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "assumptions",
+        "entries": [
+         [
+          "daily active users",
+          "200M"
+         ],
+         [
+          "uploads / user / day",
+          "0.5"
+         ],
+         [
+          "views / user / day",
+          "30"
+         ],
+         [
+          "photo size",
+          "300 KB"
+         ],
+         [
+          "keep for",
+          "5 years"
+         ],
+         [
+          "copies",
+          "3"
+         ]
+        ],
+        "marks": {
+         "photo size": "active"
+        }
+       }
+      ],
+      "vars": {
+       "per_day": "30 TB"
+      }
+     },
+     {
+      "caption": "Over 5 years: 30 TB × 365 × 5 ≈ 55 PB, × 3 copies ≈ 164 PB.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "assumptions",
+        "entries": [
+         [
+          "daily active users",
+          "200M"
+         ],
+         [
+          "uploads / user / day",
+          "0.5"
+         ],
+         [
+          "views / user / day",
+          "30"
+         ],
+         [
+          "photo size",
+          "300 KB"
+         ],
+         [
+          "keep for",
+          "5 years"
+         ],
+         [
+          "copies",
+          "3"
+         ]
+        ],
+        "marks": {
+         "keep for": "active",
+         "copies": "active"
+        }
+       }
+      ],
+      "vars": {
+       "total": "164 PB"
+      }
+     },
+     {
+      "caption": "Outgoing bandwidth ≈ 69,444 views/s × 300 KB ≈ 167 Gbit/s, which is why the CDN carries the photos.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "results",
+        "entries": [
+         [
+          "write QPS",
+          "1,157 (peak 2,315)"
+         ],
+         [
+          "read QPS",
+          "69,444"
+         ],
+         [
+          "storage / day",
+          "30 TB"
+         ],
+         [
+          "5-year storage",
+          "≈ 164 PB with copies"
+         ],
+         [
+          "egress",
+          "≈ 167 Gbit/s"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "nines",
+   "title": "Availability in nines",
+   "visual": {
+    "input": "99% → 99.999%",
+    "steps": [
+     {
+      "caption": "Availability is the share of time a service works. Each extra 9 cuts allowed downtime by 10×.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "one year",
+        "text": "365 × 24 × 60 ≈ 525,600 minutes"
+       }
+      ]
+     },
+     {
+      "caption": "99.0% (2 nines) allows about 3.65 days of downtime a year.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "downtime allowed per year",
+        "entries": [
+         [
+          "99.0%",
+          "3.65 days"
+         ]
+        ],
+        "marks": {
+         "99.0%": "active"
+        }
+       }
+      ],
+      "vars": {
+       "nines": 2
+      }
+     },
+     {
+      "caption": "99.9% (3 nines) allows about 8.8 hours of downtime a year.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "downtime allowed per year",
+        "entries": [
+         [
+          "99.0%",
+          "3.65 days"
+         ],
+         [
+          "99.9%",
+          "8.8 hours"
+         ]
+        ],
+        "marks": {
+         "99.9%": "active"
+        }
+       }
+      ],
+      "vars": {
+       "nines": 3
+      }
+     },
+     {
+      "caption": "99.99% (4 nines) allows about 52.6 minutes of downtime a year.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "downtime allowed per year",
+        "entries": [
+         [
+          "99.0%",
+          "3.65 days"
+         ],
+         [
+          "99.9%",
+          "8.8 hours"
+         ],
+         [
+          "99.99%",
+          "52.6 minutes"
+         ]
+        ],
+        "marks": {
+         "99.99%": "active"
+        }
+       }
+      ],
+      "vars": {
+       "nines": 4
+      }
+     },
+     {
+      "caption": "99.999% (5 nines) allows about 5.3 minutes of downtime a year.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "downtime allowed per year",
+        "entries": [
+         [
+          "99.0%",
+          "3.65 days"
+         ],
+         [
+          "99.9%",
+          "8.8 hours"
+         ],
+         [
+          "99.99%",
+          "52.6 minutes"
+         ],
+         [
+          "99.999%",
+          "5.3 minutes"
+         ]
+        ],
+        "marks": {
+         "99.999%": "active"
+        }
+       }
+      ],
+      "vars": {
+       "nines": 5
+      }
+     },
+     {
+      "caption": "Chained services multiply: two 99.9% services in series give about 99.8%. Redundancy raises it; dependencies lower it.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "downtime allowed per year",
+        "entries": [
+         [
+          "99.0%",
+          "3.65 days"
+         ],
+         [
+          "99.9%",
+          "8.8 hours"
+         ],
+         [
+          "99.99%",
+          "52.6 minutes"
+         ],
+         [
+          "99.999%",
+          "5.3 minutes"
+         ]
+        ]
+       },
+       {
+        "kind": "text",
+        "label": "series",
+        "text": "0.999 × 0.999 ≈ 0.998"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

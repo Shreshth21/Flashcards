@@ -8,6 +8,12 @@
    "kind": "concept"
   },
   {
+   "slug": "estimation",
+   "title": "Back-of-the-envelope Estimation",
+   "number": 2,
+   "kind": "concept"
+  },
+  {
    "slug": "consistent-hashing",
    "title": "Consistent Hashing",
    "number": 5,

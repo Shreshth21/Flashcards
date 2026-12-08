@@ -13,6 +13,7 @@ OUT = os.path.join(ROOT, 'content', 'system-design')
 CATALOG = [
     {'slug': 'consistent-hashing', 'title': 'Consistent Hashing', 'number': 5, 'kind': 'concept'},
     {'slug': 'url-shortener', 'title': 'Design a URL Shortener', 'number': 8, 'kind': 'design'},
+    {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
     {'slug': 'scale-from-zero', 'title': 'Scale From Zero to Millions of Users', 'number': 1, 'kind': 'concept'},
 ]
 
