@@ -9,10 +9,10 @@ import { Card, Page, ProgressBar } from '../components/ui'
 import { DeckHeader } from '../components/DeckSwitcher'
 import { GoalCard } from '../components/GoalCard'
 import { ForecastCard } from '../components/Forecast'
-import { categories, problemBySlug } from '../content'
-import { SD_DECK, allChapters, sdCardBySlug } from '../content/sd'
+import { categories, problemBySlug, problems } from '../content'
+import { SD_DECK, allChapters, blocks, chapters, sdCardBySlug } from '../content/sd'
 import { useDeck } from '../data/deck'
-import { useReviews, useSettings } from '../data/hooks'
+import { useCards, useReviews, useSettings } from '../data/hooks'
 import type { ReviewLog } from '../data/types'
 import { addDays, dayKey } from '../srs/day'
 
@@ -104,6 +104,8 @@ export default function Stats() {
       {reviews.length === 0 && (
         <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
       )}
+
+      <ProgressCard sd={sd} />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
         <ForecastCard deck={deck} />
@@ -349,5 +351,44 @@ function StatLine({ items, className = '' }: { items: [string, string, string?][
         </span>
       ))}
     </div>
+  )
+}
+
+/** Overall progress, compact: solved per category (DSA), or chapters and blocks read (System Design). */
+function ProgressCard({ sd }: { sd: boolean }) {
+  const cards = useCards(sd ? SD_DECK : undefined)
+  const done = (slug: string) => !!cards?.get(slug)?.solved
+  const rows = sd
+    ? [
+        { id: 'ch', name: 'Chapters read', done: chapters.filter((c) => done(c.slug)).length, total: chapters.length, to: '/browse' },
+        { id: 'bl', name: 'Building blocks read', done: blocks.filter((b) => done(b.slug)).length, total: blocks.length, to: '/browse?view=blocks' },
+      ]
+    : categories.map((c) => {
+        const inCat = problems.filter((p) => p.category === c.id)
+        return { id: c.id, name: c.name, done: inCat.filter((p) => done(p.slug)).length, total: inCat.length, to: `/browse?cat=${c.id}` }
+      })
+  const total = sd ? undefined : problems.filter((p) => done(p.slug)).length
+  return (
+    <Card className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between">
+        <h2 className="m-0 text-[15px] font-semibold">Progress</h2>
+        {total !== undefined && (
+          <span className="text-xs text-muted">
+            {total} / {problems.length} solved
+          </span>
+        )}
+      </div>
+      <div className="grid gap-x-6 md:grid-cols-2">
+        {rows.map((r) => (
+          <Link key={r.id} to={r.to} className="-mx-1.5 flex min-h-8 items-center gap-3 rounded-md px-1.5 text-[13px] transition-colors hover:bg-surface-2">
+            <span className="min-w-0 flex-1 text-ink-2">{r.name}</span>
+            <ProgressBar value={r.total ? r.done / r.total : 0} color={r.done === r.total ? 'bg-easy' : 'bg-accent'} className="h-1 w-[72px]" />
+            <span className="w-10 text-right font-mono text-[11px] text-muted">
+              {r.done}/{r.total}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </Card>
   )
 }

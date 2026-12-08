@@ -1,29 +1,50 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { IconCheck } from '../../components/icons'
 import { DeckHeader } from '../../components/DeckSwitcher'
-import { Page, ProgressBar, TextTabs } from '../../components/ui'
-import { SD_DECK, blocks, cardsOf, chapterBySlug, chapters, shortTitle, type Chapter } from '../../content/sd'
+import { Page, PillChoice, ProgressBar, TextTabs } from '../../components/ui'
+import { SD_DECK, blocks, cardsOf, chapters, type Chapter } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead } from '../../data/sd'
 import type { CardState } from '../../data/types'
 
-type View = 'chapters' | 'blocks' | 'grid'
+type View = 'chapters' | 'blocks'
 const VIEWS: { value: View; label: string }[] = [
   { value: 'chapters', label: 'Chapters' },
   { value: 'blocks', label: 'Building blocks' },
-  { value: 'grid', label: 'Grid' },
 ]
+type BlockSort = 'book' | 'used'
+const SORT_KEY = 'sd-block-sort'
 
-/** System Design browse: the book's chapters, the building blocks they share, and a blocks × chapters grid. */
+function readSort(): BlockSort {
+  try {
+    return localStorage.getItem(SORT_KEY) === 'used' ? 'used' : 'book'
+  } catch {
+    return 'book'
+  }
+}
+
+/** System Design browse: the book's chapters and the building blocks they share. */
 export default function Chapters() {
   const cards = useCards(SD_DECK)
   const [params, setParams] = useSearchParams()
-  const p = params.get('view') as View | null
-  const view: View = VIEWS.some((v) => v.value === p) ? p! : 'chapters'
+  const p = params.get('view')
+  // The old "grid" view now lives inside Building blocks ("Used in N chapters", sortable).
+  const view: View = p === 'blocks' || p === 'grid' ? 'blocks' : 'chapters'
+  const [sort, setSortState] = useState<BlockSort>(readSort)
+  const setSort = (v: BlockSort) => {
+    setSortState(v)
+    try {
+      localStorage.setItem(SORT_KEY, v)
+    } catch {
+      /* private mode */
+    }
+  }
+  const sortedBlocks = sort === 'used' ? [...blocks].sort((a, b) => b.usedIn.length - a.usedIn.length) : blocks
   const setView = (v: View) => setParams(v === 'chapters' ? {} : { view: v }, { replace: true })
 
   return (
-    <Page width={view === 'grid' ? 'wide' : 'medium'}>
+    <Page width="medium">
       <DeckHeader title="Browse" />
       <TextTabs
         label="View"
@@ -47,18 +68,18 @@ export default function Chapters() {
 
       {view === 'blocks' && (
         <>
-          <p className="m-0 text-sm text-muted">
-            The components that come back in chapter after chapter. Each has a short recap, a diagram and a few cards; marking one read adds its cards to your reviews.
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <p className="m-0 min-w-0 flex-1 basis-60 text-sm text-muted">The components that come back in chapter after chapter. Mark one read to add its cards to your reviews.</p>
+            <PillChoice label="Sort blocks" value={sort} onChange={setSort} options={[{ value: 'book', label: 'Book order' }, { value: 'used', label: 'Most used' }]} />
+          </div>
           <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3">
-            {blocks.map((b) => (
+            {sortedBlocks.map((b) => (
               <Row key={b.slug} ch={b} cards={cards} tag={b.usedIn.length ? `Used in ${b.usedIn.length} chapter${b.usedIn.length === 1 ? '' : 's'}` : 'General'} />
             ))}
           </div>
         </>
       )}
 
-      {view === 'grid' && <Grid cards={cards} />}
     </Page>
   )
 }
@@ -97,77 +118,5 @@ function Row({ ch, cards, tag }: { ch: Chapter; cards: Map<string, CardState> | 
         </button>
       )}
     </div>
-  )
-}
-
-/** Blocks (rows) × chapters (columns). A dot means the chapter uses the block; tap it to open the chapter. */
-function Grid({ cards }: { cards: Map<string, CardState> | undefined }) {
-  const used = new Set(blocks.flatMap((b) => b.usedIn.map((u) => u.chapter)))
-  const cols = chapters.filter((c) => used.has(c.slug))
-  return (
-    <>
-      <p className="m-0 text-sm text-muted">Which building blocks each chapter relies on. Tap a dot to open the chapter, or a block name to open the block. Green marks the ones you have read.</p>
-      <section className="overflow-hidden rounded-[18px] border border-line bg-surface">
-        <div className="overflow-x-auto overscroll-x-contain">
-          <table className="border-separate border-spacing-0 text-left">
-            <thead>
-              <tr>
-                <th scope="col" className="sticky left-0 z-10 min-w-[128px] border-b border-line bg-surface px-3 py-2.5 align-bottom text-xs font-semibold text-muted md:min-w-[170px]">
-                  Block \ chapter
-                </th>
-                {cols.map((c) => {
-                  const read = !!cards?.get(c.slug)?.solved
-                  return (
-                    <th key={c.slug} scope="col" className="w-[68px] min-w-[68px] border-b border-line px-1 py-2.5 align-bottom text-center">
-                      <Link to={`/sd/${c.slug}`} className="flex flex-col items-center gap-0.5 hover:text-ink">
-                        <span className={`font-mono text-[11px] ${read ? 'text-easy' : 'text-muted'}`}>Ch. {c.number}</span>
-                        <span className="text-[11.5px] leading-tight font-semibold text-ink-2">{shortTitle(c)}</span>
-                      </Link>
-                    </th>
-                  )
-                })}
-              </tr>
-            </thead>
-            <tbody>
-              {blocks.filter((b) => b.usedIn.length).map((b) => {
-                const read = !!cards?.get(b.slug)?.solved
-                const by = new Map(b.usedIn.map((u) => [u.chapter, u.note]))
-                return (
-                  <tr key={b.slug} className="group">
-                    <th scope="row" className="sticky left-0 z-10 border-b border-line bg-surface px-3 py-2 text-left group-last:border-b-0">
-                      <Link to={`/sd/${b.slug}`} className="flex items-center gap-2 text-[13px] leading-snug font-semibold hover:text-accent">
-                        <span aria-hidden className={`h-2 w-2 flex-none rounded-full ${read ? 'bg-easy' : 'bg-line-2'}`} />
-                        {b.title}
-                      </Link>
-                    </th>
-                    {cols.map((c) => {
-                      const note = by.get(c.slug)
-                      return (
-                        <td key={c.slug} className="border-b border-line p-0 text-center group-last:border-b-0">
-                          {note ? (
-                            <Link
-                              to={`/sd/${c.slug}`}
-                              title={note}
-                              aria-label={`${b.title} in ${chapterBySlug.get(c.slug)?.title}: ${note}`}
-                              className="flex h-11 items-center justify-center hover:bg-surface-2"
-                            >
-                              <span className="h-3 w-3 rounded-full bg-accent" />
-                            </Link>
-                          ) : (
-                            <span className="flex h-11 items-center justify-center">
-                              <span className="h-1 w-1 rounded-full bg-line" />
-                            </span>
-                          )}
-                        </td>
-                      )
-                    })}
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </>
   )
 }

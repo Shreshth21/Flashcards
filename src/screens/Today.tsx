@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow, IconDevice } from '../components/icons'
-import { Card, Page, ProgressBar } from '../components/ui'
+import { Card, Page } from '../components/ui'
 import { categories, DECK, preloadProblems, problemBySlug, problems } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
@@ -26,7 +26,6 @@ function TodayDSA() {
 
   const solvedSet = new Set([...(cards?.values() ?? [])].filter((c) => c.solved).map((c) => c.slug))
   const solvedCount = solvedSet.size
-  const written = problems.filter((p) => p.hasContent).length
   const remaining = plan?.remaining ?? []
   // Fetch today's write-ups in the background so the review opens instantly.
   const remainingKey = remaining.join(',')
@@ -51,11 +50,10 @@ function TodayDSA() {
   }
 
   return (
-    <Page>
+    <Page width="medium">
       <DeckHeader title="Revise" overline={date} />
 
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-start lg:gap-8">
-      <div className="flex flex-col gap-4 lg:sticky lg:top-8">
+      <div className="flex flex-col gap-4">
       {sync.ready && !sync.user && (
         <Link to="/settings" className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted md:hidden">
           <IconDevice size={16} className="text-medium" />
@@ -135,38 +133,24 @@ function TodayDSA() {
         </Card>
       )}
 
-      </div>
-      <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="m-0 text-[17px] font-semibold">Progress</h2>
-          <span className="text-[13px] text-muted">
-            {solvedCount} / {problems.length} solved
-          </span>
-        </div>
-        <ProgressBar value={solvedCount / problems.length} />
-        <div className="flex flex-col">
-          {categories.map((cat) => {
-            const inCat = problems.filter((p) => p.category === cat.id)
-            const done = inCat.filter((p) => solvedSet.has(p.slug)).length
-            const complete = done === inCat.length
-            return (
-              <Link key={cat.id} to={`/browse?cat=${cat.id}`} className="-mx-2 flex min-h-9 items-center gap-3 rounded-lg px-2 text-sm transition-colors hover:bg-surface-2">
-                <span className="flex-1 text-ink-2">{cat.name}</span>
-                <ProgressBar value={done / inCat.length} color={complete ? 'bg-easy' : 'bg-accent'} className="h-1.5 w-[110px]" />
-                <span className="w-11 text-right font-mono text-xs text-muted">
-                  {done}/{inCat.length}
-                </span>
-              </Link>
-            )
-          })}
-        </div>
-        {written < problems.length && (
-          <p className="m-0 text-xs text-muted">
-            Problem write-ups available for {written} of {problems.length}. The rest are being written; you can still track them.
-          </p>
-        )}
-      </section>
+      {cards && solvedCount > 0 && <NextUnsolved solved={solvedSet} />}
       </div>
     </Page>
+  )
+}
+
+/** One quiet line: the next problem to solve, in NeetCode order. Hidden once all are solved. */
+function NextUnsolved({ solved }: { solved: Set<string> }) {
+  const next = problems.find((p) => !solved.has(p.slug))
+  if (!next) return null
+  const cat = categories.find((c) => c.id === next.category)?.name
+  return (
+    <Link to={`/p/${next.slug}`} className="-mt-1 flex items-baseline gap-2 px-1 text-[13px] text-muted hover:text-ink">
+      <span className="flex-none">Next unsolved:</span>
+      <span className="min-w-0 text-ink-2">
+        {cat} · {next.title}
+      </span>
+      <IconArrow size={13} className="flex-none self-center" />
+    </Link>
   )
 }
