@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { IconCheck, IconExternal, IconFilter, IconSearch } from '../components/icons'
+import { IconCheck, IconFilter, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
 import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
 import { Chip, Page, PillChoice, Sheet, TextTabs } from '../components/ui'
-import { diffText } from '../components/styles'
 import { allTags, categories, problems } from '../content'
+import { patternName, patternOf } from '../content/patterns'
 import type { Difficulty, Problem } from '../content/types'
 import { markSolved, markSolvedBulk, unmarkSolved } from '../data/actions'
 import { useCards } from '../data/hooks'
@@ -36,6 +36,8 @@ function loadFilters(): Filters {
     return DEFAULT
   }
 }
+
+const diffDot: Record<Difficulty, string> = { Easy: 'bg-easy', Medium: 'bg-medium', Hard: 'bg-hard' }
 
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
 const DIFF_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 }
@@ -279,35 +281,28 @@ function BrowseDSA() {
               {items.map((p) => {
                 const isSolved = solved(p)
                 return (
-                  <div key={p.slug} className="flex items-center gap-1 border-b border-[#1C2029] pr-2 pl-2 transition-colors hover:bg-surface/60">
+                  <div key={p.slug} className="flex items-center border-b border-[#1C2029] pr-3 pl-1.5 transition-colors hover:bg-surface/60">
                     <button
                       type="button"
                       onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
                       aria-label={isSolved ? `${p.title}: solved. Tap to unmark` : `Mark ${p.title} as solved`}
-                      className="flex h-11 w-11 flex-none items-center justify-center"
+                      className="flex h-11 w-10 flex-none items-center justify-center"
                     >
                       <span
-                        className={`flex h-[22px] w-[22px] items-center justify-center rounded-full ${isSolved ? 'bg-easy text-bg' : 'border-2 border-[#3A404D]'}`}
+                        className={`flex h-[18px] w-[18px] items-center justify-center rounded-full ${isSolved ? 'bg-easy/20 text-easy' : 'border-[1.5px] border-[#3A404D]'}`}
                       >
-                        {isSolved && <IconCheck size={13} strokeWidth={3.4} />}
+                        {isSolved && <IconCheck size={11} strokeWidth={3.4} />}
                       </span>
                     </button>
-                    <Link to={`/p/${p.slug}`} className="flex min-w-0 flex-1 flex-col gap-1 py-3">
-                      <span className="text-[15px] leading-snug font-semibold text-ink">{p.title}</span>
-                      <span className="text-xs text-muted">
-                        <span className={`font-semibold ${diffText[p.difficulty]}`}>{p.difficulty}</span>
-                        {p.hasContent ? ` · ${p.tags.join(', ')}` : ' · write-up coming'}
+                    <Link to={`/p/${p.slug}`} className="flex min-w-0 flex-1 flex-col gap-0.5 py-2.5 md:flex-row md:items-center md:gap-4">
+                      <span className="flex min-w-0 items-center gap-2 md:flex-1">
+                        <span aria-label={p.difficulty} title={p.difficulty} className={`h-2 w-2 flex-none rounded-full ${diffDot[p.difficulty]}`} />
+                        <span className={`min-w-0 truncate text-[15px] leading-snug ${isSolved ? 'text-ink-2' : 'font-medium text-ink'}`}>{p.title}</span>
+                      </span>
+                      <span className="truncate pl-4 text-xs text-muted md:flex-none md:pl-0 md:text-right">
+                        {patternName(patternOf(p.slug)?.primary) || (p.hasContent ? '' : 'write-up coming')}
                       </span>
                     </Link>
-                    <a
-                      href={p.leetcodeUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Open ${p.title} on LeetCode`}
-                      className="flex h-11 w-11 flex-none items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-accent"
-                    >
-                      <IconExternal size={18} />
-                    </a>
                   </div>
                 )
               })}
