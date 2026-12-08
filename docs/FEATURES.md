@@ -55,6 +55,8 @@ The layout adapts to the screen:
 - **Tablet and laptop (768 px and up):** a left sidebar with the app name, the five sections, a Start review button and a reminder of the keyboard shortcuts. Pages use a wider canvas, and dialogs open centred. Escape closes any dialog.
 - **Laptop (1024 px and up):** Revise is a single medium-width column; Browse keeps its filters in a permanent side panel; the problem page shows the statement and the approaches side by side (no tabs); the review session shows the problem on the left and the answer on the right; Stats and Settings use two columns.
 
+Confirmations (unmark solved or read, mark a category solved, change daily limits, reset all progress) share one sheet: a short explanation, then **Cancel** and the action as two equal-width buttons side by side, the action solid red when it deletes data.
+
 Scrolling: a page you open fresh starts at the top; Back (the in-app back button or the browser's) returns to where you left that page, kept per history entry for the browser tab. A tab or filter change within the same page keeps your place. While any sheet or dialog is open the page behind it is frozen (also on iOS) and only the sheet scrolls. The back button on problem, pattern and chapter pages goes back through history, so it returns to wherever you came from (a drill, a problem, a list); opened directly, it goes to Browse.
 
 Review sessions, the pattern drill, problem pages and pattern pages hide the bottom tab bar on phones; review sessions and the drill also hide the sidebar on larger screens to keep the focus on the card. The old `/revise` address redirects to Revise (`/`).
@@ -68,7 +70,7 @@ The start screen (`/`), kept short on purpose: one card and one strip. It shows 
 
 When no problem is marked solved yet, it shows a prompt pointing to Browse instead.
 
-When the deck has a goal date and the current daily limits miss it, one line inside the review card says **Behind your <date> goal** with a **use X/day** suggestion; tapping it asks to confirm before changing the deck's daily limits. When you're on track, or no goal is set, the line is hidden. The full Pace card is on Stats.
+When the deck has a goal date and the current daily limits miss it, one line inside the review card says **Behind your <date> goal** with a **use X/day** suggestion; tapping it opens a sheet showing the old and new limits before changing them. When you're on track, or no goal is set, the line is hidden. The full Pace card is on Stats.
 
 ## Practice
 
@@ -139,7 +141,7 @@ Code blocks look like an editor: line numbers and One Dark-style syntax colours 
 
 - **Tick** the circle on a Browse row, or use **Mark solved** on the problem page. A sheet asks how it went: *Solved it alone*, *Needed a hint*, or *Watched the solution*. That answer sets the first review date (it counts as a first rating of Good, Hard or Again).
 - **Mark all solved** in a Browse category header marks every unsolved problem in that category after a confirmation. Their first reviews are spread over the coming days at the cards-per-day pace, and they join the backlog (see Scheduling).
-- **Catch-up:** after a bulk mark or import of 20 or more problems, Revise shows a one-time **Catch up faster?** card offering more new cards a day (default 3) while backlog cards are still waiting for their first review, with the estimated number of days. Catch-up turns itself off when the backlog is done, and can be switched on or off (with its own new-cards number) in Settings → DSA.
+- **Catch-up:** after a bulk mark or import of 20 or more problems, Revise shows a one-time **Catch up faster?** card offering more new cards a day (default 3) while backlog cards are still waiting for their first review, with the estimated number of days. Catch-up turns itself off when the backlog is done, and can be switched on or off (with its own new-cards number) in Settings → Daily load.
 - **Unmark** (with confirmation) removes a problem from review but keeps its history and notes; marking it again resumes where it left off.
 
 ## Import from LeetCode
@@ -164,7 +166,7 @@ In NeetCode order the list is grouped by category under sticky headers showing t
 Stats follow the deck switcher; for System Design, weakest groups are chapters and missed items link to the chapter's cards. Progress, chapter, drill and question-type rows are read-only. Top to bottom:
 
 - A compact line: current streak (consecutive days with a review, counting today or yesterday), recall rate over the last 30 days (share of Good/Easy ratings), and total reviews.
-- **Pace:** one card per deck, headed with the current daily limits. For your cards (solved problems; System Design: cards from read chapters) and for the whole deck (as if everything were solved or read today) it shows how long until each has been reviewed at least once, a one-line explanation and the date that lands on, two columns on laptops. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change. Without a goal it ends with **Set a goal date** (to Settings). With a goal date it adds a strip with the date, days left and **On track** / **Behind** (for your cards, or the whole deck when nothing is marked yet), colours each target's time green or amber, and when a target is behind adds what it needs and a **Use X/day · Y new** button: the smallest change that finishes in time (keep today's total and raise new cards if that's enough, otherwise the smallest total with the fewest new cards). Tapping it asks to confirm before changing the deck's daily limits. A **Change goal** link goes to Settings. See [SCHEDULING.md](SCHEDULING.md#goal-pacing).
+- **Pace:** one card per deck, headed with the current daily limits. For your cards (solved problems; System Design: cards from read chapters) and for the whole deck (as if everything were solved or read today) it shows how long until each has been reviewed at least once, a one-line explanation and the date that lands on, two columns on laptops. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change. Without a goal it ends with **Set a goal date** (to Settings). With a goal date it adds a strip with the date, days left and **On track** / **Behind** (for your cards, or the whole deck when nothing is marked yet), colours each target's time green or amber, and when a target is behind adds what it needs and a **Use X/day · Y new** button: the smallest change that finishes in time (keep today's total and raise new cards if that's enough, otherwise the smallest total with the fewest new cards). Tapping it opens the same confirmation sheet before changing the deck's daily limits. A **Change goal** link goes to Settings. See [SCHEDULING.md](SCHEDULING.md#goal-pacing).
 - **Days you showed up:** a 16-week calendar shaded by reviews per day, and **Reviews per day:** a 14-day stacked bar chart of recalled vs missed (side by side on laptops).
 - **Progress by category** (DSA): solved/total overall and a slim bar per category, showing the first six (two columns on laptops) with **Show all 18**. System Design shows chapters read and building blocks read.
 - **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews).
@@ -176,27 +178,24 @@ The deck's forecast and goal pace, and the drill and practice numbers, are worke
 
 ## Settings
 
-- **Cards per day** (1–50, default 5), the total including new cards.
-- **New cards per day** (0 to cards per day, default 1).
-- **Catch up on imports** (DSA, shown while imported problems wait for a first review or while it's on): on/off, and how many new cards a day while catching up (default 3). Turns itself off when the backlog is done.
-- **System Design cards per day** (1–30, default 8) and **new cards per day** (0 to that, default 4).
-- **Goal date** (per deck, optional, with Clear): adds the goal to the Pace card on Stats and turns on the behind-goal line on Revise.
-- **Day starts at** (12–6 am, default 4 am); reviews before then count for the previous day.
-- **Session order:** Warm-up mix (default), Weakest first, or Shuffle.
-- **Default code view:** Pseudocode or Java.
-- **Hide solutions until solved** (on by default): hides the Algorithm and Visual tabs on problems not yet marked solved.
-- **Account:** sign in, create an account or reset a password; once signed in, the sync status, **Sync now** and **Sign out** (see Account and sync).
-- **Export** downloads all progress as JSON; **Import** merges a JSON export (newest card state wins, review logs are unioned); **Reset all progress** deletes everything after confirmation. The card shows the date of this device's last export, and if there has been none for 30 days it nudges you to export one (**Remind me next month** hides the nudge for another 30 days).
-- **Credits:** the system-design-mastery repo (linked) and its copyright line, with the full MIT License text in a collapsible section.
-- App version and write-up count.
+Laid out like iPhone Settings: small uppercase section labels over rounded cards of rows, with an optional footnote under a card. One column on phones (and up to 640 px wide on tablets); two columns on laptops, with the title aligned like the other screens. A row shows its current value on the right; tapping it expands its control (stepper, choice or date picker) under the row, one row at a time, and tapping again collapses it. On/off options are switches.
+
+- **Daily load:** DSA cards per day (1–50, default 5, the total including new cards) and DSA new cards per day (0 to the total, default 1); **Catch up on imports** (shown while imported problems wait for a first review or while it's on), a switch plus, when on, how many new cards a day while catching up (default 3), turning itself off when the backlog is done; System Design cards per day (1–30, default 8) and new cards per day (0 to that, default 4).
+- **Reviews:** **Session order** (Warm-up mix by default, Weakest first or Shuffle, with a line explaining the choice), **Hide solutions until solved** (on by default; hides the Algorithm and Visual tabs on problems not yet marked solved), **Default code view** (Pseudocode or Java) and **Day starts at** (12–6 am, default 4 am; reviews before then count for the previous day).
+- **Goals:** a goal date per deck (optional, with Clear). It adds the goal to the Pace card on Stats and turns on the behind-goal line on Revise.
+- **Account:** one row showing the signed-in email and sync status, or **Sign in to sync**. Tapping it opens a sheet with sign in, create account and forgot password, or, once signed in, the sync status, **Sync now** and **Sign out** (see Account and sync).
+- **Data:** **Export progress** (downloads all progress as JSON; the row shows the date of this device's last export), **Import progress** (merges a JSON export: newest card state wins, review logs are unioned), **Import from LeetCode** (opens `/import`) and **Reset all progress**. If there has been no export for 30 days, the card opens with a nudge to export one (**Remind me next month** hides it for another 30 days). The result of an export, import or reset shows under the card.
+- **About:** **Credits** expands to the system-design-mastery repo (linked), its copyright line and the full MIT License text in a collapsible section; then the app version and write-up count.
+
+**Reset all progress** opens a sheet with short lines: "Deletes every solved mark, review and note.", "Also deletes your synced copy." (only when signed in), "Other devices keep their own copy until you reset them too." and "This can't be undone." with an **Export first** link that downloads an export on the spot. **Reset everything** stays disabled until RESET is typed in the box (the box is not focused automatically, so the keyboard doesn't pop up). Signed in, it deletes the synced copy and then the device's data.
 
 Changing either deck's limits or the day start rebuilds today's plans.
 
 ## Account and sync
 
-Signing in is optional. Signed out, everything works on this device alone. The Account card in Settings signs in or creates an account with email and password; **Forgot password?** emails a link to `/reset-password`, where a new password is set.
+Signing in is optional. Signed out, everything works on this device alone. The Account row in Settings opens a sheet that signs in or creates an account with email and password; **Forgot password?** emails a link to `/reset-password`, where a new password is set.
 
-Signing in merges what is already on the device into the account, so nothing is lost. After that, the device syncs on sign-in, at start-up, when the app comes back to the foreground or online, about two seconds after any change (marking solved, rating a card, notes, settings), and on **Sync now**. The account card and the laptop sidebar show "Synced just now", "Syncing…", "Offline. Changes sync when you are back online.", "Sync server is paused or unreachable. Your progress is safe on this device; it will sync when it's back." (network failures and gateway errors, such as a paused free-tier project) or the error. Signing out keeps the progress on the device.
+Signing in merges what is already on the device into the account, so nothing is lost. After that, the device syncs on sign-in, at start-up, when the app comes back to the foreground or online, about two seconds after any change (marking solved, rating a card, notes, settings), and on **Sync now**. The Account row and sheet and the laptop sidebar show "Synced just now", "Syncing…", "Offline. Changes sync when you are back online.", "Sync server is paused or unreachable. Your progress is safe on this device; it will sync when it's back." (network failures and gateway errors, such as a paused free-tier project) or the error. Signing out keeps the progress on the device.
 
 Cards (solved state, scheduling, notes) and settings keep whichever version was changed last; reviews are merged and never duplicated. Day plans stay per device; a settings change from another device rebuilds today's plan. Importing a backup re-sends everything on the next sync. Records a sync has just downloaded unchanged are never sent straight back. While signed in, **Reset all progress** also deletes the synced copy.
 
