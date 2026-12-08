@@ -8,17 +8,25 @@ export default function PatternList() {
   const cards = useCards()
   const solved = (s: string) => !!cards?.get(s)?.solved
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col">
       <p className="m-0 text-sm leading-relaxed text-muted">
         One page per pattern: when to reach for it, a code skeleton, the usual traps and every problem that uses it.
       </p>
-      {patternGroups.map((g) => {
+      {patternGroups.map((g, i) => {
         const inGroup = patterns.filter((p) => p.group === g)
         if (!inGroup.length) return null
+        const groupDone = inGroup.reduce((n, p) => n + slugsForPattern(p.id).primary.filter(solved).length, 0)
+        const groupTotal = inGroup.reduce((n, p) => n + slugsForPattern(p.id).primary.length, 0)
         return (
-          <section key={g} className="flex flex-col gap-1.5">
-            <h2 className="m-0 text-xs font-semibold tracking-[0.06em] text-muted uppercase">{g}</h2>
-            <div className="grid grid-cols-[minmax(0,1fr)] border-t border-line md:grid-cols-2 md:gap-x-10">
+          // Groups are headings, not rows: more air above, larger bold text in the normal colour.
+          <section key={g} className={`flex flex-col ${i === 0 ? 'mt-5' : 'mt-8'}`}>
+            <div className="flex items-baseline justify-between gap-3 pb-2">
+              <h2 className="m-0 text-[17px] font-bold tracking-tight text-ink">{g}</h2>
+              <span className="flex-none text-xs text-muted tabular-nums">
+                {inGroup.length} {inGroup.length === 1 ? 'pattern' : 'patterns'} · {groupDone}/{groupTotal}
+              </span>
+            </div>
+            <div className="grid grid-cols-[minmax(0,1fr)] border-t border-line-2 md:grid-cols-2 md:gap-x-10">
               {inGroup.map((p) => {
                 const { primary, secondary } = slugsForPattern(p.id)
                 const done = primary.filter(solved).length
