@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow, IconDevice } from '../components/icons'
 import { Card, Page } from '../components/ui'
-import { categories, DECK, preloadProblems, problemBySlug } from '../content'
+import { DECK, preloadProblems } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards } from '../data/hooks'
 import { usePlan } from '../data/usePlan'
@@ -10,6 +10,7 @@ import { CatchUpOffer } from '../components/CatchUp'
 import { GoalLine } from '../components/GoalCard'
 import { DeckHeader } from '../components/DeckSwitcher'
 import { DeckPanes } from '../components/DeckPanes'
+import { ReviseHero, WeekStrip } from '../components/ReviseHero'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
 
@@ -34,12 +35,6 @@ function TodayDSA() {
   }, [remainingKey])
   const doneToday = plan ? plan.slugs.length - remaining.length : 0
 
-  const catCounts = new Map<string, number>()
-  for (const s of remaining) {
-    const cat = problemBySlug.get(s)?.category
-    if (cat) catCounts.set(cat, (catCounts.get(cat) ?? 0) + 1)
-  }
-
   const date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
 
   const keepGoing = async () => {
@@ -53,7 +48,7 @@ function TodayDSA() {
     <Page width="medium">
       <DeckHeader title="Revise" overline={date} />
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
       {sync.ready && !sync.user && (
         <Link to="/settings" className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted md:hidden">
           <IconDevice size={16} className="text-medium" />
@@ -77,60 +72,19 @@ function TodayDSA() {
           </Link>
         </Card>
       ) : (
-        <Card className="flex flex-col gap-4 rounded-[20px] p-5">
-          {remaining.length > 0 ? (
-            <>
-              <div className="flex items-end justify-between">
-                <div className="flex flex-col gap-1">
-                  <span className="text-[13px] text-muted">Due for review</span>
-                  <span className="text-[44px] leading-none font-bold tracking-tight">{remaining.length}</span>
-                </div>
-                <span className="text-right text-[13px] text-muted">
-                  ~{Math.max(1, remaining.length * 3)} min
-                  {doneToday > 0 && (
-                    <>
-                      <br />
-                      {doneToday} done
-                    </>
-                  )}
-                </span>
-              </div>
-              {catCounts.size > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {[...catCounts].map(([id, n]) => (
-                    <span key={id} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-ink-2">
-                      {categories.find((c) => c.id === id)?.name} {n}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <Link to="/review" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
-                Start review <IconArrow size={18} />
-              </Link>
-              <GoalLine deck={DECK} />
-            </>
-          ) : (
-            <>
-              <div className="flex flex-col gap-1">
-                <span className="text-lg font-semibold">{doneToday > 0 ? 'All done for today' : 'Nothing due today'}</span>
-                <span className="text-sm text-muted">
-                  {doneToday > 0 ? `You reviewed ${doneToday} card${doneToday === 1 ? '' : 's'}.` : 'Your next reviews show up here when they are due.'}
-                </span>
-              </div>
-              {plan && solvedCount > 0 && (
-                <button
-                  type="button"
-                  onClick={keepGoing}
-                  disabled={extending}
-                  className="flex h-12 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent"
-                >
-                  {extending ? 'Finding cards…' : 'Keep going: 5 more'}
-                </button>
-              )}
-              <GoalLine deck={DECK} />
-            </>
-          )}
-        </Card>
+        <>
+          <ReviseHero
+            total={plan?.slugs.length ?? 0}
+            done={doneToday}
+            remaining={remaining.length}
+            minutes={Math.max(1, remaining.length * 3)}
+            reviewTo="/review"
+            emptyHint="Your next reviews show up here when they are due."
+            keepGoing={plan && solvedCount > 0 ? { label: 'Keep going: 5 more', busy: extending, onClick: keepGoing } : undefined}
+            footer={<GoalLine deck={DECK} />}
+          />
+          <WeekStrip deck={DECK} />
+        </>
       )}
 
       </div>

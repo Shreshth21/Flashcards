@@ -4,6 +4,7 @@ import { IconArrow } from '../../components/icons'
 import { GoalLine } from '../../components/GoalCard'
 import { DeckHeader } from '../../components/DeckSwitcher'
 import { Card, Page } from '../../components/ui'
+import { ReviseHero, WeekStrip } from '../../components/ReviseHero'
 import { SD_DECK, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
 import { extendPlan } from '../../data/actions'
 import { useCards } from '../../data/hooks'
@@ -37,7 +38,7 @@ export default function TodaySD() {
     <Page width="medium">
       <DeckHeader title="Revise" overline={date} />
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5">
         {cards && read.length === 0 ? (
           <Card className="flex flex-col gap-3">
             <h2 className="m-0 text-lg font-semibold">Start with a chapter you've read</h2>
@@ -49,56 +50,19 @@ export default function TodaySD() {
             </Link>
           </Card>
         ) : (
-          <Card className="flex flex-col gap-4 rounded-[20px] p-5">
-            {remaining.length > 0 ? (
-              <>
-                <div className="flex items-end justify-between">
-                  <div className="flex flex-col gap-1">
-                    <span className="text-[13px] text-muted">Due for review</span>
-                    <span className="text-[44px] leading-none font-bold tracking-tight">{remaining.length}</span>
-                  </div>
-                  <span className="text-right text-[13px] text-muted">
-                    ~{Math.max(1, (remaining.length - designs) + designs * 5)} min
-                    {doneToday > 0 && (
-                      <>
-                        <br />
-                        {doneToday} done
-                      </>
-                    )}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {chapters
-                    .map((ch) => [ch, remaining.filter((s) => sdCardBySlug.get(s)?.chapter.slug === ch.slug).length] as const)
-                    .filter(([, n]) => n > 0)
-                    .map(([ch, n]) => (
-                      <span key={ch.slug} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-ink-2">
-                        {ch.title} {n}
-                      </span>
-                    ))}
-                </div>
-                <Link to="/review/sd" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
-                  Start review <IconArrow size={18} />
-                </Link>
-                <GoalLine deck={SD_DECK} />
-              </>
-            ) : (
-              <>
-                <div className="flex flex-col gap-1">
-                  <span className="text-lg font-semibold">{doneToday > 0 ? 'All done for today' : 'Nothing due today'}</span>
-                  <span className="text-sm text-muted">
-                    {doneToday > 0 ? `You reviewed ${doneToday} card${doneToday === 1 ? '' : 's'}.` : 'New cards from read chapters come in a few at a time.'}
-                  </span>
-                </div>
-                {plan && read.length > 0 && (
-                  <button type="button" onClick={keepGoing} disabled={extending} className="flex h-12 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent">
-                    {extending ? 'Finding cards…' : 'Keep going: 3 more'}
-                  </button>
-                )}
-                <GoalLine deck={SD_DECK} />
-              </>
-            )}
-          </Card>
+          <>
+            <ReviseHero
+              total={plan?.slugs.length ?? 0}
+              done={doneToday}
+              remaining={remaining.length}
+              minutes={Math.max(1, remaining.length - designs + designs * 5)}
+              reviewTo="/review/sd"
+              emptyHint="New cards from read chapters come in a few at a time."
+              keepGoing={plan && read.length > 0 ? { label: 'Keep going: 3 more', busy: extending, onClick: keepGoing } : undefined}
+              footer={<GoalLine deck={SD_DECK} />}
+            />
+            <WeekStrip deck={SD_DECK} />
+          </>
         )}
       </div>
     </Page>
