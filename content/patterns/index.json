@@ -24,7 +24,7 @@
     "prefix-sums",
     "design"
    ],
-   "count": 8
+   "count": 9
   },
   {
    "id": "two-pointers",
@@ -360,7 +360,7 @@
     "linked-list",
     "stack"
    ],
-   "count": 4
+   "count": 3
   }
  ],
  "map": {
@@ -381,7 +381,7 @@
    "secondary": "heap-top-k"
   },
   "encode-and-decode-strings": {
-   "primary": "design"
+   "primary": "hashing"
   },
   "product-of-array-except-self": {
    "primary": "prefix-sums"

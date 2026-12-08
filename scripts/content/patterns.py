@@ -49,7 +49,7 @@ PATTERNS = {
 # slug: primary or (primary, secondary)
 MAP = {
     'contains-duplicate': 'hashing', 'valid-anagram': 'hashing', 'two-sum': 'hashing', 'group-anagrams': 'hashing',
-    'top-k-frequent-elements': ('hashing', 'heap-top-k'), 'encode-and-decode-strings': 'design',
+    'top-k-frequent-elements': ('hashing', 'heap-top-k'), 'encode-and-decode-strings': 'hashing',
     'product-of-array-except-self': 'prefix-sums', 'valid-sudoku': 'hashing', 'longest-consecutive-sequence': 'hashing',
     'valid-palindrome': 'two-pointers', 'two-sum-ii-input-array-is-sorted': ('two-pointers', 'binary-search'),
     '3sum': 'two-pointers', 'container-with-most-water': ('two-pointers', 'greedy'), 'trapping-rain-water': ('two-pointers', 'prefix-sums'),
