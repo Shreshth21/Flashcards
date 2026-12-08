@@ -14,6 +14,12 @@
    "kind": "concept"
   },
   {
+   "slug": "interview-framework",
+   "title": "A Framework for System Design Interviews",
+   "number": 3,
+   "kind": "concept"
+  },
+  {
    "slug": "consistent-hashing",
    "title": "Consistent Hashing",
    "number": 5,
