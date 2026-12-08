@@ -48,6 +48,12 @@
    "title": "Design a URL Shortener",
    "number": 8,
    "kind": "design"
+  },
+  {
+   "slug": "web-crawler",
+   "title": "Design a Web Crawler",
+   "number": 9,
+   "kind": "design"
   }
  ]
 }

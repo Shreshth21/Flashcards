@@ -1,0 +1,1808 @@
+{
+ "slug": "web-crawler",
+ "title": "Design a Web Crawler",
+ "kind": "design",
+ "blurb": "Download billions of pages a month politely: a frontier that prioritises, a fetch pipeline, and dedupe at every step.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Start from seed URLs, download pages, extract links, and repeat, for search indexing, archiving or monitoring. Handle huge scale while being polite to sites and robust to bad content."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "1.5 billion pages a month ≈ 579 pages/s (peak ≈ 1,157).",
+    "~400 KB per page → ≈ 600 TB a month, ≈ 36 PB over 5 years."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "URL frontier → downloader (with DNS cache, robots.txt) → parser → content-seen check → store.",
+    "Link extractor → URL filter → URL-seen check → back to the frontier.",
+    "Crawl breadth-first, but with priority and per-host politeness queues."
+   ]
+  },
+  {
+   "heading": "Hard parts",
+   "bullets": [
+    "Politeness: one connection per host, delays between requests.",
+    "Freshness: recrawl important or changing pages more often.",
+    "Traps and junk: infinite URL spaces, duplicates (~30% of the web), spam.",
+    "Scale: distribute across many servers and regions; keep most of the frontier on disk."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Describe the basic crawl loop.",
+   "a": "Take a URL from the frontier → resolve DNS → download → parse and dedupe content → store → extract links → filter and drop seen URLs → add new ones to the frontier.",
+   "diagram": "crawl-loop"
+  },
+  {
+   "id": "c02",
+   "q": "BFS or DFS for crawling, and what is wrong with plain BFS?",
+   "a": "BFS (a FIFO frontier), since the web graph is very deep. Plain BFS hammers one host with many links to itself (impolite) and treats all pages as equally important.",
+   "diagram": "frontier"
+  },
+  {
+   "id": "c03",
+   "q": "How does the frontier stay polite?",
+   "a": "Back queues are keyed by host: each queue holds URLs for one host and is served by one worker with a delay between downloads.",
+   "diagram": "frontier"
+  },
+  {
+   "id": "c04",
+   "q": "How does the frontier handle priority?",
+   "a": "A prioritiser scores URLs (page importance, traffic, update rate) and puts them in front queues by priority; a selector pulls more often from higher-priority queues.",
+   "diagram": "frontier"
+  },
+  {
+   "id": "c05",
+   "q": "How do you avoid storing the same content twice?",
+   "a": "Hash each page (or a fingerprint for near-duplicates) and check it against the hashes of stored pages before saving.",
+   "diagram": "crawl-loop"
+  },
+  {
+   "id": "c06",
+   "q": "How do you avoid crawling the same URL twice?",
+   "a": "Keep a \"URL seen\" set of normalised URLs (hash set or Bloom filter) covering both crawled and queued URLs; check before adding to the frontier."
+  },
+  {
+   "id": "c07",
+   "q": "What is robots.txt and how should a crawler use it?",
+   "a": "A file at each site root listing paths crawlers may not fetch. Download it before crawling the site, cache it, and respect it."
+  },
+  {
+   "id": "c08",
+   "q": "What speeds up the downloader?",
+   "a": "Many crawl servers and threads in parallel, a DNS cache (lookups are slow and often synchronous), crawling from servers close to the target hosts, and short timeouts."
+  },
+  {
+   "id": "c09",
+   "q": "What is a spider trap, and how do you defend against it?",
+   "a": "A site that generates endless URLs (calendars, deep path loops). Cap URL length and depth per site, and blocklist or manually filter known traps."
+  },
+  {
+   "id": "c10",
+   "q": "How do you keep the index fresh?",
+   "a": "Recrawl pages based on importance and how often they change; prioritise those in the frontier rather than recrawling everything uniformly."
+  }
+ ],
+ "design": {
+  "prompt": "Design a web crawler for a search engine.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What does it crawl, and how much?",
+    "bullets": [
+     "HTML only (for now); crawl new and updated pages; store pages for 5 years; skip duplicates.",
+     "Scalable, robust to bad HTML and traps, polite, extensible to new content types.",
+     "1.5B pages/month ≈ 579/s; ~600 TB/month; ~36 PB in 5 years."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "What is stored?",
+    "bullets": [
+     "Frontier: queues of URLs (mostly on disk, buffers in memory).",
+     "URL seen: set of normalised URL hashes.",
+     "Content store: page bodies (disk/object store), page hash index for dedupe."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Walk one URL through the system.",
+    "bullets": [
+     "Seeds → frontier → downloader (DNS cache, robots cache) → parser → content seen? → store.",
+     "Link extractor → URL filter → URL seen? → frontier."
+    ],
+    "diagram": "crawl-loop"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where is the difficulty?",
+    "bullets": [
+     "Frontier with priority front queues and per-host back queues.",
+     "Distributed crawl: partition hosts across servers (consistent hashing); geo-close crawlers.",
+     "Robustness: timeouts, retries, save crawl state to resume after failure.",
+     "Traps, spam and near-duplicates; freshness scheduling."
+    ],
+    "diagram": "frontier"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "crawl-loop",
+   "title": "The crawl loop",
+   "visual": {
+    "input": "one page through the system",
+    "steps": [
+     {
+      "caption": "The crawl loop. Seed URLs (popular sites per country or topic) start in the URL frontier; everything else is found by following links.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 0,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The downloader takes the next URL from the frontier: https://news.example/today.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 1,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "2 · It resolves the host name (DNS lookups are slow, so results are cached).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 2,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The resolver returns the IP address.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 3,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The page is fetched (after checking robots.txt) and handed to the parser.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 4,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "5 · The parser validates the HTML and checks if this content was seen before (hash of the page). New content is saved.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 5,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Links are extracted from the page and made absolute.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 6,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "7 · Candidate links go to the URL filter and \"seen\" check.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 7,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "8 · Drop blocked types, bad domains and URLs already crawled or queued (a hash set or Bloom filter).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 8,
+        "label": "crawl loop"
+       }
+      ]
+     },
+     {
+      "caption": "9 · New URLs join the frontier, and the loop continues.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 405.0,
+        "nodes": [
+         {
+          "id": "frontier",
+          "label": "URL frontier",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dl",
+          "label": "Downloader",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "dns",
+          "label": "DNS resolver",
+          "x": 260,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "parser",
+          "label": "Parser",
+          "x": 70,
+          "y": 240,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Content store",
+          "x": 260,
+          "y": 240,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "links",
+          "label": "Link extractor",
+          "x": 70,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "seen",
+          "label": "URL seen?",
+          "x": 260,
+          "y": 340,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "frontier",
+          "to": "dl"
+         },
+         {
+          "n": 2,
+          "from": "dl",
+          "to": "dns"
+         },
+         {
+          "n": 3,
+          "from": "dns",
+          "to": "dl",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "dl",
+          "to": "parser"
+         },
+         {
+          "n": 5,
+          "from": "parser",
+          "to": "store"
+         },
+         {
+          "n": 6,
+          "from": "parser",
+          "to": "links"
+         },
+         {
+          "n": 7,
+          "from": "links",
+          "to": "seen"
+         },
+         {
+          "n": 8,
+          "from": "seen",
+          "to": "seen",
+          "note": "dedupe"
+         },
+         {
+          "n": 9,
+          "from": "seen",
+          "to": "frontier",
+          "points": [
+           [
+            316,
+            340
+           ],
+           [
+            330,
+            340
+           ],
+           [
+            330,
+            40
+           ],
+           [
+            126,
+            40
+           ]
+          ],
+          "side": -1
+         }
+        ],
+        "current": 9,
+        "label": "crawl loop"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "frontier",
+   "title": "Inside the URL frontier",
+   "visual": {
+    "input": "5 URLs, 3 hosts",
+    "steps": [
+     {
+      "caption": "The frontier has two layers. Front queues hold URLs by priority; back queues hold URLs by host, so one host is never hammered.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "—"
+         ],
+         [
+          "low",
+          "—"
+         ]
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "—",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "The prioritiser scores wiki.example/a as high (PageRank, traffic, freshness) and puts it in the high queue.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "wiki.example/a"
+         ],
+         [
+          "low",
+          "—"
+         ]
+        ],
+        "marks": {
+         "high": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "—",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "The prioritiser scores blog.example/x as low (PageRank, traffic, freshness) and puts it in the low queue.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "wiki.example/a"
+         ],
+         [
+          "low",
+          "blog.example/x"
+         ]
+        ],
+        "marks": {
+         "low": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "—",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "The prioritiser scores wiki.example/b as high (PageRank, traffic, freshness) and puts it in the high queue.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "wiki.example/a, wiki.example/b"
+         ],
+         [
+          "low",
+          "blog.example/x"
+         ]
+        ],
+        "marks": {
+         "high": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "—",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "The prioritiser scores news.example/1 as high (PageRank, traffic, freshness) and puts it in the high queue.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "wiki.example/a, wiki.example/b, news.example/1"
+         ],
+         [
+          "low",
+          "blog.example/x"
+         ]
+        ],
+        "marks": {
+         "high": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "—",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "The prioritiser scores blog.example/y as low (PageRank, traffic, freshness) and puts it in the low queue.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "wiki.example/a, wiki.example/b, news.example/1"
+         ],
+         [
+          "low",
+          "blog.example/x, blog.example/y"
+         ]
+        ],
+        "marks": {
+         "low": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "—",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "A selector pulls from front queues, favouring high priority, and routes each URL to its host's back queue.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "front queues (priority)",
+        "entries": [
+         [
+          "high",
+          "—"
+         ],
+         [
+          "low",
+          "—"
+         ]
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "wiki.example",
+          "wiki.example/a, wiki.example/b"
+         ],
+         [
+          "news.example",
+          "news.example/1"
+         ],
+         [
+          "blog.example",
+          "blog.example/x, blog.example/y"
+         ]
+        ],
+        "marks": {
+         "wiki.example": "active",
+         "news.example": "active",
+         "blog.example": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Each worker owns one back queue and waits between requests to the same host (say 1 s). Many hosts are crawled in parallel, each politely.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "back queues (one host each)",
+        "entries": [
+         [
+          "wiki.example",
+          "wiki.example/a, wiki.example/b · 1 req/s"
+         ],
+         [
+          "news.example",
+          "news.example/1 · 1 req/s"
+         ],
+         [
+          "blog.example",
+          "blog.example/x, blog.example/y · 1 req/s"
+         ]
+        ],
+        "marks": {
+         "wiki.example": "good",
+         "news.example": "good",
+         "blog.example": "good"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
