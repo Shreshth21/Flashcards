@@ -323,7 +323,7 @@ export function SolveSheet({
   ]
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      <div className="flex flex-col gap-2 pb-2">
+      <div className="flex flex-col gap-2">
         {options.map((o) => (
           <button
             key={o.q}
@@ -335,7 +335,11 @@ export function SolveSheet({
             <span className="text-xs text-muted">{o.hint}</span>
           </button>
         ))}
-        <button type="button" onClick={onClose} className="h-12 text-sm text-muted">
+        <button
+          type="button"
+          onClick={onClose}
+          className="mt-3 h-12 rounded-xl border border-line-2 bg-surface-2 text-[15px] font-semibold text-ink hover:bg-line-2"
+        >
           Cancel
         </button>
       </div>

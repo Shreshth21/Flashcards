@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { PaceTarget } from '../data/forecast'
 import { useForecast, usePacing, type Limits } from '../data/usePace'
 import { Card } from './ui'
+import { LimitsConfirm } from './GoalCard'
 
 const fmtDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 const goalDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -118,13 +119,13 @@ export function PaceCard({ deck }: { deck: string }) {
 
 const status = (t: PaceTarget) => t.onTrack
 
-/** "Use 20/day · 6 new", asking once more before changing the daily limits. */
-function Suggest({ t, current, apply }: { t: PaceTarget; current: Limits; apply: (n: Limits) => void }) {
+/** "Use 20/day · 6 new", asking once more (in a sheet) before changing the daily limits. */
+function Suggest({ t, current, apply }: { t: PaceTarget; current: Limits; apply: (n: Limits) => void | Promise<unknown> }) {
   const [confirming, setConfirming] = useState(false)
   const n = t.needed
   if (t.onTrack || !n || (n.cardsPerDay === current.cardsPerDay && n.newPerDay === current.newPerDay)) return null
-  if (!confirming)
-    return (
+  return (
+    <>
       <button
         type="button"
         onClick={() => setConfirming(true)}
@@ -132,25 +133,7 @@ function Suggest({ t, current, apply }: { t: PaceTarget; current: Limits; apply:
       >
         Use {n.cardsPerDay}/day · {n.newPerDay} new
       </button>
-    )
-  return (
-    <div className="mt-1 flex flex-wrap items-center gap-2 text-[13px]">
-      <span className="text-ink-2">
-        Change daily limits to {n.cardsPerDay}/day · {n.newPerDay} new?
-      </span>
-      <button
-        type="button"
-        onClick={() => {
-          apply(n)
-          setConfirming(false)
-        }}
-        className="h-9 rounded-lg bg-accent px-3 font-semibold text-bg"
-      >
-        Change
-      </button>
-      <button type="button" onClick={() => setConfirming(false)} className="h-9 px-1 text-muted">
-        Cancel
-      </button>
-    </div>
+      <LimitsConfirm open={confirming} onClose={() => setConfirming(false)} current={current} next={n} apply={apply} />
+    </>
   )
 }

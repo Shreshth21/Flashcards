@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconBack, IconCheck } from '../components/icons'
 import { ApproachList, ApproachTable, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
-import { Page, Segmented, Sheet } from '../components/ui'
+import { ConfirmSheet, Page, Segmented } from '../components/ui'
 import { diffText } from '../components/styles'
 import type { Difficulty } from '../content/types'
 import { categoryById, DECK, hasWalkthrough, problemBySlug, useProblemContent } from '../content'
@@ -160,24 +160,18 @@ export default function ProblemPage() {
           setSolveOpen(false)
         }}
       />
-      <Sheet open={unmarkOpen} onClose={() => setUnmarkOpen(false)} title="Unmark as solved?">
-        <p className="mt-0 text-sm text-ink-2">It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
-        <div className="flex flex-col gap-2 pb-2">
-          <button
-            type="button"
-            onClick={async () => {
-              await unmarkSolved(slug)
-              setUnmarkOpen(false)
-            }}
-            className="h-12 rounded-xl bg-[#3A1A1C] font-semibold text-[#FFB3B5]"
-          >
-            Unmark
-          </button>
-          <button type="button" onClick={() => setUnmarkOpen(false)} className="h-12 text-sm text-muted">
-            Cancel
-          </button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={unmarkOpen}
+        onClose={() => setUnmarkOpen(false)}
+        title="Unmark as solved?"
+        confirmLabel="Unmark"
+        onConfirm={async () => {
+          await unmarkSolved(slug)
+          setUnmarkOpen(false)
+        }}
+      >
+        <p className="m-0">It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
+      </ConfirmSheet>
     </Page>
   )
 }

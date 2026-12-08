@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { IconBack, IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { CardList, DesignStages, Diagrams, Recap } from '../../components/sd'
-import { Page, Segmented, Sheet } from '../../components/ui'
+import { ConfirmSheet, Page, Segmented } from '../../components/ui'
 import { SD_DECK, blocksUsedBy, cardsOf, chapterBySlug, chapterLabel, useChapterContent } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
@@ -157,24 +157,18 @@ export default function ChapterPage() {
         </div>
       </div>
 
-      <Sheet open={unmarkOpen} onClose={() => setUnmarkOpen(false)} title="Unmark as read?">
-        <p className="mt-0 text-sm text-ink-2">Its cards leave your reviews. Their history is kept, so marking it again picks up where you left off.</p>
-        <div className="flex flex-col gap-2 pb-2">
-          <button
-            type="button"
-            onClick={async () => {
-              await unmarkChapterRead(slug)
-              setUnmarkOpen(false)
-            }}
-            className="h-12 rounded-xl bg-[#3A1A1C] font-semibold text-[#FFB3B5]"
-          >
-            Unmark
-          </button>
-          <button type="button" onClick={() => setUnmarkOpen(false)} className="h-12 text-sm text-muted">
-            Cancel
-          </button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={unmarkOpen}
+        onClose={() => setUnmarkOpen(false)}
+        title="Unmark as read?"
+        confirmLabel="Unmark"
+        onConfirm={async () => {
+          await unmarkChapterRead(slug)
+          setUnmarkOpen(false)
+        }}
+      >
+        <p className="m-0">Its cards leave your reviews. Their history is kept, so marking it again picks up where you left off.</p>
+      </ConfirmSheet>
     </Page>
   )
 }

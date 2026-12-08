@@ -6,7 +6,7 @@ import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
-import { Chip, Page, PillChoice, Sheet, TextTabs } from '../components/ui'
+import { Chip, ConfirmSheet, Page, PillChoice, Sheet, TextTabs } from '../components/ui'
 import { allTags, categories, problems } from '../content'
 import { patternName, patternOf } from '../content/patterns'
 import type { Difficulty, Problem } from '../content/types'
@@ -333,45 +333,31 @@ function BrowseDSA() {
         }}
       />
 
-      <Sheet open={!!unmarkFor} onClose={() => setUnmarkFor(null)} title={`Unmark ${unmarkFor?.title ?? ''}?`}>
-        <p className="mt-0 text-sm text-ink-2">It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
-        <div className="flex flex-col gap-2 pb-2">
-          <button
-            type="button"
-            onClick={async () => {
-              if (unmarkFor) await unmarkSolved(unmarkFor.slug)
-              setUnmarkFor(null)
-            }}
-            className="h-12 rounded-xl bg-[#3A1A1C] font-semibold text-[#FFB3B5]"
-          >
-            Unmark
-          </button>
-          <button type="button" onClick={() => setUnmarkFor(null)} className="h-12 text-sm text-muted">
-            Cancel
-          </button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={!!unmarkFor}
+        onClose={() => setUnmarkFor(null)}
+        title={`Unmark ${unmarkFor?.title ?? ''}?`}
+        confirmLabel="Unmark"
+        onConfirm={async () => {
+          if (unmarkFor) await unmarkSolved(unmarkFor.slug)
+          setUnmarkFor(null)
+        }}
+      >
+        <p className="m-0">It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
+      </ConfirmSheet>
 
-      <Sheet open={!!bulkFor} onClose={() => setBulkFor(null)} title={`Mark ${bulkFor?.slugs.length ?? 0} in ${bulkFor?.name ?? ''} as solved?`}>
-        <p className="mt-0 text-sm text-ink-2">
-          Their first reviews are spread over the coming days at your daily pace, so they don't all land today.
-        </p>
-        <div className="flex flex-col gap-2 pb-2">
-          <button
-            type="button"
-            onClick={async () => {
-              if (bulkFor) await markSolvedBulk(bulkFor.slugs)
-              setBulkFor(null)
-            }}
-            className="h-12 rounded-xl bg-accent font-semibold text-bg"
-          >
-            Mark all solved
-          </button>
-          <button type="button" onClick={() => setBulkFor(null)} className="h-12 text-sm text-muted">
-            Cancel
-          </button>
-        </div>
-      </Sheet>
+      <ConfirmSheet
+        open={!!bulkFor}
+        onClose={() => setBulkFor(null)}
+        title={`Mark ${bulkFor?.slugs.length ?? 0} in ${bulkFor?.name ?? ''} as solved?`}
+        confirmLabel="Mark all solved"
+        onConfirm={async () => {
+          if (bulkFor) await markSolvedBulk(bulkFor.slugs)
+          setBulkFor(null)
+        }}
+      >
+        <p className="m-0">Their first reviews are spread over the coming days at your daily pace, so they don't all land today.</p>
+      </ConfirmSheet>
     </Page>
   )
 }

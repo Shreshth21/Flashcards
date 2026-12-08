@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { lockScroll, unlockScroll } from '../lib/scroll'
 import type { Difficulty } from '../content/types'
 
@@ -96,6 +96,86 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         {children}
       </div>
     </div>
+  )
+}
+
+/**
+ * A yes/no sheet: the body, then Cancel and the action as two equal buttons side by side.
+ * `tone="danger"` makes the action solid red. The action can be held off with `disabled`
+ * (e.g. until a word is typed); it is also disabled while `onConfirm` runs.
+ */
+export function ConfirmSheet({
+  open,
+  onClose,
+  title,
+  children,
+  confirmLabel,
+  onConfirm,
+  tone = 'accent',
+  disabled = false,
+}: {
+  open: boolean
+  onClose: () => void
+  title: string
+  children?: ReactNode
+  confirmLabel: string
+  onConfirm: () => void | Promise<void>
+  tone?: 'accent' | 'danger'
+  disabled?: boolean
+}) {
+  const [busy, setBusy] = useState(false)
+  const action =
+    tone === 'danger'
+      ? 'bg-[#E5484D] text-white enabled:hover:bg-[#D93D42] disabled:bg-[#E5484D]/35 disabled:text-white/60'
+      : 'bg-accent text-bg enabled:hover:brightness-110 disabled:opacity-40'
+  return (
+    <Sheet open={open} onClose={onClose} title={title}>
+      {children && <div className="flex flex-col gap-3 text-sm leading-relaxed text-ink-2">{children}</div>}
+      <div className={`grid grid-cols-2 gap-2.5 ${children ? 'mt-5' : ''}`}>
+        <button
+          type="button"
+          onClick={onClose}
+          className="h-12 rounded-xl border border-line-2 bg-surface-2 text-[15px] font-semibold text-ink hover:bg-line-2"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          disabled={disabled || busy}
+          onClick={async () => {
+            setBusy(true)
+            try {
+              await onConfirm()
+            } finally {
+              setBusy(false)
+            }
+          }}
+          className={`h-12 rounded-xl text-[15px] font-semibold transition-colors disabled:cursor-not-allowed ${action}`}
+        >
+          {confirmLabel}
+        </button>
+      </div>
+    </Sheet>
+  )
+}
+
+/** An on/off switch (iOS style). */
+export function Switch({ checked, onChange, label, id }: { checked: boolean; onChange: (v: boolean) => void; label: string; id?: string }) {
+  return (
+    <button
+      id={id}
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative h-[30px] w-[50px] flex-none rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-line-2'}`}
+    >
+      <span
+        aria-hidden
+        className={`absolute top-[3px] left-[3px] h-6 w-6 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : ''}`}
+      />
+    </button>
   )
 }
 
