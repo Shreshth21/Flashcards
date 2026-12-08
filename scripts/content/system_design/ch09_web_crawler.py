@@ -39,12 +39,12 @@ urls = [('wiki.example/a', 'high', 'wiki.example'), ('blog.example/x', 'low', 'b
 front = {'high': [], 'low': []}
 back = {}
 S2.add('The frontier has two layers. Front queues hold URLs by priority; back queues hold URLs by host, so one host is never hammered.',
-       mp('front queues (priority)', [('high', '—'), ('low', '—')]), mp('back queues (one host each)', [('—', '—')]))
+       mp('front queues (priority)', [('high', '—'), ('low', '—')]), text('back queues (one host each)', 'empty for now'))
 for u, pr, host in urls:
     front[pr].append(u)
     S2.add(f'The prioritiser scores {u} as {pr} (PageRank, traffic, freshness) and puts it in the {pr} queue.',
            mp('front queues (priority)', [(k, ', '.join(v) or '—') for k, v in front.items()], {pr: 'active'}),
-           mp('back queues (one host each)', [(k, ', '.join(v)) for k, v in back.items()] or [('—', '—')]))
+           text('back queues (one host each)', 'empty for now'))
 for pr in ('high', 'high', 'high', 'low', 'low'):
     u = front[pr].pop(0)
     host = next(h for x, _, h in urls if x == u)

@@ -1560,14 +1560,9 @@
         ]
        },
        {
-        "kind": "map",
+        "kind": "text",
         "label": "back queues (one host each)",
-        "entries": [
-         [
-          "—",
-          "—"
-         ]
-        ]
+        "text": "empty for now"
        }
       ]
      },
@@ -1592,14 +1587,9 @@
         }
        },
        {
-        "kind": "map",
+        "kind": "text",
         "label": "back queues (one host each)",
-        "entries": [
-         [
-          "—",
-          "—"
-         ]
-        ]
+        "text": "empty for now"
        }
       ]
      },
@@ -1624,14 +1614,9 @@
         }
        },
        {
-        "kind": "map",
+        "kind": "text",
         "label": "back queues (one host each)",
-        "entries": [
-         [
-          "—",
-          "—"
-         ]
-        ]
+        "text": "empty for now"
        }
       ]
      },
@@ -1656,14 +1641,9 @@
         }
        },
        {
-        "kind": "map",
+        "kind": "text",
         "label": "back queues (one host each)",
-        "entries": [
-         [
-          "—",
-          "—"
-         ]
-        ]
+        "text": "empty for now"
        }
       ]
      },
@@ -1688,14 +1668,9 @@
         }
        },
        {
-        "kind": "map",
+        "kind": "text",
         "label": "back queues (one host each)",
-        "entries": [
-         [
-          "—",
-          "—"
-         ]
-        ]
+        "text": "empty for now"
        }
       ]
      },
@@ -1720,14 +1695,9 @@
         }
        },
        {
-        "kind": "map",
+        "kind": "text",
         "label": "back queues (one host each)",
-        "entries": [
-         [
-          "—",
-          "—"
-         ]
-        ]
+        "text": "empty for now"
        }
       ]
      },

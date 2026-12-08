@@ -60,6 +60,12 @@
    "title": "Design a Notification System",
    "number": 10,
    "kind": "design"
+  },
+  {
+   "slug": "news-feed",
+   "title": "Design a News Feed System",
+   "number": 11,
+   "kind": "design"
   }
  ]
 }
