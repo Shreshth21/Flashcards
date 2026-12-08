@@ -6,6 +6,7 @@ import { DeckSwitcher } from '../components/DeckSwitcher'
 import { SD_DECK } from '../content/sd'
 import { useDeck } from '../data/deck'
 import Chapters from './sd/Chapters'
+import PatternList from './PatternList'
 import { Chip, Page, Segmented, Sheet } from '../components/ui'
 import { diffText } from '../components/styles'
 import { allTags, categories, problems } from '../content'
@@ -69,6 +70,18 @@ function BrowseDSA() {
 
   const solved = (p: Problem) => !!cards?.get(p.slug)?.solved
   const solvedCount = problems.filter(solved).length
+  const view = params.get('view') === 'patterns' ? 'patterns' : 'problems'
+  const viewToggle = (
+    <Segmented
+      label="View"
+      value={view}
+      onChange={(v) => setParams(v === 'patterns' ? { view: 'patterns' } : {}, { replace: true })}
+      options={[
+        { value: 'problems', label: 'Problems' },
+        { value: 'patterns', label: 'Patterns' },
+      ]}
+    />
+  )
 
   const list = useMemo(() => {
     const q = f.q.trim().toLowerCase()
@@ -154,6 +167,18 @@ function BrowseDSA() {
     </>
   )
 
+  if (view === 'patterns')
+    return (
+      <Page className="gap-3">
+        <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
+          <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Browse</h1>
+          <DeckSwitcher />
+        </header>
+        <div className="md:max-w-[300px]">{viewToggle}</div>
+        <PatternList />
+      </Page>
+    )
+
   return (
     <Page className="gap-3">
       <header className="flex flex-col gap-3 pt-1 md:flex-row md:items-end md:justify-between">
@@ -165,6 +190,7 @@ function BrowseDSA() {
         </div>
         <DeckSwitcher />
       </header>
+      <div className="md:max-w-[300px]">{viewToggle}</div>
 
       <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
       <aside aria-label="Filters" className="hidden max-h-[calc(100dvh-4rem)] flex-col gap-5 overflow-y-auto rounded-[20px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:flex">

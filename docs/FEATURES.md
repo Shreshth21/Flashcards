@@ -30,7 +30,7 @@ A chapter has:
 - **Diagrams:** step-through animations in the same player as the DSA walkthroughs, including a hash-ring view (round server dots, the ring coloured by the range each server owns) and an architecture flow view. The flow view uses hand-placed boxes with numbered hops: step N of the player shows hop N in the accent colour, earlier hops stay dimmed with their numbers, and later hops are faint. Each hop has its own arrow (requests solid, replies dashed, repeated calls between the same two boxes on parallel lanes), its number sits beside the arrow, and work done inside a box appears as a numbered chip under it (several chips on one box stack in hop order). The same view also draws static architecture pictures with plain, unnumbered connections (for example, how a system grows from one server, or the transcoding DAG in Design YouTube). Other diagrams reuse the DSA panels: tables, arrays, trees (Merkle trees, tries), graphs and timelines. On the hash ring, a key's label moves further inside only when it would otherwise overlap a neighbour's label. The diagram generators check every flow layout (boxes inside the canvas, no overlapping boxes or chips, no arrow through an unrelated box or chip, room for every step number) before writing a chapter.
 - **Notes:** your own note on the chapter, plus notes on individual cards during review.
 
-**Deck switcher.** Today, Browse and Stats have a DSA / System Design toggle; the choice is remembered on the device, and the sidebar's Start review follows it.
+**Deck switcher.** Revise, Browse and Stats have a DSA / System Design toggle; the choice is remembered on the device, and the sidebar's Start review follows it.
 
 **Chapter list** (Browse, System Design): chapters in book order with a one-line blurb, "x/y learned" progress (cards last rated Hard, Good or Easy) and a **Mark read** button.
 
@@ -44,21 +44,42 @@ A chapter has:
 
 The layout adapts to the screen:
 
-- **Phone (under 768 px):** a single column with a bottom tab bar (Today, Browse, Stats, Settings). Dialogs slide up from the bottom.
-- **Tablet and laptop (768 px and up):** a left sidebar with the app name, the four sections, a Start review button and a reminder of the keyboard shortcuts. Pages use a wider canvas, and dialogs open centred. Escape closes any dialog.
-- **Laptop (1024 px and up):** Today shows the due card and progress side by side; Browse keeps its filters in a permanent side panel; the problem page shows the statement and the approaches side by side (no tabs); the review session shows the problem on the left and the answer on the right; Stats and Settings use two columns.
+- **Phone (under 768 px):** a single column with a bottom tab bar (Revise, Practice, Browse, Stats, Settings). Dialogs slide up from the bottom.
+- **Tablet and laptop (768 px and up):** a left sidebar with the app name, the five sections, a Start review button and a reminder of the keyboard shortcuts. Pages use a wider canvas, and dialogs open centred. Escape closes any dialog.
+- **Laptop (1024 px and up):** Revise shows the due card and progress side by side; Browse keeps its filters in a permanent side panel; the problem page shows the statement and the approaches side by side (no tabs); the review session shows the problem on the left and the answer on the right; Stats and Settings use two columns.
 
-The review session and problem pages hide the bottom tab bar on phones; the review session also hides the sidebar on larger screens to keep the focus on the card.
+Review sessions, the pattern drill, problem pages and pattern pages hide the bottom tab bar on phones; review sessions and the drill also hide the sidebar on larger screens to keep the focus on the card. The old `/revise` address redirects to Revise (`/`).
 
-## Today
+## Revise
 
-Shows the date, the deck switcher, a note (phones, signed out) that progress is saved on this device with a link to sign in, and the day's review card: the number of cards still due today, an estimated time (about 3 minutes per card), how many are already done, the categories they come from, and a Start review button.
+The start screen (`/`). Shows the date, the deck switcher, a note (phones, signed out) that progress is saved on this device with a link to sign in, and the day's review card: the number of cards still due today, an estimated time (about 3 minutes per card), how many are already done, the categories they come from, and a Start review button.
 
 When nothing is left it shows "All done for today" (or "Nothing due today") with a **Keep going: 5 more** button that adds the next five most-due cards (or the soonest-due ones if nothing else is due) and starts a session.
 
 When no problem is marked solved yet, it shows a prompt pointing to Browse instead.
 
+Below the review card, **More ways to revise** offers three extra-practice sessions for the current deck, with a 5 / 10 / 20 cards-per-session switch (remembered on the device):
+
+- **Weak spots:** cards forgotten before (lapses), last rated Again or Hard, or rated Again or Hard in the last 30 days (scheduled reviews and practice alike), weakest first. A sheet offers "weakest first" across everything, or one group: by pattern for DSA, by chapter for System Design. The tile shows how many weak cards there are.
+- **Random:** any solved problem (DSA) or any card from a read chapter (System Design).
+- **Interview:** DSA picks medium and hard problems spread across as many patterns as possible; System Design picks design walkthroughs only.
+
+These sessions use the normal review screen with a "Practice · …" badge and the note that ratings don't change the schedule. Their ratings never touch a card's schedule, today's plan, the streak or recall: they are stored as review-log rows under their own deck (`practice:<deck>`), sync like reviews, feed Weak spots and show separately on Stats. There is no "Keep going" at the end. A pattern page's **Revise these** starts a Random session limited to that pattern.
+
 Below that is overall progress (solved / 150) and a solved/total bar for each category; complete categories turn green. Tapping a category opens Browse filtered to it.
+
+## Practice
+
+A tab of drills that train a skill rather than recall a card; none of them changes the review schedule.
+
+- **Pattern drill** (`/practice/patterns`): ten problem statements (summary, examples, the example diagram and constraints, but no title), each with four patterns to choose from: the right one plus three it is easy to confuse with (from the pattern's look-alike list; the problem's secondary pattern is never offered, since it would also be a fair answer). The setup screen picks the pool (all 150, solved only, or one category) and a timer per question (off, 20, 30 or 45 seconds; remembered on the device); the timer starts once the statement is on screen and running out counts as a miss. After each answer the right option turns green (a wrong pick red), and a panel shows the verdict, the key insight from the write-up, any secondary pattern, the problem title (linked) and a link to the pattern's page. Keys 1–4 answer and Space moves on on laptops. The end screen shows the score, average answer time and each miss (what you picked and the right pattern, linking to its page), with **Another 10** and **Done**. Started from a pattern page, about half the questions are that pattern and the rest come from its look-alikes. Answers are stored as review-log rows under `drill:patterns` (picked and expected pattern, time) and sync like reviews. The Practice card shows overall accuracy, average answer time and the last drill's score.
+- **Estimation drill** is listed as coming next.
+
+## Patterns
+
+Every problem is filed under one of 29 interview patterns (hashing & counting, two pointers, sliding window, prefix sums, stack, monotonic stack, binary search, binary search on the answer, fast & slow pointers, linked-list rewiring, tree DFS, tree BFS, BST property, trie, heap / top-k, two heaps, backtracking, graph BFS / DFS, topological sort, union-find, shortest path, minimum spanning tree, 1-D DP, 2-D DP, greedy, intervals, bit manipulation, math & matrix, data-structure design), plus an optional secondary pattern. The list, groups, look-alikes and per-problem mapping are generated by `scripts/content/patterns.py` into `content/patterns/`.
+
+Browse (DSA) has a **Problems / Patterns** switch. Patterns lists the patterns by group, each with a solved/total bar for its problems (and "+n" problems where it is the secondary pattern). A pattern page (`/pattern/<id>`) shows when to reach for it, signals in the question, a code skeleton (pseudocode / Java toggle, with its complexity), common traps, and every problem that uses it (easiest first, then those where it plays a secondary part) with solved status and difficulty. **Drill this pattern** and **Revise these** start a focused drill or a Random session (once at least one is solved). On laptops the template and the problem list sit side by side. Template pages load on demand and are precached for offline use.
 
 ## Review session
 
@@ -115,7 +136,7 @@ Code blocks look like an editor: line numbers and One Dark-style syntax colours 
 
 ## Import from LeetCode
 
-An Import page (`/import`, linked from Settings and from the Today screen before anything is marked) marks every NeetCode 150 problem already solved on LeetCode.
+An Import page (`/import`, linked from Settings and from the Revise screen before anything is marked) marks every NeetCode 150 problem already solved on LeetCode.
 
 - **Laptop and tablet (768 px and up):** five numbered steps, a **Copy script** button with a preview of the script, and a paste box. The script runs in the browser console on leetcode.com while logged in; it asks LeetCode, from LeetCode's own page, whether each of the 150 problems is accepted, then copies `{"flashcardsImport":1,"solved":[…]}` to the clipboard (or prints it if copying fails). Pasting it shows how many problems were found, how many are already marked, a per-category breakdown, and how many days the first reviews will be spread over at the current cards-per-day. **Mark N as solved** marks the new ones the same way as Mark all solved. The paste box also accepts a plain list of problem slugs.
 - **Phone:** the same explanation and steps, read-only, with a note that a laptop is needed and a pointer to Mark all solved in Browse.
@@ -138,6 +159,8 @@ Stats follow the deck switcher; for System Design, weakest groups are chapters a
 - **Days you showed up:** a 16-week calendar shaded by reviews per day.
 - **Reviews per day:** a 14-day stacked bar chart of recalled vs missed.
 - **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews).
+- **Pattern drill** (DSA): overall accuracy, average answer time, number of answers, the accuracy of the last ten drills as bars, the most-missed patterns (at least two attempts) and the slowest to spot, each linking to its pattern page.
+- **Extra practice:** how many cards were done in Weak spots, Random or Interview in the last 30 days and the share recalled; these never count towards the streak, recall or charts above.
 - **Couldn't recall this week:** problems rated Again or Hard in the last 7 days with miss counts, and a **Drill these N now** button that starts a session with exactly those cards, weakest first.
 
 ## Settings
@@ -181,11 +204,11 @@ Session order:
 
 ## Offline and install
 
-The app is a PWA: it can be added to the home screen and opens full-screen. The start screen loads first; other screens, each problem's write-up and each chapter load on demand as separate chunks, and lists, tags and scheduling use a small index built from the content at build time (`build/contentIndex.ts`). Today fetches its cards' write-ups in the background, and a review fetches the rest of its session, so cards open instantly. The service worker precaches every chunk, the Latin font subsets and all content, so after the first visit everything works without signal. When a new version is deployed, a bar offers **Reload** or **Later** instead of reloading mid-session.
+The app is a PWA: it can be added to the home screen and opens full-screen. The start screen loads first; other screens, each problem's write-up and each chapter load on demand as separate chunks, and lists, tags and scheduling use a small index built from the content at build time (`build/contentIndex.ts`). Revise fetches its cards' write-ups in the background, and a review fetches the rest of its session, so cards open instantly. The service worker precaches every chunk, the Latin font subsets and all content, so after the first visit everything works without signal. When a new version is deployed, a bar offers **Reload** or **Later** instead of reloading mid-session.
 
 ## Development
 
 - `npm run dev` / `npm run build` / `npm run preview`; `npm run lint` (oxlint) is clean.
 - `npm test` runs the scheduling, queue and sync tests (two simulated devices against an in-memory backend) and validates every content file against the catalog and required fields.
-- `npm run check:java` compiles every Java approach and runs it against the test cases in `content/neetcode150/tests/<slug>.json` (a slug list limits the run). Tests compare printed results exactly, ignoring order at every level (`~`) or only at the top level (`≈`); design problems are driven by small scripts (helper top-level classes such as a `Node` beside `LRUCache` are renamed so they never clash). Approaches with exponential complexity may time out on the large inputs; those are reported as expected rather than as failures.
+- `npm run check:java` also compiles every pattern skeleton (`npm run check:templates` on its own). It compiles every Java approach and runs it against the test cases in `content/neetcode150/tests/<slug>.json` (a slug list limits the run). Tests compare printed results exactly, ignoring order at every level (`~`) or only at the top level (`≈`); design problems are driven by small scripts (helper top-level classes such as a `Node` beside `LRUCache` are renamed so they never clash). Approaches with exponential complexity may time out on the large inputs; those are reported as expected rather than as failures.
 - Content is generated by the Python scripts in `scripts/content/` (one per category batch); `vercel.json` rewrites all routes to the app for client-side routing.

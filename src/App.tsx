@@ -17,6 +17,7 @@ const ChapterPage = lazy(() => import('./screens/sd/ChapterPage'))
 const ReviewSD = lazy(() => import('./screens/sd/ReviewSD'))
 const Practice = lazy(() => import('./screens/Practice'))
 const PatternDrill = lazy(() => import('./screens/PatternDrill'))
+const PatternPage = lazy(() => import('./screens/PatternPage'))
 import { DECKS, useDeck } from './data/deck'
 import { SD_DECK } from './content/sd'
 
@@ -135,6 +136,7 @@ function Shell() {
         <Route path="/revise" element={<Navigate to="/" replace />} />
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/patterns" element={<PatternDrill />} />
+        <Route path="/pattern/:id" element={<PatternPage />} />
         <Route path="/sd/:slug" element={<ChapterPage />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/p/:slug" element={<ProblemPage />} />
