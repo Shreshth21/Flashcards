@@ -1,0 +1,1075 @@
+{
+ "slug": "chat-system",
+ "title": "Design a Chat System",
+ "kind": "design",
+ "blurb": "Real-time 1:1 and small group chat: persistent connections, a key-value message store, multi-device sync and presence.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "1:1 and small group chat (say up to 100 people), online presence, multi-device support, push notifications when offline, stored history."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "60M daily users × 40 messages ≈ 27,778 messages/s.",
+    "~120 bytes each ≈ 105 TB of messages a year.",
+    "Half the users connected at peak, ~100,000 connections per server → ≈ 300 chat servers."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Clients keep a WebSocket to a stateful chat server (chosen by service discovery, e.g. ZooKeeper).",
+    "Stateless HTTP services for login, profiles, groups.",
+    "Messages in a key-value store (huge volume, simple access by chat + id); per-chat increasing message ids.",
+    "Sync queues per recipient; push notifications when offline."
+   ]
+  },
+  {
+   "heading": "Hard parts",
+   "bullets": [
+    "Multi-device sync via each device's latest message id.",
+    "Presence via heartbeats with a timeout.",
+    "Server failures: clients reconnect to another server."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How can a server push messages to a client? Compare the options.",
+   "a": "Polling (client asks repeatedly: wasteful), long polling (request held open until data or timeout: better, but awkward with many servers), WebSocket (one persistent two-way connection: the usual choice)."
+  },
+  {
+   "id": "c02",
+   "q": "Which parts of a chat system are stateful, and which are stateless?",
+   "a": "Chat servers are stateful: each holds open WebSocket connections. Login, profiles, groups and service discovery are ordinary stateless HTTP services behind a load balancer.",
+   "diagram": "one-to-one"
+  },
+  {
+   "id": "c03",
+   "q": "Why a key-value store for messages?",
+   "a": "Volume is huge, access is simple (recent messages of one chat), and recent data is read far more than old data. Key-value stores (HBase, Cassandra) scale horizontally with low latency."
+  },
+  {
+   "id": "c04",
+   "q": "How are message ids generated, and why must they be ordered?",
+   "a": "Clients display messages in id order, so ids must be unique and increase within a chat. Use a per-chat sequence (local to the chat) or a Snowflake-style generator.",
+   "diagram": "one-to-one"
+  },
+  {
+   "id": "c05",
+   "q": "Walk through sending a 1:1 message.",
+   "a": "Sender's chat server assigns an id, saves the message, and puts it on the recipient's sync queue; the recipient's chat server delivers it over the WebSocket, or a push notification goes out if they are offline.",
+   "diagram": "one-to-one"
+  },
+  {
+   "id": "c06",
+   "q": "How do several devices of one user stay in sync?",
+   "a": "Each device stores the newest message id it has (cur_max_message_id) and fetches messages with a larger id when it connects.",
+   "diagram": "sync"
+  },
+  {
+   "id": "c07",
+   "q": "How do small group messages get delivered?",
+   "a": "The message is copied into each member's sync queue (an inbox per user). Simple for small groups; too expensive for huge groups."
+  },
+  {
+   "id": "c08",
+   "q": "How does online presence work without flickering?",
+   "a": "Clients send heartbeats every few seconds; a user is marked offline only if no heartbeat arrives within a timeout, so short network blips do not show.",
+   "diagram": "presence"
+  },
+  {
+   "id": "c09",
+   "q": "How do friends learn that someone went online or offline?",
+   "a": "Publish/subscribe: each user has a channel; friends subscribe. Works for small friend lists; large groups fetch presence when opened.",
+   "diagram": "presence"
+  },
+  {
+   "id": "c10",
+   "q": "What happens when a chat server crashes?",
+   "a": "Its clients lose their WebSockets, ask service discovery for another server, reconnect, and sync missed messages by message id."
+  }
+ ],
+ "design": {
+  "prompt": "Design a chat app like WhatsApp or Messenger.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "Features and numbers.",
+    "bullets": [
+     "1:1 and small group chat (≤ 100), text only, online indicator, multiple devices, push when offline, keep history.",
+     "60M DAU; ≈ 27,778 msg/s; ≈ 105 TB/year; ≈ 300 chat servers for connections."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Protocols and tables.",
+    "bullets": [
+     "HTTP for login/sign-up/profiles; WebSocket for sending and receiving messages.",
+     "message (message_id, chat_id, from, content, created_at); group_message keyed by (channel_id, message_id).",
+     "Per-device cur_max_message_id for sync."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Components and the message path.",
+    "bullets": [
+     "Stateless services (auth, profiles, groups, service discovery) behind a load balancer.",
+     "Stateful chat servers; presence servers; push notification service.",
+     "Key-value message store; sync queues per recipient."
+    ],
+    "diagram": "one-to-one"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "What is tricky?",
+    "bullets": [
+     "Service discovery picks a chat server by region and load.",
+     "Ordering: per-chat ids.",
+     "Multi-device sync by max id; presence via heartbeats and pub/sub.",
+     "Failures: reconnect and resync; later: end-to-end encryption, media via object storage + CDN."
+    ],
+    "diagram": "sync"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "one-to-one",
+   "title": "Sending a 1:1 message",
+   "visual": {
+    "input": "Ana → Ben, both online",
+    "steps": [
+     {
+      "caption": "Ana and Ben each hold a WebSocket to a chat server (found via service discovery). Stateless HTTP services handle login, profiles and groups separately.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "Ana → Ben"
+       }
+      ]
+     },
+     {
+      "caption": "1 · Ana sends \"running 5 min late\" over her WebSocket to chat server 1.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "Ana → Ben"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The server gives it a message id (unique and increasing within the chat) and saves it in the key-value message store.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "Ana → Ben"
+       }
+      ]
+     },
+     {
+      "caption": "3 · It puts the message on Ben's sync queue.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "Ana → Ben"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Chat server 2, which holds Ben's connection, takes it off the queue.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "Ana → Ben"
+       }
+      ]
+     },
+     {
+      "caption": "5 · It pushes the message down Ben's open WebSocket. (If Ben were offline, a push notification would go out instead.)",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "Ana → Ben"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Ana's app gets an acknowledgement and shows the message as sent.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 404.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cs1",
+          "label": "Chat server 1",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "kv",
+          "label": "Message store",
+          "x": 262,
+          "y": 150,
+          "w": 116,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q",
+          "label": "Ben's sync queue",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "cs2",
+          "label": "Chat server 2",
+          "x": 70,
+          "y": 370,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "ben",
+          "label": "Ben",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "cs1"
+         },
+         {
+          "n": 2,
+          "from": "cs1",
+          "to": "kv"
+         },
+         {
+          "n": 3,
+          "from": "cs1",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "cs2"
+         },
+         {
+          "n": 5,
+          "from": "cs2",
+          "to": "ben"
+         },
+         {
+          "n": 6,
+          "from": "cs1",
+          "to": "ana",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "Ana → Ben"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sync",
+   "title": "Syncing several devices",
+   "visual": {
+    "input": "Ben's phone and laptop",
+    "steps": [
+     {
+      "caption": "Each of Ben's devices remembers cur_max_message_id: the newest message id it has. The store has ids up to 1904.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "devices",
+        "entries": [
+         [
+          "Ben's phone",
+          "max id 1904"
+         ],
+         [
+          "Ben's laptop",
+          "max id 1899"
+         ]
+        ]
+       },
+       {
+        "kind": "text",
+        "label": "store",
+        "text": "1900, 1901, 1902, 1903, 1904"
+       }
+      ]
+     },
+     {
+      "caption": "Three new messages arrive (1905–1907) while the laptop is closed. The phone is online and receives them over its WebSocket.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "devices",
+        "entries": [
+         [
+          "Ben's phone",
+          "max id 1907"
+         ],
+         [
+          "Ben's laptop",
+          "max id 1899"
+         ]
+        ],
+        "marks": {
+         "Ben's phone": "good"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "store",
+        "text": "1900, 1901, 1902, 1903, 1904, 1905, 1906, 1907"
+       }
+      ]
+     },
+     {
+      "caption": "Ben opens the laptop. It asks for messages with id > 1899 in each chat.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "devices",
+        "entries": [
+         [
+          "Ben's phone",
+          "max id 1907"
+         ],
+         [
+          "Ben's laptop",
+          "max id 1899"
+         ]
+        ],
+        "marks": {
+         "Ben's laptop": "active"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "query",
+        "text": "WHERE chat = ana-ben AND id > 1899"
+       }
+      ]
+     },
+     {
+      "caption": "It gets 1900–1907 and updates its max to 1907. Both devices now match, with no per-device copies of messages needed.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "devices",
+        "entries": [
+         [
+          "Ben's phone",
+          "max id 1907"
+         ],
+         [
+          "Ben's laptop",
+          "max id 1907"
+         ]
+        ],
+        "marks": {
+         "Ben's phone": "good",
+         "Ben's laptop": "good"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "presence",
+   "title": "Presence with heartbeats",
+   "visual": {
+    "input": "heartbeat every 5 s, timeout 30 s",
+    "steps": [
+     {
+      "caption": "Presence: the client sends a heartbeat every 5 s over its connection. The presence server marks a user offline only after 30 s with no heartbeat.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "Ana",
+        "entries": [
+         [
+          "last heartbeat",
+          "t = 0 s"
+         ],
+         [
+          "status",
+          "online"
+         ]
+        ],
+        "marks": {
+         "status": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "t = 5 s: heartbeat received. Still online.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "Ana",
+        "entries": [
+         [
+          "last heartbeat",
+          "t = 5 s"
+         ],
+         [
+          "status",
+          "online"
+         ]
+        ],
+        "marks": {
+         "status": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "t = 10 s: heartbeat received. Still online.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "Ana",
+        "entries": [
+         [
+          "last heartbeat",
+          "t = 10 s"
+         ],
+         [
+          "status",
+          "online"
+         ]
+        ],
+        "marks": {
+         "status": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "t = 12 s: Ana's train enters a tunnel and the connection drops. No offline flag yet: short blips are common.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "Ana",
+        "entries": [
+         [
+          "last heartbeat",
+          "t = 10 s"
+         ],
+         [
+          "status",
+          "online (waiting)"
+         ]
+        ],
+        "marks": {
+         "status": "compare"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "t = 18 s: back online, heartbeat resumes. Friends never saw her flicker offline.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "Ana",
+        "entries": [
+         [
+          "last heartbeat",
+          "t = 18 s"
+         ],
+         [
+          "status",
+          "online"
+         ]
+        ],
+        "marks": {
+         "status": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Only after 30 s of silence is she marked offline. Status changes go to friends through pub/sub channels (fine for small friend lists; large groups fetch on demand).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "Ana",
+        "entries": [
+         [
+          "last heartbeat",
+          "t = 18 s"
+         ],
+         [
+          "status",
+          "offline at t = 48 s, if silent"
+         ]
+        ],
+        "marks": {
+         "status": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
