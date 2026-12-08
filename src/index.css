@@ -33,6 +33,16 @@ body {
   font-family: var(--font-sans);
 }
 
+/* iOS home-screen apps with a translucent status bar size the viewport as
+   screen height minus the status bar. On pages shorter than that, the fixed
+   tab bar then stops short of the bottom. Making the page at least screen
+   height keeps it pinned to the bottom edge. */
+@media (display-mode: standalone) {
+  html {
+    min-height: calc(100% + env(safe-area-inset-top));
+  }
+}
+
 button {
   cursor: pointer;
 }
