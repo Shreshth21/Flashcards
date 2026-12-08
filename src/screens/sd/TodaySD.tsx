@@ -106,7 +106,7 @@ export default function TodaySD() {
               {read.length} / {chapters.length} read
             </span>
           </div>
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1">
             {chapters.map((ch) => {
               const own = cardsOf(ch)
               const learned = own.filter((k) => {
@@ -114,8 +114,11 @@ export default function TodaySD() {
                 return r && r !== 'again'
               }).length
               return (
-                <Link key={ch.slug} to={`/sd/${ch.slug}`} className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm transition-colors hover:bg-surface-2">
-                  <span className="min-w-0 flex-1 text-ink-2">{ch.title}</span>
+                <Link key={ch.slug} to={`/sd/${ch.slug}`} className="-mx-2 flex min-h-12 items-center gap-3 rounded-lg px-2 py-2.5 text-sm transition-colors hover:bg-surface-2">
+                  <span className="flex min-w-0 flex-1 items-baseline gap-3">
+                    <span className="w-6 flex-none text-right font-mono text-xs text-muted">{ch.number}.</span>
+                    <span className="min-w-0 leading-5 text-ink-2">{ch.title}</span>
+                  </span>
                   <ProgressBar value={own.length ? learned / own.length : 0} color={learned === own.length ? 'bg-easy' : 'bg-accent'} className="h-1.5 w-[90px]" />
                   <span className="w-11 text-right font-mono text-xs text-muted">
                     {learned}/{own.length}
