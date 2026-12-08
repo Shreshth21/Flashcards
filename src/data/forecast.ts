@@ -2,6 +2,7 @@ import { DECK, problems } from '../content'
 import { SD_DECK, sdCards } from '../content/sd'
 import { addDays, dayKey, hash, startOfDay } from '../srs/day'
 import { daysToCover, mixFrom, type ForecastInput } from '../srs/forecast'
+import { daysUntil, suggestLimits } from '../srs/pacing'
 import { findBulkStamps, spreadDays } from '../srs/queue'
 import { initialState, newState } from '../srs/scheduler'
 import { getSettings, limitsFor, reviewableCards } from './actions'
@@ -22,33 +23,29 @@ export interface Forecast {
 
 const memo = new Map<string, Forecast>()
 
-export async function computeForecast(deck: string, now = Date.now()): Promise<Forecast> {
+/** Everything a forecast run needs for a deck, built once. */
+async function prepare(deck: string, now: number) {
   const settings = await getSettings()
   const limits = limitsFor(settings, deck)
   const cards = await reviewableCards(deck)
   const reviews = (await db.reviews.toArray()).filter((r) => (r.deck ?? DECK) === deck)
   const day = dayKey(now, settings.dayStartHour)
-  const memoKey = JSON.stringify([deck, day, limits, settings.catchUp, settings.catchUpNewPerDay, settings.dayStartHour, cards.length, reviews.length, cards.reduce((m, c) => Math.max(m, c.updatedAt), 0)])
-  const hit = memo.get(memoKey)
-  if (hit) return hit
-
   const ownMix = reviews.length >= 30
   const mix = mixFrom(reviews.map((r) => r.rating))
   const isDsa = deck === DECK
   // Your weak patterns don't change during the simulation: work them out once.
   const ctx0 = isDsa ? dsaNewOrder(cards, reviews as ReviewLog[], day) : undefined
-  const base = (list: CardState[], targets: Set<string>): ForecastInput => ({
+  /** Inputs for one run. Without `fixed`, the current settings apply (with catch-up switching itself off). */
+  const base = (list: CardState[], targets: Set<string>, fixed?: { cardsPerDay: number; newPerDay: number }, maxDays?: number): ForecastInput => ({
     cards: list,
     targets,
     now,
     dayStartHour: settings.dayStartHour,
-    limits: (cs) =>
-      isDsa ? { ...limits, newPerDay: effectiveNewPerDay(settings, backlogCount(cs)) } : limits,
+    limits: fixed ? () => fixed : (cs) => (isDsa ? { ...limits, newPerDay: effectiveNewPerDay(settings, backlogCount(cs)) } : limits),
     newOrder: ctx0 ? (cs, d) => ({ ...ctx0, bulkStamps: findBulkStamps(cs), seed: hash(d) }) : undefined,
     mix,
+    maxDays,
   })
-
-  const mine = { count: cards.length, days: daysToCover(base(cards, new Set(cards.map((c) => c.slug)))) }
 
   // Everything: add what isn't solved/read yet, the way it would arrive if marked today.
   const have = new Set(cards.map((c) => c.slug))
@@ -64,9 +61,80 @@ export async function computeForecast(deck: string, now = Date.now()): Promise<F
     extra = sdCards.filter((c) => !have.has(c.slug)).map((c) => ({ key: `${SD_DECK}:${c.slug}`, deck, slug: c.slug, solved: true, solvedAt: now, fsrs: newState(now), updatedAt: now }))
   }
   const everything = [...cards, ...extra]
-  const all = { count: everything.length, days: daysToCover(base(everything, new Set(everything.map((c) => c.slug)))) }
+  const stamp = JSON.stringify([deck, day, limits, settings.catchUp, settings.catchUpNewPerDay, settings.dayStartHour, cards.length, reviews.length, cards.reduce((m, c) => Math.max(m, c.updatedAt), 0)])
+  return { settings, limits, cards, everything, base, isDsa, ownMix, day, stamp }
+}
 
-  const out: Forecast = { mine, all, cardsPerDay: limits.cardsPerDay, newPerDay: isDsa ? effectiveNewPerDay(settings, backlogCount(cards)) : limits.newPerDay, catchUp: isDsa && settings.catchUp, ownMix }
-  memo.set(memoKey, out)
+export async function computeForecast(deck: string, now = Date.now()): Promise<Forecast> {
+  const p = await prepare(deck, now)
+  const hit = memo.get(p.stamp)
+  if (hit) return hit
+  const { cards, everything, base, limits, settings, isDsa } = p
+  const mine = { count: cards.length, days: daysToCover(base(cards, new Set(cards.map((c) => c.slug)))) }
+  const all = { count: everything.length, days: daysToCover(base(everything, new Set(everything.map((c) => c.slug)))) }
+  const out: Forecast = { mine, all, cardsPerDay: limits.cardsPerDay, newPerDay: isDsa ? effectiveNewPerDay(settings, backlogCount(cards)) : limits.newPerDay, catchUp: isDsa && settings.catchUp, ownMix: p.ownMix }
+  memo.set(p.stamp, out)
+  return out
+}
+
+/** The highest daily total the settings allow, per deck (matches the Settings steppers). */
+export const MAX_CARDS = { dsa: 50, sd: 30 }
+
+export interface PaceTarget {
+  count: number
+  /** Days the current settings take (null: over the horizon). */
+  days: number | null
+  onTrack: boolean
+  /** Limits that finish by the goal with the smallest change: today's total if it can work (only new cards raised),
+   *  else the smallest total that can. Null when even the maximum is not enough. */
+  needed: { cardsPerDay: number; newPerDay: number } | null
+}
+
+export interface Pacing {
+  goal: string
+  /** Days left, counting today and the goal day. Below 1: the date has passed. */
+  daysLeft: number
+  mine: PaceTarget
+  all: PaceTarget
+}
+
+const paceMemo = new Map<string, Pacing>()
+const pause = () => new Promise((r) => setTimeout(r, 0))
+
+/**
+ * What it takes to reach a goal date: for your cards and for the whole deck, whether the current
+ * settings finish in time and the smallest daily limits that would. Runs several forecasts, yielding
+ * between them so the screen stays responsive.
+ */
+export async function computePacing(deck: string, goal: string, now = Date.now()): Promise<Pacing> {
+  const p = await prepare(deck, now)
+  const key = `${p.stamp}|${goal}`
+  const hit = paceMemo.get(key)
+  if (hit) return hit
+  const daysLeft = daysUntil(p.day, goal)
+  const maxCards = p.isDsa ? MAX_CARDS.dsa : MAX_CARDS.sd
+  const target = async (list: CardState[]): Promise<PaceTarget> => {
+    const targets = new Set(list.map((c) => c.slug))
+    const days = daysToCover(p.base(list, targets))
+    if (daysLeft < 1) return { count: list.length, days, onTrack: false, needed: null }
+    const cache = new Map<string, boolean>()
+    // Each check is one forecast run, cut short at the goal date.
+    const fits = async (c: number, n: number) => {
+      const k = `${c}/${n}`
+      if (!cache.has(k)) {
+        await pause()
+        const d = daysToCover(p.base(list, targets, { cardsPerDay: c, newPerDay: Math.min(n, c) }, daysLeft))
+        cache.set(k, d !== null && d <= daysLeft)
+      }
+      return cache.get(k)!
+    }
+    const needed = list.length === 0 ? { cardsPerDay: 1, newPerDay: 0 } : await suggestLimits(fits, { cardsPerDay: p.limits.cardsPerDay, newPerDay: p.limits.newPerDay }, maxCards)
+    return { count: list.length, days, onTrack: days !== null && days <= daysLeft, needed }
+  }
+  const mine = await target(p.cards)
+  await pause()
+  const all = await target(p.everything)
+  const out: Pacing = { goal, daysLeft, mine, all }
+  paceMemo.set(key, out)
   return out
 }

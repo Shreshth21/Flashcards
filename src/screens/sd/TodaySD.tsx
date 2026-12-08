@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { IconArrow } from '../../components/icons'
 import { ModeChooser } from '../../components/ModeChooser'
 import { ForecastCard } from '../../components/Forecast'
+import { GoalCard } from '../../components/GoalCard'
 import { DeckSwitcher } from '../../components/DeckSwitcher'
 import { Card, Page, ProgressBar } from '../../components/ui'
 import { SD_DECK, cardsOf, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
@@ -108,6 +109,7 @@ export default function TodaySD() {
         )}
         {cards && <ModeChooser deck={SD_DECK} hasCards={read.length > 0} />}
         {cards && <ForecastCard deck={SD_DECK} />}
+        {cards && <GoalCard deck={SD_DECK} />}
         </div>
 
         <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">

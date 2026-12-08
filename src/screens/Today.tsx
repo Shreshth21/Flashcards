@@ -9,6 +9,7 @@ import { usePlan } from '../data/usePlan'
 import { ModeChooser } from '../components/ModeChooser'
 import { CatchUpOffer } from '../components/CatchUp'
 import { ForecastCard } from '../components/Forecast'
+import { GoalCard } from '../components/GoalCard'
 import { DeckSwitcher } from '../components/DeckSwitcher'
 import { SD_DECK } from '../content/sd'
 import { useDeck } from '../data/deck'
@@ -142,6 +143,7 @@ function TodayDSA() {
       )}
       {cards && <ModeChooser deck={DECK} hasCards={solvedCount > 0} />}
       {cards && <ForecastCard deck={DECK} />}
+      {cards && <GoalCard deck={DECK} />}
 
       </div>
       <section className="flex flex-col gap-3 md:rounded-[20px] md:border md:border-line md:bg-surface md:p-5">

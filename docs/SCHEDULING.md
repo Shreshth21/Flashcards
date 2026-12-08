@@ -94,6 +94,17 @@ The **Forecast** card (on Revise and Stats) answers: *at my current settings, ho
 
 It doesn't just divide by your daily limit. That would be far too optimistic, because cards you've already seen keep coming back and take slots. Instead it **plays your real daily plan forward**, day by day, with FSRS and your own mix of Again / Hard / Good (a default of 10% / 20% / 70% until you have 30 reviews). It updates when you change your settings or review.
 
+## Goal pacing
+
+Set an optional **goal date** per deck in Settings. Revise then shows a **Goal** card under the forecast with the days left and, for the same two targets (your cards, and the whole deck), whether today's daily limits finish by that date (**On track** / **Behind**, with how many days the current settings take).
+
+When you're behind, it works out the smallest change that would get you there, using the same simulation:
+
+1. If your current total per day can work, it keeps that total and finds the fewest **new** cards a day that finish in time (usually the bottleneck after a big import).
+2. Otherwise it finds the smallest total per day that can, then the fewest new cards within it.
+
+Both searches rely on one fact: more cards a day, or more new ones, never makes the simulation finish later, so a binary search needs about a dozen simulated runs (each cut short at the goal date) instead of trying every combination. A **Use X/day · Y new** button applies the suggestion; nothing changes until you tap it. Results are recomputed each day and whenever cards, reviews or settings change. The highest totals it will suggest match the Settings limits (50 a day for DSA, 30 for System Design); if even that isn't enough, it says the date isn't reachable.
+
 ---
 
 ## Simulations

@@ -4,6 +4,7 @@ import { DECK } from '../content'
 import { db } from '../data/db'
 import { computeForecast, type Forecast } from '../data/forecast'
 import { useSettings } from '../data/hooks'
+import { Link } from 'react-router-dom'
 import { Card } from './ui'
 
 function days(n: number | null) {
@@ -68,6 +69,11 @@ export function ForecastCard({ deck, className = '' }: { deck: string; className
             Cards you’ve seen keep coming back too, so it’s slower than simple division.{' '}
             {f.ownMix ? 'Uses your own mix of Again / Hard / Good.' : 'Assumes 10% Again, 20% Hard, 70% Good until you have 30 reviews.'}
           </p>
+          {!(dsa ? settings.goalDate : settings.sdGoalDate) && (
+            <Link to="/settings" className="self-start text-[13px] font-semibold text-accent">
+              Set a goal date
+            </Link>
+          )}
         </div>
       )}
     </Card>

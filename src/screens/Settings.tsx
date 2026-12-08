@@ -21,6 +21,33 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
   )
 }
 
+/** Optional goal date: Revise then shows whether the daily limits get you through in time. */
+function GoalRow({ value, onChange }: { value: string | null; onChange: (v: string | null) => void }) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 py-2">
+      <div className="flex min-w-[10rem] flex-1 flex-col">
+        <span className="text-[15px]">Goal date</span>
+        <span className="text-xs text-muted">Optional. Revise shows whether your daily limits finish in time.</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <input
+          type="date"
+          aria-label="Goal date"
+          value={value ?? ''}
+          min={new Date().toISOString().slice(0, 10)}
+          onChange={(e) => onChange(e.target.value || null)}
+          className="h-11 rounded-xl border border-line-2 bg-bg px-3 text-[15px] text-ink [color-scheme:dark]"
+        />
+        {value && (
+          <button type="button" onClick={() => onChange(null)} className="h-11 rounded-xl px-2 text-[13px] font-semibold text-muted hover:text-ink">
+            Clear
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function Stepper({ value, min, max, onChange, label }: { value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
     <div className="flex items-center gap-1 rounded-xl border border-line-2 bg-bg">
@@ -115,6 +142,7 @@ export default function SettingsScreen() {
             )}
           </div>
         )}
+        <GoalRow value={s.goalDate} onChange={(goalDate) => saveSettings({ goalDate })} />
         <Row label="Day starts at" hint="Late-night reviews count for the previous day">
           <select
             value={s.dayStartHour}
@@ -139,6 +167,7 @@ export default function SettingsScreen() {
         <Row label="New cards per day" hint="Cards from chapters marked read, within the total">
           <Stepper label="new system design cards per day" value={s.sdNewPerDay} min={0} max={s.sdCardsPerDay} onChange={(v) => saveSettings({ sdNewPerDay: v })} />
         </Row>
+        <GoalRow value={s.sdGoalDate} onChange={(sdGoalDate) => saveSettings({ sdGoalDate })} />
       </Card>
 
       <Card className="flex flex-col gap-3">

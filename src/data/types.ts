@@ -71,6 +71,9 @@ export interface Settings {
   catchUpNewPerDay: number
   /** A big import just happened and the catch-up offer hasn't been answered yet. */
   catchUpOffer: boolean
+  /** Optional goal dates (YYYY-MM-DD), per deck: Revise shows whether the daily limits get you there. */
+  goalDate: string | null
+  sdGoalDate: string | null
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -85,6 +88,8 @@ export const DEFAULT_SETTINGS: Settings = {
   catchUp: false,
   catchUpNewPerDay: 3,
   catchUpOffer: false,
+  goalDate: null,
+  sdGoalDate: null,
 }
 
 /** The fixed list of cards picked for one day. */

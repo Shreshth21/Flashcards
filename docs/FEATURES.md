@@ -58,7 +58,9 @@ When nothing is left it shows "All done for today" (or "Nothing due today") with
 
 When no problem is marked solved yet, it shows a prompt pointing to Browse instead.
 
-A **Forecast** card (also on Stats, for the deck shown) gives two estimates at the current daily settings: how many days until every solved problem (System Design: every card from read chapters) has been reviewed at least once, counting from today, and the same for the whole deck as if everything were solved or read today. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change.
+A **Forecast** card (also on Stats, for the deck shown) gives two estimates at the current daily settings: how many days until every solved problem (System Design: every card from read chapters) has been reviewed at least once, counting from today, and the same for the whole deck as if everything were solved or read today. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change. Without a goal date it ends with a **Set a goal date** link to Settings.
+
+A **Goal** card appears under it when the deck has a goal date (set per deck in Settings, optional, with a Clear button). It shows the date and days left, and for your cards and for the whole deck whether the current limits finish in time (**On track** / **Behind**, with the days they take). When behind it suggests the smallest change that does (keep today's total and raise new cards if that's enough, otherwise the smallest total with the fewest new cards), with a **Use X/day · Y new** button that updates the deck's daily limits; nothing changes until it's tapped. See [SCHEDULING.md](SCHEDULING.md#goal-pacing).
 
 Below the review card, **More ways to revise** offers three extra-practice sessions for the current deck, with a 5 / 10 / 20 cards-per-session switch (remembered on the device):
 
@@ -173,6 +175,7 @@ Stats follow the deck switcher; for System Design, weakest groups are chapters a
 - **New cards per day** (0 to cards per day, default 1).
 - **Catch up on imports** (DSA, shown while imported problems wait for a first review or while it's on): on/off, and how many new cards a day while catching up (default 3). Turns itself off when the backlog is done.
 - **System Design cards per day** (1–30, default 8) and **new cards per day** (0 to that, default 4).
+- **Goal date** (per deck, optional, with Clear): turns on the Goal card on Revise.
 - **Day starts at** (12–6 am, default 4 am); reviews before then count for the previous day.
 - **Session order:** Warm-up mix (default), Weakest first, or Shuffle.
 - **Default code view:** Pseudocode or Java.
