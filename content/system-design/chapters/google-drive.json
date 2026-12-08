@@ -1,0 +1,1435 @@
+{
+ "slug": "google-drive",
+ "title": "Design Google Drive",
+ "kind": "design",
+ "blurb": "File storage and sync across devices: block servers, delta sync, metadata consistency, notifications, and conflicts.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Users upload, download and share files, and see changes synced across their devices, with revision history and no data loss."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "40M users × 15 GB free ≈ 600 PB allocated (most of it unused).",
+    "8M daily users × 2 uploads ≈ 185 uploads/s; ~600 KB each ≈ 9.6 TB new a day."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Block servers split files into blocks, compress, encrypt, and store them in cloud storage.",
+    "Metadata (users, files, versions, block lists) in a strongly consistent relational DB with a cache.",
+    "API servers for metadata; a notification service (long polling) tells clients about changes; an offline backup queue for clients that are away."
+   ]
+  },
+  {
+   "heading": "Key ideas",
+   "bullets": [
+    "Delta sync: only changed blocks travel.",
+    "Dedupe blocks by hash.",
+    "First write wins; the loser gets a conflicted copy.",
+    "Cold data to cheaper storage tiers; cap stored versions."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Why split files into blocks?",
+   "a": "Only changed blocks need uploading (delta sync), identical blocks are stored once (dedupe), uploads can resume and run in parallel, and big files are handled in manageable pieces.",
+   "diagram": "delta"
+  },
+  {
+   "id": "c02",
+   "q": "What do block servers do?",
+   "a": "Split uploads into blocks (~4 MB), compress and encrypt each, upload them to cloud storage, and record which blocks make up each file version.",
+   "diagram": "sync"
+  },
+  {
+   "id": "c03",
+   "q": "Why does metadata need strong consistency here?",
+   "a": "All devices must agree on which version of a file is current. Showing different versions on different devices looks like data loss. A relational database with ACID transactions fits; caches must be invalidated on writes."
+  },
+  {
+   "id": "c04",
+   "q": "How do other devices learn about a change?",
+   "a": "A notification service. Clients hold long-polling connections; when a file changes, waiting clients are told and fetch the new metadata and blocks. (Long polling is enough: updates are infrequent and one-way.)",
+   "diagram": "sync"
+  },
+  {
+   "id": "c05",
+   "q": "What is delta sync?",
+   "a": "When a file changes, only the modified blocks are uploaded (and downloaded by other devices), not the whole file.",
+   "diagram": "delta"
+  },
+  {
+   "id": "c06",
+   "q": "How are sync conflicts resolved?",
+   "a": "The first version to reach the server wins. The later one is kept as a conflicted copy so the user can merge or discard it.",
+   "diagram": "conflict"
+  },
+  {
+   "id": "c07",
+   "q": "Upload: why do metadata and file content go in parallel?",
+   "a": "The client registers the file (status \"uploading\") through the API while the content streams to block servers; when the blocks are stored, the status flips to \"uploaded\" and other devices are notified.",
+   "diagram": "sync"
+  },
+  {
+   "id": "c08",
+   "q": "How do you keep storage costs down?",
+   "a": "Dedupe blocks, limit the number of versions kept (favour recent ones), and move cold data to cheaper archive storage."
+  },
+  {
+   "id": "c09",
+   "q": "What happens when a device is offline during changes?",
+   "a": "Its notifications wait in an offline backup queue; when it reconnects it pulls all changes since its last sync."
+  },
+  {
+   "id": "c10",
+   "q": "What fails, and how do you recover?",
+   "a": "Block or API server: others take over behind the load balancer. Cloud storage: replicated across regions. Metadata DB: replicated, with failover to a replica. Notification server: clients reconnect to another."
+  }
+ ],
+ "design": {
+  "prompt": "Design a file storage and sync service like Google Drive or Dropbox.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "Features and numbers.",
+    "bullets": [
+     "Upload/download, sync across devices, revision history, sharing, notifications; files up to 10 GB; encrypted.",
+     "Reliability (no data loss) above all; fast sync; low bandwidth use.",
+     "40M users, 8M daily; ≈ 185 uploads/s; ≈ 600 PB allocated."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Endpoints and tables.",
+    "bullets": [
+     "POST /files/upload (simple or resumable), GET /files/download?path=, GET /files/list_revisions?path=.",
+     "user, device, namespace (root folder), file, file_version, block (hash, order) in a relational DB."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Components and the sync path.",
+    "bullets": [
+     "Clients → load balancer → API servers (metadata) and block servers (content) → cloud storage.",
+     "Metadata DB + cache; notification service (long polling); offline backup queue; cold storage."
+    ],
+    "diagram": "sync"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Sync efficiency and correctness.",
+    "bullets": [
+     "Blocks: delta sync, compression, encryption, dedupe by hash.",
+     "Strong consistency for metadata; cache invalidation.",
+     "First write wins + conflicted copies.",
+     "Failure handling for every component; version limits and cold storage for cost."
+    ],
+    "diagram": "delta"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "sync",
+   "title": "Upload and sync",
+   "visual": {
+    "input": "report.pdf, laptop → phone",
+    "steps": [
+     {
+      "caption": "Ana saves report.pdf on her laptop. Metadata and file content take separate paths; her phone should show the new file within seconds.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 0,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The desktop client tells the API servers about the new file (name, size, folder).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 1,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The file's metadata row is added with status \"uploading\".",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 2,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The client sends the file to the block servers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 3,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Block servers split it into ~4 MB blocks, compress and encrypt each, and store them in cloud storage (S3-like), keyed by block hash.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 4,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "5 · They record the block list for this file version and set the status to \"uploaded\".",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 5,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The change is published to the notification service.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 6,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "7 · Ana's phone holds a long-polling connection; it is told that report.pdf changed.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 7,
+        "label": "upload and sync"
+       }
+      ]
+     },
+     {
+      "caption": "8 · The phone asks for the new metadata and downloads only the blocks it does not already have.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 435.0,
+        "nodes": [
+         {
+          "id": "lap",
+          "label": "Ana's laptop",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "block",
+          "label": "Block servers",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "store",
+          "label": "Cloud storage",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "notif",
+          "label": "Notification service",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "phone",
+          "label": "Ana's phone",
+          "x": 262,
+          "y": 370,
+          "w": 112,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "lap",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "lap",
+          "to": "block"
+         },
+         {
+          "n": 4,
+          "from": "block",
+          "to": "store"
+         },
+         {
+          "n": 5,
+          "from": "block",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "meta",
+          "to": "notif"
+         },
+         {
+          "n": 7,
+          "from": "notif",
+          "to": "phone"
+         },
+         {
+          "n": 8,
+          "from": "phone",
+          "to": "phone",
+          "note": "download"
+         }
+        ],
+        "current": 8,
+        "label": "upload and sync"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "delta",
+   "title": "Blocks, delta sync and dedupe",
+   "visual": {
+    "input": "report.pdf v1 → v2",
+    "steps": [
+     {
+      "caption": "The file is split into fixed-size blocks; each block is named by the hash of its content.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "3cee6",
+         "a17c9",
+         "3c183",
+         "3add7"
+        ],
+        "label": "version 1 blocks",
+        "indices": false
+       },
+       {
+        "kind": "map",
+        "label": "cloud storage",
+        "entries": [
+         [
+          "3cee6",
+          "stored"
+         ],
+         [
+          "a17c9",
+          "stored"
+         ],
+         [
+          "3c183",
+          "stored"
+         ],
+         [
+          "3add7",
+          "stored"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Ana edits the charts section. Only the third block's content changes, so only its hash changes.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "3cee6",
+         "a17c9",
+         "18e68",
+         "3add7"
+        ],
+        "marks": {
+         "2": "active"
+        },
+        "label": "version 2 blocks",
+        "indices": false
+       },
+       {
+        "kind": "text",
+        "label": "changed",
+        "text": "3c183 → 18e68"
+       }
+      ]
+     },
+     {
+      "caption": "Delta sync: upload just the changed block. The other three are already stored and are simply referenced again.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "3cee6",
+         "a17c9",
+         "18e68",
+         "3add7"
+        ],
+        "marks": {
+         "0": "done",
+         "1": "done",
+         "2": "good",
+         "3": "done"
+        },
+        "label": "version 2 blocks",
+        "indices": false
+       },
+       {
+        "kind": "map",
+        "label": "cloud storage",
+        "entries": [
+         [
+          "3cee6",
+          "stored"
+         ],
+         [
+          "a17c9",
+          "stored"
+         ],
+         [
+          "3c183",
+          "stored"
+         ],
+         [
+          "3add7",
+          "stored"
+         ],
+         [
+          "18e68",
+          "new"
+         ]
+        ],
+        "marks": {
+         "18e68": "good"
+        }
+       }
+      ],
+      "vars": {
+       "uploaded": "1 of 4 blocks"
+      }
+     },
+     {
+      "caption": "Dedupe: if another file (or user) has a block with the same hash, it is stored once. Versions are just lists of block hashes.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "file versions",
+        "entries": [
+         [
+          "report.pdf v1",
+          "3cee6 a17c9 3c183 3add7"
+         ],
+         [
+          "report.pdf v2",
+          "3cee6 a17c9 18e68 3add7"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "conflict",
+   "title": "Sync conflicts",
+   "visual": {
+    "input": "two offline edits",
+    "steps": [
+     {
+      "caption": "Ana and Ben both edit plan.docx (version 7) while offline.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "plan.docx",
+        "entries": [
+         [
+          "server",
+          "v7"
+         ],
+         [
+          "Ana",
+          "editing v7"
+         ],
+         [
+          "Ben",
+          "editing v7"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Ana syncs first: her change is accepted as version 8.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "plan.docx",
+        "entries": [
+         [
+          "server",
+          "v8 (Ana)"
+         ],
+         [
+          "Ana",
+          "v8 ✓"
+         ],
+         [
+          "Ben",
+          "editing v7"
+         ]
+        ],
+        "marks": {
+         "Ana": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Ben syncs: his edit is based on v7, but the server is at v8. Conflict.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "plan.docx",
+        "entries": [
+         [
+          "server",
+          "v8 (Ana)"
+         ],
+         [
+          "Ana",
+          "v8 ✓"
+         ],
+         [
+          "Ben",
+          "based on v7"
+         ]
+        ],
+        "marks": {
+         "Ben": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "First write wins. Ben keeps both: the server's v8 and his own copy (\"plan (Ben's conflicted copy).docx\") to merge or discard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "plan.docx",
+        "entries": [
+         [
+          "server",
+          "v8 (Ana)"
+         ],
+         [
+          "Ben",
+          "v8 + conflicted copy"
+         ]
+        ],
+        "marks": {
+         "Ben": "compare"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
