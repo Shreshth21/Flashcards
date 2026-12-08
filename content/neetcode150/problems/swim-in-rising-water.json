@@ -974,5 +974,24 @@
   "pitfalls": [
     "The start cell's own height counts (you cannot leave before t ≥ grid[0][0]).",
     "Cost is max along the path, not a sum."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "Start top-left, finish bottom-right.",
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            0,
+            2
+          ],
+          [
+            1,
+            3
+          ]
+        ],
+        "label": "grid (elevations)"
+      }
+    ]
+  }
 }

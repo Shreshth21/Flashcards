@@ -440,5 +440,31 @@
   "pitfalls": [
     "Use >= so touching intervals are kept.",
     "Compare with Integer.compare to avoid overflow on extreme values."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "intervals",
+        "items": [
+          {
+            "start": 1,
+            "end": 2
+          },
+          {
+            "start": 2,
+            "end": 3
+          },
+          {
+            "start": 3,
+            "end": 4
+          },
+          {
+            "start": 1,
+            "end": 3
+          }
+        ],
+        "label": "intervals"
+      }
+    ]
+  }
 }

@@ -621,5 +621,46 @@
   ],
   "pitfalls": [
     "A left child can be visible when the right subtree is shorter; only following right pointers is wrong."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "1",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "2",
+            "left": null,
+            "right": "t4"
+          },
+          {
+            "id": "t2",
+            "val": "3",
+            "left": null,
+            "right": "t6"
+          },
+          {
+            "id": "t4",
+            "val": "5",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t6",
+            "val": "4",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "root"
+      }
+    ]
+  }
 }

@@ -404,5 +404,47 @@
   ],
   "pitfalls": [
     "In the formula, multiply before dividing; each partial product is itself a binomial coefficient, so it divides exactly."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "Move only right or down from S to F.",
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            "S",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "F"
+          ]
+        ],
+        "marks": {
+          "0,0": "active",
+          "2,6": "found"
+        },
+        "label": "3 × 7 grid"
+      }
+    ]
+  }
 }

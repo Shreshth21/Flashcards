@@ -458,5 +458,34 @@
   "pitfalls": [
     "Checking only node vs. its children is the classic wrong answer.",
     "Use long bounds: values can be Integer.MIN_VALUE / MAX_VALUE."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "2",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "1",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t2",
+            "val": "3",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "root"
+      }
+    ]
+  }
 }

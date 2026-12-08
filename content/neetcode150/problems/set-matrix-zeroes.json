@@ -293,5 +293,33 @@
   "pitfalls": [
     "m[0][0] cannot represent both \"row 0\" and \"column 0\": that is why firstCol exists.",
     "Process row 0 last (bottom-up), since it holds the column markers."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        "marks": {
+          "1,1": "bad"
+        },
+        "label": "matrix"
+      }
+    ]
+  }
 }

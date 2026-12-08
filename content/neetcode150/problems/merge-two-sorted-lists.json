@@ -718,5 +718,51 @@
   "pitfalls": [
     "Return dummy.next, not dummy.",
     "Leftovers are already sorted, so attach them in one step instead of looping."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "a0",
+            "val": "1",
+            "next": "a1"
+          },
+          {
+            "id": "a1",
+            "val": "2",
+            "next": "a2"
+          },
+          {
+            "id": "a2",
+            "val": "4",
+            "next": null
+          }
+        ],
+        "label": "list1"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "b0",
+            "val": "1",
+            "next": "b1"
+          },
+          {
+            "id": "b1",
+            "val": "3",
+            "next": "b2"
+          },
+          {
+            "id": "b2",
+            "val": "4",
+            "next": null
+          }
+        ],
+        "label": "list2"
+      }
+    ]
+  }
 }

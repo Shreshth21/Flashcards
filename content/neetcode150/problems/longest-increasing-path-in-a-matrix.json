@@ -1046,5 +1046,30 @@
   ],
   "pitfalls": [
     "No visited set is needed: strictly increasing paths can never revisit a cell."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            9,
+            9,
+            4
+          ],
+          [
+            6,
+            6,
+            8
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ],
+        "label": "matrix"
+      }
+    ]
+  }
 }

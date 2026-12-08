@@ -1143,5 +1143,47 @@
   "pitfalls": [
     "With every pair connected, E ≈ n²/2, so the plain O(n²) Prim beats heap versions.",
     "One point → cost 0."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "Cost of an edge = |x1 − x2| + |y1 − y2|.",
+    "panels": [
+      {
+        "kind": "graph",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "(0,0)",
+            "x": 0.0,
+            "y": 0.0
+          },
+          {
+            "id": "1",
+            "label": "(2,2)",
+            "x": 1.25,
+            "y": -0.9090909090909091
+          },
+          {
+            "id": "2",
+            "label": "(3,10)",
+            "x": 1.875,
+            "y": -4.545454545454545
+          },
+          {
+            "id": "3",
+            "label": "(5,2)",
+            "x": 3.125,
+            "y": -0.9090909090909091
+          },
+          {
+            "id": "4",
+            "label": "(7,0)",
+            "x": 4.375,
+            "y": 0.0
+          }
+        ],
+        "edges": [],
+        "label": "points"
+      }
+    ]
+  }
 }

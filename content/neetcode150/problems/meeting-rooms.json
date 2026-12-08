@@ -113,5 +113,27 @@
   ],
   "pitfalls": [
     "Strict < : back-to-back meetings are allowed."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "intervals",
+        "items": [
+          {
+            "start": 0,
+            "end": 30
+          },
+          {
+            "start": 5,
+            "end": 10
+          },
+          {
+            "start": 15,
+            "end": 20
+          }
+        ],
+        "label": "meetings"
+      }
+    ]
+  }
 }

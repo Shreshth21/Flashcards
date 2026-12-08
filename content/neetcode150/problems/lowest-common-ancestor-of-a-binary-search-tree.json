@@ -340,5 +340,75 @@
   "pitfalls": [
     "If node equals p or q, it is the answer (a node is its own descendant).",
     "This only works for a BST; a general binary tree needs the post-order version."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "p = 2 and q = 8 are highlighted.",
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "6",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "2",
+            "left": "t3",
+            "right": "t4"
+          },
+          {
+            "id": "t2",
+            "val": "8",
+            "left": "t5",
+            "right": "t6"
+          },
+          {
+            "id": "t3",
+            "val": "0",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t4",
+            "val": "4",
+            "left": "t9",
+            "right": "t10"
+          },
+          {
+            "id": "t5",
+            "val": "7",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t6",
+            "val": "9",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t9",
+            "val": "3",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t10",
+            "val": "5",
+            "left": null,
+            "right": null
+          }
+        ],
+        "marks": {
+          "t1": "active",
+          "t2": "active"
+        },
+        "label": "root"
+      }
+    ]
+  }
 }

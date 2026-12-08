@@ -316,5 +316,32 @@
   "pitfalls": [
     "Answer in the ORIGINAL query order: sort query indices, not the queries themselves.",
     "Lazy removal is safe: an interval ending before q also ends before every later (larger) query."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "queries = [2,3,4,5]",
+    "panels": [
+      {
+        "kind": "intervals",
+        "items": [
+          {
+            "start": 1,
+            "end": 4
+          },
+          {
+            "start": 2,
+            "end": 4
+          },
+          {
+            "start": 3,
+            "end": 6
+          },
+          {
+            "start": 4,
+            "end": 4
+          }
+        ],
+        "label": "intervals"
+      }
+    ]
+  }
 }

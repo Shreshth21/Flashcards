@@ -755,5 +755,68 @@
   "pitfalls": [
     "Relax from the PREVIOUS round's prices (the copy), or one round can chain several flights.",
     "k stops = k + 1 flights."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "src = 0, dst = 3, k = 1 stop.",
+    "panels": [
+      {
+        "kind": "graph",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "0",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "1",
+            "label": "1",
+            "x": 2,
+            "y": -1
+          },
+          {
+            "id": "2",
+            "label": "2",
+            "x": 2,
+            "y": 1
+          },
+          {
+            "id": "3",
+            "label": "3",
+            "x": 4,
+            "y": 0
+          }
+        ],
+        "edges": [
+          {
+            "from": "0",
+            "to": "1",
+            "w": 100
+          },
+          {
+            "from": "1",
+            "to": "2",
+            "w": 100
+          },
+          {
+            "from": "2",
+            "to": "0",
+            "w": 100
+          },
+          {
+            "from": "1",
+            "to": "3",
+            "w": 600
+          },
+          {
+            "from": "2",
+            "to": "3",
+            "w": 200
+          }
+        ],
+        "directed": true,
+        "label": "flights"
+      }
+    ]
+  }
 }

@@ -616,5 +616,46 @@
   ],
   "pitfalls": [
     "Balance must hold at EVERY node, not just the root."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "3",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "9",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t2",
+            "val": "20",
+            "left": "t5",
+            "right": "t6"
+          },
+          {
+            "id": "t5",
+            "val": "15",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t6",
+            "val": "7",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "root"
+      }
+    ]
+  }
 }

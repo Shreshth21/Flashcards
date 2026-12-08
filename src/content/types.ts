@@ -1,4 +1,4 @@
-import type { Visual } from '../visual/types'
+import type { Panel, Visual } from '../visual/types'
 
 export type Difficulty = 'Easy' | 'Medium' | 'Hard'
 
@@ -52,6 +52,8 @@ export interface ProblemContent {
   pattern: { names: string[]; insight: string }
   approaches: Approach[]
   pitfalls: string[]
+  /** Static picture of the first example's input (tree, list, graph, grid or intervals). Never shows the answer. */
+  exampleDiagram?: { caption?: string; panels: Panel[] }
 }
 
 export type Problem = CatalogEntry & {

@@ -460,5 +460,65 @@
   "pitfalls": [
     "Greedy \"always the smallest\" alone can get stuck; adding airports in post-order is what repairs that.",
     "Duplicate tickets are allowed: use a heap or list, not a set."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "Start at JFK.",
+    "panels": [
+      {
+        "kind": "graph",
+        "nodes": [
+          {
+            "id": "JFK",
+            "label": "JFK",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "MUC",
+            "label": "MUC",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "id": "LHR",
+            "label": "LHR",
+            "x": 4,
+            "y": 0
+          },
+          {
+            "id": "SFO",
+            "label": "SFO",
+            "x": 4,
+            "y": 1.6
+          },
+          {
+            "id": "SJC",
+            "label": "SJC",
+            "x": 2,
+            "y": 1.6
+          }
+        ],
+        "edges": [
+          {
+            "from": "JFK",
+            "to": "MUC"
+          },
+          {
+            "from": "MUC",
+            "to": "LHR"
+          },
+          {
+            "from": "LHR",
+            "to": "SFO"
+          },
+          {
+            "from": "SFO",
+            "to": "SJC"
+          }
+        ],
+        "directed": true,
+        "label": "tickets"
+      }
+    ]
+  }
 }

@@ -526,5 +526,41 @@
   ],
   "pitfalls": [
     "Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h)."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "k = 1",
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "3",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "1",
+            "left": null,
+            "right": "t4"
+          },
+          {
+            "id": "t2",
+            "val": "4",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t4",
+            "val": "2",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "root"
+      }
+    ]
+  }
 }

@@ -60,6 +60,9 @@ def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, 
         for a in approaches:
             if a['name'] in kept:
                 a['visual'] = kept[a['name']]
+        # Example diagrams under the statement (scripts/content/visuals/examples.py).
+        if 'exampleDiagram' in old:
+            data['exampleDiagram'] = old['exampleDiagram']
     with open(path, 'w') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write('\n')

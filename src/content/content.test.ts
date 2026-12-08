@@ -42,6 +42,19 @@ describe.each(files)('%s', (file) => {
       }
     }
   })
+  it('has a well-formed example diagram where the input is structural', () => {
+    const structural = ['linked-list', 'trees', 'graphs', 'advanced-graphs', 'intervals']
+    const entry = catalog.problems.find((p) => p.slug === c.slug)!
+    const d = c.exampleDiagram
+    const exempt = ['find-the-duplicate-number', 'lru-cache', 'word-ladder', 'alien-dictionary']
+    if (structural.includes(entry.category) && !exempt.includes(c.slug)) expect(d).toBeDefined()
+    if (!d) return
+    const kinds = ['list', 'tree', 'grid', 'text', 'graph', 'intervals']
+    expect(d.panels.length).toBeGreaterThan(0)
+    for (const p of d.panels) expect(kinds).toContain(p.kind)
+    expect(d.panels.some((p) => p.kind !== 'text')).toBe(true)
+    if (d.caption) expect(d.caption.length).toBeGreaterThan(3)
+  })
   it('has approaches with exactly one optimal', () => {
     expect(c.approaches.length).toBeGreaterThan(0)
     expect(c.approaches.filter((a) => a.optimal)).toHaveLength(1)

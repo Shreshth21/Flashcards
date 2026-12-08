@@ -427,5 +427,67 @@
   "pitfalls": [
     "Skip null lists when filling the heap.",
     "Comparator a.val − b.val is safe here (values within ±10⁴)."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "a0",
+            "val": "1",
+            "next": "a1"
+          },
+          {
+            "id": "a1",
+            "val": "4",
+            "next": "a2"
+          },
+          {
+            "id": "a2",
+            "val": "5",
+            "next": null
+          }
+        ],
+        "label": "lists[0]"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "b0",
+            "val": "1",
+            "next": "b1"
+          },
+          {
+            "id": "b1",
+            "val": "3",
+            "next": "b2"
+          },
+          {
+            "id": "b2",
+            "val": "4",
+            "next": null
+          }
+        ],
+        "label": "lists[1]"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "c0",
+            "val": "2",
+            "next": "c1"
+          },
+          {
+            "id": "c1",
+            "val": "6",
+            "next": null
+          }
+        ],
+        "label": "lists[2]"
+      }
+    ]
+  }
 }

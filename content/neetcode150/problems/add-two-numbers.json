@@ -413,5 +413,51 @@
   "pitfalls": [
     "Do not forget the final carry: 5 + 5 = [0,1].",
     "Lists up to 100 digits overflow long, which is why the conversion approach needs BigInteger."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "a0",
+            "val": "2",
+            "next": "a1"
+          },
+          {
+            "id": "a1",
+            "val": "4",
+            "next": "a2"
+          },
+          {
+            "id": "a2",
+            "val": "3",
+            "next": null
+          }
+        ],
+        "label": "l1 (342, digits reversed)"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "b0",
+            "val": "5",
+            "next": "b1"
+          },
+          {
+            "id": "b1",
+            "val": "6",
+            "next": "b2"
+          },
+          {
+            "id": "b2",
+            "val": "4",
+            "next": null
+          }
+        ],
+        "label": "l2 (465, digits reversed)"
+      }
+    ]
+  }
 }

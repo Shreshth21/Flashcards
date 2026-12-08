@@ -554,7 +554,7 @@ function BoxesView({ p }: { p: BoxesPanel }) {
   )
 }
 
-function PanelView({ panel }: { panel: Panel }) {
+export function PanelView({ panel }: { panel: Panel }) {
   switch (panel.kind) {
     case 'array':
       return <ArrayView p={panel} />

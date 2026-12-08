@@ -339,5 +339,34 @@
   "pitfalls": [
     "Restore the cell after exploring, or other paths see it as used.",
     "Checking i == word.length() before the bounds check lets a word that ends at the grid edge succeed."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "word = \"ABCCED\"",
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            "A",
+            "B",
+            "C",
+            "E"
+          ],
+          [
+            "S",
+            "F",
+            "C",
+            "S"
+          ],
+          [
+            "A",
+            "D",
+            "E",
+            "E"
+          ]
+        ],
+        "label": "board"
+      }
+    ]
+  }
 }

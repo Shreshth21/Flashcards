@@ -1446,5 +1446,57 @@
   ],
   "pitfalls": [
     "Put the copy in the map before visiting neighbours, or a cycle recurses forever."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "graph",
+        "nodes": [
+          {
+            "id": "1",
+            "label": "1",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "2",
+            "label": "2",
+            "x": 2,
+            "y": 0
+          },
+          {
+            "id": "3",
+            "label": "3",
+            "x": 2,
+            "y": 2
+          },
+          {
+            "id": "4",
+            "label": "4",
+            "x": 0,
+            "y": 2
+          }
+        ],
+        "edges": [
+          {
+            "from": "1",
+            "to": "2"
+          },
+          {
+            "from": "2",
+            "to": "3"
+          },
+          {
+            "from": "3",
+            "to": "4"
+          },
+          {
+            "from": "4",
+            "to": "1"
+          }
+        ],
+        "label": "adjList"
+      }
+    ]
+  }
 }

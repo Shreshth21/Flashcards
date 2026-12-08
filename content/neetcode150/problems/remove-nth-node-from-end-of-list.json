@@ -447,5 +447,41 @@
   "pitfalls": [
     "The dummy node handles removing the head itself (n == size).",
     "The gap is n + 1 so that second stops one node BEFORE the one to delete."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "n = 2: remove the 2nd node from the end.",
+    "panels": [
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "n0",
+            "val": "1",
+            "next": "n1"
+          },
+          {
+            "id": "n1",
+            "val": "2",
+            "next": "n2"
+          },
+          {
+            "id": "n2",
+            "val": "3",
+            "next": "n3"
+          },
+          {
+            "id": "n3",
+            "val": "4",
+            "next": "n4"
+          },
+          {
+            "id": "n4",
+            "val": "5",
+            "next": null
+          }
+        ],
+        "label": "head"
+      }
+    ]
+  }
 }

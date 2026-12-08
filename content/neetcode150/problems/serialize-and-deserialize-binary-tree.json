@@ -1220,5 +1220,46 @@
   "pitfalls": [
     "Null markers are required; pre-order alone cannot tell left from right children.",
     "Values can be negative, so use a delimiter instead of fixed-width tokens."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "1",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "2",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t2",
+            "val": "3",
+            "left": "t5",
+            "right": "t6"
+          },
+          {
+            "id": "t5",
+            "val": "4",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t6",
+            "val": "5",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "root"
+      }
+    ]
+  }
 }

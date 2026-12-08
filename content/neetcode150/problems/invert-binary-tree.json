@@ -571,5 +571,58 @@
   ],
   "pitfalls": [
     "Save one child in a temp before overwriting it."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "4",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "2",
+            "left": "t3",
+            "right": "t4"
+          },
+          {
+            "id": "t2",
+            "val": "7",
+            "left": "t5",
+            "right": "t6"
+          },
+          {
+            "id": "t3",
+            "val": "1",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t4",
+            "val": "3",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t5",
+            "val": "6",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t6",
+            "val": "9",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "root"
+      }
+    ]
+  }
 }

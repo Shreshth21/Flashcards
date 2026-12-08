@@ -1129,5 +1129,34 @@
   "pitfalls": [
     "Return an EMPTY array on a cycle, not a partial order.",
     "Edge direction matters here: b must come before a."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "graph",
+        "nodes": [
+          {
+            "id": "0",
+            "label": "0",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "1",
+            "label": "1",
+            "x": 2,
+            "y": 0
+          }
+        ],
+        "edges": [
+          {
+            "from": "0",
+            "to": "1"
+          }
+        ],
+        "directed": true,
+        "label": "prerequisites (take 0 before 1)"
+      }
+    ]
+  }
 }

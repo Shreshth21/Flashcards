@@ -366,5 +366,40 @@
     "Clear node.word after adding it, or the same word is added from several paths.",
     "Restore the cell after recursion (backtrack).",
     "Optional pruning: remove leaf trie nodes once their word is found."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "words = [\"oath\",\"pea\",\"eat\",\"rain\"]",
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            "o",
+            "a",
+            "a",
+            "n"
+          ],
+          [
+            "e",
+            "t",
+            "a",
+            "e"
+          ],
+          [
+            "i",
+            "h",
+            "k",
+            "r"
+          ],
+          [
+            "i",
+            "f",
+            "l",
+            "v"
+          ]
+        ],
+        "label": "board"
+      }
+    ]
+  }
 }

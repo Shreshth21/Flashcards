@@ -283,5 +283,40 @@
   "pitfalls": [
     "Loop while fresh > 0, or you count one extra minute after the last orange rots.",
     "No fresh oranges at the start → 0."
-  ]
+  ],
+  "exampleDiagram": {
+    "caption": "2 = rotten, 1 = fresh, 0 = empty.",
+    "panels": [
+      {
+        "kind": "grid",
+        "cells": [
+          [
+            2,
+            1,
+            1
+          ],
+          [
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ]
+        ],
+        "marks": {
+          "0,0": "bad",
+          "0,1": "good",
+          "0,2": "good",
+          "1,0": "good",
+          "1,1": "good",
+          "2,1": "good",
+          "2,2": "good"
+        },
+        "label": "grid"
+      }
+    ]
+  }
 }

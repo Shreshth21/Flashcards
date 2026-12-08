@@ -481,5 +481,47 @@
   "pitfalls": [
     "Nodes are 1-indexed: size the parent array n + 1.",
     "Path compression + union by rank make find nearly O(1)."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "graph",
+        "nodes": [
+          {
+            "id": "1",
+            "label": "1",
+            "x": 1,
+            "y": 0
+          },
+          {
+            "id": "2",
+            "label": "2",
+            "x": 0,
+            "y": 1.7
+          },
+          {
+            "id": "3",
+            "label": "3",
+            "x": 2,
+            "y": 1.7
+          }
+        ],
+        "edges": [
+          {
+            "from": "1",
+            "to": "2"
+          },
+          {
+            "from": "1",
+            "to": "3"
+          },
+          {
+            "from": "2",
+            "to": "3"
+          }
+        ],
+        "label": "edges"
+      }
+    ]
+  }
 }

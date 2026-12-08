@@ -321,5 +321,31 @@
   "pitfalls": [
     "Touching counts as overlapping: [1,2] and [2,3] merge.",
     "An empty input list just returns [newInterval]."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "intervals",
+        "items": [
+          {
+            "start": 1,
+            "end": 3
+          },
+          {
+            "start": 6,
+            "end": 9
+          },
+          {
+            "start": 2,
+            "end": 5,
+            "label": "new"
+          }
+        ],
+        "marks": {
+          "2": "active"
+        },
+        "label": "intervals + newInterval"
+      }
+    ]
+  }
 }

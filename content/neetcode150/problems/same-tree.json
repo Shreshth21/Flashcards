@@ -376,5 +376,59 @@
   ],
   "pitfalls": [
     "Check the null cases before reading .val."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "1",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "2",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t2",
+            "val": "3",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "p"
+      },
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "1",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "2",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t2",
+            "val": "3",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "q"
+      }
+    ]
+  }
 }

@@ -1130,5 +1130,45 @@
   "pitfalls": [
     "map.get(null) returns null, which handles null next/random for free.",
     "In the interweave split, restore the original list too; the grader checks it was not modified."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "n0",
+            "val": "7",
+            "next": "n1"
+          },
+          {
+            "id": "n1",
+            "val": "13",
+            "next": "n2"
+          },
+          {
+            "id": "n2",
+            "val": "11",
+            "next": "n3"
+          },
+          {
+            "id": "n3",
+            "val": "10",
+            "next": "n4"
+          },
+          {
+            "id": "n4",
+            "val": "1",
+            "next": null
+          }
+        ],
+        "label": "next pointers"
+      },
+      {
+        "kind": "text",
+        "label": "random pointers",
+        "text": "7→∅   13→7   11→1   10→11   1→7"
+      }
+    ]
+  }
 }

@@ -512,5 +512,27 @@
   ],
   "pitfalls": [
     "A meeting ending at t frees its room for one starting at t (use < for \"still busy\")."
-  ]
+  ],
+  "exampleDiagram": {
+    "panels": [
+      {
+        "kind": "intervals",
+        "items": [
+          {
+            "start": 0,
+            "end": 30
+          },
+          {
+            "start": 5,
+            "end": 10
+          },
+          {
+            "start": 15,
+            "end": 20
+          }
+        ],
+        "label": "meetings"
+      }
+    ]
+  }
 }

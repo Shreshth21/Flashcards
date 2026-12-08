@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { optimalApproach } from '../content'
 import type { Approach, Problem, ProblemContent } from '../content/types'
 import { saveSettings, setNote } from '../data/actions'
 import { useSettings } from '../data/hooks'
 import type { CodeView, SolveQuality } from '../data/types'
+import ExampleDiagram from '../visual/ExampleDiagram'
+import Player from '../visual/Player'
 import { CodeBlock } from './code'
 import { IconDown, IconExternal, IconPencil, IconWarn } from './icons'
 import { PatternChip, SectionLabel, Segmented, Sheet } from './ui'
@@ -36,7 +38,8 @@ export function Statement({ c }: { c: ProblemContent }) {
     <div className="flex flex-col gap-4">
       <p className="text-[15px] leading-relaxed text-ink-2">{c.summary}</p>
       {c.examples.map((e, i) => (
-        <div key={i} className="rounded-xl border border-line bg-bg px-3.5 py-3 font-mono text-[13px] leading-relaxed text-ink-2">
+        <Fragment key={i}>
+        <div className="rounded-xl border border-line bg-bg px-3.5 py-3 font-mono text-[13px] leading-relaxed text-ink-2">
           <div className="break-words">
             <span className="text-muted">in&nbsp; </span>
             {e.input}
@@ -47,6 +50,8 @@ export function Statement({ c }: { c: ProblemContent }) {
           </div>
           {e.explanation && <div className="mt-1 font-sans text-xs text-muted">{e.explanation}</div>}
         </div>
+        {i === 0 && c.exampleDiagram && <ExampleDiagram diagram={c.exampleDiagram} />}
+        </Fragment>
       ))}
       {c.constraints.length > 0 && (
         <div className="flex flex-col gap-1 text-[13px] text-muted">
@@ -169,9 +174,20 @@ export function ApproachTable({ c }: { c: ProblemContent }) {
   )
 }
 
-export function ApproachList({ c }: { c: ProblemContent }) {
+export function ApproachList({
+  c,
+  initialOpen,
+  withWalkthroughs = false,
+}: {
+  c: ProblemContent
+  /** Which approach starts expanded (default: the optimal one; null for none). */
+  initialOpen?: string | null
+  /** Offer each approach's own walkthrough inside its row. */
+  withWalkthroughs?: boolean
+}) {
   const best = optimalApproach(c)
-  const [open, setOpen] = useState<string | null>(best.name)
+  const [open, setOpen] = useState<string | null>(initialOpen === undefined ? best.name : initialOpen)
+  const [watching, setWatching] = useState<string | null>(null)
   return (
     <div className="flex flex-col gap-2">
       {c.approaches.map((a, i) => {
@@ -203,6 +219,19 @@ export function ApproachList({ c }: { c: ProblemContent }) {
               <div className="flex flex-col gap-3 px-4 pb-4">
                 <p className="m-0 text-sm leading-relaxed text-ink-2">{a.idea}</p>
                 <CodeToggle a={a} />
+                {withWalkthroughs && a.visual && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setWatching(watching === a.name ? null : a.name)}
+                      aria-expanded={watching === a.name}
+                      className="flex h-10 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent transition-colors hover:bg-surface-2"
+                    >
+                      {watching === a.name ? 'Hide walkthrough' : 'Watch this one run'}
+                    </button>
+                    {watching === a.name && <Player visual={a.visual} title={`Walkthrough · ${a.name}`} />}
+                  </>
+                )}
               </div>
             )}
           </div>
