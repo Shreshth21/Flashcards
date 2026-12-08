@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconClose, IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
@@ -7,6 +7,8 @@ import { Page, ProgressBar } from '../../components/ui'
 import { SD_DECK, diagramOf, sdCardBySlug } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
+import { clearSession, loadSession, saveSession } from '../../data/session'
+import { dayKey } from '../../srs/day'
 import type { RatingName } from '../../data/types'
 import { orderSession } from '../../srs/queue'
 import { formatInterval, previewIntervals } from '../../srs/scheduler'
@@ -26,22 +28,43 @@ export default function ReviewSD() {
   const [stage, setStage] = useState(0)
   const [results, setResults] = useState<Result[]>([])
   const [showDiagram, setShowDiagram] = useState(false)
+  const [offset, setOffset] = useState(0)
+  const [day, setDay] = useState<string | null>(null)
   const shownAt = useRef(Date.now())
-  const sessionId = useMemo(() => crypto.randomUUID(), [])
+  const [sessionId, setSessionId] = useState<string>(() => crypto.randomUUID())
+  const slot = drill ? `drill:${drill}` : 'plan'
 
-  const load = async () => {
+  const load = async (fresh = false) => {
     const settings = await getSettings()
+    const today = dayKey(Date.now(), settings.dayStartHour)
+    setDay(today)
+    const saved = fresh ? null : loadSession(SD_DECK, today, slot)
+    if (saved && saved.queue.every((s) => sdCardBySlug.has(s))) {
+      setQueue(saved.queue)
+      setIndex(saved.index)
+      setStage(saved.stage)
+      setResults(saved.results)
+      setOffset(saved.offset)
+      setSessionId(saved.sessionId)
+      setShowDiagram(saved.ui?.showDiagram === true)
+      shownAt.current = Date.now()
+      return
+    }
     const cards = await reviewableCards(SD_DECK)
     const map = new Map(cards.map((c) => [c.slug, c]))
     let slugs: string[]
+    let before = 0
     if (drill) slugs = drill.split(',').filter((s) => map.has(s))
     else {
       const plan = await todaysPlan(Date.now(), SD_DECK)
       slugs = plan.slugs.filter((s) => !plan.done.has(s) && map.has(s))
+      before = plan.slugs.filter((s) => plan.done.has(s)).length
     }
     setQueue(orderSession(slugs, map, drill ? 'weakest' : settings.order, Date.now(), Date.now() % 100000))
+    setOffset(before)
     setIndex(0)
     setStage(0)
+    setShowDiagram(false)
     shownAt.current = Date.now()
   }
 
@@ -49,6 +72,12 @@ export default function ReviewSD() {
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drill])
+
+  useEffect(() => {
+    if (!queue || !day) return
+    if (index >= queue.length) clearSession(SD_DECK, day, slot)
+    else saveSession(SD_DECK, day, slot, { queue, index, stage, results, offset, sessionId, ui: { showDiagram } })
+  }, [queue, index, stage, results, offset, sessionId, showDiagram, day, slot])
 
   const slug = queue?.[index]
   const card = useCard(slug, SD_DECK)
@@ -111,7 +140,7 @@ export default function ReviewSD() {
           const more = await extendPlan(3, Date.now(), SD_DECK)
           if (more.length) {
             setResults([])
-            await load()
+            await load(true)
           }
         }}
         onDone={() => navigate('/')}
@@ -124,7 +153,7 @@ export default function ReviewSD() {
   const diagram = item.kind === 'concept' ? diagramOf(ch, item.card.diagram) : undefined
 
   const ratingRow = (
-    <div className="flex flex-col gap-2 pb-2">
+    <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-line bg-bg/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2 md:backdrop-blur-none">
       <p className="m-0 text-center text-[13px] text-muted">{item.kind === 'design' ? 'Could you have talked through all of it?' : 'How well did you remember it?'}</p>
       <div className="grid grid-cols-4 gap-2">
         {RATINGS.map(({ r, label, cls }) => (
@@ -147,9 +176,9 @@ export default function ReviewSD() {
         <Link to="/" aria-label="End review" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
           <IconClose size={20} />
         </Link>
-        <ProgressBar value={index / queue.length} className="h-1.5 flex-1" />
+        <ProgressBar value={(offset + index) / (offset + queue.length)} className="h-1.5 flex-1" />
         <span className="font-mono text-[13px] text-muted">
-          {index + 1}/{queue.length}
+          {offset + index + 1}/{offset + queue.length}
         </span>
       </div>
 
