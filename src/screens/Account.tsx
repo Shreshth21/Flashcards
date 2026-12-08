@@ -7,9 +7,10 @@ import { useSyncLabel } from '../sync/useSyncLabel'
 const input =
   'h-12 w-full rounded-xl border border-line-2 bg-bg px-3 text-[15px] text-ink placeholder:text-muted focus:border-accent focus:outline-none'
 const primary = 'h-12 rounded-xl bg-accent font-semibold text-bg disabled:opacity-50'
-const secondary = 'h-11 rounded-xl border border-line-2 text-sm font-semibold text-accent disabled:opacity-50'
+const secondary = 'h-12 rounded-xl border border-line-2 bg-surface-2 text-[15px] font-semibold text-ink hover:bg-line-2 disabled:opacity-50'
 
-export function AccountCard() {
+/** The account controls (sign in / create account / reset password, or sync status, Sync now and Sign out). Shown in a sheet from Settings. */
+export function AccountPanel() {
   const status = useSyncStatus()
   const label = useSyncLabel()
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
@@ -19,12 +20,7 @@ export function AccountCard() {
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null)
 
   if (!auth) {
-    return (
-      <Card className="flex flex-col gap-2">
-        <span className="text-[15px] font-semibold">Account</span>
-        <p className="m-0 text-sm text-ink-2">Sync is not configured in this build. Progress is stored in this browser only.</p>
-      </Card>
-    )
+    return <p className="m-0 text-sm text-ink-2">Sync is not configured in this build. Progress is stored in this browser only.</p>
   }
 
   async function run(fn: () => Promise<void>) {
@@ -42,15 +38,16 @@ export function AccountCard() {
 
   if (status.user) {
     return (
-      <Card className="flex flex-col gap-3">
-        <div className="flex flex-col">
-          <span className="text-[15px] font-semibold">Account</span>
-          <span className="text-sm text-ink-2">Signed in as {status.user.email}</span>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-sm text-ink-2">
+            Signed in as <span className="font-semibold text-ink">{status.user.email}</span>
+          </span>
+          <p role="status" className={`m-0 text-sm ${status.phase === 'error' ? 'text-hard' : status.phase === 'unreachable' ? 'text-medium' : 'text-muted'}`}>
+            {label}
+          </p>
         </div>
-        <p role="status" className={`m-0 text-sm ${status.phase === 'error' ? 'text-hard' : status.phase === 'unreachable' ? 'text-medium' : 'text-muted'}`}>
-          {label}
-        </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-2.5">
           <button type="button" disabled={status.phase === 'syncing'} onClick={() => void syncNow()} className={secondary}>
             Sync now
           </button>
@@ -58,9 +55,9 @@ export function AccountCard() {
             Sign out
           </button>
         </div>
-        <p className="m-0 text-xs text-muted">Signing out keeps your progress on this device. Sign in on another device to pick up where you left off.</p>
+        <p className="m-0 text-xs leading-relaxed text-muted">Signing out keeps your progress on this device. Sign in on another device to pick up where you left off.</p>
         {msg && <p className={`m-0 text-sm ${msg.bad ? 'text-hard' : 'text-ink-2'}`}>{msg.text}</p>}
-      </Card>
+      </div>
     )
   }
 
@@ -76,11 +73,10 @@ export function AccountCard() {
   }
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        <span className="text-[15px] font-semibold">Account</span>
-        <span className="text-sm text-ink-2">Sign in to back up your progress and sync it across devices. Anything already on this device is kept and merged in.</span>
-      </div>
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-sm leading-relaxed text-ink-2">
+        Sign in to back up your progress and sync it across devices. Anything already on this device is kept and merged in.
+      </p>
       <form onSubmit={submit} className="flex flex-col gap-2">
         <input className={input} type="email" autoComplete="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <input
@@ -124,7 +120,7 @@ export function AccountCard() {
           {msg.text}
         </p>
       )}
-    </Card>
+    </div>
   )
 }
 
