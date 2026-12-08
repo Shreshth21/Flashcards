@@ -38,6 +38,12 @@
    "kind": "design"
   },
   {
+   "slug": "unique-id-generator",
+   "title": "Design a Unique ID Generator in Distributed Systems",
+   "number": 7,
+   "kind": "design"
+  },
+  {
    "slug": "url-shortener",
    "title": "Design a URL Shortener",
    "number": 8,

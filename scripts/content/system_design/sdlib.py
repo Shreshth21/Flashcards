@@ -14,6 +14,7 @@ CATALOG = [
     {'slug': 'rate-limiter', 'title': 'Design a Rate Limiter', 'number': 4, 'kind': 'design'},
     {'slug': 'consistent-hashing', 'title': 'Consistent Hashing', 'number': 5, 'kind': 'concept'},
     {'slug': 'key-value-store', 'title': 'Design a Key-Value Store', 'number': 6, 'kind': 'design'},
+    {'slug': 'unique-id-generator', 'title': 'Design a Unique ID Generator in Distributed Systems', 'number': 7, 'kind': 'design'},
     {'slug': 'url-shortener', 'title': 'Design a URL Shortener', 'number': 8, 'kind': 'design'},
     {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
     {'slug': 'interview-framework', 'title': 'A Framework for System Design Interviews', 'number': 3, 'kind': 'concept'},
