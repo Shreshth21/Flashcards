@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { DrillPeek, type Peek } from '../components/DrillPeek'
+import { clearTab, loadTab, saveTab } from '../data/tabSession'
 import { IconArrow, IconCheck, IconClose } from '../components/icons'
 import { Statement } from '../components/problem'
 import { Chip, Page, ProgressBar, Segmented } from '../components/ui'
@@ -25,10 +27,22 @@ export default function PatternDrill() {
   const focus = params.get('pattern') ?? undefined
   const cards = useCards()
   const [settings, setSettings] = useState<DrillSettings>(loadDrillSettings)
-  const [questions, setQuestions] = useState<DrillQuestion[] | null>(null)
-  const [index, setIndex] = useState(0)
-  const [answers, setAnswers] = useState<Answer[]>([])
-  const [sessionId, setSessionId] = useState(() => crypto.randomUUID())
+  // An unfinished drill is kept in this tab's session storage, so leaving (a full page, another tab) and
+  // coming back resumes it on the same question.
+  const [saved] = useState(loadSession)
+  const [questions, setQuestions] = useState<DrillQuestion[] | null>(saved?.questions ?? null)
+  const [index, setIndex] = useState(saved?.index ?? 0)
+  const [answers, setAnswers] = useState<Answer[]>(saved?.answers ?? [])
+  const [sessionId, setSessionId] = useState(() => saved?.sessionId ?? crypto.randomUUID())
+  useEffect(() => {
+    // Kept through the results screen too, so Back from a pattern page lands on the results.
+    if (questions && questions.length) saveSession({ questions, index, answers, sessionId })
+    else clearSession()
+  }, [questions, index, answers, sessionId])
+  const leave = () => {
+    clearSession()
+    navigate('/practice')
+  }
 
   const solved = new Set([...(cards?.values() ?? [])].filter((c) => c.solved).map((c) => c.slug))
   const update = (patch: Partial<DrillSettings>) => {
@@ -54,7 +68,7 @@ export default function PatternDrill() {
         clearFocus={() => setParams({}, { replace: true })}
         solvedCount={solved.size}
         onStart={start}
-        onClose={() => navigate('/practice')}
+        onClose={leave}
       />
     )
 
@@ -71,12 +85,13 @@ export default function PatternDrill() {
       </Page>
     )
 
-  if (index >= questions.length) return <DrillEnd answers={answers} onAgain={start} onDone={() => navigate('/practice')} />
+  if (index >= questions.length) return <DrillEnd answers={answers} onAgain={start} onDone={leave} />
 
   return (
     <Question
       key={`${sessionId}:${index}`}
       q={questions[index]}
+      prior={answers[index]}
       n={index}
       total={questions.length}
       timer={settings.timer}
@@ -86,7 +101,7 @@ export default function PatternDrill() {
         void recordDrillAnswer({ slug: q.slug, answer: picked, expected: q.correct, durationMs: ms, sessionId, titleShown })
       }}
       onNext={() => setIndex((i) => i + 1)}
-      onClose={() => navigate('/practice')}
+      onClose={leave}
     />
   )
 }
@@ -176,6 +191,7 @@ function Question({
   onAnswer,
   onNext,
   onClose,
+  prior,
 }: {
   q: DrillQuestion
   n: number
@@ -184,12 +200,14 @@ function Question({
   onAnswer: (picked: string, ms: number, titleShown: boolean) => void
   onNext: () => void
   onClose: () => void
+  prior?: Answer
 }) {
   const content = useProblemContent(q.slug)
+  const [peek, setPeek] = useState<Peek>(null)
   const problem = problemBySlug.get(q.slug)!
-  const [picked, setPicked] = useState<string | null>(null)
+  const [picked, setPicked] = useState<string | null>(prior?.picked ?? null)
   const [left, setLeft] = useState(timer)
-  const [titleShown, setTitleShown] = useState(false)
+  const [titleShown, setTitleShown] = useState(prior?.titleShown ?? false)
   const shownAt = useRef<number | null>(null)
 
   // The clock starts once the statement is on screen.
@@ -221,7 +239,7 @@ function Question({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.metaKey || e.ctrlKey || e.altKey || peek) return
       if (!picked && ['1', '2', '3', '4'].includes(e.key)) {
         e.preventDefault()
         answerRef.current(q.options[Number(e.key) - 1])
@@ -235,7 +253,7 @@ function Question({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [picked, q, onNext, onClose])
+  }, [picked, q, onNext, onClose, peek])
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -244,6 +262,7 @@ function Question({
   const right = picked === q.correct
   return (
     <Page className="min-h-dvh gap-3.5 md:max-w-6xl">
+      <DrillPeek peek={peek} onClose={() => setPeek(null)} />
       <div className="flex items-center gap-3">
         <button type="button" onClick={onClose} aria-label="End drill" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
           <IconClose size={20} />
@@ -259,9 +278,9 @@ function Question({
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Which pattern?</span>
             {picked ? (
-              <Link to={`/p/${q.slug}`} className="text-right text-xs font-semibold text-accent">
+              <button type="button" onClick={() => setPeek({ kind: 'problem', slug: q.slug })} className="text-right text-xs font-semibold text-accent">
                 {problem.title}
-              </Link>
+              </button>
             ) : titleShown ? (
               <span className="text-right text-xs font-semibold text-ink-2">{problem.title}</span>
             ) : (
@@ -320,9 +339,9 @@ function Question({
               <p className="m-0 text-sm leading-relaxed text-ink-2">{content.pattern.insight}</p>
               {q.secondary && <p className="m-0 text-xs text-muted">Also uses: {patternName(q.secondary)}</p>}
               {titleShown && <p className="m-0 text-xs text-muted">Title shown: this answer isn't counted in your recognition accuracy.</p>}
-              <Link to={`/pattern/${q.correct}`} className="text-[13px] font-semibold text-accent">
-                {patternName(q.correct)}: template and every problem
-              </Link>
+              <button type="button" onClick={() => setPeek({ kind: 'pattern', id: q.correct })} className="text-left text-[13px] font-semibold text-accent">
+                {patternName(q.correct)}: when to use it and traps
+              </button>
             </section>
           )}
 
@@ -344,6 +363,7 @@ function Question({
 }
 
 function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: () => void; onDone: () => void }) {
+  const [peek, setPeek] = useState<Peek>(null)
   const correct = answers.filter((a) => a.picked === a.q.correct).length
   const avg = answers.length ? answers.reduce((s, a) => s + a.ms, 0) / answers.length / 1000 : 0
   const misses = answers.filter((a) => a.picked !== a.q.correct)
@@ -352,6 +372,7 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
   const blindCorrect = blind.filter((a) => a.picked === a.q.correct).length
   return (
     <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
+      <DrillPeek peek={peek} onClose={() => setPeek(null)} />
       <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
         <h1 className="m-0 text-2xl font-bold">Drill done</h1>
         <div className="grid grid-cols-3 gap-2">
@@ -376,14 +397,14 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
           <div className="flex flex-col gap-1">
             <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Missed</span>
             {misses.map((a) => (
-              <Link key={a.q.slug} to={`/pattern/${a.q.correct}`} className="-mx-2 flex flex-col gap-0.5 rounded-lg px-2 py-2 hover:bg-surface-2">
+              <button type="button" key={a.q.slug} onClick={() => setPeek({ kind: 'pattern', id: a.q.correct })} className="-mx-2 flex flex-col gap-0.5 rounded-lg px-2 py-2 text-left hover:bg-surface-2">
                 <span className="text-sm text-ink">{problemBySlug.get(a.q.slug)?.title}</span>
                 <span className="text-xs leading-snug text-muted">
                   {a.picked === 'timeout' ? 'Ran out of time' : `You picked ${patternName(a.picked)}`} · it's{' '}
                   <span className="text-easy">{patternName(a.q.correct)}</span>
                   {a.titleShown && ' · title shown'}
                 </span>
-              </Link>
+              </button>
             ))}
           </div>
         )}
@@ -398,4 +419,21 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
       </div>
     </Page>
   )
+}
+
+const SESSION_KEY = 'drill:patterns:session'
+interface SavedDrill {
+  questions: DrillQuestion[]
+  index: number
+  answers: Answer[]
+  sessionId: string
+}
+function loadSession(): SavedDrill | null {
+  return loadTab<SavedDrill>(SESSION_KEY)
+}
+function saveSession(s: SavedDrill) {
+  saveTab(SESSION_KEY, s)
+}
+function clearSession() {
+  clearTab(SESSION_KEY)
 }

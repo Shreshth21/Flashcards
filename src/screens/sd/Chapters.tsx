@@ -24,7 +24,7 @@ export default function Chapters() {
 
   return (
     <Page width={view === 'grid' ? 'wide' : 'medium'}>
-      <DeckHeader title="Browse" overline="System Design Interview, Vol. 1" />
+      <DeckHeader title="Browse" />
       <TextTabs
         label="View"
         value={view}

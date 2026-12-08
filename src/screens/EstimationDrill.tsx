@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { clearTab, loadTab, saveTab } from '../data/tabSession'
 import { useNavigate } from 'react-router-dom'
 import { IconArrow, IconClose } from '../components/icons'
 import { Page, ProgressBar } from '../components/ui'
@@ -18,15 +19,33 @@ const GRADE_STYLE: Record<Grade, { text: string; box: string; label: string }> =
   red: { text: 'text-hard', box: 'border-hard/60 bg-[#3A1A1C]', label: 'Off' },
 }
 
+const SESSION_KEY = 'drill:estimation:session'
+interface SavedEstimates {
+  questions: Question[]
+  index: number
+  answered: Answered[]
+  sessionId: string
+}
+
 /** Back-of-the-envelope drill: fixed assumptions, you work out the numbers, graded on how close you get. */
 export default function EstimationDrill() {
   const navigate = useNavigate()
   const sdCards = useCards(SD_DECK)
   const read = useMemo(() => new Set([...(sdCards?.values() ?? [])].filter((c) => c.solved && chapterBySlug.has(c.slug)).map((c) => c.slug)), [sdCards])
-  const [questions, setQuestions] = useState<Question[] | null>(null)
-  const [index, setIndex] = useState(0)
-  const [answered, setAnswered] = useState<Answered[]>([])
-  const [sessionId, setSessionId] = useState(() => crypto.randomUUID())
+  // An unfinished session resumes on the same question after leaving the screen.
+  const [saved] = useState(() => loadTab<SavedEstimates>(SESSION_KEY))
+  const [questions, setQuestions] = useState<Question[] | null>(saved?.questions ?? null)
+  const [index, setIndex] = useState(saved?.index ?? 0)
+  const [answered, setAnswered] = useState<Answered[]>(saved?.answered ?? [])
+  const [sessionId, setSessionId] = useState(() => saved?.sessionId ?? crypto.randomUUID())
+  useEffect(() => {
+    if (questions && questions.length) saveTab(SESSION_KEY, { questions, index, answered, sessionId })
+    else clearTab(SESSION_KEY)
+  }, [questions, index, answered, sessionId])
+  const leave = () => {
+    clearTab(SESSION_KEY)
+    navigate('/practice')
+  }
 
   const start = () => {
     setQuestions(buildSession(read, Date.now()))
@@ -35,12 +54,13 @@ export default function EstimationDrill() {
     setSessionId(crypto.randomUUID())
   }
 
-  if (!questions) return <Setup read={read} onStart={start} onClose={() => navigate('/practice')} />
-  if (index >= questions.length) return <End answered={answered} onAgain={start} onDone={() => navigate('/practice')} />
+  if (!questions) return <Setup read={read} onStart={start} onClose={leave} />
+  if (index >= questions.length) return <End answered={answered} onAgain={start} onDone={leave} />
   return (
     <QuestionView
       key={`${sessionId}:${index}`}
       q={questions[index]}
+      prior={answered[index]}
       n={index}
       total={questions.length}
       onChecked={(results, ms) => {
@@ -51,7 +71,7 @@ export default function EstimationDrill() {
         }
       }}
       onNext={() => setIndex((i) => i + 1)}
-      onClose={() => navigate('/practice')}
+      onClose={leave}
     />
   )
 }
@@ -211,7 +231,9 @@ function QuestionView({
   onChecked,
   onNext,
   onClose,
+  prior,
 }: {
+  prior?: Answered
   q: Question
   n: number
   total: number
@@ -219,10 +241,13 @@ function QuestionView({
   onNext: () => void
   onClose: () => void
 }) {
-  const [values, setValues] = useState<string[]>(() => q.asks.map(() => ''))
+  // Coming back to a question already checked shows it as it was, rather than asking again.
+  const [values, setValues] = useState<string[]>(() =>
+    q.asks.map((ask, i) => (prior ? String(Number((prior.results[i].value / UNITS[ask.kind][defaultUnit(ask)].factor).toPrecision(6))) : '')),
+  )
   const [units, setUnits] = useState<number[]>(() => q.asks.map(defaultUnit))
-  const [tried, setTried] = useState(false)
-  const [results, setResults] = useState<{ ask: Ask; value: number; result: Result }[] | null>(null)
+  const [tried, setTried] = useState(!!prior)
+  const [results, setResults] = useState<{ ask: Ask; value: number; result: Result }[] | null>(prior?.results ?? null)
   const shownAt = useRef(Date.now())
   const chapter = q.chapter ? chapterBySlug.get(q.chapter) : undefined
 

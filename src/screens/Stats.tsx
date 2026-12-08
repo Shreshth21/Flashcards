@@ -92,18 +92,14 @@ export default function Stats() {
     <Page>
       <DeckHeader title="Stats" />
 
-      <div className="grid grid-cols-3 gap-2 md:gap-4">
-        {[
-          [String(streak), streak === 1 ? 'day streak' : 'day streak', 'text-ink'],
-          [recall30 === null ? '–' : `${recall30}%`, 'recall, 30 days', 'text-easy'],
-          [String(reviews.length), 'reviews total', 'text-ink'],
-        ].map(([v, k, cls]) => (
-          <div key={k} className="flex flex-col gap-0.5 rounded-2xl border border-line bg-surface p-3">
-            <span className={`text-2xl font-bold ${cls}`}>{v}</span>
-            <span className="text-xs text-muted">{k}</span>
-          </div>
-        ))}
-      </div>
+      <StatLine
+        className="rounded-2xl border border-line bg-surface px-4 py-3"
+        items={[
+          [String(streak), 'day streak'],
+          [recall30 === null ? '–' : `${recall30}%`, 'recall (30 days)', 'text-easy'],
+          [String(reviews.length), 'reviews'],
+        ]}
+      />
 
       {reviews.length === 0 && (
         <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
@@ -217,30 +213,25 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
               Drill now
             </Link>
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            {[
+          <StatLine
+            items={[
               [`${Math.round((s.correct / s.answers) * 100)}%`, 'accuracy'],
-              [`${(s.avgMs / 1000).toFixed(1)}s`, 'avg answer'],
-              [String(s.answers), 'answers'],
-            ].map(([v, k]) => (
-              <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-2.5">
-                <span className="text-lg font-bold">{v}</span>
-                <span className="text-[11px] text-muted">{k}</span>
-              </div>
-            ))}
-          </div>
+              [`${(s.avgMs / 1000).toFixed(1)}s`, 'avg'],
+              [String(s.sessions.length), s.sessions.length === 1 ? 'drill' : 'drills'],
+            ]}
+          />
           {s.titleShown > 0 && (
             <p className="m-0 text-xs text-muted">
               {s.titleShown} answer{s.titleShown === 1 ? '' : 's'} given with the title shown {s.titleShown === 1 ? 'is' : 'are'} not counted.
             </p>
           )}
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs text-muted">Last {recent.length} drill{recent.length === 1 ? '' : 's'}, accuracy</span>
-            <div className="flex h-[72px] items-end gap-[5px]" role="img" aria-label="Accuracy of recent drills">
+            <span className="text-[11px] text-muted">Recent drills</span>
+            <div className="flex h-7 max-w-[220px] items-end gap-[3px]" role="img" aria-label="Accuracy of recent drills">
               {recent.map((x) => {
                 const rate = x.correct / x.total
                 return (
-                  <div key={x.id} title={`${x.correct}/${x.total}`} className="flex h-full max-w-7 flex-1 flex-col justify-end">
+                  <div key={x.id} title={`${x.correct}/${x.total}`} className="flex h-full max-w-4 flex-1 flex-col justify-end overflow-hidden rounded-[3px] bg-line">
                     <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
                   </div>
                 )
@@ -249,9 +240,9 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
           </div>
           {s.missed.length > 0 && (
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Most missed</span>
-              {s.missed.slice(0, 4).map((m) => (
-                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2">
+              <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Most missed</span>
+              {s.missed.slice(0, 3).map((m) => (
+                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 text-[13px] text-ink-2 hover:bg-surface-2">
                   <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
                   <span className="flex-none font-mono text-xs text-hard">
                     {m.misses}/{m.attempts} missed
@@ -262,9 +253,9 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
           )}
           {s.slowest.length > 1 && (
             <div className="flex flex-col gap-1">
-              <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Slowest to spot</span>
+              <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Slowest to spot</span>
               {s.slowest.slice(0, 3).map((m) => (
-                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2">
+                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 text-[13px] text-ink-2 hover:bg-surface-2">
                   <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
                   <span className="flex-none font-mono text-xs text-muted">{(m.avgMs / 1000).toFixed(1)}s</span>
                 </Link>
@@ -281,25 +272,20 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
               Drill now
             </Link>
           </div>
-          <div className="grid grid-cols-3 gap-2">
-            {[
+          <StatLine
+            items={[
               [`${Math.round((est.green / est.answers) * 100)}%`, 'within 2×', 'text-easy'],
-              [`${Math.round(((est.green + est.amber) / est.answers) * 100)}%`, 'within 10×', 'text-medium'],
-              [String(est.answers), 'numbers', 'text-ink'],
-            ].map(([v, k, cls]) => (
-              <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-2.5">
-                <span className={`text-lg font-bold ${cls}`}>{v}</span>
-                <span className="text-[11px] text-muted">{k}</span>
-              </div>
-            ))}
-          </div>
+              [`${Math.round(((est.green + est.amber) / est.answers) * 100)}%`, 'within 10×'],
+              [String(est.sessions.length), est.sessions.length === 1 ? 'drill' : 'drills'],
+            ]}
+          />
           <div className="flex flex-col gap-1.5">
-            <span className="text-xs text-muted">Last {estRecent.length} drill{estRecent.length === 1 ? '' : 's'}, share within 2×</span>
-            <div className="flex h-[72px] items-end gap-[5px]" role="img" aria-label="Share of answers within 2× in recent drills">
+            <span className="text-[11px] text-muted">Recent drills (within 2×)</span>
+            <div className="flex h-7 max-w-[220px] items-end gap-[3px]" role="img" aria-label="Share of answers within 2× in recent drills">
               {estRecent.map((x) => {
                 const rate = x.green / x.total
                 return (
-                  <div key={x.id} title={`${x.green}/${x.total}`} className="flex h-full max-w-7 flex-1 flex-col justify-end">
+                  <div key={x.id} title={`${x.green}/${x.total}`} className="flex h-full max-w-4 flex-1 flex-col justify-end overflow-hidden rounded-[3px] bg-line">
                     <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
                   </div>
                 )
@@ -307,10 +293,10 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
             </div>
           </div>
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">By question type, weakest first</span>
-            {est.types.slice(0, 6).map((t) => (
-              <div key={t.id} className="flex min-h-9 items-center justify-between gap-3 text-sm">
-                <span className="min-w-0 leading-snug text-ink">{t.title}</span>
+            <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Weakest question types</span>
+            {est.types.slice(0, 4).map((t) => (
+              <div key={t.id} className="flex min-h-8 items-center justify-between gap-3 text-[13px]">
+                <span className="min-w-0 leading-snug text-ink-2">{t.title}</span>
                 <span className="flex-none font-mono text-xs text-muted">
                   {t.green}/{t.answers} within 2×
                 </span>
@@ -349,5 +335,19 @@ function GoalOrHint({ deck }: { deck: string }) {
         to see whether your daily limits get you there in time.
       </p>
     </Card>
+  )
+}
+
+/** One quiet row of numbers: "12 day streak · 84% recall · 230 reviews". */
+function StatLine({ items, className = '' }: { items: [string, string, string?][]; className?: string }) {
+  return (
+    <div className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 ${className}`}>
+      {items.map(([v, k, cls]) => (
+        <span key={k} className="flex items-baseline gap-1.5">
+          <span className={`text-[15px] font-semibold tabular-nums ${cls ?? 'text-ink'}`}>{v}</span>
+          <span className="text-xs text-muted">{k}</span>
+        </span>
+      ))}
+    </div>
   )
 }

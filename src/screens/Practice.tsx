@@ -1,5 +1,10 @@
+import { useEffect } from 'react'
 import { useCachedLiveQuery } from '../data/cache'
 import { Link } from 'react-router-dom'
+import { setDeck } from '../data/deck'
+import { clearTab, loadTab } from '../data/tabSession'
+import { DECK } from '../content'
+import { SD_DECK } from '../content/sd'
 import { IconArrow, IconTarget, IconTimer } from '../components/icons'
 import { Page } from '../components/ui'
 import { ModeChooser } from '../components/ModeChooser'
@@ -9,7 +14,17 @@ import { DRILL_DECK, ESTIMATE_DECK } from '../data/practice'
 import { summariseEstimates } from '../data/estimates'
 
 /** Practice: activities and games that train a skill rather than recall a card. */
+// A finished drill is kept so Back from a linked page lands on its results; coming back through
+// Practice means a new drill, so finished ones are cleared here.
+function clearFinishedDrills() {
+  for (const key of ['drill:patterns:session', 'drill:estimation:session']) {
+    const s = loadTab<{ questions: unknown[]; index: number }>(key)
+    if (s && s.index >= s.questions.length) clearTab(key)
+  }
+}
+
 export default function Practice() {
+  useEffect(clearFinishedDrills, [])
   const logs = useCachedLiveQuery('practice:drill', () => db.reviews.where('deck').equals(DRILL_DECK).toArray(), [])
   const s = logs ? summariseDrill(logs) : undefined
   const last = s?.sessions.at(-1)
@@ -51,10 +66,10 @@ export default function Practice() {
               ))}
             </div>
           )}
-          <Link to="/practice/patterns" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
+          <Link to="/practice/patterns" onClick={() => setDeck(DECK)} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
             Start a drill <IconArrow size={18} />
           </Link>
-          <Link to="/browse?view=patterns" className="text-center text-[13px] font-semibold text-accent">
+          <Link to="/browse?view=patterns" onClick={() => setDeck(DECK)} className="text-center text-[13px] font-semibold text-accent">
             Study the patterns first
           </Link>
         </section>
@@ -86,7 +101,7 @@ export default function Practice() {
               ))}
             </div>
           )}
-          <Link to="/practice/estimation" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
+          <Link to="/practice/estimation" onClick={() => setDeck(SD_DECK)} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
             Start a drill <IconArrow size={18} />
           </Link>
         </section>
