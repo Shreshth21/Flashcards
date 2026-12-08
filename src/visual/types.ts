@@ -103,7 +103,31 @@ export interface IntervalsPanel {
   cursor?: number
 }
 
-export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel
+/** Hash ring: positions are degrees (0–359) clockwise from the top. */
+export interface RingPanel {
+  kind: 'ring'
+  label?: string
+  points: { id: string; label: string; pos: number; type: 'server' | 'key'; /** Palette index (server colour; for keys, the owner's colour). */ color?: number }[]
+  /** Highlighted clockwise arcs, from → to (degrees). */
+  arcs?: { from: number; to: number; mark: Mark }[]
+  marks?: Record<string, Mark>
+  notes?: Record<string, string>
+}
+
+/** Architecture diagram: boxes on a small grid with arrows between them. */
+export interface BoxesPanel {
+  kind: 'boxes'
+  label?: string
+  nodes: { id: string; label: string; x: number; y: number; shape?: 'box' | 'db' | 'cache' | 'client' }[]
+  edges: { from: string; to: string; label?: string; dashed?: boolean }[]
+  marks?: Record<string, Mark>
+  /** Edge marks keyed "from-to". */
+  edgeMarks?: Record<string, Mark>
+  /** Step numbers drawn on edges, keyed "from-to". */
+  badges?: Record<string, string>
+}
+
+export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel | RingPanel | BoxesPanel
 
 export interface VisualStep {
   caption: string

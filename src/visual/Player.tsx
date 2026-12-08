@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { IconBack, IconChevron, IconPlay } from '../components/icons'
-import type { ArrayPanel, GraphPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
+import type { ArrayPanel, BoxesPanel, GraphPanel, RingPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
 
 const MARK: Record<Mark, string> = {
   active: 'border-accent bg-[#24305a] text-ink',
@@ -394,6 +394,166 @@ function IntervalsView({ p }: { p: IntervalsPanel }) {
   )
 }
 
+/** Server colours on the hash ring (A, B, C, D, E). */
+const PALETTE = ['#8FA6FF', '#5CD6A8', '#F0B45A', '#FF8A8D', '#C792EA']
+const MONO = 'JetBrains Mono Variable, monospace'
+
+function RingView({ p }: { p: RingPanel }) {
+  const W = 300
+  const cx = W / 2
+  const cy = W / 2
+  const R = 100
+  const at = (deg: number, r = R) => {
+    const t = (deg / 360) * Math.PI * 2
+    return { x: cx + r * Math.sin(t), y: cy - r * Math.cos(t) }
+  }
+  const arcPath = (from: number, to: number, r = R) => {
+    const sweep = (((to - from) % 360) + 360) % 360 || 360
+    const a = at(from, r)
+    const b = at(from + sweep - 0.01, r)
+    return `M ${a.x} ${a.y} A ${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${b.x} ${b.y}`
+  }
+  const servers = p.points.filter((q) => q.type === 'server')
+  const keys = p.points.filter((q) => q.type === 'key')
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <svg viewBox={`0 0 ${W} ${W}`} className="mx-auto block h-auto w-full" style={{ maxWidth: 340 }} role="img" aria-label="Hash ring">
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="#2A2F3A" strokeWidth={6} />
+        <text x={cx} y={cy - R - 12} textAnchor="middle" fontSize={9} fontFamily={MONO} fill="#5a6070">0</text>
+        <line x1={cx} y1={cy - R - 7} x2={cx} y2={cy - R + 7} stroke="#5a6070" strokeWidth={1} />
+        {(p.arcs ?? []).map((a, i) => (
+          <path key={i} d={arcPath(a.from, a.to)} fill="none" stroke={EDGE[a.mark]} strokeOpacity={a.mark === 'window' ? 0.9 : 0.75} strokeWidth={8} strokeLinecap="round" />
+        ))}
+        {keys.map((k) => {
+          const q = at(k.pos)
+          const lab = at(k.pos, R - 20)
+          const m = p.marks?.[k.id]
+          const fill = k.color !== undefined ? PALETTE[k.color % PALETTE.length] : '#9AA1B2'
+          return (
+            <g key={k.id}>
+              {m && <circle cx={q.x} cy={q.y} r={9} fill="none" stroke={EDGE[m]} strokeWidth={2} />}
+              <circle cx={q.x} cy={q.y} r={4.5} fill={fill} stroke="#0F1115" strokeWidth={1} />
+              <text x={lab.x} y={lab.y + 3} textAnchor="middle" fontSize={9} fontFamily={MONO} fill={m ? '#E8EAF0' : '#9AA1B2'}>
+                {k.label}
+              </text>
+            </g>
+          )
+        })}
+        {servers.map((sv) => {
+          const q = at(sv.pos)
+          const lab = at(sv.pos, R + 26)
+          const m = p.marks?.[sv.id]
+          const color = PALETTE[(sv.color ?? 0) % PALETTE.length]
+          return (
+            <g key={sv.id}>
+              <rect x={q.x - 9} y={q.y - 9} width={18} height={18} rx={4} fill={m === 'bad' ? '#3a1a1c' : '#0F1115'} stroke={m ? EDGE[m] : color} strokeWidth={m ? 2.5 : 2} />
+              <rect x={q.x - 4} y={q.y - 4} width={8} height={8} rx={1.5} fill={color} opacity={m === 'bad' ? 0.35 : 1} />
+              <text x={lab.x} y={lab.y + 4} textAnchor="middle" fontSize={11} fontWeight={700} fontFamily={MONO} fill={color}>
+                {sv.label}
+              </text>
+              {p.notes?.[sv.id] && (
+                <text x={lab.x} y={lab.y + 15} textAnchor="middle" fontSize={8.5} fontFamily={MONO} fill="#9AA1B2">
+                  {p.notes[sv.id]}
+                </text>
+              )}
+            </g>
+          )
+        })}
+      </svg>
+      <div className="mt-1 flex justify-center gap-4 text-[11px] text-muted">
+        <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-[3px] border-2 border-[#8FA6FF]" />server</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#9AA1B2]" />key (coloured by owner)</span>
+        <span>clockwise →</span>
+      </div>
+    </div>
+  )
+}
+
+function BoxesView({ p }: { p: BoxesPanel }) {
+  const CW = 118
+  const RH = 72
+  const BW = 96
+  const BH = 38
+  const pad = 10
+  const xs = p.nodes.map((n) => n.x)
+  const ys = p.nodes.map((n) => n.y)
+  const minX = Math.min(...xs), minY = Math.min(...ys)
+  const width = (Math.max(...xs) - minX) * CW + BW + pad * 2
+  const height = (Math.max(...ys) - minY) * RH + BH + pad * 2
+  const pos = new Map(p.nodes.map((n) => [n.id, { x: (n.x - minX) * CW + pad + BW / 2, y: (n.y - minY) * RH + pad + BH / 2 }]))
+  const has = new Set(p.edges.map((e) => `${e.from}-${e.to}`))
+  const edge = (from: string, to: string) => {
+    const a = pos.get(from)!, b = pos.get(to)!
+    const dx = b.x - a.x, dy = b.y - a.y
+    const len = Math.hypot(dx, dy) || 1
+    const ux = dx / len, uy = dy / len
+    const off = has.has(`${to}-${from}`) ? 5 : 0
+    const ox = -uy * off, oy = ux * off
+    const clip = (sx: number, sy: number) => {
+      const t = Math.min(BW / 2 / Math.max(Math.abs(sx), 1e-6), BH / 2 / Math.max(Math.abs(sy), 1e-6))
+      return t
+    }
+    const t = clip(ux, uy)
+    return { x1: a.x + ux * (t + 2) + ox, y1: a.y + uy * (t + 2) + oy, x2: b.x - ux * (t + 5) + ox, y2: b.y - uy * (t + 5) + oy }
+  }
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: width * 1.25 }} role="img" aria-label="Architecture diagram">
+        <defs>
+          {Object.entries(EDGE).map(([k, c]) => (
+            <marker key={k} id={`bx-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill={c} />
+            </marker>
+          ))}
+        </defs>
+        {p.edges.map((e) => {
+          const k = `${e.from}-${e.to}`
+          const m = p.edgeMarks?.[k]
+          const { x1, y1, x2, y2 } = edge(e.from, e.to)
+          const badge = p.badges?.[k]
+          const bx = x1 + (x2 - x1) * 0.45, by = y1 + (y2 - y1) * 0.45
+          return (
+            <g key={k}>
+              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={EDGE[m ?? 'none']} strokeWidth={m === 'active' ? 2.4 : 1.5} strokeDasharray={e.dashed ? '4 3' : undefined} markerEnd={`url(#bx-arrow-${m ?? 'none'})`} />
+              {e.label && (
+                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 5} textAnchor="middle" fontSize={8.5} fontFamily={MONO} fill="#9AA1B2">{e.label}</text>
+              )}
+              {badge && (
+                <g>
+                  <circle cx={bx} cy={by} r={7} fill={m === 'active' ? '#8FA6FF' : '#1F2430'} stroke={m === 'active' ? '#8FA6FF' : '#3A404D'} />
+                  <text x={bx} y={by + 3} textAnchor="middle" fontSize={badge.length > 2 ? 6.5 : 8} fontWeight={700} fontFamily={MONO} fill={m === 'active' ? '#0F1115' : '#C9CEDA'}>{badge}</text>
+                </g>
+              )}
+            </g>
+          )
+        })}
+        {p.nodes.map((n) => {
+          const q = pos.get(n.id)!
+          const [fill, stroke, textColor] = SVG_FILL[p.marks?.[n.id] ?? 'none']
+          const x = q.x - BW / 2, y = q.y - BH / 2
+          return (
+            <g key={n.id}>
+              {n.shape === 'db' ? (
+                <>
+                  <path d={`M ${x} ${y + 6} v ${BH - 12} a ${BW / 2} 6 0 0 0 ${BW} 0 v ${-(BH - 12)}`} fill={fill} stroke={stroke} strokeWidth={1.5} />
+                  <ellipse cx={q.x} cy={y + 6} rx={BW / 2} ry={6} fill={fill} stroke={stroke} strokeWidth={1.5} />
+                </>
+              ) : (
+                <rect x={x} y={y} width={BW} height={BH} rx={n.shape === 'client' ? BH / 2 : 8} fill={fill} stroke={stroke} strokeWidth={1.5} strokeDasharray={n.shape === 'cache' ? '5 2' : undefined} />
+              )}
+              <text x={q.x} y={q.y + (n.shape === 'db' ? 7 : 4)} textAnchor="middle" fontSize={11} fontWeight={600} fontFamily="Inter Variable, sans-serif" fill={textColor}>
+                {n.label}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
 function PanelView({ panel }: { panel: Panel }) {
   switch (panel.kind) {
     case 'array':
@@ -412,6 +572,10 @@ function PanelView({ panel }: { panel: Panel }) {
       return <GraphView p={panel} />
     case 'intervals':
       return <IntervalsView p={panel} />
+    case 'ring':
+      return <RingView p={panel} />
+    case 'boxes':
+      return <BoxesView p={panel} />
     case 'text':
       return (
         <div>

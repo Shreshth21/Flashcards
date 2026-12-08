@@ -9,17 +9,17 @@ export function useSettings(): Settings {
 }
 
 /** All card states for the deck, keyed by slug. Undefined while loading. */
-export function useCards(): Map<string, CardState> | undefined {
+export function useCards(deck = DECK): Map<string, CardState> | undefined {
   return useLiveQuery(async () => {
-    const rows = await db.cards.where('deck').equals(DECK).toArray()
+    const rows = await db.cards.where('deck').equals(deck).toArray()
     return new Map(rows.map((r) => [r.slug, r]))
-  }, [])
+  }, [deck])
 }
 
-export function useCard(slug: string | undefined): CardState | undefined | null {
-  return useLiveQuery(async () => (slug ? ((await db.cards.get(`${DECK}:${slug}`)) ?? null) : null), [slug])
+export function useCard(slug: string | undefined, deck = DECK): CardState | undefined | null {
+  return useLiveQuery(async () => (slug ? ((await db.cards.get(`${deck}:${slug}`)) ?? null) : null), [slug, deck])
 }
 
-export function useReviews(): ReviewLog[] | undefined {
-  return useLiveQuery(() => db.reviews.where('deck').equals(DECK).toArray(), [])
+export function useReviews(deck = DECK): ReviewLog[] | undefined {
+  return useLiveQuery(() => db.reviews.where('deck').equals(deck).toArray(), [deck])
 }

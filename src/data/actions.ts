@@ -1,4 +1,5 @@
 import { DECK, problemBySlug } from '../content'
+import { SD_DECK, sdCardBySlug } from '../content/sd'
 import { addDays, dayKey, endOfDay, startOfDay } from '../srs/day'
 import { buildPlan, spreadDays } from '../srs/queue'
 import { applyRating, initialState } from '../srs/scheduler'
@@ -7,7 +8,14 @@ import { emitLocalChange } from './changes'
 import { db } from './db'
 import { DEFAULT_SETTINGS, type CardState, type RatingName, type Settings, type SolveQuality } from './types'
 
-const key = (slug: string) => `${DECK}:${slug}`
+const key = (slug: string, deck = DECK) => `${deck}:${slug}`
+
+/** Daily limits for a deck. */
+export function limitsFor(settings: Settings, deck: string) {
+  return deck === SD_DECK
+    ? { cardsPerDay: settings.sdCardsPerDay, newPerDay: settings.sdNewPerDay }
+    : { cardsPerDay: settings.cardsPerDay, newPerDay: settings.newPerDay }
+}
 
 export async function getSettings(): Promise<Settings> {
   const row = await db.settings.get('settings')
@@ -20,15 +28,21 @@ export async function saveSettings(patch: Partial<Settings>) {
   const next = { ...(await getSettings()), ...patch }
   await db.settings.put({ id: 'settings', ...next, updatedAt: Date.now() })
   // A different daily size takes effect today: rebuild the remaining plan.
-  if (patch.cardsPerDay !== undefined || patch.newPerDay !== undefined || patch.dayStartHour !== undefined) {
+  if (
+    patch.cardsPerDay !== undefined ||
+    patch.newPerDay !== undefined ||
+    patch.sdCardsPerDay !== undefined ||
+    patch.sdNewPerDay !== undefined ||
+    patch.dayStartHour !== undefined
+  ) {
     await db.plans.clear()
   }
   emitLocalChange()
   return next
 }
 
-export async function getCard(slug: string): Promise<CardState | undefined> {
-  return db.cards.get(key(slug))
+export async function getCard(slug: string, deck = DECK): Promise<CardState | undefined> {
+  return db.cards.get(key(slug, deck))
 }
 
 export async function markSolved(slug: string, quality: SolveQuality, now = Date.now()) {
@@ -93,14 +107,14 @@ export async function unmarkSolved(slug: string, now = Date.now()) {
   emitLocalChange()
 }
 
-export async function setNote(slug: string, note: string, now = Date.now()) {
-  const c = await getCard(slug)
+export async function setNote(slug: string, note: string, now = Date.now(), deck = DECK) {
+  const c = await getCard(slug, deck)
   const trimmed = note.trim()
   if (c) await db.cards.put({ ...c, note: trimmed || undefined, updatedAt: now })
   else
     await db.cards.put({
-      key: key(slug),
-      deck: DECK,
+      key: key(slug, deck),
+      deck,
       slug,
       solved: false,
       note: trimmed || undefined,
@@ -109,15 +123,15 @@ export async function setNote(slug: string, note: string, now = Date.now()) {
   emitLocalChange()
 }
 
-export async function recordReview(slug: string, rating: RatingName, durationMs: number, sessionId: string, now = Date.now()) {
+export async function recordReview(slug: string, rating: RatingName, durationMs: number, sessionId: string, now = Date.now(), deck = DECK) {
   const settings = await getSettings()
-  const c = await getCard(slug)
+  const c = await getCard(slug, deck)
   if (!c?.fsrs) return
   await db.transaction('rw', db.cards, db.reviews, async () => {
     await db.cards.put({ ...c, fsrs: applyRating(c.fsrs!, rating, now), lastRating: rating, updatedAt: now })
     await db.reviews.add({
       id: crypto.randomUUID(),
-      deck: DECK,
+      deck,
       slug,
       rating,
       reviewedAt: now,
@@ -129,32 +143,37 @@ export async function recordReview(slug: string, rating: RatingName, durationMs:
   emitLocalChange()
 }
 
-/** Solved cards that have written content (the only ones that can be reviewed). */
-export async function reviewableCards(): Promise<CardState[]> {
-  const all = await db.cards.where('deck').equals(DECK).toArray()
+/**
+ * Cards that can be reviewed. DSA: solved problems that have a write-up.
+ * System Design: cards of chapters marked read (chapter rows have no FSRS state).
+ */
+export async function reviewableCards(deck = DECK): Promise<CardState[]> {
+  const all = await db.cards.where('deck').equals(deck).toArray()
+  if (deck === SD_DECK) return all.filter((c) => c.solved && c.fsrs && sdCardBySlug.has(c.slug))
   return all.filter((c) => c.solved && c.fsrs && problemBySlug.get(c.slug)?.content)
 }
 
 /** Today's fixed card list; built once per day. */
-export async function todaysPlan(now = Date.now()): Promise<{ day: string; slugs: string[]; done: Set<string> }> {
+export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: string; slugs: string[]; done: Set<string> }> {
   const settings = await getSettings()
+  const limits = limitsFor(settings, deck)
   const day = dayKey(now, settings.dayStartHour)
-  const reviewedToday = await db.reviews.where('day').equals(day).toArray()
+  const reviewedToday = (await db.reviews.where('day').equals(day).toArray()).filter((r) => (r.deck ?? DECK) === deck)
   const done = new Set(reviewedToday.map((r) => r.slug))
-  const planKey = `${DECK}:${day}`
+  const planKey = `${deck}:${day}`
   const existing = await db.plans.get(planKey)
-  const cards = await reviewableCards()
+  const cards = await reviewableCards(deck)
   if (existing) {
     // Top up if the plan is short of the daily size and more cards have become due
     // (e.g. problems marked solved after the plan was first built).
-    const room = settings.cardsPerDay - existing.slugs.length
+    const room = limits.cardsPerDay - existing.slugs.length
     if (room <= 0) return { day, slugs: existing.slugs, done }
     const extra = buildPlan({
       cards,
       now,
       endOfToday: endOfDay(day, settings.dayStartHour),
       cardsPerDay: room,
-      newPerDay: settings.newPerDay,
+      newPerDay: limits.newPerDay,
       exclude: new Set([...existing.slugs, ...done]),
     })
     if (!extra.length) return { day, slugs: existing.slugs, done }
@@ -167,8 +186,8 @@ export async function todaysPlan(now = Date.now()): Promise<{ day: string; slugs
     cards,
     now,
     endOfToday: endOfDay(day, settings.dayStartHour),
-    cardsPerDay: Math.max(0, settings.cardsPerDay - done.size),
-    newPerDay: settings.newPerDay,
+    cardsPerDay: Math.max(0, limits.cardsPerDay - done.size),
+    newPerDay: limits.newPerDay,
     exclude: done,
   })
   const slugs = [...reviewedToday.map((r) => r.slug).filter((s, i, a) => a.indexOf(s) === i), ...fresh]
@@ -177,10 +196,10 @@ export async function todaysPlan(now = Date.now()): Promise<{ day: string; slugs
 }
 
 /** "Keep going": add `n` more of the next-most-due cards (or soonest-due, if nothing else is due). */
-export async function extendPlan(n: number, now = Date.now()) {
+export async function extendPlan(n: number, now = Date.now(), deck = DECK) {
   const settings = await getSettings()
-  const { day, slugs } = await todaysPlan(now)
-  const cards = await reviewableCards()
+  const { day, slugs } = await todaysPlan(now, deck)
+  const cards = await reviewableCards(deck)
   const exclude = new Set(slugs)
   let more = buildPlan({
     cards,
@@ -198,7 +217,7 @@ export async function extendPlan(n: number, now = Date.now()) {
       .map((c) => c.slug)
     more = [...more, ...ahead]
   }
-  await db.plans.put({ key: `${DECK}:${day}`, day, slugs: [...slugs, ...more] })
+  await db.plans.put({ key: `${deck}:${day}`, day, slugs: [...slugs, ...more] })
   return more
 }
 

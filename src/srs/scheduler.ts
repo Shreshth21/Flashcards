@@ -79,3 +79,8 @@ export function formatInterval(days: number): string {
   if (days < 365) return `${Math.round(days / 30)} mo`
   return `${(days / 365).toFixed(1)} yr`
 }
+
+/** A card that has never been reviewed: due now, no memory yet (used for System Design cards). */
+export function newState(now: number): FsrsState {
+  return fromCard(createEmptyCard(new Date(now)))
+}

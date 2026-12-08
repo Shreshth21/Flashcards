@@ -52,6 +52,9 @@ export interface Settings {
   dayStartHour: number
   /** Keep solutions hidden on problems not yet marked solved. */
   hideUnsolved: boolean
+  /** System Design deck: total cards per day, and how many of them may be new. */
+  sdCardsPerDay: number
+  sdNewPerDay: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -61,6 +64,8 @@ export const DEFAULT_SETTINGS: Settings = {
   codeView: 'pseudo',
   dayStartHour: 4,
   hideUnsolved: true,
+  sdCardsPerDay: 3,
+  sdNewPerDay: 2,
 }
 
 /** The fixed list of cards picked for one day. */
