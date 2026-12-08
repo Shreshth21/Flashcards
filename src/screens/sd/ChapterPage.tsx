@@ -97,11 +97,14 @@ export default function ChapterPage() {
         <Segmented label="Section" value={tab} onChange={setTab} options={tabs.map((t) => ({ ...t, label: t.value === 'cards' ? 'Cards' : t.label }))} />
       </div>
 
-      {/* Phone: one tab at a time. Laptop: recap and notes on the left, the rest on the right. */}
+      {/* Phone: one tab at a time. Laptop: recap, diagrams and notes on the left; cards and the design walkthrough on the right. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
-        <div className={`${tab === 'recap' || tab === 'notes' ? 'flex' : 'hidden'} flex-col gap-4 lg:sticky lg:top-8 lg:flex`}>
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
           <div className={`${show('recap')} flex-col lg:flex`}>
             <Recap sections={c.recap} minutes={c.readMinutes} />
+          </div>
+          <div className={`${show('diagrams')} flex-col lg:flex`}>
+            <Diagrams diagrams={c.diagrams} selected={diagram} onSelect={setDiagram} />
           </div>
           <section className={`${show('notes')} flex-col gap-2 rounded-[18px] border border-line bg-surface p-4 lg:flex`}>
             <h2 className="m-0 text-[15px] font-semibold">My notes</h2>
@@ -117,10 +120,7 @@ export default function ChapterPage() {
           </section>
         </div>
 
-        <div className={`${tab === 'recap' || tab === 'notes' ? 'hidden' : 'flex'} flex-col gap-4 lg:flex`}>
-          <div className={`${show('diagrams')} flex-col lg:order-2 lg:flex`}>
-            <Diagrams diagrams={c.diagrams} selected={diagram} onSelect={setDiagram} />
-          </div>
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} flex-col gap-4 lg:flex`}>
           {c.design && (
             <section className={`${show('design')} flex-col gap-3 lg:order-3 lg:flex`}>
               <div className="flex flex-col gap-1">

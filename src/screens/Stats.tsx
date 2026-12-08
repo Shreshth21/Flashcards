@@ -230,7 +230,7 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
               {recent.map((x) => {
                 const rate = x.correct / x.total
                 return (
-                  <div key={x.id} title={`${x.correct}/${x.total}`} className="flex h-full flex-1 flex-col justify-end">
+                  <div key={x.id} title={`${x.correct}/${x.total}`} className="flex h-full max-w-7 flex-1 flex-col justify-end">
                     <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
                   </div>
                 )
