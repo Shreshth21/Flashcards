@@ -32,6 +32,12 @@
    "kind": "concept"
   },
   {
+   "slug": "key-value-store",
+   "title": "Design a Key-Value Store",
+   "number": 6,
+   "kind": "design"
+  },
+  {
    "slug": "url-shortener",
    "title": "Design a URL Shortener",
    "number": 8,

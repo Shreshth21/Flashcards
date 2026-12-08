@@ -1,0 +1,1782 @@
+{
+ "slug": "key-value-store",
+ "title": "Design a Key-Value Store",
+ "kind": "design",
+ "blurb": "A distributed put/get store that stays available through failures: partitioning, replication, quorums, conflicts and repair.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Store key → value pairs (values up to a few KB) with get(key) and put(key, value), across many machines, highly available, with tunable consistency."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "2 billion keys × ~1 KB ≈ 2 TB; × 3 replicas ≈ 6 TB.",
+    "At ~2 TB per node, that is ≥ 3 nodes before headroom; ~120,000 requests/s spread across them."
+   ]
+  },
+  {
+   "heading": "Core techniques",
+   "bullets": [
+    "Partition with consistent hashing (virtual nodes for balance).",
+    "Replicate each key to the next N distinct servers on the ring.",
+    "Quorums: a write needs W acks, a read R replies; W + R > N gives strong consistency.",
+    "Vector clocks detect conflicting versions; clients reconcile.",
+    "Failures: gossip detection, sloppy quorum + hinted handoff for short outages, Merkle trees to repair replicas."
+   ]
+  },
+  {
+   "heading": "Storage engine",
+   "bullets": [
+    "Writes: commit log → in-memory table → flushed to sorted files (SSTables).",
+    "Reads: memory first, then Bloom filters pick which SSTables to check."
+   ]
+  },
+  {
+   "heading": "The big choice",
+   "bullets": [
+    "CAP: during a network partition, choose consistency (reject some requests) or availability (accept, reconcile later). Dynamo-style stores choose availability."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "State the CAP theorem in one sentence, and what it really forces you to choose.",
+   "a": "A distributed system cannot guarantee consistency, availability and partition tolerance at once. Partitions happen, so the real choice is: during a partition, stay consistent (refuse some requests) or stay available (accept them and reconcile later)."
+  },
+  {
+   "id": "c02",
+   "q": "How is data partitioned and replicated?",
+   "a": "Consistent hashing places keys and servers on a ring; a key belongs to the first server clockwise. Its replicas are the next N−1 distinct physical servers clockwise, ideally in different data centres."
+  },
+  {
+   "id": "c03",
+   "q": "What do N, W and R mean, and when are reads strongly consistent?",
+   "a": "N = replicas per key, W = acks needed for a write, R = replies needed for a read. If W + R > N, every read set overlaps the latest write set, so reads see the latest value.",
+   "bullets": [
+    "W = 1 or R = 1 favours speed; W = R = 2 with N = 3 is a common balance."
+   ],
+   "diagram": "quorum"
+  },
+  {
+   "id": "c04",
+   "q": "What is eventual consistency?",
+   "a": "If no new writes happen, all replicas converge to the same value given enough time. Reads may briefly see older data; conflicts are resolved later."
+  },
+  {
+   "id": "c05",
+   "q": "How do vector clocks detect a conflict?",
+   "a": "Each version carries [server: counter] pairs. If every counter in X is ≤ the matching counter in Y, Y descends from X. If neither dominates, the versions are siblings: a conflict the client must merge.",
+   "bullets": [
+    "Downsides: clients do the merging, and clocks grow (trim old entries)."
+   ],
+   "diagram": "vector-clocks"
+  },
+  {
+   "id": "c06",
+   "q": "How does a node learn that another node is down?",
+   "a": "Gossip: nodes swap membership tables of heartbeat counters with random peers. If a member's heartbeat stops increasing for a while, it is marked down. No all-to-all pinging needed.",
+   "diagram": "gossip"
+  },
+  {
+   "id": "c07",
+   "q": "What are sloppy quorum and hinted handoff?",
+   "a": "During a temporary failure, writes go to the first W healthy servers on the ring instead of insisting on the exact replicas. A stand-in keeps a hint and hands the data back when the original server recovers."
+  },
+  {
+   "id": "c08",
+   "q": "How do replicas find and fix differences after a long outage?",
+   "a": "Anti-entropy with Merkle trees: compare tree hashes top-down and only descend into branches that differ, then sync just those key ranges.",
+   "diagram": "merkle"
+  },
+  {
+   "id": "c09",
+   "q": "Describe the write path of a typical node.",
+   "a": "Append to a commit log on disk (durability) → write to an in-memory table → when it fills, flush it as an immutable sorted file (SSTable). Background compaction merges SSTables."
+  },
+  {
+   "id": "c10",
+   "q": "Describe the read path, and why Bloom filters matter.",
+   "a": "Check the in-memory table; if absent, use each SSTable's Bloom filter to skip files that certainly do not hold the key, then read the matching one(s)."
+  },
+  {
+   "id": "c11",
+   "q": "How do you survive a whole data centre going down?",
+   "a": "Place replicas across data centres, so a key's N copies are never all in one place, and route requests to the surviving sites."
+  }
+ ],
+ "design": {
+  "prompt": "Design a distributed key-value store (like Dynamo or Cassandra).",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What does it need, and how big?",
+    "bullets": [
+     "get(key), put(key, value); small values (< 10 KB).",
+     "Highly available and partition tolerant; scales by adding nodes; low latency; tunable consistency.",
+     "2B keys ≈ 2 TB raw, 6 TB with 3 copies; ~120,000 req/s."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "What does the interface look like?",
+    "bullets": [
+     "get(key) → value(s) + context (vector clock).",
+     "put(key, value, context) → ok.",
+     "Keys hashed onto the ring; each node owns ranges (virtual nodes)."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "How do requests flow?",
+    "bullets": [
+     "Clients reach any node; it acts as coordinator for the key.",
+     "Coordinator forwards to N replicas, waits for W (write) or R (read) responses.",
+     "Every node is equal: no single point of failure."
+    ],
+    "diagram": "quorum"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Consistency, failures, storage.",
+    "bullets": [
+     "Choose N/W/R per use case; AP by default.",
+     "Vector clocks + client merge for conflicts (or last-write-wins, which loses data).",
+     "Gossip for membership; sloppy quorum + hinted handoff; Merkle-tree anti-entropy.",
+     "LSM storage: commit log, memtable, SSTables, Bloom filters, compaction."
+    ],
+    "diagram": "merkle"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "quorum",
+   "title": "Quorum write",
+   "visual": {
+    "input": "N = 3, W = 2, R = 2",
+    "steps": [
+     {
+      "caption": "put(cart:42, …). The key hashes onto the ring; its 3 replicas (N = 3) are the next 3 distinct servers clockwise. Any node can act as coordinator.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The client sends put(cart:42, value) to a coordinator node.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The coordinator sends the write to replica A…",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     },
+     {
+      "caption": "3 · …to replica B…",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     },
+     {
+      "caption": "4 · …and to replica C, all in parallel.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     },
+     {
+      "caption": "5 · Replica A stores it and acknowledges.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Replica B acknowledges too. Two acks reach W = 2, so the write counts as successful; replica C can finish later.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "quorum write, N = 3, W = 2"
+       },
+       {
+        "kind": "text",
+        "label": "rule",
+        "text": "W + R > N  →  2 + 2 > 3: every read overlaps the latest write"
+       }
+      ]
+     },
+     {
+      "caption": "7 · The coordinator tells the client the write succeeded.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 367.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 170,
+          "y": 44,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "coord",
+          "label": "Coordinator",
+          "x": 170,
+          "y": 164,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "n1",
+          "label": "Replica A",
+          "x": 58,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n2",
+          "label": "Replica B",
+          "x": 170,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "n3",
+          "label": "Replica C",
+          "x": 282,
+          "y": 300,
+          "w": 92,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "n1"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "n2"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "n3"
+         },
+         {
+          "n": 5,
+          "from": "n1",
+          "to": "n1",
+          "note": "ack"
+         },
+         {
+          "n": 6,
+          "from": "n2",
+          "to": "n2",
+          "note": "ack"
+         },
+         {
+          "n": 7,
+          "from": "coord",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 7,
+        "label": "quorum write, N = 3, W = 2"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "vector-clocks",
+   "title": "Vector clocks and conflicts",
+   "visual": {
+    "input": "two concurrent writes",
+    "steps": [
+     {
+      "caption": "Each value carries a vector clock: a counter per server that has written it. Comparing clocks tells whether one version descends from another.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "clock",
+        "text": "version = value + {server: counter}"
+       }
+      ]
+     },
+     {
+      "caption": "D1 written on Sx: clock [Sx:1].",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "versions",
+        "entries": [
+         [
+          "D1",
+          "Sx:1"
+         ]
+        ],
+        "marks": {
+         "D1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "D2 updated on Sx: clock [Sx:2].",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "versions",
+        "entries": [
+         [
+          "D1",
+          "Sx:1"
+         ],
+         [
+          "D2",
+          "Sx:2"
+         ]
+        ],
+        "marks": {
+         "D2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Client 1 updates D2 through Sy → D3 [Sx:2, Sy:1].",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "versions",
+        "entries": [
+         [
+          "D1",
+          "Sx:1"
+         ],
+         [
+          "D2",
+          "Sx:2"
+         ],
+         [
+          "D3",
+          "Sx:2, Sy:1"
+         ]
+        ],
+        "marks": {
+         "D3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Meanwhile client 2 also updates D2, through Sz → D4 [Sx:2, Sz:1].",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "versions",
+        "entries": [
+         [
+          "D1",
+          "Sx:1"
+         ],
+         [
+          "D2",
+          "Sx:2"
+         ],
+         [
+          "D3",
+          "Sx:2, Sy:1"
+         ],
+         [
+          "D4",
+          "Sx:2, Sz:1"
+         ]
+        ],
+        "marks": {
+         "D4": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Neither clock is ≥ the other in every entry, so D3 and D4 conflict. The store keeps both and returns both on read.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "versions",
+        "entries": [
+         [
+          "D1",
+          "Sx:1"
+         ],
+         [
+          "D2",
+          "Sx:2"
+         ],
+         [
+          "D3",
+          "Sx:2, Sy:1"
+         ],
+         [
+          "D4",
+          "Sx:2, Sz:1"
+         ]
+        ],
+        "marks": {
+         "D3": "bad",
+         "D4": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "The client merges them (e.g. union of cart items) and writes through Sx → D5 [Sx:3, Sy:1, Sz:1], which descends from both.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "versions",
+        "entries": [
+         [
+          "D1",
+          "Sx:1"
+         ],
+         [
+          "D2",
+          "Sx:2"
+         ],
+         [
+          "D3",
+          "Sx:2, Sy:1"
+         ],
+         [
+          "D4",
+          "Sx:2, Sz:1"
+         ],
+         [
+          "D5",
+          "Sx:3, Sy:1, Sz:1"
+         ]
+        ],
+        "marks": {
+         "D5": "good"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "gossip",
+   "title": "Gossip failure detection",
+   "visual": {
+    "input": "4 nodes, s2 goes quiet",
+    "steps": [
+     {
+      "caption": "Gossip: each node keeps a table of every member's heartbeat counter and last-updated time, bumps its own counter, and swaps tables with a few random peers.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "membership table on s1",
+        "entries": [
+         [
+          "s1",
+          "hb 102"
+         ],
+         [
+          "s2",
+          "hb 88"
+         ],
+         [
+          "s3",
+          "hb 140"
+         ],
+         [
+          "s4",
+          "hb 97"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Round 1: s1, s3, s4 keep bumping their counters and gossip spreads the new values. s2's counter has not moved.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "membership table on s1",
+        "entries": [
+         [
+          "s1",
+          "hb 104"
+         ],
+         [
+          "s2",
+          "hb 88"
+         ],
+         [
+          "s3",
+          "hb 142"
+         ],
+         [
+          "s4",
+          "hb 99"
+         ]
+        ],
+        "marks": {
+         "s2": "compare"
+        }
+       }
+      ],
+      "vars": {
+       "round": 1
+      }
+     },
+     {
+      "caption": "Round 2: s1, s3, s4 keep bumping their counters and gossip spreads the new values. s2's counter has not moved.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "membership table on s1",
+        "entries": [
+         [
+          "s1",
+          "hb 107"
+         ],
+         [
+          "s2",
+          "hb 88"
+         ],
+         [
+          "s3",
+          "hb 145"
+         ],
+         [
+          "s4",
+          "hb 102"
+         ]
+        ],
+        "marks": {
+         "s2": "compare"
+        }
+       }
+      ],
+      "vars": {
+       "round": 2
+      }
+     },
+     {
+      "caption": "Round 3: s1, s3, s4 keep bumping their counters and gossip spreads the new values. s2's counter has not moved.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "membership table on s1",
+        "entries": [
+         [
+          "s1",
+          "hb 111"
+         ],
+         [
+          "s2",
+          "hb 88"
+         ],
+         [
+          "s3",
+          "hb 149"
+         ],
+         [
+          "s4",
+          "hb 106"
+         ]
+        ],
+        "marks": {
+         "s2": "compare"
+        }
+       }
+      ],
+      "vars": {
+       "round": 3
+      }
+     },
+     {
+      "caption": "s2 has not increased for longer than the timeout, and other nodes report the same, so s2 is marked down. No single node had to decide alone.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "membership table on s1",
+        "entries": [
+         [
+          "s1",
+          "hb 111"
+         ],
+         [
+          "s2",
+          "hb 88 · down"
+         ],
+         [
+          "s3",
+          "hb 149"
+         ],
+         [
+          "s4",
+          "hb 106"
+         ]
+        ],
+        "marks": {
+         "s2": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "merkle",
+   "title": "Merkle tree repair",
+   "visual": {
+    "input": "2 replicas, 4 buckets",
+    "steps": [
+     {
+      "caption": "Anti-entropy: two replicas build a Merkle tree over their key ranges. Leaves hash each bucket; parents hash their children.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "1d4",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "912",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "84a",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica A"
+       },
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "5a1",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "c51",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "c03",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica B"
+       }
+      ]
+     },
+     {
+      "caption": "Compare roots first: 1d4 vs 5a1. Different, so something differs somewhere.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "1d4",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "912",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "84a",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "marks": {
+         "r": "compare"
+        },
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica A"
+       },
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "5a1",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "c51",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "c03",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "marks": {
+         "r": "bad"
+        },
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica B"
+       }
+      ]
+     },
+     {
+      "caption": "Left children match: skip that whole half without reading any keys. Right children differ: go down.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "1d4",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "912",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "84a",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "marks": {
+         "m0": "good",
+         "m1": "compare"
+        },
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica A"
+       },
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "5a1",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "c51",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "c03",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "marks": {
+         "m0": "good",
+         "m1": "bad"
+        },
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica B"
+       }
+      ]
+     },
+     {
+      "caption": "Only bucket k7..k9 differs. Sync just those keys. The work is proportional to the difference, not the data size.",
+      "panels": [
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "1d4",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "912",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "84a",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "marks": {
+         "l2": "compare"
+        },
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica A"
+       },
+       {
+        "kind": "tree",
+        "root": "r",
+        "nodes": [
+         {
+          "id": "r",
+          "val": "5a1",
+          "left": "m0",
+          "right": "m1"
+         },
+         {
+          "id": "m0",
+          "val": "c7a",
+          "left": "l0",
+          "right": "l1"
+         },
+         {
+          "id": "m1",
+          "val": "c51",
+          "left": "l2",
+          "right": "l3"
+         },
+         {
+          "id": "l0",
+          "val": "86f",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l1",
+          "val": "e9d",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l2",
+          "val": "c03",
+          "left": null,
+          "right": null
+         },
+         {
+          "id": "l3",
+          "val": "3c3",
+          "left": null,
+          "right": null
+         }
+        ],
+        "marks": {
+         "l2": "bad"
+        },
+        "notes": {
+         "l0": "k1..k3",
+         "l1": "k4..k6",
+         "l2": "k7..k9",
+         "l3": "k10..k12"
+        },
+        "label": "replica B"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
