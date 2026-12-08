@@ -53,10 +53,13 @@ export default function Practice() {
             </div>
           </div>
           {s && s.answers > 0 && (
-            <p className="m-0 text-[13px] text-muted">
-              <span className="font-semibold text-ink-2">{Math.round((s.correct / s.answers) * 100)}%</span> accuracy · {(s.avgMs / 1000).toFixed(1)} s avg
-              {last && ` · ${last.correct}/${last.total} last drill`}
-            </p>
+            <DrillStats
+              items={[
+                [`${Math.round((s.correct / s.answers) * 100)}%`, 'accuracy', rateColor(s.correct / s.answers)],
+                [`${(s.avgMs / 1000).toFixed(1)} s`, 'avg'],
+                ...(last ? [[`${last.correct}/${last.total}`, 'last drill', rateColor(last.correct / last.total)] as Stat] : []),
+              ]}
+            />
           )}
           <Link to="/practice/patterns" onClick={() => setDeck(DECK)} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
             Start a drill <IconArrow size={18} />
@@ -80,10 +83,13 @@ export default function Practice() {
             </div>
           </div>
           {e && e.answers > 0 && (
-            <p className="m-0 text-[13px] text-muted">
-              <span className="font-semibold text-ink-2">{Math.round((e.green / e.answers) * 100)}%</span> within 2× · {e.answers} numbers
-              {lastE && ` · ${lastE.green}/${lastE.total} last drill`}
-            </p>
+            <DrillStats
+              items={[
+                [`${Math.round((e.green / e.answers) * 100)}%`, 'within 2×', rateColor(e.green / e.answers)],
+                [String(e.answers), e.answers === 1 ? 'number' : 'numbers'],
+                ...(lastE ? [[`${lastE.green}/${lastE.total}`, 'last drill', rateColor(lastE.green / lastE.total)] as Stat] : []),
+              ]}
+            />
           )}
           <Link to="/practice/estimation" onClick={() => setDeck(SD_DECK)} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
             Start a drill <IconArrow size={18} />
@@ -93,5 +99,31 @@ export default function Practice() {
         <ModeChooser />
       </div>
     </Page>
+  )
+}
+
+/** [value, label, value colour]: values without a colour use the accent. */
+type Stat = [string, string, string?]
+
+/** Green from 80%, amber from 50%, red below: the same thresholds as Stats' drill bars. */
+const rateColor = (r: number) => (r >= 0.8 ? 'text-easy' : r >= 0.5 ? 'text-medium' : 'text-hard')
+
+/** One quiet, centred line of drill numbers under a Practice card's description. Wraps centred, never truncates. */
+function DrillStats({ items }: { items: Stat[] }) {
+  return (
+    <p className="m-0 flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5 text-center text-[13px] text-muted">
+      {items.map(([v, k, cls], i) => (
+        <span key={k} className="flex items-baseline gap-2 whitespace-nowrap">
+          {i > 0 && (
+            <span aria-hidden="true" className="text-muted/50">
+              ·
+            </span>
+          )}
+          <span>
+            <span className={`font-semibold tabular-nums ${cls ?? 'text-accent'}`}>{v}</span> {k}
+          </span>
+        </span>
+      ))}
+    </p>
   )
 }
