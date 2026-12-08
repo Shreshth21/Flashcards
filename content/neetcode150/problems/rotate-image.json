@@ -54,7 +54,135 @@
       ],
       "java": "public void rotate(int[][] matrix) {\n    int n = matrix.length;\n    for (int l = 0; l < n / 2; l++) {\n        int r = n - 1 - l;\n        for (int i = 0; i < r - l; i++) {\n            int top = matrix[l][l + i];\n            matrix[l][l + i] = matrix[r - i][l];\n            matrix[r - i][l] = matrix[r][r - i];\n            matrix[r][r - i] = matrix[l + i][r];\n            matrix[l + i][r] = top;\n        }\n    }\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+        "steps": [
+          {
+            "caption": "One layer at a time. Each cell on the top edge starts a 4-cycle: top ← left ← bottom ← right ← top.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    2,
+                    3
+                  ],
+                  [
+                    4,
+                    5,
+                    6
+                  ],
+                  [
+                    7,
+                    8,
+                    9
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Cycle 1: rotate the four cells (0,0), (2,0), (2,2), (0,2) one quarter turn.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    2,
+                    1
+                  ],
+                  [
+                    4,
+                    5,
+                    6
+                  ],
+                  [
+                    9,
+                    8,
+                    3
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "2,0": "active",
+                  "2,2": "active",
+                  "0,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Cycle 2: rotate the four cells (0,1), (1,0), (2,1), (1,2) one quarter turn.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    4,
+                    1
+                  ],
+                  [
+                    8,
+                    5,
+                    2
+                  ],
+                  [
+                    9,
+                    6,
+                    3
+                  ]
+                ],
+                "marks": {
+                  "0,1": "active",
+                  "1,0": "active",
+                  "2,1": "active",
+                  "1,2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "The centre stays put. Rotated in place with one temporary variable.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    7,
+                    4,
+                    1
+                  ],
+                  [
+                    8,
+                    5,
+                    2
+                  ],
+                  [
+                    9,
+                    6,
+                    3
+                  ]
+                ],
+                "marks": {
+                  "0,0": "found",
+                  "0,1": "found",
+                  "0,2": "found",
+                  "1,0": "found",
+                  "1,1": "found",
+                  "1,2": "found",
+                  "2,0": "found",
+                  "2,1": "found",
+                  "2,2": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Transpose, then reverse rows",

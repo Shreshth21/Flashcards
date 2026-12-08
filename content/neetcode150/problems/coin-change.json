@@ -53,7 +53,210 @@
       ],
       "java": "private int[] memo;\n\npublic int coinChange(int[] coins, int amount) {\n    memo = new int[amount + 1];\n    Arrays.fill(memo, -2);\n    return f(coins, amount);\n}\n\nprivate int f(int[] coins, int a) {\n    if (a == 0) return 0;\n    if (memo[a] != -2) return memo[a];\n    int best = Integer.MAX_VALUE;\n    for (int c : coins) {\n        if (c > a) continue;\n        int sub = f(coins, a - c);\n        if (sub != -1) best = Math.min(best, sub + 1);\n    }\n    return memo[a] = best == Integer.MAX_VALUE ? -1 : best;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "coins = [1,3,4], amount = 6",
+        "steps": [
+          {
+            "caption": "f(a) = fewest coins for a = 1 + min over coins c of f(a − c). Start from f(6); cache each result.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "done"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(1) = 1 + min(f(0)*) = 1. (* = cache hit)",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "window",
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(2) = 1 + min(f(1)) = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  2,
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(3) = 1 + min(f(2), f(0)*) = 1. (* = cache hit)",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  2,
+                  1,
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "window",
+                  "1": "done",
+                  "2": "done",
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(4) = 1 + min(f(3), f(1)*, f(0)*) = 1. (* = cache hit)",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  2,
+                  1,
+                  1,
+                  "·",
+                  "·"
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "window",
+                  "1": "window",
+                  "2": "done",
+                  "3": "done",
+                  "4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(5) = 1 + min(f(4), f(2)*, f(1)*) = 2. (* = cache hit)",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  2,
+                  1,
+                  1,
+                  2,
+                  "·"
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "done",
+                  "1": "window",
+                  "2": "window",
+                  "3": "done",
+                  "4": "done",
+                  "5": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(6) = 1 + min(f(5), f(3)*, f(2)*) = 2. (* = cache hit)",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  2,
+                  1,
+                  1,
+                  2,
+                  2
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "window",
+                  "3": "window",
+                  "4": "done",
+                  "5": "done",
+                  "6": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "f(6) = 2 (3 + 3). Each amount solved once: O(amount × coins).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  2,
+                  1,
+                  1,
+                  2,
+                  2
+                ],
+                "label": "memo f(a)",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done",
+                  "5": "done",
+                  "6": "done"
+                }
+              }
+            ],
+            "vars": {
+              "answer": 2
+            }
+          }
+        ]
+      }
     },
     {
       "name": "BFS over amounts",

@@ -68,7 +68,254 @@
       ],
       "java": "public int change(int amount, int[] coins) {\n    int n = coins.length;\n    int[][] dp = new int[n + 1][amount + 1];\n    for (int i = 0; i <= n; i++) dp[i][0] = 1;\n    for (int i = 1; i <= n; i++)\n        for (int a = 1; a <= amount; a++) {\n            dp[i][a] = dp[i - 1][a];\n            if (a >= coins[i - 1]) dp[i][a] += dp[i][a - coins[i - 1]];\n        }\n    return dp[n][amount];\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "amount = 5, coins = [1,2,5]",
+        "steps": [
+          {
+            "caption": "dp[i][a] = ways to make a using only the first i coins. Row 0 (no coins): only amount 0 can be made.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "label": "rows: no coins, +1, +2, +5 · cols: 0..5"
+              }
+            ]
+          },
+          {
+            "caption": "Allow coin 1: dp[1][a] = dp[0][a] (never use it) + dp[1][a − 1] (use it at least once).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "1,1": "active",
+                  "1,2": "active",
+                  "1,3": "active",
+                  "1,4": "active",
+                  "1,5": "active"
+                },
+                "label": "rows: no coins, +1, +2, +5 · cols: 0..5"
+              }
+            ]
+          },
+          {
+            "caption": "Allow coin 2: dp[2][a] = dp[1][a] (never use it) + dp[2][a − 2] (use it at least once).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    2,
+                    2,
+                    3,
+                    3
+                  ],
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "2,1": "active",
+                  "2,2": "active",
+                  "2,3": "active",
+                  "2,4": "active",
+                  "2,5": "active"
+                },
+                "label": "rows: no coins, +1, +2, +5 · cols: 0..5"
+              }
+            ]
+          },
+          {
+            "caption": "Allow coin 5: dp[3][a] = dp[2][a] (never use it) + dp[3][a − 5] (use it at least once).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    2,
+                    2,
+                    3,
+                    3
+                  ],
+                  [
+                    1,
+                    1,
+                    2,
+                    2,
+                    3,
+                    4
+                  ]
+                ],
+                "marks": {
+                  "3,1": "active",
+                  "3,2": "active",
+                  "3,3": "active",
+                  "3,4": "active",
+                  "3,5": "active"
+                },
+                "label": "rows: no coins, +1, +2, +5 · cols: 0..5"
+              }
+            ]
+          },
+          {
+            "caption": "dp[3][5] = 4. The 1-D version keeps just one of these rows.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    1,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    1,
+                    1,
+                    1,
+                    1,
+                    1
+                  ],
+                  [
+                    1,
+                    1,
+                    2,
+                    2,
+                    3,
+                    3
+                  ],
+                  [
+                    1,
+                    1,
+                    2,
+                    2,
+                    3,
+                    4
+                  ]
+                ],
+                "marks": {
+                  "3,5": "found"
+                },
+                "label": "rows: no coins, +1, +2, +5 · cols: 0..5"
+              }
+            ],
+            "vars": {
+              "answer": 4
+            }
+          }
+        ]
+      }
     },
     {
       "name": "1-D array, coins outer",

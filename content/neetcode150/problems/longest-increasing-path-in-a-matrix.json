@@ -61,7 +61,341 @@
       ],
       "java": "public int longestIncreasingPath(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    int[][] out = new int[m][n];\n    Deque<int[]> q = new ArrayDeque<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            for (int[] d : dirs) {\n                int nr = r + d[0], nc = c + d[1];\n                if (nr >= 0 && nc >= 0 && nr < m && nc < n && matrix[nr][nc] > matrix[r][c]) out[r][c]++;\n            }\n            if (out[r][c] == 0) q.add(new int[]{r, c});\n        }\n    int layers = 0;\n    while (!q.isEmpty()) {\n        layers++;\n        for (int size = q.size(); size > 0; size--) {\n            int[] cur = q.poll();\n            for (int[] d : dirs) {\n                int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                if (nr >= 0 && nc >= 0 && nr < m && nc < n && matrix[nr][nc] < matrix[cur[0]][cur[1]] && --out[nr][nc] == 0)\n                    q.add(new int[]{nr, nc});\n            }\n        }\n    }\n    return layers;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "matrix = [[9,9,4],[6,6,8],[2,1,1]]",
+        "steps": [
+          {
+            "caption": "out[r][c] = how many neighbours are bigger. Cells with 0 are peaks: every increasing path ends at one.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    2
+                  ],
+                  [
+                    1,
+                    2,
+                    0
+                  ],
+                  [
+                    1,
+                    2,
+                    1
+                  ]
+                ],
+                "label": "bigger neighbours"
+              }
+            ]
+          },
+          {
+            "caption": "Layer 1: peel 9, 9, 8. Smaller neighbours lose a bigger neighbour; any that reach 0 form the next layer.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "active",
+                  "0,1": "active",
+                  "1,2": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    1,
+                    2,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "1,0": "active",
+                  "2,2": "active",
+                  "0,2": "active",
+                  "1,1": "active"
+                },
+                "label": "bigger neighbours"
+              }
+            ],
+            "vars": {
+              "layers": 1
+            }
+          },
+          {
+            "caption": "Layer 2: peel 6, 1, 4, 6. Smaller neighbours lose a bigger neighbour; any that reach 0 form the next layer.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "1,2": "done",
+                  "1,0": "active",
+                  "2,2": "active",
+                  "0,2": "active",
+                  "1,1": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "2,0": "active"
+                },
+                "label": "bigger neighbours"
+              }
+            ],
+            "vars": {
+              "layers": 2
+            }
+          },
+          {
+            "caption": "Layer 3: peel 2. Smaller neighbours lose a bigger neighbour; any that reach 0 form the next layer.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "1,2": "done",
+                  "1,0": "done",
+                  "2,2": "done",
+                  "0,2": "done",
+                  "1,1": "done",
+                  "2,0": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "marks": {
+                  "2,1": "active"
+                },
+                "label": "bigger neighbours"
+              }
+            ],
+            "vars": {
+              "layers": 3
+            }
+          },
+          {
+            "caption": "Layer 4: peel 1. Smaller neighbours lose a bigger neighbour; any that reach 0 form the next layer.",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "0,0": "done",
+                  "0,1": "done",
+                  "1,2": "done",
+                  "1,0": "done",
+                  "2,2": "done",
+                  "0,2": "done",
+                  "1,1": "done",
+                  "2,0": "done",
+                  "2,1": "active"
+                },
+                "label": "matrix"
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    0
+                  ]
+                ],
+                "label": "bigger neighbours"
+              }
+            ],
+            "vars": {
+              "layers": 4
+            }
+          },
+          {
+            "caption": "4 layers peeled, so the longest increasing path has 4 cells (1 → 2 → 6 → 9).",
+            "panels": [
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    9,
+                    9,
+                    4
+                  ],
+                  [
+                    6,
+                    6,
+                    8
+                  ],
+                  [
+                    2,
+                    1,
+                    1
+                  ]
+                ],
+                "marks": {
+                  "2,1": "found",
+                  "2,0": "found",
+                  "1,0": "found",
+                  "0,0": "found"
+                },
+                "label": "matrix"
+              }
+            ],
+            "vars": {
+              "answer": 4
+            }
+          }
+        ]
+      }
     },
     {
       "name": "DFS with memo",

@@ -55,7 +55,205 @@
       ],
       "java": "public boolean canJump(int[] nums) {\n    int reach = 0;\n    for (int i = 0; i < nums.length; i++) {\n        if (i > reach) return false;\n        reach = Math.max(reach, i + nums[i]);\n    }\n    return true;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [3,2,1,0,4]",
+        "steps": [
+          {
+            "caption": "Walk left to right, tracking the furthest index reachable so far. If i ever passes it, i is unreachable.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ]
+              }
+            ],
+            "vars": {
+              "reach": 0
+            }
+          },
+          {
+            "caption": "i = 0: reach = max(reach, 0 + 3) = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  },
+                  {
+                    "name": "reach",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ],
+            "vars": {
+              "reach": 3
+            }
+          },
+          {
+            "caption": "i = 1: reach = max(reach, 1 + 2) = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  },
+                  {
+                    "name": "reach",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ],
+            "vars": {
+              "reach": 3
+            }
+          },
+          {
+            "caption": "i = 2: reach = max(reach, 2 + 1) = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  },
+                  {
+                    "name": "reach",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ],
+            "vars": {
+              "reach": 3
+            }
+          },
+          {
+            "caption": "i = 3: reach = max(reach, 3 + 0) = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  },
+                  {
+                    "name": "reach",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              }
+            ],
+            "vars": {
+              "reach": 3
+            }
+          },
+          {
+            "caption": "i = 4 > reach 3: you can never get here. Return false.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  3,
+                  2,
+                  1,
+                  0,
+                  4
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  },
+                  {
+                    "name": "reach",
+                    "index": 3
+                  }
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "4": "bad"
+                }
+              }
+            ],
+            "vars": {
+              "reach": 3
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Greedy goal shifting",

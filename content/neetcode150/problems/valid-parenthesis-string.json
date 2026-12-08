@@ -73,7 +73,209 @@
       ],
       "java": "public boolean checkValidString(String s) {\n    Deque<Integer> open = new ArrayDeque<>(), star = new ArrayDeque<>();\n    for (int i = 0; i < s.length(); i++) {\n        char c = s.charAt(i);\n        if (c == '(') open.push(i);\n        else if (c == '*') star.push(i);\n        else if (!open.isEmpty()) open.pop();\n        else if (!star.isEmpty()) star.pop();\n        else return false;\n    }\n    while (!open.isEmpty()) {\n        if (star.isEmpty() || star.peek() < open.peek()) return false;\n        open.pop();\n        star.pop();\n    }\n    return true;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"(*))\"",
+        "steps": [
+          {
+            "caption": "Push the INDEX of every \"(\" and \"*\". A \")\" closes the latest \"(\" if there is one, otherwise a \"*\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "open",
+                "items": []
+              },
+              {
+                "kind": "stack",
+                "label": "star",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "\"(\" at 0: push.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "open",
+                "items": [
+                  "0"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "star",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "\"*\" at 1: push.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "open",
+                "items": [
+                  "0"
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "star",
+                "items": [
+                  "1"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "\")\" at 2: close the \"(\" at 0.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "open",
+                "items": []
+              },
+              {
+                "kind": "stack",
+                "label": "star",
+                "items": [
+                  "1"
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "\")\" at 3: no \"(\" left, so the \"*\" at 1 acts as \"(\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "open",
+                "items": []
+              },
+              {
+                "kind": "stack",
+                "label": "star",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "Both stacks handled every \")\"; no \"(\" is left over. Valid.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "(",
+                  "*",
+                  ")",
+                  ")"
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "open",
+                "items": []
+              },
+              {
+                "kind": "stack",
+                "label": "star",
+                "items": []
+              }
+            ],
+            "vars": {
+              "answer": "true"
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Greedy lo / hi",

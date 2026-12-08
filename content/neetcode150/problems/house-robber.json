@@ -48,7 +48,283 @@
       ],
       "java": "private int[] memo;\n\npublic int rob(int[] nums) {\n    memo = new int[nums.length];\n    Arrays.fill(memo, -1);\n    return best(nums, nums.length - 1);\n}\n\nprivate int best(int[] nums, int i) {\n    if (i < 0) return 0;\n    if (memo[i] != -1) return memo[i];\n    return memo[i] = Math.max(best(nums, i - 1), nums[i] + best(nums, i - 2));\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [2,7,9,3,1]",
+        "steps": [
+          {
+            "caption": "best(i) = most money from houses 0..i = max(skip i → best(i−1), rob i → nums[i] + best(i−2)). Start at the last house.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo"
+              }
+            ]
+          },
+          {
+            "caption": "best(0) = max(best(-1) = 0, 2 + best(-2) = 2) = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo",
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "best(1) = max(best(0) = 2, 7 + best(-1) = 7) = 7.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "memo",
+                "marks": {
+                  "0": "done",
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "best(2) = max(best(1) = 7, 9 + best(0) = 11) = 11 (best(0) was cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  "·",
+                  "·"
+                ],
+                "label": "memo",
+                "marks": {
+                  "0": "window",
+                  "1": "done",
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "best(3) = max(best(2) = 11, 3 + best(1) = 10) = 11 (best(1) was cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  11,
+                  "·"
+                ],
+                "label": "memo",
+                "marks": {
+                  "0": "done",
+                  "1": "window",
+                  "2": "done",
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "best(4) = max(best(3) = 11, 1 + best(2) = 12) = 12 (best(2) was cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  11,
+                  12
+                ],
+                "label": "memo",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "window",
+                  "3": "done",
+                  "4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Answer best(4) = 12. Each best(i) computed once: O(n) time, O(n) memo + stack.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  9,
+                  3,
+                  1
+                ],
+                "label": "money",
+                "marks": {
+                  "0": "found",
+                  "2": "found",
+                  "4": "found"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  2,
+                  7,
+                  11,
+                  11,
+                  12
+                ],
+                "label": "memo",
+                "marks": {
+                  "0": "done",
+                  "1": "done",
+                  "2": "done",
+                  "3": "done",
+                  "4": "done"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Bottom-up table",

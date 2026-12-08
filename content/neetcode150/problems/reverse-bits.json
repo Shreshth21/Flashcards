@@ -300,7 +300,147 @@
       "java": "public int reverseBits(int n) {\n    n = (n >>> 16) | (n << 16);\n    n = ((n & 0xff00ff00) >>> 8) | ((n & 0x00ff00ff) << 8);\n    n = ((n & 0xf0f0f0f0) >>> 4) | ((n & 0x0f0f0f0f) << 4);\n    n = ((n & 0xcccccccc) >>> 2) | ((n & 0x33333333) << 2);\n    n = ((n & 0xaaaaaaaa) >>> 1) | ((n & 0x55555555) << 1);\n    return n;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "8-bit example n = 00001101",
+        "steps": [
+          {
+            "caption": "8-bit version of the same trick: swap the two halves, then swap pairs inside each half, then neighbouring bits.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  1,
+                  0,
+                  1
+                ],
+                "label": "n"
+              }
+            ]
+          },
+          {
+            "caption": "Swap the 4-bit halves: (n & 11110000) >> 4 | (n & 00001111) << 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  0,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "0": "active",
+                  "1": "active",
+                  "2": "active",
+                  "3": "active",
+                  "4": "active",
+                  "5": "active",
+                  "6": "active",
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Swap 2-bit pairs in each half: masks 11001100 and 00110011.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  0,
+                  1,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "0": "window",
+                  "1": "window",
+                  "2": "window",
+                  "3": "window",
+                  "4": "window",
+                  "5": "window",
+                  "6": "window",
+                  "7": "window"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Swap neighbouring bits: masks 10101010 and 01010101.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "0": "active",
+                  "1": "active",
+                  "2": "active",
+                  "3": "active",
+                  "4": "active",
+                  "5": "active",
+                  "6": "active",
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Reversed: 10110000. 32 bits need one more round (16-bit halves): 5 steps, no loop.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  0,
+                  1,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "label": "n",
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found",
+                  "3": "found",
+                  "4": "found",
+                  "5": "found",
+                  "6": "found",
+                  "7": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   "pitfalls": [

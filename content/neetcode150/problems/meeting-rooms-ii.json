@@ -41,7 +41,179 @@
       ],
       "java": "public int minMeetingRooms(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    PriorityQueue<Integer> ends = new PriorityQueue<>();\n    for (int[] m : intervals) {\n        if (!ends.isEmpty() && ends.peek() <= m[0]) ends.poll();\n        ends.add(m[1]);\n    }\n    return ends.size();\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "intervals = [[0,30],[5,10],[15,20]]",
+        "steps": [
+          {
+            "caption": "Sort by start. The heap holds the end time of every room in use; its top frees up first.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "heap of end times",
+                "items": []
+              }
+            ]
+          },
+          {
+            "caption": "[0,30] starts at 0: open a room. Rooms: 1.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                },
+                "cursor": 0
+              },
+              {
+                "kind": "stack",
+                "label": "heap of end times",
+                "items": [
+                  "30"
+                ]
+              }
+            ],
+            "vars": {
+              "rooms": 1
+            }
+          },
+          {
+            "caption": "[5,10] starts at 5, but the earliest end is 10: open a room. Rooms: 2.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                },
+                "cursor": 5
+              },
+              {
+                "kind": "stack",
+                "label": "heap of end times",
+                "items": [
+                  "10",
+                  "30"
+                ]
+              }
+            ],
+            "vars": {
+              "rooms": 2
+            }
+          },
+          {
+            "caption": "[15,20] starts at 15; the room ending at 10 is free. Reuse it (pop 10, push 20).",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                },
+                "cursor": 15
+              },
+              {
+                "kind": "stack",
+                "label": "heap of end times",
+                "items": [
+                  "20",
+                  "30"
+                ]
+              }
+            ],
+            "vars": {
+              "rooms": 2
+            }
+          },
+          {
+            "caption": "Heap size = 2 rooms.",
+            "panels": [
+              {
+                "kind": "intervals",
+                "items": [
+                  {
+                    "start": 0,
+                    "end": 30
+                  },
+                  {
+                    "start": 5,
+                    "end": 10
+                  },
+                  {
+                    "start": 15,
+                    "end": 20
+                  }
+                ],
+                "marks": {
+                  "0": "found",
+                  "1": "found",
+                  "2": "found"
+                }
+              }
+            ],
+            "vars": {
+              "rooms": 2
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Sweep line with a TreeMap",

@@ -56,7 +56,464 @@
       ],
       "java": "public int lengthOfLIS(int[] nums) {\n    int n = nums.length, best = 1;\n    int[] dp = new int[n];\n    Arrays.fill(dp, 1);\n    for (int i = 1; i < n; i++) {\n        for (int j = 0; j < i; j++)\n            if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);\n        best = Math.max(best, dp[i]);\n    }\n    return best;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "nums = [10,9,2,5,3,7,101,18]",
+        "steps": [
+          {
+            "caption": "dp[i] = length of the longest increasing subsequence ending at i. Start every dp at 1 (the number alone).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp"
+              }
+            ]
+          },
+          {
+            "caption": "10: nothing smaller before it. dp[0] = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 0
+                  }
+                ],
+                "marks": {
+                  "0": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "9: nothing smaller before it. dp[1] = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 1
+                  }
+                ],
+                "marks": {
+                  "1": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "2: nothing smaller before it. dp[2] = 1.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 2
+                  }
+                ],
+                "marks": {
+                  "2": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  "·",
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "5: smaller earlier values at [2]; best dp is 1 (at 2). dp[3] = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 3
+                  }
+                ],
+                "marks": {
+                  "2": "window",
+                  "3": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  2,
+                  "·",
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "2": "good",
+                  "3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "3: smaller earlier values at [2]; best dp is 1 (at 2). dp[4] = 2.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 4
+                  }
+                ],
+                "marks": {
+                  "2": "window",
+                  "4": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2,
+                  "·",
+                  "·",
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "2": "good",
+                  "4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "7: smaller earlier values at [2, 3, 4]; best dp is 2 (at 3). dp[5] = 3.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 5
+                  }
+                ],
+                "marks": {
+                  "2": "window",
+                  "3": "window",
+                  "4": "window",
+                  "5": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  "·",
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "3": "good",
+                  "5": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "101: smaller earlier values at [0, 1, 2, 3, 4, 5]; best dp is 3 (at 5). dp[6] = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 6
+                  }
+                ],
+                "marks": {
+                  "0": "window",
+                  "1": "window",
+                  "2": "window",
+                  "3": "window",
+                  "4": "window",
+                  "5": "window",
+                  "6": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4,
+                  "·"
+                ],
+                "label": "dp",
+                "marks": {
+                  "5": "good",
+                  "6": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "18: smaller earlier values at [0, 1, 2, 3, 4, 5]; best dp is 3 (at 5). dp[7] = 4.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums",
+                "pointers": [
+                  {
+                    "name": "i",
+                    "index": 7
+                  }
+                ],
+                "marks": {
+                  "0": "window",
+                  "1": "window",
+                  "2": "window",
+                  "3": "window",
+                  "4": "window",
+                  "5": "window",
+                  "7": "active"
+                }
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4,
+                  4
+                ],
+                "label": "dp",
+                "marks": {
+                  "5": "good",
+                  "7": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Answer = max(dp) = 4. O(n²): each i scans everything before it.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  10,
+                  9,
+                  2,
+                  5,
+                  3,
+                  7,
+                  101,
+                  18
+                ],
+                "label": "nums"
+              },
+              {
+                "kind": "array",
+                "items": [
+                  1,
+                  1,
+                  1,
+                  2,
+                  2,
+                  3,
+                  4,
+                  4
+                ],
+                "label": "dp",
+                "marks": {
+                  "6": "found",
+                  "7": "found"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Tails + binary search",

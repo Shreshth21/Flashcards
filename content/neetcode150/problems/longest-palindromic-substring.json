@@ -52,7 +52,476 @@
       ],
       "java": "public String longestPalindrome(String s) {\n    int n = s.length(), bestL = 0, bestR = 0;\n    boolean[][] pal = new boolean[n][n];\n    for (int i = n - 1; i >= 0; i--)\n        for (int j = i; j < n; j++) {\n            pal[i][j] = s.charAt(i) == s.charAt(j) && (j - i < 3 || pal[i + 1][j - 1]);\n            if (pal[i][j] && j - i > bestR - bestL) {\n                bestL = i;\n                bestR = j;\n            }\n        }\n    return s.substring(bestL, bestR + 1);\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"babad\"",
+        "steps": [
+          {
+            "caption": "pal[i][j] = is s[i..j] a palindrome? = s[i] == s[j] and (length ≤ 3 or pal[i+1][j−1]). Fill from the bottom row up.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ]
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "·"
+                  ]
+                ],
+                "label": "pal (row i, col j)"
+              }
+            ]
+          },
+          {
+            "caption": "Row i = 4: palindromes starting at \"d\": \"d\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ],
+                "range": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "4,4": "good"
+                },
+                "label": "pal (row i, col j)"
+              }
+            ],
+            "vars": {
+              "best": "\"b\""
+            }
+          },
+          {
+            "caption": "Row i = 3: palindromes starting at \"a\": \"a\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ],
+                "range": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "3,3": "good",
+                  "3,4": "muted"
+                },
+                "label": "pal (row i, col j)"
+              }
+            ],
+            "vars": {
+              "best": "\"b\""
+            }
+          },
+          {
+            "caption": "Row i = 2: palindromes starting at \"b\": \"b\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ],
+                "range": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "",
+                    "T",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "2,2": "good",
+                  "2,3": "muted",
+                  "2,4": "muted"
+                },
+                "label": "pal (row i, col j)"
+              }
+            ],
+            "vars": {
+              "best": "\"b\""
+            }
+          },
+          {
+            "caption": "Row i = 1: palindromes starting at \"a\": \"a\", \"aba\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ],
+                "range": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "·",
+                    "·",
+                    "·",
+                    "·",
+                    "·"
+                  ],
+                  [
+                    "",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "T",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "1,1": "good",
+                  "1,3": "good",
+                  "1,2": "muted",
+                  "1,4": "muted"
+                },
+                "label": "pal (row i, col j)"
+              }
+            ],
+            "vars": {
+              "best": "\"aba\""
+            }
+          },
+          {
+            "caption": "Row i = 0: palindromes starting at \"b\": \"b\", \"bab\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ],
+                "range": [
+                  1,
+                  3
+                ]
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "T",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "0,0": "good",
+                  "0,2": "good",
+                  "0,1": "muted",
+                  "0,3": "muted",
+                  "0,4": "muted"
+                },
+                "label": "pal (row i, col j)"
+              }
+            ],
+            "vars": {
+              "best": "\"aba\""
+            }
+          },
+          {
+            "caption": "Longest true cell: \"aba\" (\"bab\" is equally long). O(n²) time and O(n²) memory; expanding around centres needs no table.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "b",
+                  "a",
+                  "b",
+                  "a",
+                  "d"
+                ],
+                "range": [
+                  1,
+                  3
+                ],
+                "marks": {
+                  "1": "found",
+                  "2": "found",
+                  "3": "found"
+                }
+              },
+              {
+                "kind": "grid",
+                "cells": [
+                  [
+                    "T",
+                    "F",
+                    "T",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "T",
+                    "F",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "T",
+                    "F",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "T",
+                    "F"
+                  ],
+                  [
+                    "",
+                    "",
+                    "",
+                    "",
+                    "T"
+                  ]
+                ],
+                "marks": {
+                  "1,3": "found"
+                },
+                "label": "pal (row i, col j)"
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "Expand around centre",

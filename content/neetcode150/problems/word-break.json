@@ -56,7 +56,352 @@
       ],
       "java": "private Boolean[] memo;\n\npublic boolean wordBreak(String s, List<String> wordDict) {\n    memo = new Boolean[s.length()];\n    return f(s, 0, wordDict);\n}\n\nprivate boolean f(String s, int start, List<String> dict) {\n    if (start == s.length()) return true;\n    if (memo[start] != null) return memo[start];\n    for (String w : dict)\n        if (s.startsWith(w, start) && f(s, start + w.length(), dict)) return memo[start] = true;\n    return memo[start] = false;\n}",
       "source": "added",
-      "codeBy": "claude"
+      "codeBy": "claude",
+      "visual": {
+        "input": "s = \"catsandog\", wordDict = [\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]",
+        "steps": [
+          {
+            "caption": "f(start) = can s[start..] be split? Try every word that matches at start. A cached false stops repeated dead ends.",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "dictionary",
+                "text": "[\"cats\",\"dog\",\"sand\",\"and\",\"cat\"]"
+              }
+            ]
+          },
+          {
+            "caption": "At 0: \"cats\" matches. Try f(4).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  0,
+                  3
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good",
+                  "3": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{}"
+              }
+            ]
+          },
+          {
+            "caption": "At 4: \"and\" matches. Try f(7).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  4,
+                  6
+                ],
+                "marks": {
+                  "4": "good",
+                  "5": "good",
+                  "6": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{}"
+              }
+            ]
+          },
+          {
+            "caption": "No word leads to a full split from 7: f(7) = false (cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  7,
+                  8
+                ],
+                "marks": {
+                  "7": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "No word leads to a full split from 4: f(4) = false (cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  4,
+                  8
+                ],
+                "marks": {
+                  "4": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "At 0: \"cat\" matches. Try f(3).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  0,
+                  2
+                ],
+                "marks": {
+                  "0": "good",
+                  "1": "good",
+                  "2": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "At 3: \"sand\" matches. Try f(7).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  3,
+                  6
+                ],
+                "marks": {
+                  "3": "good",
+                  "4": "good",
+                  "5": "good",
+                  "6": "good"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "f(7) was already computed: false. Reuse it instead of re-exploring \"og\".",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  7,
+                  8
+                ],
+                "marks": {
+                  "7": "window"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "No word leads to a full split from 3: f(3) = false (cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  3,
+                  8
+                ],
+                "marks": {
+                  "3": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false,\"3\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "No word leads to a full split from 0: f(0) = false (cached).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ],
+                "range": [
+                  0,
+                  8
+                ],
+                "marks": {
+                  "0": "bad"
+                }
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false,\"3\":false,\"0\":false}"
+              }
+            ]
+          },
+          {
+            "caption": "f(0) = false. Each start index is solved once: O(n · words · L).",
+            "panels": [
+              {
+                "kind": "array",
+                "items": [
+                  "c",
+                  "a",
+                  "t",
+                  "s",
+                  "a",
+                  "n",
+                  "d",
+                  "o",
+                  "g"
+                ]
+              },
+              {
+                "kind": "text",
+                "label": "memo",
+                "text": "{\"7\":false,\"4\":false,\"3\":false,\"0\":false}"
+              }
+            ],
+            "vars": {
+              "answer": "false"
+            }
+          }
+        ]
+      }
     },
     {
       "name": "Bottom-up DP",
