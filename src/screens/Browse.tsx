@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { IconCheck, IconFilter, IconSearch } from '../components/icons'
+import { IconCheck, IconChevron, IconFilter, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
 import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
@@ -42,6 +42,25 @@ const diffDot: Record<Difficulty, string> = { Easy: 'bg-easy', Medium: 'bg-mediu
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
 const DIFF_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 }
 
+/** Category sections the user has collapsed, remembered on the device (everything starts open). */
+const COLLAPSED = 'browse-collapsed'
+function loadCollapsed(): string[] {
+  try {
+    const raw = localStorage.getItem(COLLAPSED)
+    const v: unknown = raw ? JSON.parse(raw) : []
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []
+  } catch {
+    return []
+  }
+}
+function saveCollapsed(ids: string[]) {
+  try {
+    localStorage.setItem(COLLAPSED, JSON.stringify(ids))
+  } catch {
+    /* storage unavailable: sections just won't stay collapsed */
+  }
+}
+
 export default function Browse() {
   return <DeckPanes dsa={() => <BrowseDSA />} sd={() => <Chapters />} />
 }
@@ -57,6 +76,11 @@ function BrowseDSA() {
   const [solveFor, setSolveFor] = useState<Problem | null>(null)
   const [unmarkFor, setUnmarkFor] = useState<Problem | null>(null)
   const [bulkFor, setBulkFor] = useState<{ name: string; slugs: string[] } | null>(null)
+  const [collapsed, setCollapsedState] = useState<string[]>(loadCollapsed)
+  const setCollapsed = (ids: string[]) => {
+    setCollapsedState(ids)
+    saveCollapsed(ids)
+  }
   const cards = useCards()
 
   useEffect(() => {
@@ -120,6 +144,21 @@ function BrowseDSA() {
     : [{ cat: null, items: list }]
 
   const filterCount = f.cats.length + f.tags.length + f.diffs.length + (f.sort !== 'roadmap' ? 1 : 0)
+  // While searching or filtering, every section with a match is shown open.
+  const forceOpen = f.q.trim() !== '' || f.cats.length + f.tags.length + f.diffs.length > 0
+  const isOpen = (id: string) => forceOpen || !collapsed.includes(id)
+  const grouped = f.sort === 'roadmap' && groups.length > 0
+  const anyOpen = groups.some((g) => g.cat && isOpen(g.cat.id))
+  const toggleSection = (id: string, e: MouseEvent<HTMLButtonElement>) => {
+    if (isOpen(id)) {
+      // Collapsing a section scrolled past its top: bring its header back to where it sticks,
+      // so the rows below don't jump up under the finger.
+      const section = e.currentTarget.closest('section')
+      const top = section?.getBoundingClientRect().top ?? 0
+      if (top < 0) window.scrollBy(0, top)
+      setCollapsed([...collapsed, id])
+    } else setCollapsed(collapsed.filter((x) => x !== id))
+  }
 
   const filterGroups = (
     <>
@@ -220,16 +259,27 @@ function BrowseDSA() {
         </button>
       </div>
 
-      <PillChoice
-        label="Status"
-        value={f.status}
-        onChange={(status) => setF({ ...f, status })}
-        options={[
-          { value: 'all', label: `All ${problems.length}` },
-          { value: 'solved', label: `Solved ${solvedCount}` },
-          { value: 'todo', label: `To do ${problems.length - solvedCount}` },
-        ]}
-      />
+      <div className="flex items-center justify-between gap-2">
+        <PillChoice
+          label="Status"
+          value={f.status}
+          onChange={(status) => setF({ ...f, status })}
+          options={[
+            { value: 'all', label: `All ${problems.length}` },
+            { value: 'solved', label: `Solved ${solvedCount}` },
+            { value: 'todo', label: `To do ${problems.length - solvedCount}` },
+          ]}
+        />
+        {grouped && !forceOpen && (
+          <button
+            type="button"
+            onClick={() => setCollapsed(anyOpen ? categories.map((c) => c.id) : [])}
+            className="min-h-9 flex-none px-1 text-xs font-semibold text-muted transition-colors hover:text-ink"
+          >
+            {anyOpen ? 'Collapse all' : 'Expand all'}
+          </button>
+        )}
+      </div>
 
       {filterCount > 0 && (
       <div className="flex flex-wrap items-center gap-1.5">
@@ -257,27 +307,49 @@ function BrowseDSA() {
       <div className="-mx-4 flex flex-col md:mx-0">
         {groups.map(({ cat, items }) => {
           const unsolvedInGroup = items.filter((p) => !solved(p))
+          const open = !cat || isOpen(cat.id)
+          const bodyId = cat ? `browse-cat-${cat.id}` : undefined
           return (
             <section key={cat?.id ?? 'all'}>
               {cat && (
-                <div className="sticky top-0 z-10 flex items-center justify-between border-y border-line bg-bg/95 px-4 py-2 backdrop-blur md:rounded-lg md:border md:bg-surface/95">
-                  <span className="text-[13px] font-semibold text-ink-2">
-                    {cat.name}{' '}
-                    <span className="font-normal text-muted">
+                <div className="sticky top-0 z-10 flex items-center border-y border-line bg-bg/95 backdrop-blur md:rounded-lg md:border md:bg-surface/95">
+                  <button
+                    type="button"
+                    onClick={(e) => toggleSection(cat.id, e)}
+                    disabled={forceOpen}
+                    aria-expanded={open}
+                    aria-controls={bodyId}
+                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left disabled:cursor-default"
+                  >
+                    <IconChevron
+                      size={15}
+                      strokeWidth={2.4}
+                      className={`flex-none text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+                    />
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-2">{cat.name}</span>
+                    <span className="flex-none font-mono text-xs text-muted tabular-nums">
                       {problems.filter((p) => p.category === cat.id && solved(p)).length}/{cat.count}
                     </span>
-                  </span>
+                  </button>
                   {unsolvedInGroup.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setBulkFor({ name: cat.name, slugs: unsolvedInGroup.map((p) => p.slug) })}
-                      className="min-h-9 px-1 text-xs font-semibold text-accent hover:underline"
+                      className="min-h-9 flex-none border-l border-line pr-4 pl-3 text-xs font-semibold text-accent hover:underline"
                     >
                       Mark all solved
                     </button>
                   )}
+                  {unsolvedInGroup.length === 0 && <span className="w-2 flex-none" />}
                 </div>
               )}
+              {/* Rows stay mounted and fold with a grid-rows transition, so toggling never re-lays the list. */}
+              <div
+                id={bodyId}
+                inert={!open}
+                className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+              >
+              <div className="min-h-0 overflow-hidden">
               {items.map((p) => {
                 const isSolved = solved(p)
                 return (
@@ -306,6 +378,8 @@ function BrowseDSA() {
                   </div>
                 )
               })}
+              </div>
+              </div>
             </section>
           )
         })}
