@@ -17,10 +17,14 @@ export function remember<T>(key: string, value: T): T {
   return value
 }
 
-/** useLiveQuery that renders its previous result immediately on remount. */
+/**
+ * useLiveQuery that renders its previous result immediately on remount. When the key changes
+ * (switching decks), useLiveQuery would hand back the old key's result for a frame, so results
+ * are tagged with their key and anything stale falls back to what is remembered for the new key.
+ */
 export function useCachedLiveQuery<T>(key: string, query: () => Promise<T> | T, deps: unknown[]): T | undefined {
-  const live = useLiveQuery(async () => remember(key, await query()), deps)
-  return live === undefined ? remembered<T>(key) : live
+  const live = useLiveQuery(async () => ({ key, value: remember(key, await query()) }), deps)
+  return live && live.key === key ? live.value : remembered<T>(key)
 }
 
 /** useState whose value survives remounts under the same key. */

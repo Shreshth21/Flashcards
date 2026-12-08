@@ -32,7 +32,7 @@ const EstimationDrill = lazy(loadEstimationDrill)
 const loadPatternPage = () => import('./screens/PatternPage')
 const PatternPage = lazy(loadPatternPage)
 import { DECKS, useDeck } from './data/deck'
-import { prefetchCommon } from './data/hooks'
+import { prefetchCommon, prefetchPace } from './data/hooks'
 import { SD_DECK } from './content/sd'
 import { useScrollRestoration } from './lib/scroll'
 
@@ -140,7 +140,7 @@ function Shell() {
   useEffect(() => {
     const t = setTimeout(() => {
       ALL_SCREENS.forEach((load) => void load())
-      void prefetchCommon(DECKS.map((d) => d.id))
+      void prefetchCommon(DECKS.map((d) => d.id)).then(() => prefetchPace(DECKS.map((d) => d.id)))
     }, 800)
     return () => clearTimeout(t)
   }, [])
