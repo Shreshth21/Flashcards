@@ -1,0 +1,290 @@
+{
+ "slug": "block-search",
+ "title": "Full-text search",
+ "kind": "block",
+ "blurb": "Find and rank documents by their words, fast, across millions of them.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Scanning every document for a word is far too slow, and \"which match is best?\" matters as much as \"which match?\"."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "Tokenize text into words and build an inverted index: word → sorted list of documents.",
+    "AND queries intersect the lists, starting from the shortest; OR queries merge them.",
+    "Rank with BM25: rare words weigh more, repeats count less and less, long documents are damped.",
+    "Shard by document: every shard searches its part, a coordinator merges the top results."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "New documents become searchable after a short refresh, not instantly.",
+    "Deletes are tombstones until segments merge.",
+    "Phrase search needs word positions, which grows the index."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Product and site search, log search, and anything built on Elasticsearch, OpenSearch or Lucene."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Design search for an online shop.",
+   "a": "Inverted index over titles and descriptions, intersect postings for AND queries, rank with BM25, then add business signals (stock, sales).",
+   "diagram": "search",
+   "followUp": {
+    "q": "How does a new product become searchable?",
+    "a": "Buffer new documents into a small new index that is refreshed every second or so."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "Why is a query with a rare word fast?",
+   "a": "Its postings list is short and the answer can't be longer than it, so intersect starting from the shortest list.",
+   "diagram": "search",
+   "followUp": {
+    "q": "And an OR query on common words?",
+    "a": "The opposite: its answer can be as long as all lists combined, so it is the expensive case."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "What does BM25 add over counting matches?",
+   "a": "Rare words weigh more, repeated words saturate, and long documents are damped, so keyword stuffing doesn't win.",
+   "id": "c03"
+  },
+  {
+   "q": "The index doesn't fit on one machine. How do you split it?",
+   "a": "By document: each shard indexes some documents, queries go to all shards, and their top results are merged.",
+   "followUp": {
+    "q": "Why does one slow shard matter?",
+    "a": "Every query waits for all shards, so the slowest one sets the response time."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "Trie or inverted index?",
+   "a": "A trie answers \"words starting with this prefix\" (autocomplete); an inverted index answers \"documents containing these words\" (search).",
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "search",
+   "title": "Intersect and rank",
+   "visual": {
+    "input": "\"red running shoes\"",
+    "steps": [
+     {
+      "caption": "Eight product titles are indexed: each word maps to the sorted list of documents containing it.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "documents",
+        "entries": [
+         [
+          "1",
+          "red running shoes"
+         ],
+         [
+          "2",
+          "blue running shoes"
+         ],
+         [
+          "3",
+          "red dress"
+         ],
+         [
+          "4",
+          "running socks"
+         ],
+         [
+          "5",
+          "trail running shoes"
+         ],
+         [
+          "6",
+          "running shorts"
+         ],
+         [
+          "7",
+          "running shoes sale red"
+         ],
+         [
+          "8",
+          "light running shoes"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Query \"red running shoes\" reads three postings lists instead of every document.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "postings (word → documents)",
+        "entries": [
+         [
+          "red",
+          "1, 3, 7"
+         ],
+         [
+          "running",
+          "1, 2, 4, 5, 6, 7, 8"
+         ],
+         [
+          "shoes",
+          "1, 2, 5, 7, 8"
+         ]
+        ],
+        "marks": {
+         "red": "active",
+         "running": "active",
+         "shoes": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Start from the shortest list (\"red\": 3 docs): the answer can't be longer than it.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "postings (word → documents)",
+        "entries": [
+         [
+          "red",
+          "1, 3, 7"
+         ],
+         [
+          "running",
+          "1, 2, 4, 5, 6, 7, 8"
+         ],
+         [
+          "shoes",
+          "1, 2, 5, 7, 8"
+         ]
+        ],
+        "marks": {
+         "red": "active"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "candidates",
+        "text": "[1, 3, 7]"
+       }
+      ]
+     },
+     {
+      "caption": "Intersect with \"shoes\" (5 docs): keep only candidates that are also in its list.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "postings (word → documents)",
+        "entries": [
+         [
+          "red",
+          "1, 3, 7"
+         ],
+         [
+          "running",
+          "1, 2, 4, 5, 6, 7, 8"
+         ],
+         [
+          "shoes",
+          "1, 2, 5, 7, 8"
+         ]
+        ],
+        "marks": {
+         "shoes": "active"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "candidates",
+        "text": "[1, 7]"
+       }
+      ]
+     },
+     {
+      "caption": "Intersect with \"running\" (7 docs): keep only candidates that are also in its list.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "postings (word → documents)",
+        "entries": [
+         [
+          "red",
+          "1, 3, 7"
+         ],
+         [
+          "running",
+          "1, 2, 4, 5, 6, 7, 8"
+         ],
+         [
+          "shoes",
+          "1, 2, 5, 7, 8"
+         ]
+        ],
+        "marks": {
+         "running": "active"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "candidates",
+        "text": "[1, 7]"
+       }
+      ]
+     },
+     {
+      "caption": "Rank with BM25: rare words count more, and long titles are damped. The shortest exact match comes first.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "BM25 score",
+        "entries": [
+         [
+          "doc 1",
+          "1.56 · \"red running shoes\""
+         ],
+         [
+          "doc 7",
+          "1.37 · \"running shoes sale red\""
+         ]
+        ],
+        "marks": {
+         "doc 1": "found"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "search-autocomplete",
+   "note": "Autocomplete uses a trie over queries; full search uses an inverted index over documents."
+  },
+  {
+   "chapter": "web-crawler",
+   "note": "Crawled pages are what a search engine's index is built from."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

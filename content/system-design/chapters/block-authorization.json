@@ -1,0 +1,511 @@
+{
+ "slug": "block-authorization",
+ "title": "Authorization",
+ "kind": "block",
+ "blurb": "Check, on every request, that this user may do this action to this object.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Signing in proves who someone is, not what they may touch. An API that loads any object by ID leaks other users' data (an IDOR bug) even with perfect login."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "On every access, check who (user, their company or tenant), what (read, edit, delete) and which object.",
+    "Put the check in one place every data access passes through (shared loader, middleware, the query itself).",
+    "Take the tenant from the session, never from the request; filter list and search results by the same rule."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "403 reveals that the object exists; 404 hides it.",
+    "Caching decisions is fast but lets revoked access live until expiry.",
+    "Roles (RBAC), attributes (ABAC) and relationships (ReBAC, sharing) suit different needs; most systems mix them."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Every multi-user or multi-tenant API; Google Zanzibar for relationship-based sharing across products."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Authentication vs authorization?",
+   "a": "Authentication proves who the user is; authorization decides what they may do to a specific object.",
+   "diagram": "authz",
+   "followUp": {
+    "q": "Which status codes go with each?",
+    "a": "401 when not authenticated; 403 when not allowed, or 404 if even the object's existence is secret."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "What is an IDOR bug?",
+   "a": "An endpoint loads an object by the ID in the request without checking the user may access it, so changing the ID leaks others' data.",
+   "diagram": "authz",
+   "followUp": {
+    "q": "How do you find them?",
+    "a": "Two test users from different companies: request A's objects as B on every endpoint, automated."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "Do random IDs (UUIDs) fix IDOR?",
+   "a": "No. They stop guessing, but IDs leak through shared links, logs and history. You still need the check.",
+   "id": "c03"
+  },
+  {
+   "q": "Where should the authorization check live?",
+   "a": "In one place every access passes through: a shared loader, middleware, or the query. Not copied into each handler.",
+   "followUp": {
+    "q": "And list or search endpoints?",
+    "a": "Filter them by the same policy; a search returning another company's rows is the same bug."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "RBAC, ABAC or ReBAC?",
+   "a": "Roles for coarse permissions, attributes for context (same company, owner), relationships for sharing. Real systems mix them.",
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "authz",
+   "title": "An IDOR attempt, refused",
+   "visual": {
+    "input": "GET /invoices/42",
+    "steps": [
+     {
+      "caption": "User B (company Y) is signed in. They change an invoice ID in the URL to one belonging to company X.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "User B",
+          "x": 70,
+          "y": 60,
+          "w": 104,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 270,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "db"
+         },
+         {
+          "n": 3,
+          "from": "db",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "api",
+          "note": "X ≠ Y → deny"
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · GET /invoices/42 with B's valid session. Authentication passes: we know who B is.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "User B",
+          "x": 70,
+          "y": 60,
+          "w": 104,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 270,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "db"
+         },
+         {
+          "n": 3,
+          "from": "db",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "api",
+          "note": "X ≠ Y → deny"
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · The API loads invoice 42.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "User B",
+          "x": 70,
+          "y": 60,
+          "w": 104,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 270,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "db"
+         },
+         {
+          "n": 3,
+          "from": "db",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "api",
+          "note": "X ≠ Y → deny"
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · It belongs to company X.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "User B",
+          "x": 70,
+          "y": 60,
+          "w": 104,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 270,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "db"
+         },
+         {
+          "n": 3,
+          "from": "db",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "api",
+          "note": "X ≠ Y → deny"
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The policy check compares the invoice's company with B's company (taken from the session, never the request): X ≠ Y.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "User B",
+          "x": 70,
+          "y": 60,
+          "w": 104,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 270,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "db"
+         },
+         {
+          "n": 3,
+          "from": "db",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "api",
+          "note": "X ≠ Y → deny"
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · Respond 404, as if it didn't exist, so B learns nothing about X's invoices.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "User B",
+          "x": 70,
+          "y": 60,
+          "w": 104,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 270,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "db"
+         },
+         {
+          "n": 3,
+          "from": "db",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "api",
+          "note": "X ≠ Y → deny"
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 5
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "google-drive",
+   "note": "Every file read checks ownership or sharing before returning it."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Posts are filtered by who is allowed to see them before they reach a feed."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

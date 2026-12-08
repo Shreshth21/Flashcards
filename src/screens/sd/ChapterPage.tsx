@@ -106,6 +106,13 @@ export default function ChapterPage() {
           <div className={`${show('recap')} flex-col lg:flex`}>
             <Related slug={slug} usedIn={ch.usedIn} />
           </div>
+          {c.credit && (
+            <p className={`${show('recap')} m-0 px-1 text-xs text-muted lg:flex`}>
+              <a href={c.credit.url} target="_blank" rel="noreferrer" className="underline decoration-line-2 underline-offset-2 hover:text-ink">
+                {c.credit.text}
+              </a>
+            </p>
+          )}
           <div className={`${show('diagrams')} flex-col lg:flex`}>
             <Diagrams diagrams={c.diagrams} selected={diagram} onSelect={setDiagram} />
           </div>
@@ -183,7 +190,7 @@ function Related({ slug, usedIn }: { slug: string; usedIn: { chapter: string; no
   if (!rows.length) return null
   return (
     <section className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-4">
-      <h2 className="m-0 text-[15px] font-semibold">{isBlock ? `Used in · ${rows.length} chapters` : `Building blocks · ${rows.length}`}</h2>
+      <h2 className="m-0 text-[15px] font-semibold">{isBlock ? `Used in · ${rows.length} chapter${rows.length === 1 ? '' : 's'}` : `Building blocks · ${rows.length}`}</h2>
       <ul className="m-0 flex list-none flex-col p-0">
         {rows.map((r) => (
           <li key={r.to} className="border-t border-line first:border-t-0">

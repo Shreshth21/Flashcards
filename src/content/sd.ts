@@ -30,6 +30,8 @@ export interface ConceptCard {
   bullets?: string[]
   /** Id of a chapter diagram that illustrates the answer. */
   diagram?: string
+  /** A likely interviewer follow-up and a short answer. Doesn't affect rating. */
+  followUp?: { q: string; a: string }
 }
 
 export interface DesignStage {
@@ -75,6 +77,8 @@ export interface ChapterContent {
   diagrams: Diagram[]
   /** Building blocks only: the chapters that use it. */
   usedIn?: UsedIn[]
+  /** Source credit for adapted content. */
+  credit?: { text: string; url: string }
 }
 
 export interface ChapterEntry {

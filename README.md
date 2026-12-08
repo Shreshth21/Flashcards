@@ -6,6 +6,10 @@ Mobile-first flashcards for revising LeetCode problems (NeetCode 150) with space
 - How cards are scheduled and ordered (steady solvers vs big imports): [docs/SCHEDULING.md](docs/SCHEDULING.md)
 - Plan and roadmap: [docs/SPEC.md](docs/SPEC.md)
 
+## Credits
+
+Nine System Design building blocks (circuit breaker, Bloom filter, distributed lock, leader election, write-ahead log, Raft, full-text search, distributed tracing, authorization) are adapted from [system-design-mastery](https://github.com/mannietech15/system-design-mastery), Copyright (c) 2026 Mannie, used under the MIT License. The full license text is in `src/content/licenses/system-design-mastery.txt` and in the app under Settings → Credits.
+
 ## Run locally
 
 ```bash

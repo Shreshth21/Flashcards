@@ -1,0 +1,478 @@
+{
+ "slug": "block-raft",
+ "title": "Raft consensus",
+ "kind": "block",
+ "blurb": "Keep several machines' copies of a log identical, so committed writes survive crashes.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A single leader can crash right after accepting a write, and a new leader must already have every write the old one confirmed. Machines also get cut off from each other."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "Every node keeps a log of commands, applied in order. Only the leader takes writes.",
+    "The leader sends new entries to followers with each heartbeat; a follower accepts only if its log matches up to that point.",
+    "An entry is committed once a majority stores it; only then is the client told \"done\".",
+    "Nodes vote only for candidates whose log is at least as up to date as their own, so every new leader has all committed entries."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Each write waits for a majority round trip.",
+    "2f + 1 nodes tolerate f failures: 3 or 5 is typical.",
+    "Reads from followers can be stale; fresh reads go through the leader with a majority check."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "etcd (behind Kubernetes), Consul, CockroachDB, TiKV and Kafka's KRaft; ZooKeeper uses a similar protocol."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "How does Raft replicate a write?",
+   "a": "The leader appends it, sends it to followers, and commits once a majority stores it. Then it applies it and replies.",
+   "diagram": "raft",
+   "followUp": {
+    "q": "When can the client be told \"done\"?",
+    "a": "Only after commit, never after the leader's local append."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "Why can't a node with a stale log become leader?",
+   "a": "Voters refuse candidates whose log is less up to date. Committed entries are on a majority, which overlaps any electing majority.",
+   "followUp": {
+    "q": "What does \"more up to date\" mean?",
+    "a": "Compare the term of each log's last entry; if equal, the longer log wins."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "The leader crashes right after appending a write. Lost?",
+   "a": "Yes, but it was never committed or acknowledged, so no promise was broken. The client retries.",
+   "followUp": {
+    "q": "How do you make the retry safe?",
+    "a": "Send an ID with each command, so a retried command is never applied twice."
+   },
+   "id": "c03"
+  },
+  {
+   "q": "Two leaders during a partition: what stops corruption?",
+   "a": "Only the side with a majority can commit. The other leader's entries never commit and are discarded after healing.",
+   "id": "c04"
+  },
+  {
+   "q": "How many nodes in a Raft cluster?",
+   "a": "2f + 1 to tolerate f failures, usually 3 or 5. More nodes make every write wait for a bigger majority.",
+   "followUp": {
+    "q": "How do you serve fresh (linearizable) reads?",
+    "a": "Have the leader confirm it is still leader with a majority before answering; plain follower reads may be stale."
+   },
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "raft",
+   "title": "Replicating and committing",
+   "visual": {
+    "input": "5 nodes, two writes",
+    "steps": [
+     {
+      "caption": "Five nodes keep the same log of commands. n1 is the leader; clients send writes only to it.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n2",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n3",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n4",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n5",
+          "",
+          "",
+          ""
+         ]
+        ],
+        "label": "logs (★ leader) · commit index 0"
+       }
+      ]
+     },
+     {
+      "caption": "Client: set x=1. The leader appends it to its own log. Not committed yet: one copy can be lost.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n2",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n3",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n4",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n5",
+          "",
+          "",
+          ""
+         ]
+        ],
+        "marks": {
+         "1,1": "active"
+        },
+        "label": "logs (★ leader) · commit index 0"
+       }
+      ]
+     },
+     {
+      "caption": "The leader sends it with its next heartbeat. n2 and n3 store it; n4 is slow and n5 is cut off.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n2",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n3",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n4",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n5",
+          "",
+          "",
+          ""
+         ]
+        ],
+        "marks": {
+         "1,1": "window",
+         "2,1": "active",
+         "3,1": "active"
+        },
+        "label": "logs (★ leader) · commit index 0"
+       }
+      ]
+     },
+     {
+      "caption": "3 of 5 nodes store it: a majority. The leader marks it committed, applies it and replies \"done\" to the client.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n2",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n3",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n4",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n5",
+          "",
+          "",
+          ""
+         ]
+        ],
+        "marks": {
+         "1,1": "found",
+         "2,1": "found",
+         "3,1": "found"
+        },
+        "label": "logs (★ leader) · commit index 1"
+       }
+      ]
+     },
+     {
+      "caption": "Client: set y=2. Only n1 and n2 have it so far: 2 of 5, not a majority, so the client waits.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n2",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n3",
+          "x=1",
+          "",
+          ""
+         ],
+         [
+          "n4",
+          "",
+          "",
+          ""
+         ],
+         [
+          "n5",
+          "",
+          "",
+          ""
+         ]
+        ],
+        "marks": {
+         "1,1": "found",
+         "1,2": "active",
+         "2,1": "found",
+         "2,2": "active",
+         "3,1": "found"
+        },
+        "label": "logs (★ leader) · commit index 1"
+       }
+      ]
+     },
+     {
+      "caption": "n3 and the slow n4 catch up. 4 of 5 now hold y=2, so it commits too.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n2",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n3",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n4",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n5",
+          "",
+          "",
+          ""
+         ]
+        ],
+        "marks": {
+         "1,1": "found",
+         "1,2": "found",
+         "2,1": "found",
+         "2,2": "found",
+         "3,1": "found",
+         "3,2": "active",
+         "4,1": "active",
+         "4,2": "active"
+        },
+        "label": "logs (★ leader) · commit index 2"
+       }
+      ]
+     },
+     {
+      "caption": "n5's link heals. The leader finds where their logs agree (the start) and sends it everything after that.",
+      "panels": [
+       {
+        "kind": "grid",
+        "cells": [
+         [
+          "",
+          "1",
+          "2",
+          "3"
+         ],
+         [
+          "n1 ★",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n2",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n3",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n4",
+          "x=1",
+          "y=2",
+          ""
+         ],
+         [
+          "n5",
+          "x=1",
+          "y=2",
+          ""
+         ]
+        ],
+        "marks": {
+         "1,1": "found",
+         "1,2": "found",
+         "2,1": "found",
+         "2,2": "found",
+         "3,1": "found",
+         "3,2": "found",
+         "4,1": "found",
+         "4,2": "found",
+         "5,1": "active",
+         "5,2": "active"
+        },
+        "label": "logs (★ leader) · commit index 2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "chat-system",
+   "note": "ZooKeeper, used for service discovery, keeps its state consistent with a Raft-like protocol."
+  },
+  {
+   "chapter": "scale-from-zero",
+   "note": "Consensus-based stores make database failover safe without losing confirmed writes."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

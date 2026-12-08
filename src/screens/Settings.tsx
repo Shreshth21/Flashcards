@@ -8,6 +8,7 @@ import { useSettings } from '../data/hooks'
 import { deleteRemoteData, useSyncStatus } from '../sync'
 import { AccountCard } from './Account'
 import { useBacklog } from '../data/useBacklog'
+import sdmLicense from '../content/licenses/system-design-mastery.txt?raw'
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -275,6 +276,24 @@ export default function SettingsScreen() {
             {msg}
           </p>
         )}
+      </Card>
+
+      <Card className="flex flex-col gap-2">
+        <span className="text-[15px] font-semibold">Credits</span>
+        <p className="m-0 text-sm text-muted">
+          Nine system design building blocks are adapted from{' '}
+          <a href="https://github.com/mannietech15/system-design-mastery" target="_blank" rel="noreferrer" className="text-accent underline-offset-2 hover:underline">
+            system-design-mastery
+          </a>
+          , used under the MIT License. Copyright (c) 2026 Mannie.
+        </p>
+        <details className="group rounded-xl border border-line">
+          <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold text-accent">
+            MIT License text
+            <span aria-hidden className="text-muted transition-transform group-open:rotate-90">›</span>
+          </summary>
+          <pre className="m-0 border-t border-line px-3 py-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-ink-2">{sdmLicense.replace(/(?<!\n)\n(?!\n)/g, ' ')}</pre>
+        </details>
       </Card>
 
       </div>

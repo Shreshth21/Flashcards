@@ -1,0 +1,664 @@
+{
+ "slug": "block-circuit-breaker",
+ "title": "Circuit breaker",
+ "kind": "block",
+ "blurb": "Stop calling a dependency that is failing, so it can recover and you don't fail with it.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A slow or dead dependency ties up your threads and connections while you wait on it, until your own service fails too. Retries make it worse: they add load to the thing that is already struggling."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "CLOSED: calls pass through; the breaker counts recent failures (timeouts, connection errors, 5xx).",
+    "Past a failure-rate threshold, with a minimum number of calls, it trips OPEN: calls fail fast and return a fallback.",
+    "After an open period it goes HALF-OPEN and lets a few trial calls through. All succeed → CLOSED; any fails → OPEN again."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Tuning matters: too sensitive trips on noise, too lax never trips.",
+    "You need a sensible fallback (cached data, \"try later\", a queue).",
+    "Many instances with identical timers probe in sync; add jitter."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Every call to another service or third-party API: client libraries (Resilience4j) or a service-mesh sidecar (Envoy)."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "What problem does a circuit breaker solve?",
+   "a": "Cascading failure: a failing dependency ties up your threads and retries keep it down. The breaker stops calls you already know will fail.",
+   "diagram": "breaker",
+   "followUp": {
+    "q": "Why not just use timeouts?",
+    "a": "Timeouts limit each call; a breaker stops making the calls at all, so no time or threads are spent on them."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "Walk through the three states.",
+   "a": "CLOSED counts failures; OPEN fails fast with a fallback; HALF-OPEN lets a few trial calls through to test recovery.",
+   "diagram": "breaker",
+   "followUp": {
+    "q": "A trial call fails in HALF-OPEN. Then what?",
+    "a": "Straight back to OPEN for another full open period. It closes only when the trials succeed."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "Which errors should count as failures?",
+   "a": "Timeouts, connection errors and 5xx responses: they say the dependency itself is unhealthy, whoever is calling it.",
+   "bullets": [
+    "Not 4xx: those are the caller's mistakes, not the dependency's."
+   ],
+   "followUp": {
+    "q": "Why does the breaker need a minimum number of calls?",
+    "a": "With little traffic, one or two failures would look like 100% and trip it on noise."
+   },
+   "id": "c03"
+  },
+  {
+   "q": "How do breakers and retries work together?",
+   "a": "Retry only while the breaker is closed, within a retry budget. When it is open, don't retry: return the fallback.",
+   "followUp": {
+    "q": "What is a retry budget?",
+    "a": "A cap on retries as a share of normal traffic (say 10%), so retries can never multiply the load on a struggling service."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "Where do you put the breaker?",
+   "a": "On the caller's side: in a client library or a sidecar, so load is shed before it reaches the dependency.",
+   "followUp": {
+    "q": "100 instances trip together. What happens on recovery?",
+    "a": "They all half-open at the same moment and probe together. Random jitter on the open period spreads the probes out."
+   },
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "breaker",
+   "title": "Closed → open → half-open",
+   "visual": {
+    "input": "payments timing out",
+    "steps": [
+     {
+      "caption": "The order service calls the payments service through a breaker. CLOSED: calls go through and outcomes are counted.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "closed": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "·"
+        ],
+        "label": "last calls (trip at ≥50% failures, min 5)"
+       }
+      ]
+     },
+     {
+      "caption": "Call 1 succeeds. 0 of 1 failed so far (too few calls to judge yet).",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "closed": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "✓",
+         "✗",
+         "✗",
+         "✗",
+         "✗"
+        ],
+        "marks": {
+         "0": "good"
+        },
+        "label": "last calls (trip at ≥50% failures, min 5)"
+       }
+      ]
+     },
+     {
+      "caption": "Call 2 times out after 2 s. 1 of 2 failed so far (too few calls to judge yet).",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "closed": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "✓",
+         "✗",
+         "✗",
+         "✗",
+         "✗"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "bad"
+        },
+        "label": "last calls (trip at ≥50% failures, min 5)"
+       }
+      ]
+     },
+     {
+      "caption": "Call 3 times out after 2 s. 2 of 3 failed so far (too few calls to judge yet).",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "closed": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "✓",
+         "✗",
+         "✗",
+         "✗",
+         "✗"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "bad",
+         "2": "bad"
+        },
+        "label": "last calls (trip at ≥50% failures, min 5)"
+       }
+      ]
+     },
+     {
+      "caption": "Call 4 times out after 2 s. 3 of 4 failed so far (too few calls to judge yet).",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "closed": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "✓",
+         "✗",
+         "✗",
+         "✗",
+         "✗"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "bad",
+         "2": "bad",
+         "3": "bad"
+        },
+        "label": "last calls (trip at ≥50% failures, min 5)"
+       }
+      ]
+     },
+     {
+      "caption": "Call 5 times out. 4 of 5 failed (80%), past the threshold: the breaker trips OPEN.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "open": "active"
+        },
+        "edgeMarks": {
+         "closed-open": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "✓",
+         "✗",
+         "✗",
+         "✗",
+         "✗"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "bad",
+         "2": "bad",
+         "3": "bad",
+         "4": "bad"
+        },
+        "label": "last calls (trip at ≥50% failures, min 5)"
+       }
+      ]
+     },
+     {
+      "caption": "OPEN: new calls fail fast with a fallback (\"payment pending\") in microseconds. Payments gets no traffic, so it has room to recover.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "open": "active"
+        },
+        "notes": {
+         "open": "fail fast"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "text",
+        "label": "rejected without calling",
+        "text": "37 calls in 30 s"
+       }
+      ]
+     },
+     {
+      "caption": "After the open period (30 s, plus random jitter), the breaker goes HALF-OPEN and lets a few trial calls through.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "half": "active"
+        },
+        "edgeMarks": {
+         "open-half": "active"
+        },
+        "notes": {
+         "half": "trial calls"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "?",
+         "?"
+        ],
+        "label": "trial calls"
+       }
+      ]
+     },
+     {
+      "caption": "Both trials succeed, so the breaker CLOSES and normal traffic resumes. A failed trial would have sent it straight back to OPEN.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "closed",
+          "label": "CLOSED",
+          "x": 0,
+          "y": 0
+         },
+         {
+          "id": "open",
+          "label": "OPEN",
+          "x": 3.2,
+          "y": 0
+         },
+         {
+          "id": "half",
+          "label": "HALF-OPEN",
+          "x": 1.6,
+          "y": 1.7
+         }
+        ],
+        "edges": [
+         {
+          "from": "closed",
+          "to": "open"
+         },
+         {
+          "from": "open",
+          "to": "half"
+         },
+         {
+          "from": "half",
+          "to": "closed"
+         }
+        ],
+        "directed": true,
+        "marks": {
+         "closed": "active"
+        },
+        "edgeMarks": {
+         "half-closed": "active"
+        },
+        "label": "breaker state"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "✓",
+         "✓"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "good"
+        },
+        "label": "trial calls"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "notification-system",
+   "note": "Third-party push and email providers fail; stop hammering them and retry later from the queue."
+  },
+  {
+   "chapter": "scale-from-zero",
+   "note": "Once a system is split into services, each call between them needs one."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

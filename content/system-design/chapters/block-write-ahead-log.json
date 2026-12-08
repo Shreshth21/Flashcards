@@ -1,0 +1,448 @@
+{
+ "slug": "block-write-ahead-log",
+ "title": "Write-ahead log",
+ "kind": "block",
+ "blurb": "Make writes survive crashes: log the change durably before acknowledging it.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Data in memory vanishes in a crash, and updating data files in place is slow and can be left half-done."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "Append each change to a log file and fsync it before telling the client \"done\".",
+    "Apply the change in memory; write data files later in the background.",
+    "On restart, replay the log. A partial last record (checksum fails) was never acknowledged, so cut it off.",
+    "Checkpoint: save a snapshot, then truncate the log so recovery stays fast."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "An fsync per write is slow; group commit batches several writes per fsync.",
+    "The log grows until checkpointed.",
+    "Mid-log corruption means data damage: stop and restore from a replica, don't truncate."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Every serious database (PostgreSQL, MySQL, RocksDB, Cassandra's commit log), message brokers, and replication, which ships the log to followers."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "How does a database avoid losing committed data?",
+   "a": "Append each change to a log and fsync it before acknowledging the client. After a crash, replay the log to rebuild state.",
+   "diagram": "wal",
+   "followUp": {
+    "q": "Why is that faster than writing data files?",
+    "a": "Log appends are sequential and small; data-file updates are random and may rewrite whole pages."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "What is a torn write, and how do you detect it?",
+   "a": "A crash mid-append leaves a partial last record. A length and checksum per record reveal it; cut it off.",
+   "diagram": "wal",
+   "followUp": {
+    "q": "Bad checksum in the middle of the log?",
+    "a": "That is corruption, not a crash: stop, alert, and recover from a replica or backup."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "fsync on every write is too slow. Options?",
+   "a": "Group commit (many writes share one fsync), faster durable storage, or relaxed durability for data that may be lost.",
+   "followUp": {
+    "q": "What does group commit cost?",
+    "a": "A little latency per write, waiting for its batch; throughput rises a lot."
+   },
+   "id": "c03"
+  },
+  {
+   "q": "Why does recovery get slower over time?",
+   "a": "The log keeps growing, and replay reads all of it. Checkpoint: make a snapshot durable, then truncate the log before it.",
+   "followUp": {
+    "q": "Truncate before the snapshot is durable?",
+    "a": "A crash between the two loses both. Make the snapshot durable first."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "How can the log drive replication?",
+   "a": "Stream log records to followers, which apply them in the same order. Each follower then holds an exact copy of the data.",
+   "followUp": {
+    "q": "When do you acknowledge the client?",
+    "a": "After the leader's fsync (async: may lose recent writes on failover) or after a follower confirms (sync: slower, safer)."
+   },
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "wal",
+   "title": "Crash and recovery",
+   "visual": {
+    "input": "three writes, one torn",
+    "steps": [
+     {
+      "caption": "A database keeps data in memory and in data files. Every change is first appended to a log.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "·",
+          "empty"
+         ]
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "data in memory",
+        "entries": [
+         [
+          "·",
+          "empty"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Write \"set x=1\": append record #1 and fsync it to disk.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ]
+        ],
+        "marks": {
+         "#1": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "data in memory",
+        "entries": [
+         [
+          "·",
+          "empty"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Only now acknowledge the client, then apply it in memory.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ]
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "data in memory",
+        "entries": [
+         [
+          "x",
+          "1"
+         ]
+        ],
+        "marks": {
+         "x": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Write \"set y=7\": append record #2 and fsync it to disk.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ]
+        ],
+        "marks": {
+         "#2": "active"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "data in memory",
+        "entries": [
+         [
+          "x",
+          "1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Only now acknowledge the client, then apply it in memory.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ]
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "data in memory",
+        "entries": [
+         [
+          "x",
+          "1"
+         ],
+         [
+          "y",
+          "7"
+         ]
+        ],
+        "marks": {
+         "y": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Write \"set x=9\": the machine loses power halfway through appending #3. It was never fsynced or acknowledged.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ],
+         [
+          "#3",
+          "set x=9 · torn"
+         ]
+        ],
+        "marks": {
+         "#3": "bad"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "data in memory",
+        "entries": [
+         [
+          "x",
+          "1"
+         ],
+         [
+          "y",
+          "7"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Restart: memory is empty.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ],
+         [
+          "#3",
+          "set x=9 · torn"
+         ]
+        ],
+        "marks": {
+         "#3": "bad"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "data after restart",
+        "entries": [
+         [
+          "·",
+          "empty"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Replay record #1: its checksum is valid, so apply it.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ],
+         [
+          "#3",
+          "set x=9 · torn"
+         ]
+        ],
+        "marks": {
+         "#1": "done"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "data after restart",
+        "entries": [
+         [
+          "x",
+          "1"
+         ]
+        ],
+        "marks": {
+         "x": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Replay record #2: its checksum is valid, so apply it.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ],
+         [
+          "#3",
+          "set x=9 · torn"
+         ]
+        ],
+        "marks": {
+         "#2": "done"
+        }
+       },
+       {
+        "kind": "map",
+        "label": "data after restart",
+        "entries": [
+         [
+          "x",
+          "1"
+         ],
+         [
+          "y",
+          "7"
+         ]
+        ],
+        "marks": {
+         "y": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Record #3 fails its checksum and is last in the log, so it is a torn write: cut it off. Nothing acknowledged was lost.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "log on disk",
+        "entries": [
+         [
+          "#1",
+          "set x=1 · fsynced"
+         ],
+         [
+          "#2",
+          "set y=7 · fsynced"
+         ]
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "data after restart",
+        "entries": [
+         [
+          "x",
+          "1"
+         ],
+         [
+          "y",
+          "7"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "key-value-store",
+   "note": "Writes go to a commit log first, then to the in-memory table."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

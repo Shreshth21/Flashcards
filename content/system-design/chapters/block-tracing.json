@@ -1,0 +1,337 @@
+{
+ "slug": "block-tracing",
+ "title": "Distributed tracing",
+ "kind": "block",
+ "blurb": "Follow one request across many services to see where its time goes.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A request crosses many services. Each one's metrics can look healthy while the whole request is slow, and logs on different machines can't be lined up by time."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "The first service creates a trace ID and passes it on every call (the traceparent header).",
+    "Each unit of work records a span: name, start, end and parent span.",
+    "A collector assembles spans into a waterfall; the critical path shows what to speed up."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Tracing every request is expensive: sample.",
+    "Head sampling is cheap and uniform; tail sampling keeps every slow or failed trace but must buffer spans.",
+    "One service that drops the header breaks the trace in two."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Any microservice system: OpenTelemetry with Jaeger, Zipkin, Tempo or a vendor backend."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "A request is slow but every dashboard looks fine. Why?",
+   "a": "Use distributed tracing: pass a trace ID, record spans, and read the waterfall and its critical path.",
+   "diagram": "trace",
+   "followUp": {
+    "q": "How does the trace ID travel?",
+    "a": "In a request header (traceparent), added by each caller and read by each callee."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "What is the critical path, and why does it matter?",
+   "a": "The chain of work the request actually waited on. Only speeding that up helps; parallel work that ends early doesn't.",
+   "diagram": "trace",
+   "id": "c02"
+  },
+  {
+   "q": "Head or tail sampling?",
+   "a": "Head: cheap, decided up front, uniform. Tail: decided after the trace ends, so every error and slow trace is kept, at a buffering cost.",
+   "id": "c03"
+  },
+  {
+   "q": "Some traces stop at one service. Why?",
+   "a": "Something isn't passing the trace context on: a service without instrumentation, or a queue or thread pool inside one.",
+   "followUp": {
+    "q": "How do you trace through a message queue?",
+    "a": "Put the trace context in the message metadata; the consumer starts its span with that as parent."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "Why not correlate logs by timestamp?",
+   "a": "Clocks differ between machines and thousands of requests overlap. A shared trace ID is the only reliable key.",
+   "followUp": {
+    "q": "How do logs and traces fit together?",
+    "a": "Write the trace ID into every log line, so a slow span leads straight to its logs."
+   },
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "trace",
+   "title": "One checkout, six spans",
+   "visual": {
+    "input": "GET /checkout · 180 ms",
+    "steps": [
+     {
+      "caption": "A checkout takes 180 ms, but each service's own dashboard looks fine. Tracing shows where the time goes.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         }
+        ],
+        "marks": {
+         "0": "active"
+        },
+        "label": "trace 4bf9… (ms)"
+       },
+       {
+        "kind": "text",
+        "label": "header passed on every call",
+        "text": "traceparent: 00-4bf9…-…-01"
+       }
+      ]
+     },
+     {
+      "caption": "\"auth\" records a span: start, end, and its parent span, all under the same trace ID.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         },
+         {
+          "start": 4,
+          "end": 18,
+          "label": "auth"
+         }
+        ],
+        "marks": {
+         "1": "active"
+        },
+        "label": "trace 4bf9… (ms)"
+       }
+      ]
+     },
+     {
+      "caption": "\"cart\" records a span: start, end, and its parent span, all under the same trace ID.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         },
+         {
+          "start": 4,
+          "end": 18,
+          "label": "auth"
+         },
+         {
+          "start": 20,
+          "end": 58,
+          "label": "cart"
+         }
+        ],
+        "marks": {
+         "2": "active"
+        },
+        "label": "trace 4bf9… (ms)"
+       }
+      ]
+     },
+     {
+      "caption": "\"pricing\" records a span: start, end, and its parent span, all under the same trace ID.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         },
+         {
+          "start": 4,
+          "end": 18,
+          "label": "auth"
+         },
+         {
+          "start": 20,
+          "end": 58,
+          "label": "cart"
+         },
+         {
+          "start": 20,
+          "end": 150,
+          "label": "pricing"
+         }
+        ],
+        "marks": {
+         "3": "active"
+        },
+        "label": "trace 4bf9… (ms)"
+       }
+      ]
+     },
+     {
+      "caption": "\"pricing → db\" records a span: start, end, and its parent span, all under the same trace ID.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         },
+         {
+          "start": 4,
+          "end": 18,
+          "label": "auth"
+         },
+         {
+          "start": 20,
+          "end": 58,
+          "label": "cart"
+         },
+         {
+          "start": 20,
+          "end": 150,
+          "label": "pricing"
+         },
+         {
+          "start": 28,
+          "end": 142,
+          "label": "pricing → db"
+         }
+        ],
+        "marks": {
+         "4": "active"
+        },
+        "label": "trace 4bf9… (ms)"
+       }
+      ]
+     },
+     {
+      "caption": "\"payment\" records a span: start, end, and its parent span, all under the same trace ID.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         },
+         {
+          "start": 4,
+          "end": 18,
+          "label": "auth"
+         },
+         {
+          "start": 20,
+          "end": 58,
+          "label": "cart"
+         },
+         {
+          "start": 20,
+          "end": 150,
+          "label": "pricing"
+         },
+         {
+          "start": 28,
+          "end": 142,
+          "label": "pricing → db"
+         },
+         {
+          "start": 150,
+          "end": 178,
+          "label": "payment"
+         }
+        ],
+        "marks": {
+         "5": "active"
+        },
+        "label": "trace 4bf9… (ms)"
+       }
+      ]
+     },
+     {
+      "caption": "Critical path: what the request actually waited for. pricing → db (114 ms) dominates; cart ran in parallel and cost the user nothing.",
+      "panels": [
+       {
+        "kind": "intervals",
+        "items": [
+         {
+          "start": 0,
+          "end": 180,
+          "label": "GET /checkout"
+         },
+         {
+          "start": 4,
+          "end": 18,
+          "label": "auth"
+         },
+         {
+          "start": 20,
+          "end": 58,
+          "label": "cart"
+         },
+         {
+          "start": 20,
+          "end": 150,
+          "label": "pricing"
+         },
+         {
+          "start": 28,
+          "end": 142,
+          "label": "pricing → db"
+         },
+         {
+          "start": 150,
+          "end": 178,
+          "label": "payment"
+         }
+        ],
+        "marks": {
+         "0": "found",
+         "1": "muted",
+         "2": "muted",
+         "3": "found",
+         "4": "found",
+         "5": "found"
+        },
+        "label": "trace 4bf9… (ms)"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

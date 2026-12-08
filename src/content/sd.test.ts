@@ -14,9 +14,9 @@ describe('system design catalog', () => {
     expect([...nums].sort((a, b) => a - b)).toEqual(nums)
     expect(new Set(catalog.chapters.map((c) => c.slug)).size).toBe(catalog.chapters.length)
   })
-  it('has the twelve building blocks after the book chapters', () => {
+  it('has the twenty-one building blocks after the book chapters', () => {
     const blocks = catalog.chapters.filter((c) => c.kind === 'block')
-    expect(blocks.length).toBe(12)
+    expect(blocks.length).toBe(21)
     const lastBook = Math.max(...catalog.chapters.filter((c) => c.kind !== 'block').map((c) => c.number))
     for (const b of blocks) expect(b.number).toBeGreaterThan(lastBook)
   })
@@ -47,13 +47,31 @@ describe.each(files)('%s', (file) => {
       expect(k.id).toMatch(/^c\d\d$/)
       expect(k.q.length).toBeGreaterThan(10)
       expect(k.a.length).toBeGreaterThan(10)
+      if (k.followUp) {
+        expect(Object.keys(k.followUp).sort()).toEqual(['a', 'q'])
+        expect(k.followUp.q.length).toBeGreaterThan(10)
+        expect(k.followUp.q.length).toBeLessThanOrEqual(70)
+        expect(k.followUp.a.length).toBeGreaterThan(20)
+        expect(k.followUp.a.length).toBeLessThanOrEqual(200)
+        expect(k.followUp.q + k.followUp.a).not.toMatch(/<[a-z/]/i)
+      }
     }
+  })
+  it('credits adapted content with a source link', () => {
+    if (!c.credit) return
+    expect(c.kind).toBe('block')
+    expect(c.credit.text).toBe('Adapted from system-design-mastery (MIT)')
+    expect(c.credit.url).toBe('https://github.com/mannietech15/system-design-mastery')
+    // Adapted text never points at the source's chapters, demos or code.
+    const all = JSON.stringify([c.recap, c.cards])
+    expect(all).not.toMatch(/\b(chapter|demo|ch\.?\s?\d|\.py\b|\.go\b|line \d)/i)
   })
   it('building blocks (and only they) list the book chapters that use them', () => {
     if (c.kind !== 'block') return expect(c.usedIn).toBeUndefined()
     expect(c.slug).toMatch(/^block-/)
     expect(entry.number).toBeGreaterThan(100)
-    expect(c.usedIn!.length).toBeGreaterThanOrEqual(3)
+    // Original blocks are each used by 3+ chapters; adapted ones only where they genuinely apply (may be none).
+    expect(c.usedIn!.length).toBeGreaterThanOrEqual(c.credit ? 0 : 3)
     const seen = new Set<string>()
     for (const u of c.usedIn!) {
       const target = catalog.chapters.find((e) => e.slug === u.chapter)

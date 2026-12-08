@@ -1,0 +1,271 @@
+{
+ "slug": "block-bloom-filter",
+ "title": "Bloom filter",
+ "kind": "block",
+ "blurb": "Answer \"have I seen this?\" in a little memory, with no false negatives.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Checking a huge set (billions of seen URLs, keys on disk) needs too much memory or a slow lookup each time. Most lookups are for things that aren't there."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "A bit array of m bits and k hash functions.",
+    "Add: set the k bits the item hashes to.",
+    "Check: if any of its k bits is 0, it was never added. If all are 1, it was probably added."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "False positives, never false negatives; the rate depends on bits per key.",
+    "About 10 bits per key gives roughly 1% false positives.",
+    "No delete: clearing a bit could hide another key. Rebuild, or use a counting variant."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "In front of disk lookups in databases (Cassandra, RocksDB), crawlers' \"seen URL\" checks, and cheap pre-checks like \"is this username taken?\"."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "How does a Bloom filter work?",
+   "a": "A bit array plus k hashes. Adding sets k bits; a check needs all k set. It can say \"maybe\" wrongly, but never \"no\" wrongly.",
+   "diagram": "bloom",
+   "followUp": {
+    "q": "Why can't you delete from it?",
+    "a": "Bits are shared between keys, so clearing one could make another key look absent: a false negative."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "Size a filter for 1 billion keys at 1% error.",
+   "a": "About 9.6 bits per key with 7 hash functions: 9.6 billion bits, roughly 1.2 GB. Far less than storing the keys themselves.",
+   "followUp": {
+    "q": "Only half that memory?",
+    "a": "About 4.8 bits per key gives roughly 10% false positives. Decide whether 10× more extra lookups is acceptable."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "Where does it go in a database's read path?",
+   "a": "Before each on-disk file lookup. Each file has its own filter in memory, and a \"no\" skips reading that file entirely.",
+   "followUp": {
+    "q": "Does it help a range scan?",
+    "a": "No. It only answers \"is this exact key here?\", so a range scan still reads every file that could hold the range."
+   },
+   "id": "c03"
+  },
+  {
+   "q": "Why is the false-positive rate higher than designed?",
+   "a": "It now holds more keys than it was sized for, the hash functions are poor, or someone feeds it crafted keys.",
+   "followUp": {
+    "q": "How do you fix an overfull filter?",
+    "a": "You can't lower its error in place: rebuild a bigger one, or add a new filter for new keys and check both."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "Bloom filter or a cache of known misses?",
+   "a": "A miss cache is exact but costs memory per key; a Bloom filter covers every absent key in fixed memory, with some false positives.",
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "bloom",
+   "title": "Adding and checking",
+   "visual": {
+    "input": "16 bits, 3 hashes",
+    "steps": [
+     {
+      "caption": "A Bloom filter is a bit array plus 3 hash functions. Everything starts at 0.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0
+        ],
+        "label": "bit array (16 bits)"
+       }
+      ]
+     },
+     {
+      "caption": "Add \"alice\": its 3 hashes are positions 9, 12, 13. Set those bits to 1.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0
+        ],
+        "marks": {
+         "9": "active",
+         "12": "active",
+         "13": "active"
+        },
+        "label": "bit array (16 bits)"
+       }
+      ]
+     },
+     {
+      "caption": "Add \"bob\": its 3 hashes are positions 4, 6, 13. Set those bits to 1.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0
+        ],
+        "marks": {
+         "4": "active",
+         "6": "active",
+         "13": "active"
+        },
+        "label": "bit array (16 bits)"
+       }
+      ]
+     },
+     {
+      "caption": "Check \"user0\": positions 0, 1, 3. At least one is 0, so it is definitely not in the set. No database read needed.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0
+        ],
+        "marks": {
+         "0": "bad",
+         "1": "bad",
+         "3": "bad"
+        },
+        "label": "bit array (16 bits)"
+       },
+       {
+        "kind": "text",
+        "label": "answer",
+        "text": "definitely not present"
+       }
+      ]
+     },
+     {
+      "caption": "Check \"user87\": positions 4, 12, 13 are all 1, set by other keys. The filter says \"maybe present\": a false positive, caught by the real lookup.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         0,
+         0,
+         0,
+         0,
+         1,
+         0,
+         1,
+         0,
+         0,
+         1,
+         0,
+         0,
+         1,
+         1,
+         0,
+         0
+        ],
+        "marks": {
+         "4": "found",
+         "12": "found",
+         "13": "found"
+        },
+        "label": "bit array (16 bits)"
+       },
+       {
+        "kind": "text",
+        "label": "answer",
+        "text": "maybe present → check the store"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "web-crawler",
+   "note": "A \"seen URL\" filter skips URLs already crawled without a database read."
+  },
+  {
+   "chapter": "key-value-store",
+   "note": "Each on-disk table has a filter, so reads skip tables that can't hold the key."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

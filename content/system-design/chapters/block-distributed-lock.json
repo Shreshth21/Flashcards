@@ -1,0 +1,816 @@
+{
+ "slug": "block-distributed-lock",
+ "title": "Distributed lock",
+ "kind": "block",
+ "blurb": "Let only one machine do something at a time, and stay safe when a holder stalls.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Several instances may try the same exclusive job (a nightly run, one resource update). A lock held in one process's memory means nothing to the others."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "Acquire a lease from a shared lock service (etcd, ZooKeeper, Redis) with a time-to-live; renew it while working.",
+    "Release only if you still hold it (compare-and-delete).",
+    "Each grant comes with an increasing fencing token; storage rejects writes with an older token."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "A paused holder can outlive its lease; without fencing, two writers overlap.",
+    "The lock service is a dependency that can fail; use a consensus-backed one for correctness.",
+    "Often avoidable: idempotent work or one owner per key needs no lock."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Single-runner jobs, leader leases, and guarding updates to shared resources that can't be partitioned."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Design a lock so one instance runs the nightly job.",
+   "a": "A lease with a time-to-live from a lock service, renewed while working, and released with compare-and-delete.",
+   "diagram": "fencing",
+   "followUp": {
+    "q": "What if the holder pauses past its lease?",
+    "a": "Another worker gets the lock and both write. Fencing tokens let storage refuse the stale one."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "Why not check \"do I still hold it?\" before writing?",
+   "a": "The holder can pause after the check and before the write; the check and write aren't atomic.",
+   "followUp": {
+    "q": "Then what makes it safe?",
+    "a": "A fencing token checked by the storage itself on every write."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "How does a SQL database check fencing tokens?",
+   "a": "Keep last_token on the row and update only WHERE last_token ≤ :token. Zero rows updated means a newer holder already wrote.",
+   "id": "c03"
+  },
+  {
+   "q": "What lease length would you pick?",
+   "a": "Long enough to renew comfortably (renew at about a third), short enough that a crash doesn't stall work long. Then add fencing.",
+   "followUp": {
+    "q": "Renewal fails. What should the holder do?",
+    "a": "Assume it has lost the lock and stop before the lease ends."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "Is a distributed lock the right tool at all?",
+   "a": "Often not. Prefer idempotent work, or give each item a single owner (partition by key). Use locks only for truly exclusive work.",
+   "followUp": {
+    "q": "When does partitioning beat a lock?",
+    "a": "When an account's work can always go to the same worker (hash its ID), so no two workers ever touch it."
+   },
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "fencing",
+   "title": "Lease and fencing token",
+   "visual": {
+    "input": "a stalled worker",
+    "steps": [
+     {
+      "caption": "Two workers want to run the nightly report job. Only one may write at a time.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · Worker A asks for the lock: a lease with a 30 s expiry.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · Granted, with fencing token 33.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · A freezes for 40 s (a long GC pause), so its lease expires without it noticing.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The lease is free, so Worker B asks for the lock.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · Granted, with the next token: 34.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 5
+       }
+      ]
+     },
+     {
+      "caption": "6 · B writes with token 34. Storage records 34 as the latest token.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 6
+       },
+       {
+        "kind": "map",
+        "label": "storage: last token",
+        "entries": [
+         [
+          "report-row",
+          "34"
+         ]
+        ],
+        "marks": {
+         "report-row": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "7 · A wakes up and writes with token 33. Storage sees 33 < 34 and rejects the stale write.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 295.0,
+        "nodes": [
+         {
+          "id": "lock",
+          "label": "Lock service",
+          "x": 70,
+          "y": 140,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "b",
+          "label": "Worker B",
+          "x": 270,
+          "y": 50,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Storage",
+          "x": 270,
+          "y": 140,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "a",
+          "label": "Worker A",
+          "x": 270,
+          "y": 230,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "a",
+          "to": "lock"
+         },
+         {
+          "n": 2,
+          "from": "lock",
+          "to": "a",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "a",
+          "to": "a",
+          "note": "GC pause"
+         },
+         {
+          "n": 4,
+          "from": "b",
+          "to": "lock"
+         },
+         {
+          "n": 5,
+          "from": "lock",
+          "to": "b",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "b",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "a",
+          "to": "db"
+         }
+        ],
+        "current": 7
+       },
+       {
+        "kind": "map",
+        "label": "storage: last token",
+        "entries": [
+         [
+          "report-row",
+          "34 (rejected 33)"
+         ]
+        ],
+        "marks": {
+         "report-row": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "rate-limiter",
+   "note": "Concurrent counter updates need atomic operations or a lock to avoid race conditions."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

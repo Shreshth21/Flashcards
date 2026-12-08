@@ -39,6 +39,15 @@ CATALOG = [
     {'slug': 'block-blob-storage', 'title': 'Blob (object) storage', 'number': 110, 'kind': 'block'},
     {'slug': 'block-indexes', 'title': 'Indexes and fast lookups', 'number': 111, 'kind': 'block'},
     {'slug': 'block-realtime', 'title': 'Real-time connections', 'number': 112, 'kind': 'block'},
+    {'slug': 'block-circuit-breaker', 'title': 'Circuit breaker', 'number': 113, 'kind': 'block'},
+    {'slug': 'block-bloom-filter', 'title': 'Bloom filter', 'number': 114, 'kind': 'block'},
+    {'slug': 'block-distributed-lock', 'title': 'Distributed lock', 'number': 115, 'kind': 'block'},
+    {'slug': 'block-leader-election', 'title': 'Leader election', 'number': 116, 'kind': 'block'},
+    {'slug': 'block-write-ahead-log', 'title': 'Write-ahead log', 'number': 117, 'kind': 'block'},
+    {'slug': 'block-raft', 'title': 'Raft consensus', 'number': 118, 'kind': 'block'},
+    {'slug': 'block-search', 'title': 'Full-text search', 'number': 119, 'kind': 'block'},
+    {'slug': 'block-tracing', 'title': 'Distributed tracing', 'number': 120, 'kind': 'block'},
+    {'slug': 'block-authorization', 'title': 'Authorization', 'number': 121, 'kind': 'block'},
 ]
 
 

@@ -41,11 +41,34 @@ export function Recap({ sections, minutes }: { sections: RecapSection[]; minutes
 }
 
 /** The answer side of a concept card. */
-export function ConceptAnswer({ card }: { card: ConceptCard }) {
+/** Answer, bullets, and the optional follow-up (revealed on tap in review, shown open in the card list). */
+export function ConceptAnswer({ card, followUp = 'reveal' }: { card: ConceptCard; followUp?: 'reveal' | 'open' }) {
   return (
     <div className="flex flex-col gap-2.5">
       <p className="m-0 text-[15px] leading-relaxed text-ink">{card.a}</p>
       {card.bullets && <Bullets items={card.bullets} />}
+      {card.followUp && <FollowUp key={card.id} q={card.followUp.q} a={card.followUp.a} open={followUp === 'open'} />}
+    </div>
+  )
+}
+
+function FollowUp({ q, a, open }: { q: string; a: string; open: boolean }) {
+  const [shown, setShown] = useState(open)
+  return (
+    <div className="mt-1 flex flex-col gap-1.5 rounded-xl border border-line bg-bg px-3.5 py-3">
+      <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Follow-up</span>
+      <p className="m-0 text-[14px] leading-snug font-semibold text-ink">{q}</p>
+      {shown ? (
+        <p className="m-0 text-[14px] leading-relaxed text-ink-2">{a}</p>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setShown(true)}
+          className="flex h-10 items-center gap-1.5 self-start text-[13px] font-semibold text-accent"
+        >
+          <IconEye size={15} /> Show follow-up answer
+        </button>
+      )}
     </div>
   )
 }
@@ -74,7 +97,7 @@ export function CardList({ content, onDiagram }: { content: ChapterContent; onDi
             </div>
             {shown ? (
               <div className="flex flex-col gap-2 border-t border-line pt-3">
-                <ConceptAnswer card={c} />
+                <ConceptAnswer card={c} followUp="open" />
                 {d && onDiagram && (
                   <button type="button" onClick={() => onDiagram(d.id)} className="self-start text-[13px] font-semibold text-accent">
                     See diagram: {d.title} →

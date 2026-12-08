@@ -1,0 +1,789 @@
+{
+ "slug": "block-leader-election",
+ "title": "Leader election",
+ "kind": "block",
+ "blurb": "Pick exactly one node to coordinate, and replace it quickly when it fails.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Many designs need one node in charge (the primary database, a scheduler). If it dies, another must take over, without two leaders acting at once."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "The leader sends heartbeats. A follower that hears none for its election timeout becomes a candidate.",
+    "It increases the term and asks for votes. Each node votes once per term; a majority wins.",
+    "Random timeouts stop everyone running at once. A node seeing a higher term steps down."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Shorter timeouts mean faster failover but more false elections during pauses.",
+    "Needs a majority: 3 nodes survive 1 failure, 5 survive 2.",
+    "An old leader may still act until it notices; anything it writes to should check the term (fencing)."
+   ]
+  },
+  {
+   "heading": "Where it is used",
+   "body": [
+    "Database failover, coordination services (ZooKeeper, etcd), Raft-based stores, and lease-based leaders in Bigtable or Kafka controllers."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "How do nodes elect a leader?",
+   "a": "A follower that misses heartbeats starts an election in a new term. Each node votes once per term; a majority wins.",
+   "diagram": "election",
+   "followUp": {
+    "q": "Why random timeouts?",
+    "a": "With equal timeouts, everyone starts an election at once and splits the vote, over and over."
+   },
+   "id": "c01"
+  },
+  {
+   "q": "Can two nodes be leader at the same time?",
+   "a": "Two can believe it, in different terms, during a partition. Only one can reach a majority, so only one can get work done.",
+   "followUp": {
+    "q": "What does the old leader do on seeing a newer term?",
+    "a": "It steps down to follower at once; anything external should check the term to refuse it."
+   },
+   "id": "c02"
+  },
+  {
+   "q": "Why use an odd number of nodes?",
+   "a": "A majority of 4 is 3, so 4 nodes tolerate 1 failure, the same as 3, with more machines and votes.",
+   "followUp": {
+    "q": "Why not 2 nodes?",
+    "a": "A majority of 2 is 2: losing either one stops the cluster."
+   },
+   "id": "c03"
+  },
+  {
+   "q": "How fast is failover, and what sets it?",
+   "a": "About the election timeout plus one voting round. Shorter timeouts fail over faster but trigger false elections.",
+   "followUp": {
+    "q": "How do you choose the timeout?",
+    "a": "Several times the heartbeat interval, and longer than the pauses you really see (GC, network blips)."
+   },
+   "id": "c04"
+  },
+  {
+   "q": "How else can you elect a leader?",
+   "a": "All candidates try to take the same lease in a lock service; the holder leads, renews it, and stops when it can't.",
+   "id": "c05"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "election",
+   "title": "Electing a new leader",
+   "visual": {
+    "input": "n1 crashes",
+    "steps": [
+     {
+      "caption": "n1 is leader in term 1 and sends heartbeats. Followers that hear nothing for their election timeout start an election.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "1": "found"
+        },
+        "edgeMarks": {
+         "1-2": "done",
+         "1-3": "done",
+         "1-4": "done",
+         "1-5": "done"
+        },
+        "notes": {
+         "1": "t1",
+         "2": "t1",
+         "3": "t1",
+         "4": "t1",
+         "5": "t1"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     },
+     {
+      "caption": "n1 crashes. Heartbeats stop.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "1": "bad"
+        },
+        "notes": {
+         "1": "t1",
+         "2": "t1",
+         "3": "t1",
+         "4": "t1",
+         "5": "t1"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     },
+     {
+      "caption": "Each follower waits a random timeout (150–300 ms). n3's is shortest (160 ms), so it times out first.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "1": "bad",
+         "3": "active"
+        },
+        "notes": {
+         "1": "down",
+         "2": "230 ms",
+         "3": "160 ms",
+         "4": "290 ms",
+         "5": "210 ms"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     },
+     {
+      "caption": "n3 becomes a candidate: term 2, votes for itself, asks the others for their vote.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "1": "bad",
+         "3": "active"
+        },
+        "edgeMarks": {
+         "2-3": "active",
+         "3-4": "active",
+         "3-5": "active"
+        },
+        "notes": {
+         "1": "t1",
+         "2": "t1",
+         "3": "t2",
+         "4": "t1",
+         "5": "t1"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     },
+     {
+      "caption": "n2, n4 and n5 haven't voted in term 2, so each grants its one vote. 4 of 5 is a majority.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "1": "bad",
+         "3": "active",
+         "2": "good",
+         "4": "good",
+         "5": "good"
+        },
+        "edgeMarks": {
+         "2-3": "good",
+         "3-4": "good",
+         "3-5": "good"
+        },
+        "notes": {
+         "1": "t1",
+         "2": "t2",
+         "3": "t2",
+         "4": "t2",
+         "5": "t2"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     },
+     {
+      "caption": "n3 is leader for term 2 and starts sending heartbeats, which reset everyone's timer.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "1": "bad",
+         "3": "found"
+        },
+        "edgeMarks": {
+         "2-3": "done",
+         "3-4": "done",
+         "3-5": "done"
+        },
+        "notes": {
+         "1": "t1",
+         "2": "t2",
+         "3": "t2",
+         "4": "t2",
+         "5": "t2"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     },
+     {
+      "caption": "n1 recovers, still thinking it leads term 1. It sees term 2 in n3's heartbeat and steps down to follower.",
+      "panels": [
+       {
+        "kind": "graph",
+        "nodes": [
+         {
+          "id": "1",
+          "label": "n1",
+          "x": 1.6,
+          "y": 0
+         },
+         {
+          "id": "2",
+          "label": "n2",
+          "x": 3.2,
+          "y": 1.1
+         },
+         {
+          "id": "3",
+          "label": "n3",
+          "x": 2.6,
+          "y": 2.8
+         },
+         {
+          "id": "4",
+          "label": "n4",
+          "x": 0.6,
+          "y": 2.8
+         },
+         {
+          "id": "5",
+          "label": "n5",
+          "x": 0,
+          "y": 1.1
+         }
+        ],
+        "edges": [
+         {
+          "from": "1",
+          "to": "2"
+         },
+         {
+          "from": "2",
+          "to": "3"
+         },
+         {
+          "from": "3",
+          "to": "4"
+         },
+         {
+          "from": "4",
+          "to": "5"
+         },
+         {
+          "from": "5",
+          "to": "1"
+         },
+         {
+          "from": "1",
+          "to": "3"
+         },
+         {
+          "from": "1",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "4"
+         },
+         {
+          "from": "2",
+          "to": "5"
+         },
+         {
+          "from": "3",
+          "to": "5"
+         }
+        ],
+        "marks": {
+         "3": "found",
+         "1": "window"
+        },
+        "edgeMarks": {
+         "1-3": "active"
+        },
+        "notes": {
+         "1": "t1 → t2",
+         "2": "t2",
+         "3": "t2",
+         "4": "t2",
+         "5": "t2"
+        },
+        "label": "5 nodes (note = term)"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "When the primary database fails, a replica is promoted to take its place."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "A coordination service (ZooKeeper) underpins service discovery for chat servers."
+  }
+ ],
+ "credit": {
+  "text": "Adapted from system-design-mastery (MIT)",
+  "url": "https://github.com/mannietech15/system-design-mastery"
+ }
+}

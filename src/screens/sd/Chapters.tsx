@@ -52,7 +52,7 @@ export default function Chapters() {
           </p>
           <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3">
             {blocks.map((b) => (
-              <Row key={b.slug} ch={b} cards={cards} tag={`Used in ${b.usedIn.length} chapters`} />
+              <Row key={b.slug} ch={b} cards={cards} tag={b.usedIn.length ? `Used in ${b.usedIn.length} chapter${b.usedIn.length === 1 ? '' : 's'}` : 'General'} />
             ))}
           </div>
         </>
@@ -129,7 +129,7 @@ function Grid({ cards }: { cards: Map<string, CardState> | undefined }) {
               </tr>
             </thead>
             <tbody>
-              {blocks.map((b) => {
+              {blocks.filter((b) => b.usedIn.length).map((b) => {
                 const read = !!cards?.get(b.slug)?.solved
                 const by = new Map(b.usedIn.map((u) => [u.chapter, u.note]))
                 return (

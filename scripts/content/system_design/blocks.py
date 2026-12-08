@@ -4,12 +4,12 @@ Each block is stored like a chapter (content/system-design/chapters/block-<id>.j
 so marking it read, reviewing its cards and the forecast all work unchanged. `usedIn` lists the
 chapters that rely on it, with one line on how. All wording and diagrams are original.
 """
-from sdlib import CATALOG, H, Steps, arr, diagram, mp, node, play_flow, save_chapter, text, write_catalog
+from sdlib import CATALOG, H, Steps, arr, diagram, graph, grid, intervals, mp, node, play_flow, save_chapter, text, write_catalog
 
 BLOCKS = []
 
 
-def block(id_, title, blurb, recap, cards, diagrams, used_in):
+def block(id_, title, blurb, recap, cards, diagrams, used_in, credit=None):
     slug = f'block-{id_}'
     BLOCKS.append(next(c for c in CATALOG if c['slug'] == slug))
     assert BLOCKS[-1]['title'] == title and BLOCKS[-1]['number'] == 100 + len(BLOCKS), slug
@@ -19,6 +19,7 @@ def block(id_, title, blurb, recap, cards, diagrams, used_in):
         'slug': slug, 'title': title, 'kind': 'block', 'blurb': blurb, 'readMinutes': 2,
         'recap': recap, 'cards': cards, 'diagrams': diagrams,
         'usedIn': [{'chapter': ch, 'note': note} for ch, note in used_in],
+        **({'credit': credit} if credit else {}),
     }
 
 
@@ -29,10 +30,11 @@ def R(heading, body=None, bullets=None):
     return r
 
 
-def C(q, a, bullets=None, diagram=None):
+def C(q, a, bullets=None, diagram=None, follow=None):
     c = {'q': q, 'a': a}
     if bullets: c['bullets'] = bullets
     if diagram: c['diagram'] = diagram
+    if follow: c['followUp'] = {'q': follow[0], 'a': follow[1]}
     return c
 
 
@@ -373,6 +375,9 @@ chapters.append(block(
      ('google-drive', 'Long polling tells clients that files changed.'),
      ('notification-system', 'Mobile push relies on the platform\'s persistent connection (APNs, FCM).')],
 ))
+
+import blocks_sdm
+blocks_sdm.add_all(block, R, C, chapters)
 
 ids = {b['slug'] for b in BLOCKS}
 book = {c['slug'] for c in CATALOG if c['kind'] != 'block'}
