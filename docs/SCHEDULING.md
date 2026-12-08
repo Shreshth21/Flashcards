@@ -1,0 +1,127 @@
+# How the app decides what to show you
+
+This page explains how the daily flashcards are picked and ordered, and what that means for two kinds of user:
+
+- **The steady solver:** solves a few problems a day and marks each one in the app as it's done.
+- **The importer:** arrives with 100+ problems already solved and marks them all at once (LeetCode import, or **Mark all solved** on a category).
+
+Most of this applies to both decks. The parts that only apply to DSA are marked.
+
+---
+
+## The building blocks
+
+**A card** is one problem (DSA) or one question from a chapter (System Design). Every card has its own memory state: when it's next **due**, its **stability** (roughly, how many days you'd still remember it) and its **difficulty**.
+
+**The scheduler** is [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm), a modern spaced-repetition model. After each rating it updates that card's stability and difficulty and picks the next due date. The goal is to show the card again when you're about **90% likely** to still remember it, the point where a review does the most good for the least time. Intervals are capped at 180 days, and a little randomness stops cards learned together from always returning together.
+
+**New cards and review cards.** A card you've never rated in the app is *new*. Once you rate it, it's a *review* card. The difference matters because each day has two limits:
+
+- **Cards per day** (default 5 for DSA, 8 for System Design): the total.
+- **New cards per day** (default 1 for DSA, 4 for System Design): how many of the total may be new.
+
+New cards are capped because every new card brings future reviews with it. Let 30 in at once and, a few days later, they all come due together.
+
+---
+
+## How a card gets its first review date
+
+| How it was marked | First review | Counts as |
+|---|---|---|
+| Ticked in the app, **Solved it alone** | about 3 days later | a first rating of Good |
+| Ticked in the app, **Needed a hint** | about 1–2 days later | Hard |
+| Ticked in the app, **Watched the solution** | the next day | Again |
+| **Mark all solved** / **LeetCode import** | spread at *cards per day* per day: the first batch today, the next tomorrow, and so on | Good, but treated as *backlog* (below) |
+
+An imported problem's real solve date is unknown; it could have been last month or last year. So the app doesn't try to guess: your **first rating is the calibration**. Press Again and FSRS treats it as forgotten and brings it back soon. Press Good after weeks away and FSRS learns you know it well and pushes it far out.
+
+---
+
+## How today's list is picked
+
+Once a day (your day starts at 4 am by default) the app builds a fixed list and keeps it, so closing and reopening resumes where you were.
+
+1. **Only cards you've marked** (solved problems, or chapters marked read) are ever considered.
+2. **Due review cards** (due today or earlier) are sorted by need:
+   - cards you last pressed **Again** on first,
+   - then the **most overdue relative to their gap**: 3 days late on a 2-day gap beats 3 days late on a 30-day gap,
+   - then the ones you're **most likely to have forgotten**.
+3. **New cards** are taken up to the new-cards limit, in this order (DSA):
+   1. **Problems you marked in the app yourself**, earliest first-review date first. A problem you solved this week never waits behind an import backlog.
+   2. **The backlog** (imported or bulk-marked, never reviewed yet):
+      - **your weakest patterns first**: the patterns you press Again on most often,
+      - **one pattern at a time in rotation**, so you don't get three tree problems in a row,
+      - **easier first within a pattern**, and **never two Hards back to back** when it can be avoided.
+      Ties break by a per-day shuffle, never alphabetically.
+4. **Spare slots** (not enough reviews due) go to more new cards, so you still get your full daily count.
+5. **The session order** then mixes the list for momentum (Settings → Session order): by default it opens with something you know, alternates weak and strong, and finishes on a win.
+
+If the list is short of the daily size and more cards become due during the day (say you mark a few problems solved), it tops itself up.
+
+---
+
+## What it learns about you, and what it doesn't
+
+**Per card: yes.** Every rating updates that card's memory model. Cards you miss come back sooner and more often; cards you know drift out to weeks, then months.
+
+**Across cards: partly.** FSRS treats each card on its own. Missing three sliding-window problems doesn't by itself make other sliding-window problems come sooner. The app covers part of that gap:
+
+- **Weak-pattern ordering (DSA):** the imported backlog is ordered by your miss rate per pattern, so your next new cards come from the patterns you're weakest at. A pattern needs a few reviews before its own miss rate counts for much. Until then it's treated as average.
+- **Weak spots** (Revise → More ways to revise): an extra-practice session of the cards and patterns you've been missing. It doesn't change the schedule.
+- **Pattern drill** (Practice): trains recognising the pattern itself.
+
+**Your personal forgetting curve: not yet.** FSRS uses its standard parameters, which fit most people well. Once you have about 400 reviews it becomes worth fitting the parameters to your own history. That's planned as a **Personalise** button in Settings.
+
+---
+
+## Catch-up mode (DSA)
+
+After a bulk mark or import of 20+ problems, Revise offers once:
+
+> **Catch up faster?** 80 imported problems are waiting for their first review. Allow 3 new cards a day (instead of 1) until they've all been seen, about 27 days.
+
+If you say yes, the new-cards limit rises to 3 (adjustable in Settings) **only while backlog cards remain**. When the last imported problem has had its first review, catch-up **turns itself off** and the normal limit returns. You can switch it on or off any time in Settings → DSA → Catch up on imports.
+
+---
+
+## The forecast
+
+The **Forecast** card (on Revise and Stats) answers: *at my current settings, how long until I've been through everything once?*
+
+- **Every solved problem reviewed at least once:** counted from today, every problem you've marked comes up at least once.
+- **All 150, if all were solved:** the same, as if you marked the rest today (the guesstimate for the whole list).
+- System Design shows the same two numbers for cards from read chapters and for all chapters.
+
+It doesn't just divide by your daily limit. That would be far too optimistic, because cards you've already seen keep coming back and take slots. Instead it **plays your real daily plan forward**, day by day, with FSRS and your own mix of Again / Hard / Good (a default of 10% / 20% / 70% until you have 30 reviews). It updates when you change your settings or review.
+
+---
+
+## Simulations
+
+100 imported problems, rated about 10% Again / 20% Hard / 70% Good, with first reviews spread as above. "Mixed" adds one problem solved by hand every day on top.
+
+| Scenario | Half the imports seen | All imports seen | Hand-solved problems wait for their first review |
+|---|---|---|---|
+| 100 imported, 5/day, 1 new | day 15 | **day 39** | – |
+| 100 imported, 5/day, 3 new | day 14 | day 30 | – |
+| 100 imported, 8/day, 3 new | day 10 | **day 21** | – |
+| 100 imported, 5/day, 1 new, catch-up 3 | day 14 | day 30 | – |
+| Mixed, 5/day, 1 new | day 25 | day 84 | **3 days** (exactly on schedule) |
+| Mixed + catch-up | day 19 | day 44 | 3 days |
+
+Before the new-card ordering was added, the mixed case looked very different: hand-solved problems waited **34 days on average (up to 39)** for their first review, stuck behind the import backlog. Now they're reviewed on the day they're due, and the backlog fills the remaining slots.
+
+The first weeks after an import feel the same either way: 3–5 imported problems a day while there are few reviews. Once reviews build up, the new-cards limit decides how fast the backlog drains, which is what catch-up is for.
+
+---
+
+## What this means in practice
+
+**If you solve a few a day:** mark each one in the app with how it went. Leave the defaults. Each problem gets its first review on time, and the review load grows gently with your solving.
+
+**If you import 100+:**
+
+- Expect roughly **5–6 weeks** to see every imported problem once at the defaults, or about **4 weeks** with catch-up on.
+- Rate honestly on the first review. That's what tells the app which of your old solves you really remember.
+- Keep solving and marking new problems as usual. They jump the queue, so their first reviews are never delayed.
+- Check the Forecast card after changing the daily limits to see the effect before committing to it.

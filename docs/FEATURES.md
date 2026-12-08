@@ -58,6 +58,8 @@ When nothing is left it shows "All done for today" (or "Nothing due today") with
 
 When no problem is marked solved yet, it shows a prompt pointing to Browse instead.
 
+A **Forecast** card (also on Stats, for the deck shown) gives two estimates at the current daily settings: how many days until every solved problem (System Design: every card from read chapters) has been reviewed at least once, counting from today, and the same for the whole deck as if everything were solved or read today. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change.
+
 Below the review card, **More ways to revise** offers three extra-practice sessions for the current deck, with a 5 / 10 / 20 cards-per-session switch (remembered on the device):
 
 - **Weak spots:** cards forgotten before (lapses), last rated Again or Hard, or rated Again or Hard in the last 30 days (scheduled reviews and practice alike), weakest first. A sheet offers "weakest first" across everything, or one group: by pattern for DSA, by chapter for System Design. The tile shows how many weak cards there are.
@@ -131,7 +133,8 @@ Code blocks look like an editor: line numbers and One Dark-style syntax colours 
 ## Marking problems solved
 
 - **Tick** the circle on a Browse row, or use **Mark as solved** on the problem page. A sheet asks how it went: *Solved it alone*, *Needed a hint*, or *Watched the solution*. That answer sets the first review date (it counts as a first rating of Good, Hard or Again).
-- **Mark all solved** in a Browse category header marks every unsolved problem in that category after a confirmation. Their first reviews are spread over the coming days at the cards-per-day pace.
+- **Mark all solved** in a Browse category header marks every unsolved problem in that category after a confirmation. Their first reviews are spread over the coming days at the cards-per-day pace, and they join the backlog (see Scheduling).
+- **Catch-up:** after a bulk mark or import of 20 or more problems, Revise shows a one-time **Catch up faster?** card offering more new cards a day (default 3) while backlog cards are still waiting for their first review, with the estimated number of days. Catch-up turns itself off when the backlog is done, and can be switched on or off (with its own new-cards number) in Settings → DSA.
 - **Unmark** (with confirmation) removes a problem from review but keeps its history and notes; marking it again resumes where it left off.
 
 ## Import from LeetCode
@@ -161,12 +164,14 @@ Stats follow the deck switcher; for System Design, weakest groups are chapters a
 - **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews).
 - **Pattern drill** (DSA): overall accuracy, average answer time, number of answers, the accuracy of the last ten drills as bars, the most-missed patterns (at least two attempts) and the slowest to spot, each linking to its pattern page.
 - **Extra practice:** how many cards were done in Weak spots, Random or Interview in the last 30 days and the share recalled; these never count towards the streak, recall or charts above.
+- **Forecast:** the same card as on Revise, for the deck shown.
 - **Couldn't recall this week:** problems rated Again or Hard in the last 7 days with miss counts, and a **Drill these N now** button that starts a session with exactly those cards, weakest first.
 
 ## Settings
 
 - **Cards per day** (1–50, default 5), the total including new cards.
 - **New cards per day** (0 to cards per day, default 1).
+- **Catch up on imports** (DSA, shown while imported problems wait for a first review or while it's on): on/off, and how many new cards a day while catching up (default 3). Turns itself off when the backlog is done.
 - **System Design cards per day** (1–30, default 8) and **new cards per day** (0 to that, default 4).
 - **Day starts at** (12–6 am, default 4 am); reviews before then count for the previous day.
 - **Session order:** Warm-up mix (default), Weakest first, or Shuffle.
@@ -194,7 +199,11 @@ Supabase pauses free projects after about a week without activity. A GitHub Acti
 
 Scheduling uses FSRS (`ts-fsrs`) with 90% target retention, interval fuzz, no same-day learning steps, and a 180-day maximum interval.
 
-Today's plan is built once per day and stored. It takes up to the new-cards limit of solved-but-never-reviewed cards (oldest solved first), then fills the rest with due cards in priority order: cards last rated Again, then most overdue relative to their interval, then lowest retrievability. Spare slots go to more new cards. Cards that don't fit carry over. If the plan has fewer cards than the daily size and more cards become due (for example after marking problems solved), it tops itself up.
+Today's plan is built once per day and stored. It takes up to the new-cards limit of solved-but-never-reviewed cards, then fills the rest with due cards in priority order: cards last rated Again, then most overdue relative to their interval, then lowest retrievability. Spare slots go to more new cards. Cards that don't fit carry over. If the plan has fewer cards than the daily size and more cards become due (for example after marking problems solved), it tops itself up.
+
+New DSA cards are ordered in two groups. Problems marked solved in the app one at a time come first, earliest first-review date first, so they are never held up by an import. Then come the backlog (cards from **Mark all solved** or the LeetCode import that haven't been reviewed): weakest pattern first (the share of your reviews rated Again for that pattern, shrunk towards your overall rate until the pattern has a few reviews), rotating through patterns, easier first within a pattern, and avoiding two Hards in a row. Ties break by a per-day hash, never by name. Each card records how it was marked (`source`: `app`, `bulk` or `import`); for older data, 20 or more never-reviewed cards sharing one solved-at time count as a bulk batch. System Design new cards keep chapter order.
+
+The full explanation, with simulations, is in [SCHEDULING.md](SCHEDULING.md).
 
 Session order:
 
