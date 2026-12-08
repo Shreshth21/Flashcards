@@ -7,8 +7,9 @@ import { DRILL_DECK, ESTIMATE_DECK, practiceDeck } from '../data/practice'
 import { summariseEstimates } from '../data/estimates'
 import { Card, Page, ProgressBar } from '../components/ui'
 import { DeckHeader } from '../components/DeckSwitcher'
-import { GoalCard } from '../components/GoalCard'
-import { ForecastCard } from '../components/Forecast'
+import { PaceCard } from '../components/PaceCard'
+import { useState } from 'react'
+import { streakFrom } from '../data/streak'
 import { categories, problemBySlug, problems } from '../content'
 import { SD_DECK, allChapters, blocks, chapters, sdCardBySlug } from '../content/sd'
 import { useDeck } from '../data/deck'
@@ -37,12 +38,7 @@ export default function Stats() {
   for (const r of reviews) byDay.set(r.day, [...(byDay.get(r.day) ?? []), r])
 
   // Streak: consecutive days with a review, ending today (or yesterday if today isn't done yet).
-  let streak = 0
-  let d = byDay.has(today) ? today : addDays(today, -1)
-  while (byDay.has(d)) {
-    streak++
-    d = addDays(d, -1)
-  }
+  const streak = streakFrom(new Set(byDay.keys()), today)
 
   const since30 = addDays(today, -29)
   const last30 = reviews.filter((r) => r.day >= since30)
@@ -105,12 +101,7 @@ export default function Stats() {
         <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
       )}
 
-      <ProgressCard sd={sd} />
-
-      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
-        <ForecastCard deck={deck} />
-        <GoalOrHint deck={deck} />
-      </div>
+      <PaceCard deck={deck} />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
       <Card className="flex flex-col gap-2.5">
@@ -150,7 +141,11 @@ export default function Stats() {
           <span>Today</span>
         </div>
       </Card>
+      </div>
 
+      <ProgressCard sd={sd} />
+
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
       {catStats.length > 0 && (
         <Card className="flex flex-col gap-2.5">
           <h2 className="m-0 text-[15px] font-semibold">{sd ? 'Weakest chapters' : 'Weakest categories'}</h2>
@@ -244,12 +239,12 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
             <div className="flex flex-col gap-1">
               <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Most missed</span>
               {s.missed.slice(0, 3).map((m) => (
-                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 text-[13px] text-ink-2 hover:bg-surface-2">
+                <div key={m.id} className="flex min-h-8 items-center justify-between gap-2 text-[13px] text-ink-2">
                   <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
                   <span className="flex-none font-mono text-xs text-hard">
                     {m.misses}/{m.attempts} missed
                   </span>
-                </Link>
+                </div>
               ))}
             </div>
           )}
@@ -257,10 +252,10 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
             <div className="flex flex-col gap-1">
               <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Slowest to spot</span>
               {s.slowest.slice(0, 3).map((m) => (
-                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-8 items-center justify-between gap-2 rounded-lg px-2 text-[13px] text-ink-2 hover:bg-surface-2">
+                <div key={m.id} className="flex min-h-8 items-center justify-between gap-2 text-[13px] text-ink-2">
                   <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
                   <span className="flex-none font-mono text-xs text-muted">{(m.avgMs / 1000).toFixed(1)}s</span>
-                </Link>
+                </div>
               ))}
             </div>
           )}
@@ -321,25 +316,6 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
   )
 }
 
-/** The goal card, or a short pointer to Settings when no goal date is set. */
-function GoalOrHint({ deck }: { deck: string }) {
-  const settings = useSettings()
-  const goal = deck === SD_DECK ? settings.sdGoalDate : settings.goalDate
-  if (goal) return <GoalCard deck={deck} />
-  return (
-    <Card className="flex flex-col gap-1.5">
-      <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Goal</span>
-      <p className="m-0 text-sm leading-relaxed text-ink-2">
-        Set a target date in{' '}
-        <Link to="/settings" className="font-semibold text-accent">
-          Settings
-        </Link>{' '}
-        to see whether your daily limits get you there in time.
-      </p>
-    </Card>
-  )
-}
-
 /** One quiet row of numbers: "12 day streak · 84% recall · 230 reviews". */
 function StatLine({ items, className = '' }: { items: [string, string, string?][]; className?: string }) {
   return (
@@ -360,18 +336,21 @@ function ProgressCard({ sd }: { sd: boolean }) {
   const done = (slug: string) => !!cards?.get(slug)?.solved
   const rows = sd
     ? [
-        { id: 'ch', name: 'Chapters read', done: chapters.filter((c) => done(c.slug)).length, total: chapters.length, to: '/browse' },
-        { id: 'bl', name: 'Building blocks read', done: blocks.filter((b) => done(b.slug)).length, total: blocks.length, to: '/browse?view=blocks' },
+        { id: 'ch', name: 'Chapters read', done: chapters.filter((c) => done(c.slug)).length, total: chapters.length },
+        { id: 'bl', name: 'Building blocks read', done: blocks.filter((b) => done(b.slug)).length, total: blocks.length },
       ]
     : categories.map((c) => {
         const inCat = problems.filter((p) => p.category === c.id)
-        return { id: c.id, name: c.name, done: inCat.filter((p) => done(p.slug)).length, total: inCat.length, to: `/browse?cat=${c.id}` }
+        return { id: c.id, name: c.name, done: inCat.filter((p) => done(p.slug)).length, total: inCat.length }
       })
   const total = sd ? undefined : problems.filter((p) => done(p.slug)).length
+  const [all, setAll] = useState(false)
+  const TOP = 6
+  const shown = all ? rows : rows.slice(0, TOP)
   return (
     <Card className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between">
-        <h2 className="m-0 text-[15px] font-semibold">Progress</h2>
+        <h2 className="m-0 text-[15px] font-semibold">{sd ? 'Progress' : 'Progress by category'}</h2>
         {total !== undefined && (
           <span className="text-xs text-muted">
             {total} / {problems.length} solved
@@ -379,16 +358,21 @@ function ProgressCard({ sd }: { sd: boolean }) {
         )}
       </div>
       <div className="grid gap-x-6 md:grid-cols-2">
-        {rows.map((r) => (
-          <Link key={r.id} to={r.to} className="-mx-1.5 flex min-h-8 items-center gap-3 rounded-md px-1.5 text-[13px] transition-colors hover:bg-surface-2">
+        {shown.map((r) => (
+          <div key={r.id} className="flex min-h-8 items-center gap-3 text-[13px]">
             <span className="min-w-0 flex-1 text-ink-2">{r.name}</span>
             <ProgressBar value={r.total ? r.done / r.total : 0} color={r.done === r.total ? 'bg-easy' : 'bg-accent'} className="h-1 w-[72px]" />
             <span className="w-10 text-right font-mono text-[11px] text-muted">
               {r.done}/{r.total}
             </span>
-          </Link>
+          </div>
         ))}
       </div>
+      {rows.length > TOP && (
+        <button type="button" onClick={() => setAll(!all)} className="min-h-9 self-start text-[13px] font-semibold text-accent">
+          {all ? 'Show less' : `Show all ${rows.length}`}
+        </button>
+      )}
     </Card>
   )
 }
