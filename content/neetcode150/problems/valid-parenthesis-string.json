@@ -44,7 +44,8 @@
         "  return f(i+1, open+1) or f(i+1, open-1) or f(i+1, open)"
       ],
       "java": "public boolean checkValidString(String s) {\n    return f(s, 0, 0);\n}\n\nprivate boolean f(String s, int i, int open) {\n    if (open < 0) return false;\n    if (i == s.length()) return open == 0;\n    char c = s.charAt(i);\n    if (c == '(') return f(s, i + 1, open + 1);\n    if (c == ')') return f(s, i + 1, open - 1);\n    return f(s, i + 1, open + 1) || f(s, i + 1, open - 1) || f(s, i + 1, open);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -55,7 +56,8 @@
         "same recursion with memo[i][open]"
       ],
       "java": "private Boolean[][] memo;\n\npublic boolean checkValidString(String s) {\n    memo = new Boolean[s.length() + 1][s.length() + 1];\n    return f(s, 0, 0);\n}\n\nprivate boolean f(String s, int i, int open) {\n    if (open < 0 || open > s.length() - i) return false;\n    if (i == s.length()) return open == 0;\n    if (memo[i][open] != null) return memo[i][open];\n    char c = s.charAt(i);\n    boolean ok;\n    if (c == '(') ok = f(s, i + 1, open + 1);\n    else if (c == ')') ok = f(s, i + 1, open - 1);\n    else ok = f(s, i + 1, open + 1) || f(s, i + 1, open - 1) || f(s, i + 1, open);\n    return memo[i][open] = ok;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two stacks of indices",
@@ -70,7 +72,8 @@
         "return true"
       ],
       "java": "public boolean checkValidString(String s) {\n    Deque<Integer> open = new ArrayDeque<>(), star = new ArrayDeque<>();\n    for (int i = 0; i < s.length(); i++) {\n        char c = s.charAt(i);\n        if (c == '(') open.push(i);\n        else if (c == '*') star.push(i);\n        else if (!open.isEmpty()) open.pop();\n        else if (!star.isEmpty()) star.pop();\n        else return false;\n    }\n    while (!open.isEmpty()) {\n        if (star.isEmpty() || star.peek() < open.peek()) return false;\n        open.pop();\n        star.pop();\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Greedy lo / hi",
@@ -87,7 +90,8 @@
       ],
       "java": "public boolean checkValidString(String s) {\n    int lo = 0, hi = 0;\n    for (char c : s.toCharArray()) {\n        if (c == '(') {\n            lo++;\n            hi++;\n        } else if (c == ')') {\n            lo--;\n            hi--;\n        } else {\n            lo--;\n            hi++;\n        }\n        if (hi < 0) return false;\n        lo = Math.max(lo, 0);\n    }\n    return lo == 0;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -43,7 +43,8 @@
       ],
       "java": "private int best = Integer.MIN_VALUE;\n\npublic int maxPathSum(TreeNode root) {\n    gain(root);\n    return best;\n}\n\nprivate int gain(TreeNode n) {\n    if (n == null) return 0;\n    int l = Math.max(0, gain(n.left));\n    int r = Math.max(0, gain(n.right));\n    best = Math.max(best, n.val + l + r);\n    return n.val + Math.max(l, r);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

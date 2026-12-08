@@ -36,7 +36,8 @@
         "  return 1 + min(f(i, j+1), f(i+1, j), f(i+1, j+1))"
       ],
       "java": "public int minDistance(String word1, String word2) {\n    return f(word1, word2, 0, 0);\n}\n\nprivate int f(String a, String b, int i, int j) {\n    if (i == a.length()) return b.length() - j;\n    if (j == b.length()) return a.length() - i;\n    if (a.charAt(i) == b.charAt(j)) return f(a, b, i + 1, j + 1);\n    return 1 + Math.min(f(a, b, i, j + 1), Math.min(f(a, b, i + 1, j), f(a, b, i + 1, j + 1)));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -47,7 +48,8 @@
         "same recursion with memo[i][j]"
       ],
       "java": "private int[][] memo;\n\npublic int minDistance(String word1, String word2) {\n    memo = new int[word1.length()][word2.length()];\n    for (int[] row : memo) Arrays.fill(row, -1);\n    return f(word1, word2, 0, 0);\n}\n\nprivate int f(String a, String b, int i, int j) {\n    if (i == a.length()) return b.length() - j;\n    if (j == b.length()) return a.length() - i;\n    if (memo[i][j] != -1) return memo[i][j];\n    if (a.charAt(i) == b.charAt(j)) return memo[i][j] = f(a, b, i + 1, j + 1);\n    return memo[i][j] = 1 + Math.min(f(a, b, i, j + 1), Math.min(f(a, b, i + 1, j), f(a, b, i + 1, j + 1)));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "2-D table",
@@ -61,7 +63,8 @@
         "           : 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])"
       ],
       "java": "public int minDistance(String word1, String word2) {\n    int m = word1.length(), n = word2.length();\n    int[][] dp = new int[m + 1][n + 1];\n    for (int i = 0; i <= m; i++) dp[i][0] = i;\n    for (int j = 0; j <= n; j++) dp[0][j] = j;\n    for (int i = 1; i <= m; i++)\n        for (int j = 1; j <= n; j++)\n            dp[i][j] = word1.charAt(i - 1) == word2.charAt(j - 1)\n                    ? dp[i - 1][j - 1]\n                    : 1 + Math.min(dp[i - 1][j - 1], Math.min(dp[i - 1][j], dp[i][j - 1]));\n    return dp[m][n];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two rows",
@@ -78,7 +81,8 @@
       ],
       "java": "public int minDistance(String word1, String word2) {\n    int m = word1.length(), n = word2.length();\n    int[] prev = new int[n + 1];\n    for (int j = 0; j <= n; j++) prev[j] = j;\n    for (int i = 1; i <= m; i++) {\n        int[] cur = new int[n + 1];\n        cur[0] = i;\n        for (int j = 1; j <= n; j++)\n            cur[j] = word1.charAt(i - 1) == word2.charAt(j - 1)\n                    ? prev[j - 1]\n                    : 1 + Math.min(prev[j - 1], Math.min(prev[j], cur[j - 1]));\n        prev = cur;\n    }\n    return prev[n];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

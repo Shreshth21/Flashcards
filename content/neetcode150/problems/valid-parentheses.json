@@ -45,7 +45,8 @@
         "return s is empty"
       ],
       "java": "public boolean isValid(String s) {\n    String prev;\n    do {\n        prev = s;\n        s = s.replace(\"()\", \"\").replace(\"[]\", \"\").replace(\"{}\", \"\");\n    } while (!s.equals(prev));\n    return s.isEmpty();\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Stack",
@@ -60,9 +61,10 @@
         "  else pop",
         "return stack is empty"
       ],
-      "java": "public boolean isValid(String s) {\n    Deque<Character> stack = new ArrayDeque<>();\n    for (char c : s.toCharArray()) {\n        if (c == '(' || c == '{' || c == '[') stack.push(c);\n        else if (stack.isEmpty()) return false;\n        else {\n            char top = stack.pop();\n            if ((c == ')' && top != '(') || (c == '}' && top != '{') || (c == ']' && top != '[')) return false;\n        }\n    }\n    return stack.isEmpty();\n}",
+      "java": "public boolean isValid(String s) {\n\n    Stack<Character> stack = new Stack<>();\n\n    for(char x: s.toCharArray()){\n        if(x=='(' || x=='{' || x=='['){\n            stack.push(x);\n        }\n\n        else if(!stack.isEmpty() && x==')' && stack.peek()=='(') stack.pop();\n\n        else if(!stack.isEmpty() && x=='}' && stack.peek()=='{') stack.pop();\n\n        else if(!stack.isEmpty() && x==']' && stack.peek()=='[') stack.pop();\n\n        else return false;\n\n    }\n\n    return stack.isEmpty() ? true : false;\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

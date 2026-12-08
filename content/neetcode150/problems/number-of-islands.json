@@ -40,7 +40,8 @@
         "return count"
       ],
       "java": "private int[] parent;\n\npublic int numIslands(char[][] grid) {\n    int m = grid.length, n = grid[0].length, count = 0;\n    parent = new int[m * n];\n    for (int i = 0; i < m * n; i++) parent[i] = i;\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] != '1') continue;\n            count++;\n            if (r + 1 < m && grid[r + 1][c] == '1' && union(r * n + c, (r + 1) * n + c)) count--;\n            if (c + 1 < n && grid[r][c + 1] == '1' && union(r * n + c, r * n + c + 1)) count--;\n        }\n    return count;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}\n\nprivate boolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    parent[ra] = rb;\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "BFS flood fill",
@@ -54,7 +55,8 @@
         "return count"
       ],
       "java": "public int numIslands(char[][] grid) {\n    int m = grid.length, n = grid[0].length, count = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] != '1') continue;\n            count++;\n            grid[r][c] = '0';\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != '1') continue;\n                    grid[nr][nc] = '0';\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n    return count;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DFS flood fill",
@@ -69,7 +71,8 @@
       ],
       "java": "public int numIslands(char[][] grid) {\n    int count = 0;\n    for (int r = 0; r < grid.length; r++)\n        for (int c = 0; c < grid[0].length; c++)\n            if (grid[r][c] == '1') {\n                count++;\n                sink(grid, r, c);\n            }\n    return count;\n}\n\nprivate void sink(char[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] != '1') return;\n    g[r][c] = '0';\n    sink(g, r + 1, c);\n    sink(g, r - 1, c);\n    sink(g, r, c + 1);\n    sink(g, r, c - 1);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -42,7 +42,8 @@
         "  if time[i] > max(time of every car ahead of i): fleets++"
       ],
       "java": "public int carFleet(int target, int[] position, int[] speed) {\n    int n = position.length;\n    Integer[] idx = new Integer[n];\n    for (int i = 0; i < n; i++) idx[i] = i;\n    Arrays.sort(idx, Comparator.comparingInt(i -> position[i]));\n    double[] time = new double[n];\n    for (int i = 0; i < n; i++) time[i] = (double) (target - position[idx[i]]) / speed[idx[i]];\n    int fleets = 0;\n    for (int i = 0; i < n; i++) {\n        boolean blocked = false;\n        for (int j = i + 1; j < n; j++) if (time[j] >= time[i]) { blocked = true; break; }\n        if (!blocked) fleets++;\n    }\n    return fleets;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sort + monotonic stack",
@@ -58,7 +59,8 @@
         "return size"
       ],
       "java": "public int carFleet(int target, int[] position, int[] speed) {\n    int n = position.length;\n    Integer[] idx = new Integer[n];\n    for (int i = 0; i < n; i++) idx[i] = i;\n    Arrays.sort(idx, (a, b) -> position[b] - position[a]);\n    Deque<Double> st = new ArrayDeque<>();\n    for (int i : idx) {\n        double t = (double) (target - position[i]) / speed[i];\n        if (st.isEmpty() || t > st.peek()) st.push(t);\n    }\n    return st.size();\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sort + running fleet time",
@@ -73,8 +75,9 @@
         "  if t > cur: fleets++; cur = t",
         "return fleets"
       ],
-      "java": "public int carFleet(int target, int[] position, int[] speed) {\n    int n = position.length;\n    Integer[] idx = new Integer[n];\n    for (int i = 0; i < n; i++) idx[i] = i;\n    Arrays.sort(idx, Comparator.comparingInt(i -> position[i]));\n    int fleets = 0;\n    double cur = 0;\n    for (int k = n - 1; k >= 0; k--) {\n        int i = idx[k];\n        double t = (double) (target - position[i]) / speed[i];\n        if (t > cur) {\n            fleets++;\n            cur = t;\n        }\n    }\n    return fleets;\n}",
-      "source": "notes"
+      "java": "public int carFleet(int target, int[] position, int[] speed) {\n\n    int n = speed.length;\n\n    // 1. Create an array of indices [0, 1, 2, 3, 4]\n    Integer[] indices = new Integer[n];\n    for (int i = 0; i < n; i++) indices[i] = i;\n\n    // 2. Sort indices based on the values in the position array\n    Arrays.sort(indices, Comparator.comparingInt(i -> position[i]));\n\n    // 3. Rebuild the arrays using the sorted indices\n    int[] sortedPos = new int[n];\n    int[] sortedSpeed = new int[n];\n    double[] time = new double[n];\n\n    for (int i = 0; i < n; i++) {\n        sortedPos[i] = position[indices[i]];\n        sortedSpeed[i] = speed[indices[i]];\n        time[i] = (double)(target-sortedPos[i])/sortedSpeed[i];\n    }\n\n    int res = 0;\n    double currFleetTime = 0;\n\n    for(int i=n-1; i>=0; i--){\n        if(time[i] > currFleetTime){\n            currFleetTime = time[i];\n            res++;\n        }\n    }\n\n    return res;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Counting sort by position",
@@ -89,9 +92,10 @@
         "  if time[p] > cur: fleets++; cur = time[p]",
         "return fleets"
       ],
-      "java": "public int carFleet(int target, int[] position, int[] speed) {\n    double[] time = new double[target + 1];\n    for (int i = 0; i < position.length; i++)\n        time[position[i]] = (double) (target - position[i]) / speed[i];\n    int fleets = 0;\n    double cur = 0;\n    for (int p = target; p >= 0; p--) {\n        if (time[p] > cur) {\n            fleets++;\n            cur = time[p];\n        }\n    }\n    return fleets;\n}",
+      "java": "public int carFleet(int target, int[] position, int[] speed) {\n\n    double[] arrivalTimes = new double[target+1];\n    int n = position.length;\n\n    for(int i=0; i<n; i++){\n        arrivalTimes[position[i]] = (double)(target - position[i])/speed[i];\n    }\n\n    int res = 0;\n    double currFleetTime = 0;\n\n    for(int i=target; i>=0; i--){\n        if(arrivalTimes[i] > 0 && arrivalTimes[i]>currFleetTime){\n            res++;\n            currFleetTime = arrivalTimes[i];\n        }\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

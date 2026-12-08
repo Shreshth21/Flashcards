@@ -36,7 +36,8 @@
         "    len = int(s[i..i+4)); res.add(s[i+4 .. i+4+len)); i += 4 + len"
       ],
       "java": "public String encode(List<String> strs) {\n    StringBuilder sb = new StringBuilder();\n    for (String s : strs) sb.append(String.format(\"%04d\", s.length())).append(s);\n    return sb.toString();\n}\n\npublic List<String> decode(String s) {\n    List<String> res = new ArrayList<>();\n    int i = 0;\n    while (i < s.length()) {\n        int len = Integer.parseInt(s.substring(i, i + 4));\n        res.add(s.substring(i + 4, i + 4 + len));\n        i += 4 + len;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Length + # prefix",
@@ -54,9 +55,13 @@
         "    res.add(s[j+1 .. j+1+len)); i = j+1+len",
         "  return res"
       ],
-      "java": "public String encode(List<String> strs) {\n    StringBuilder sb = new StringBuilder();\n    for (String s : strs) sb.append(s.length()).append('#').append(s);\n    return sb.toString();\n}\n\npublic List<String> decode(String s) {\n    List<String> res = new ArrayList<>();\n    int i = 0;\n    while (i < s.length()) {\n        int j = i;\n        while (s.charAt(j) != '#') j++;\n        int len = Integer.parseInt(s.substring(i, j));\n        res.add(s.substring(j + 1, j + 1 + len));\n        i = j + 1 + len;\n    }\n    return res;\n}",
+      "java": "public String encode(List<String> arr) {\n\n    int n = arr.size();\n    StringBuilder res = new StringBuilder();\n    for(int i=0; i<n; i++){\n        String x = arr.get(i);\n        res = res.append(x.length()).append(\"#\").append(x);\n    }\n    return res.toString();\n}\n\npublic ArrayList<String> decode(String s) {\n\n    ArrayList<String> res = new ArrayList<>();\n    int n = s.length();\n\n    int i=0;\n    int j=0;\n    while(i<n){\n        while(j<n && s.charAt(j)!='#'){\n            j++;\n        }\n\n        int len = Integer.parseInt(s.substring(i, j));\n        String temp = s.substring(j+1, j+len+1);\n        res.add(temp);\n        i = j+len+1;\n        j = i;\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you",
+      "fixes": [
+        "encode takes List<String> (LeetCode 271 / NeetCode signature) instead of String arr[]: arr.length → arr.size(), arr[i] → arr.get(i). The logic is unchanged."
+      ]
     }
   ],
   "pitfalls": [

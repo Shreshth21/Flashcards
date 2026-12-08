@@ -36,7 +36,8 @@
         "  c.random = node k steps from copyHead"
       ],
       "java": "public Node copyRandomList(Node head) {\n    Node dummy = new Node(0), t = dummy;\n    for (Node p = head; p != null; p = p.next) {\n        t.next = new Node(p.val);\n        t = t.next;\n    }\n    Node o = head, c = dummy.next;\n    while (o != null) {\n        if (o.random != null) {\n            int k = 0;\n            for (Node p = head; p != o.random; p = p.next) k++;\n            Node target = dummy.next;\n            while (k-- > 0) target = target.next;\n            c.random = target;\n        }\n        o = o.next;\n        c = c.next;\n    }\n    return dummy.next;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "HashMap original → copy",
@@ -52,7 +53,8 @@
         "return map[head]"
       ],
       "java": "public Node copyRandomList(Node head) {\n    Map<Node, Node> map = new HashMap<>();\n    for (Node p = head; p != null; p = p.next) map.put(p, new Node(p.val));\n    for (Node p = head; p != null; p = p.next) {\n        map.get(p).next = map.get(p.next);\n        map.get(p).random = map.get(p.random);\n    }\n    return map.get(head);\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Interweave copies",
@@ -65,9 +67,10 @@
         "split: restore original next pointers, chain the copies",
         "return head of copies"
       ],
-      "java": "public Node copyRandomList(Node head) {\n    if (head == null) return null;\n    for (Node p = head; p != null; p = p.next.next) {\n        Node copy = new Node(p.val);\n        copy.next = p.next;\n        p.next = copy;\n    }\n    for (Node p = head; p != null; p = p.next.next)\n        if (p.random != null) p.next.random = p.random.next;\n    Node res = head.next;\n    for (Node p = head; p != null; p = p.next) {\n        Node copy = p.next;\n        p.next = copy.next;\n        if (copy.next != null) copy.next = copy.next.next;\n    }\n    return res;\n}",
+      "java": "public Node copyRandomList(Node head) {\n\n    if(head == null) return head;\n\n    // Phase 1: Interweave\n    Node itr = head;\n    while(itr != null){\n        Node nn = new Node(itr.val);\n        nn.next = itr.next;\n        itr.next = nn;\n        itr = nn.next;\n    }\n\n    // Phase 2: Copy random pointers\n    itr = head;\n    while(itr != null){\n        if(itr.random != null){\n            itr.next.random = itr.random.next;\n        }\n        itr = itr.next.next;\n    }\n\n    // Phase 3: Split the lists\n    itr = head;\n    Node res = head.next;\n    Node deepCopy = head.next;\n    while(itr != null){\n        itr.next = itr.next.next;\n        if(deepCopy.next != null) {\n            deepCopy.next = deepCopy.next.next;\n        }\n        itr = itr.next;\n        deepCopy = deepCopy.next;\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

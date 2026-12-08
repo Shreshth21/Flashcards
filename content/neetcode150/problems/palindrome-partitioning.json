@@ -40,7 +40,8 @@
         "      parts.add(s[start..end]); dfs(end + 1); parts.removeLast()"
       ],
       "java": "public List<List<String>> partition(String s) {\n    List<List<String>> res = new ArrayList<>();\n    dfs(s, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(String s, int start, List<String> parts, List<List<String>> res) {\n    if (start == s.length()) {\n        res.add(new ArrayList<>(parts));\n        return;\n    }\n    for (int end = start; end < s.length(); end++) {\n        if (isPal(s, start, end)) {\n            parts.add(s.substring(start, end + 1));\n            dfs(s, end + 1, parts, res);\n            parts.remove(parts.size() - 1);\n        }\n    }\n}\n\nprivate boolean isPal(String s, int l, int r) {\n    while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Backtracking with a palindrome table",
@@ -54,7 +55,8 @@
       ],
       "java": "public List<List<String>> partition(String s) {\n    int n = s.length();\n    boolean[][] pal = new boolean[n][n];\n    for (int i = n - 1; i >= 0; i--)\n        for (int j = i; j < n; j++)\n            pal[i][j] = s.charAt(i) == s.charAt(j) && (j - i < 2 || pal[i + 1][j - 1]);\n    List<List<String>> res = new ArrayList<>();\n    dfs(s, 0, pal, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(String s, int start, boolean[][] pal, List<String> parts, List<List<String>> res) {\n    if (start == s.length()) {\n        res.add(new ArrayList<>(parts));\n        return;\n    }\n    for (int end = start; end < s.length(); end++) {\n        if (!pal[start][end]) continue;\n        parts.add(s.substring(start, end + 1));\n        dfs(s, end + 1, pal, parts, res);\n        parts.remove(parts.size() - 1);\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

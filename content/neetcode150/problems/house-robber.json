@@ -35,7 +35,8 @@
         "         return max(best(i-1), nums[i] + best(i-2))"
       ],
       "java": "public int rob(int[] nums) {\n    return best(nums, nums.length - 1);\n}\n\nprivate int best(int[] nums, int i) {\n    if (i < 0) return 0;\n    return Math.max(best(nums, i - 1), nums[i] + best(nums, i - 2));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -46,7 +47,8 @@
         "same recursion with memo[i]"
       ],
       "java": "private int[] memo;\n\npublic int rob(int[] nums) {\n    memo = new int[nums.length];\n    Arrays.fill(memo, -1);\n    return best(nums, nums.length - 1);\n}\n\nprivate int best(int[] nums, int i) {\n    if (i < 0) return 0;\n    if (memo[i] != -1) return memo[i];\n    return memo[i] = Math.max(best(nums, i - 1), nums[i] + best(nums, i - 2));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up table",
@@ -59,7 +61,8 @@
         "return dp[n]"
       ],
       "java": "public int rob(int[] nums) {\n    int n = nums.length;\n    int[] dp = new int[n + 1];\n    dp[1] = nums[0];\n    for (int i = 1; i < n; i++) dp[i + 1] = Math.max(dp[i], nums[i] + dp[i - 1]);\n    return dp[n];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two variables",
@@ -73,7 +76,8 @@
       ],
       "java": "public int rob(int[] nums) {\n    int prev2 = 0, prev1 = 0;\n    for (int x : nums) {\n        int cur = Math.max(prev1, prev2 + x);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

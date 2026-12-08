@@ -39,7 +39,8 @@
         "  return newHead"
       ],
       "java": "public ListNode reverseList(ListNode head) {\n    if (head == null || head.next == null) return head;\n    ListNode newHead = reverseList(head.next);\n    head.next.next = head;\n    head.next = null;\n    return newHead;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Iterative, three pointers",
@@ -55,9 +56,10 @@
         "  curr = ahead",
         "return prev"
       ],
-      "java": "public ListNode reverseList(ListNode head) {\n    ListNode prev = null, curr = head;\n    while (curr != null) {\n        ListNode ahead = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = ahead;\n    }\n    return prev;\n}",
+      "java": "public ListNode reverseList(ListNode head) {\n\n    ListNode prev = null;\n    ListNode curr = head;\n\n    while(curr!=null){\n        ListNode ahead = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = ahead;\n    }\n\n    return prev;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

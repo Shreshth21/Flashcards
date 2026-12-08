@@ -41,7 +41,8 @@
         "return n - max(dp)"
       ],
       "java": "public int eraseOverlapIntervals(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    int n = intervals.length, best = 0;\n    int[] dp = new int[n];\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;\n        for (int j = 0; j < i; j++)\n            if (intervals[j][1] <= intervals[i][0]) dp[i] = Math.max(dp[i], dp[j] + 1);\n        best = Math.max(best, dp[i]);\n    }\n    return n - best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sort by start, drop the longer end",
@@ -55,7 +56,8 @@
         "  else: removed += 1; prevEnd = min(prevEnd, iv.end)"
       ],
       "java": "public int eraseOverlapIntervals(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    int removed = 0, prevEnd = intervals[0][1];\n    for (int i = 1; i < intervals.length; i++) {\n        if (intervals[i][0] >= prevEnd) prevEnd = intervals[i][1];\n        else {\n            removed++;\n            prevEnd = Math.min(prevEnd, intervals[i][1]);\n        }\n    }\n    return removed;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sort by end, keep greedily",
@@ -69,7 +71,8 @@
       ],
       "java": "public int eraseOverlapIntervals(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> Integer.compare(a[1], b[1]));\n    int kept = 0;\n    long lastEnd = Long.MIN_VALUE;\n    for (int[] iv : intervals)\n        if (iv[0] >= lastEnd) {\n            kept++;\n            lastEnd = iv[1];\n        }\n    return intervals.length - kept;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

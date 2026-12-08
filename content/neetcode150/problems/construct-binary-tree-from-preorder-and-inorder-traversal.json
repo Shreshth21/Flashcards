@@ -42,7 +42,8 @@
         "  root.right = build(pre[mid+1..], in[mid+1..])"
       ],
       "java": "public TreeNode buildTree(int[] preorder, int[] inorder) {\n    if (preorder.length == 0) return null;\n    TreeNode root = new TreeNode(preorder[0]);\n    int mid = 0;\n    while (inorder[mid] != preorder[0]) mid++;\n    root.left = buildTree(Arrays.copyOfRange(preorder, 1, mid + 1), Arrays.copyOfRange(inorder, 0, mid));\n    root.right = buildTree(Arrays.copyOfRange(preorder, mid + 1, preorder.length), Arrays.copyOfRange(inorder, mid + 1, inorder.length));\n    return root;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Index map + preorder pointer",
@@ -62,7 +63,8 @@
       ],
       "java": "private int p = 0;\nprivate final Map<Integer, Integer> pos = new HashMap<>();\n\npublic TreeNode buildTree(int[] preorder, int[] inorder) {\n    for (int i = 0; i < inorder.length; i++) pos.put(inorder[i], i);\n    return build(preorder, 0, inorder.length - 1);\n}\n\nprivate TreeNode build(int[] preorder, int lo, int hi) {\n    if (lo > hi) return null;\n    TreeNode root = new TreeNode(preorder[p++]);\n    int m = pos.get(root.val);\n    root.left = build(preorder, lo, m - 1);\n    root.right = build(preorder, m + 1, hi);\n    return root;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

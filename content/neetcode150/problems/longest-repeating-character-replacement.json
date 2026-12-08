@@ -43,7 +43,8 @@
         "    if (j - i + 1) - maxF <= k: best = max(best, j - i + 1)"
       ],
       "java": "public int characterReplacement(String s, int k) {\n    int best = 0;\n    for (int i = 0; i < s.length(); i++) {\n        int[] count = new int[26];\n        int maxF = 0;\n        for (int j = i; j < s.length(); j++) {\n            maxF = Math.max(maxF, ++count[s.charAt(j) - 'A']);\n            if (j - i + 1 - maxF <= k) best = Math.max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sliding window (never shrinks)",
@@ -58,9 +59,10 @@
         "    count[s[l]-'A']--; l++",
         "  res = max(res, r - l + 1)"
       ],
-      "java": "public int characterReplacement(String s, int k) {\n    int[] count = new int[26];\n    int l = 0, maxF = 0, res = 0;\n    for (int r = 0; r < s.length(); r++) {\n        maxF = Math.max(maxF, ++count[s.charAt(r) - 'A']);\n        if ((r - l + 1) - maxF > k) {\n            count[s.charAt(l) - 'A']--;\n            l++;\n        }\n        res = Math.max(res, r - l + 1);\n    }\n    return res;\n}",
+      "java": "public int characterReplacement(String s, int k) {\n    int[] freqMap = new int[26];\n    int maxFreq = 0;\n    int res = 0;\n    int n = s.length();\n    int l = 0;\n\n    for(int r = 0; r<n; r++){\n\n        char curr = s.charAt(r);\n        freqMap[curr - 'A']++;\n        maxFreq = Math.max(maxFreq, freqMap[curr-'A']);\n\n        if((r-l+1) - maxFreq > k){\n            freqMap[s.charAt(l) - 'A']--;\n            l++;\n        }\n\n        res = Math.max(res, (r-l+1));\n\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

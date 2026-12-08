@@ -39,7 +39,8 @@
         "return lengths of merged intervals"
       ],
       "java": "public List<Integer> partitionLabels(String s) {\n    int[] first = new int[26], last = new int[26];\n    Arrays.fill(first, -1);\n    for (int i = 0; i < s.length(); i++) {\n        int c = s.charAt(i) - 'a';\n        if (first[c] == -1) first[c] = i;\n        last[c] = i;\n    }\n    List<int[]> spans = new ArrayList<>();\n    for (int c = 0; c < 26; c++) if (first[c] != -1) spans.add(new int[]{first[c], last[c]});\n    spans.sort((a, b) -> a[0] - b[0]);\n    List<Integer> res = new ArrayList<>();\n    int start = spans.get(0)[0], end = spans.get(0)[1];\n    for (int[] sp : spans) {\n        if (sp[0] > end) {\n            res.add(end - start + 1);\n            start = sp[0];\n        }\n        end = Math.max(end, sp[1]);\n    }\n    res.add(end - start + 1);\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Last index + one pass",
@@ -54,7 +55,8 @@
       ],
       "java": "public List<Integer> partitionLabels(String s) {\n    int[] last = new int[26];\n    for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;\n    List<Integer> res = new ArrayList<>();\n    int start = 0, end = 0;\n    for (int i = 0; i < s.length(); i++) {\n        end = Math.max(end, last[s.charAt(i) - 'a']);\n        if (i == end) {\n            res.add(end - start + 1);\n            start = i + 1;\n        }\n    }\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

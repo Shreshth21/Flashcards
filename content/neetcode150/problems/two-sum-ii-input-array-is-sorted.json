@@ -38,7 +38,8 @@
         "  if j != -1: return [i+1, j+1]"
       ],
       "java": "public int[] twoSum(int[] nums, int target) {\n    for (int i = 0; i < nums.length; i++) {\n        int lo = i + 1, hi = nums.length - 1, want = target - nums[i];\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (nums[mid] == want) return new int[]{i + 1, mid + 1};\n            if (nums[mid] < want) lo = mid + 1; else hi = mid - 1;\n        }\n    }\n    return new int[0];\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "HashMap",
@@ -52,7 +53,8 @@
         "  need[target - nums[i]] = i"
       ],
       "java": "public int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> need = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        if (need.containsKey(nums[i])) return new int[]{need.get(nums[i]) + 1, i + 1};\n        need.put(target - nums[i], i);\n    }\n    return new int[0];\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Two pointers",
@@ -66,9 +68,10 @@
         "  if sum == target: return [l+1, r+1]",
         "  if sum > target: r-- else: l++"
       ],
-      "java": "public int[] twoSum(int[] nums, int target) {\n    int l = 0, r = nums.length - 1;\n    while (l < r) {\n        int sum = nums[l] + nums[r];\n        if (sum == target) return new int[]{l + 1, r + 1};\n        if (sum > target) r--;\n        else l++;\n    }\n    return new int[0];\n}",
+      "java": "public int[] twoSum(int[] nums, int target) {\n\n    int n = nums.length;\n    int first = 0;\n    int last = n-1;\n    int[] res = new int[2];\n\n    while(first < last){\n        int sum = nums[first] + nums[last];\n\n        if(sum > target){\n            last--;\n        }\n        if(sum < target){\n            first++;\n        }\n        if(sum == target){\n            res[0] = first+1;\n            res[1] = last+1;\n            break;\n        }\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

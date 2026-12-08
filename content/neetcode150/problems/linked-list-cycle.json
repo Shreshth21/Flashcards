@@ -39,7 +39,8 @@
         "return false"
       ],
       "java": "public boolean hasCycle(ListNode head) {\n    Set<ListNode> seen = new HashSet<>();\n    for (ListNode p = head; p != null; p = p.next)\n        if (!seen.add(p)) return true;\n    return false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Fast and slow pointers",
@@ -55,7 +56,8 @@
       ],
       "java": "public boolean hasCycle(ListNode head) {\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n        if (slow == fast) return true;\n    }\n    return false;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

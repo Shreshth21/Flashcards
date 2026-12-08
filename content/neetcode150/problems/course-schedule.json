@@ -44,7 +44,8 @@
         "return all dfs(u)"
       ],
       "java": "public boolean canFinish(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    for (int[] p : prerequisites) adj.get(p[1]).add(p[0]);\n    int[] state = new int[numCourses];\n    for (int u = 0; u < numCourses; u++) if (!dfs(u, adj, state)) return false;\n    return true;\n}\n\nprivate boolean dfs(int u, List<List<Integer>> adj, int[] state) {\n    if (state[u] == 1) return false;\n    if (state[u] == 2) return true;\n    state[u] = 1;\n    for (int v : adj.get(u)) if (!dfs(v, adj, state)) return false;\n    state[u] = 2;\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Kahn's algorithm (BFS on in-degrees)",
@@ -61,7 +62,8 @@
       ],
       "java": "public boolean canFinish(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    int[] indeg = new int[numCourses];\n    for (int[] p : prerequisites) {\n        adj.get(p[1]).add(p[0]);\n        indeg[p[0]]++;\n    }\n    Deque<Integer> q = new ArrayDeque<>();\n    for (int i = 0; i < numCourses; i++) if (indeg[i] == 0) q.add(i);\n    int taken = 0;\n    while (!q.isEmpty()) {\n        int u = q.poll();\n        taken++;\n        for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);\n    }\n    return taken == numCourses;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

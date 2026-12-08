@@ -38,7 +38,8 @@
         "return min(nums)"
       ],
       "java": "public int findMin(int[] nums) {\n    int min = nums[0];\n    for (int x : nums) min = Math.min(min, x);\n    return min;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Binary search on the sorted half",
@@ -55,9 +56,10 @@
         "    ans = min(ans, nums[mid]); high = mid - 1",
         "return ans"
       ],
-      "java": "public int findMin(int[] nums) {\n    int low = 0, high = nums.length - 1, ans = nums[0];\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (nums[low] <= nums[mid]) {\n            ans = Math.min(ans, nums[low]);\n            low = mid + 1;\n        } else {\n            ans = Math.min(ans, nums[mid]);\n            high = mid - 1;\n        }\n    }\n    return ans;\n}",
+      "java": "public int findMin(int[] nums) {\n    int n = nums.length;\n    int low = 0;\n    int high = n-1;\n    int min = nums[0];\n\n    while(low <= high){\n        int mid = low + (high-low)/2;\n\n        //first half sorted\n        if(nums[low] <= nums[mid]){\n            min = Math.min(nums[low], min);\n            low = mid+1;\n        }\n\n        //second half sorted\n        else{\n            min = Math.min(nums[mid], min);\n            high = mid-1;\n        }\n    }\n\n    return min;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

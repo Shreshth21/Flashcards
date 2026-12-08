@@ -37,7 +37,8 @@
         "           return f(i+1, sum + nums[i]) + f(i+1, sum - nums[i])"
       ],
       "java": "public int findTargetSumWays(int[] nums, int target) {\n    return f(nums, 0, 0, target);\n}\n\nprivate int f(int[] nums, int i, int sum, int target) {\n    if (i == nums.length) return sum == target ? 1 : 0;\n    return f(nums, i + 1, sum + nums[i], target) + f(nums, i + 1, sum - nums[i], target);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -48,7 +49,8 @@
         "same recursion with memo[i][sum + total]"
       ],
       "java": "private Integer[][] memo;\nprivate int total;\n\npublic int findTargetSumWays(int[] nums, int target) {\n    for (int x : nums) total += x;\n    memo = new Integer[nums.length][2 * total + 1];\n    return f(nums, 0, 0, target);\n}\n\nprivate int f(int[] nums, int i, int sum, int target) {\n    if (i == nums.length) return sum == target ? 1 : 0;\n    if (memo[i][sum + total] != null) return memo[i][sum + total];\n    return memo[i][sum + total] = f(nums, i + 1, sum + nums[i], target) + f(nums, i + 1, sum - nums[i], target);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Subset-sum count (1-D)",
@@ -63,7 +65,8 @@
       ],
       "java": "public int findTargetSumWays(int[] nums, int target) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (Math.abs(target) > total || (total + target) % 2 != 0) return 0;\n    int P = (total + target) / 2;\n    int[] dp = new int[P + 1];\n    dp[0] = 1;\n    for (int x : nums)\n        for (int s = P; s >= x; s--) dp[s] += dp[s - x];\n    return dp[P];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -36,7 +36,8 @@
         "return the only element"
       ],
       "java": "public int singleNumber(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) if (!set.remove(x)) set.add(x);\n    return set.iterator().next();\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sort and compare pairs",
@@ -48,7 +49,8 @@
         "for i = 0, 2, 4, ...: if i == n-1 or nums[i] != nums[i+1]: return nums[i]"
       ],
       "java": "public int singleNumber(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 0; i < nums.length - 1; i += 2)\n        if (nums[i] != nums[i + 1]) return nums[i];\n    return nums[nums.length - 1];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "XOR everything",
@@ -62,7 +64,8 @@
       ],
       "java": "public int singleNumber(int[] nums) {\n    int res = 0;\n    for (int x : nums) res ^= x;\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

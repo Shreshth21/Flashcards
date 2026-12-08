@@ -47,7 +47,8 @@
         "    seen.add(s[j]); best = max(best, j - i + 1)"
       ],
       "java": "public int lengthOfLongestSubstring(String s) {\n    int best = 0;\n    for (int i = 0; i < s.length(); i++) {\n        Set<Character> seen = new HashSet<>();\n        for (int j = i; j < s.length(); j++) {\n            if (!seen.add(s.charAt(j))) break;\n            best = Math.max(best, j - i + 1);\n        }\n    }\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sliding window with a set",
@@ -62,7 +63,8 @@
         "  best = max(best, r - l + 1)"
       ],
       "java": "public int lengthOfLongestSubstring(String s) {\n    Set<Character> seen = new HashSet<>();\n    int l = 0, best = 0;\n    for (int r = 0; r < s.length(); r++) {\n        while (seen.contains(s.charAt(r))) seen.remove(s.charAt(l++));\n        seen.add(s.charAt(r));\n        best = Math.max(best, r - l + 1);\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sliding window with last-index map",
@@ -77,9 +79,10 @@
         "  last[c] = right",
         "  best = max(best, right - left + 1)"
       ],
-      "java": "public int lengthOfLongestSubstring(String s) {\n    Map<Character, Integer> last = new HashMap<>();\n    int left = 0, best = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        if (last.containsKey(c) && last.get(c) >= left) left = last.get(c) + 1;\n        last.put(c, right);\n        best = Math.max(best, right - left + 1);\n    }\n    return best;\n}",
+      "java": "public int lengthOfLongestSubstring(String s) {\n    int n = s.length();\n    int left = 0;\n    int res = 0;\n    HashMap<Character, Integer> map = new HashMap<>();\n\n    for(int right=0; right<n; right++){\n\n        char currentChar = s.charAt(right);\n        if(map.containsKey(currentChar) && map.get(currentChar) >= left){\n            left = map.get(currentChar)+1;\n        }\n        map.put(currentChar, right);\n        res = Math.max(res, right-left+1);\n\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

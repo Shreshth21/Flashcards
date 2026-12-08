@@ -45,7 +45,8 @@
         "return time"
       ],
       "java": "public int leastInterval(char[] tasks, int n) {\n    int[] count = new int[26];\n    for (char t : tasks) count[t - 'A']++;\n    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n    for (int c : count) if (c > 0) heap.add(c);\n    Deque<int[]> cool = new ArrayDeque<>();\n    int time = 0;\n    while (!heap.isEmpty() || !cool.isEmpty()) {\n        time++;\n        if (!heap.isEmpty()) {\n            int c = heap.poll() - 1;\n            if (c > 0) cool.add(new int[]{c, time + n});\n        }\n        if (!cool.isEmpty() && cool.peek()[1] == time) heap.add(cool.poll()[0]);\n    }\n    return time;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Counting formula",
@@ -59,7 +60,8 @@
       ],
       "java": "public int leastInterval(char[] tasks, int n) {\n    int[] count = new int[26];\n    int maxFreq = 0;\n    for (char t : tasks) maxFreq = Math.max(maxFreq, ++count[t - 'A']);\n    int maxCount = 0;\n    for (int c : count) if (c == maxFreq) maxCount++;\n    return Math.max(tasks.length, (maxFreq - 1) * (n + 1) + maxCount);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

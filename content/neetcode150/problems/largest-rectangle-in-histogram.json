@@ -40,7 +40,8 @@
         "    minH = min(minH, h[j]); best = max(best, minH * (j - i + 1))"
       ],
       "java": "public int largestRectangleArea(int[] h) {\n    int best = 0;\n    for (int i = 0; i < h.length; i++) {\n        int minH = Integer.MAX_VALUE;\n        for (int j = i; j < h.length; j++) {\n            minH = Math.min(minH, h[j]);\n            best = Math.max(best, minH * (j - i + 1));\n        }\n    }\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Expand from each bar",
@@ -54,7 +55,8 @@
         "  best = max(best, h[i] * (r - l + 1))"
       ],
       "java": "public int largestRectangleArea(int[] h) {\n    int best = 0, n = h.length;\n    for (int i = 0; i < n; i++) {\n        int l = i, r = i;\n        while (l > 0 && h[l - 1] >= h[i]) l--;\n        while (r < n - 1 && h[r + 1] >= h[i]) r++;\n        best = Math.max(best, h[i] * (r - l + 1));\n    }\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Previous/next smaller arrays",
@@ -66,8 +68,9 @@
         "nse[i] = index of next smaller bar (or n)         // stack pass right→left",
         "best = max over i of (nse[i] - pse[i] - 1) * h[i]"
       ],
-      "java": "public int largestRectangleArea(int[] h) {\n    int n = h.length;\n    int[] pse = new int[n], nse = new int[n];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!st.isEmpty() && h[st.peek()] >= h[i]) st.pop();\n        pse[i] = st.isEmpty() ? -1 : st.peek();\n        st.push(i);\n    }\n    st.clear();\n    for (int i = n - 1; i >= 0; i--) {\n        while (!st.isEmpty() && h[st.peek()] >= h[i]) st.pop();\n        nse[i] = st.isEmpty() ? n : st.peek();\n        st.push(i);\n    }\n    int best = 0;\n    for (int i = 0; i < n; i++) best = Math.max(best, (nse[i] - pse[i] - 1) * h[i]);\n    return best;\n}",
-      "source": "notes"
+      "java": "public int largestRectangleArea(int[] heights) {\n    int n = heights.length;\n    int[] leftPrefix = new int[n];\n    int[] rightPrefix = new int[n];\n\n    Stack<Integer> st = new Stack<>();\n\n    for(int i=0; i<n; i++){\n        while(!st.isEmpty() && st.peek()!= -1 && heights[st.peek()] >= heights[i]){\n            st.pop();\n        }\n        leftPrefix[i] = st.isEmpty() ? 0 : st.peek()+1;\n        st.push(i);\n    }\n\n    st.clear();\n\n    for(int i=n-1; i>=0; i--){\n        while(!st.isEmpty() && st.peek()!= -1 && heights[st.peek()] >= heights[i]){\n            st.pop();\n        }\n        rightPrefix[i] = st.isEmpty() ? n-1 : st.peek()-1;\n        st.push(i);\n    }\n\n    int res = 0;\n    for(int i=0; i<n; i++){\n        int area = (rightPrefix[i] - leftPrefix[i] + 1) * heights[i];\n        res = Math.max(res, area);\n    }\n\n    return res;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Single-pass monotonic stack",
@@ -85,9 +88,10 @@
         "  push(i)",
         "return best"
       ],
-      "java": "public int largestRectangleArea(int[] h) {\n    int n = h.length, best = 0;\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i <= n; i++) {\n        int cur = i == n ? 0 : h[i];\n        while (!st.isEmpty() && cur <= h[st.peek()]) {\n            int curr = st.pop();\n            int pse = st.isEmpty() ? -1 : st.peek();\n            best = Math.max(best, (i - pse - 1) * h[curr]);\n        }\n        st.push(i);\n    }\n    return best;\n}",
+      "java": "public int largestRectangleArea(int[] heights) {\n\n    int n = heights.length;\n    Stack<Integer> st = new Stack<>();\n    int res = 0;\n\n    for(int i=0; i<n; i++){\n        while(!st.isEmpty() && heights[i]<=heights[st.peek()]){\n            int nse = i; //next smaller element\n            int curr = st.pop();\n            int pse = st.isEmpty() ? -1 : st.peek(); //prev smaller element\n            int area = (nse-pse-1)*heights[curr];\n            res = Math.max(res, area);\n        }\n        st.push(i);\n    }\n\n    while(!st.isEmpty()){\n        int nse = n;\n        int curr = st.pop();\n        int pse = st.isEmpty() ? -1 : st.peek();\n        int area = (nse-pse-1)*heights[curr];\n        res = Math.max(res, area);\n    }\n\n    return res;\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

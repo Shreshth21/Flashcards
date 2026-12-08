@@ -43,7 +43,8 @@
         "  return false"
       ],
       "java": "public List<String> findItinerary(List<List<String>> tickets) {\n    Map<String, List<String>> adj = new HashMap<>();\n    for (List<String> t : tickets) adj.computeIfAbsent(t.get(0), k -> new ArrayList<>()).add(t.get(1));\n    for (List<String> l : adj.values()) Collections.sort(l);\n    List<String> route = new ArrayList<>(List.of(\"JFK\"));\n    dfs(\"JFK\", adj, route, tickets.size() + 1);\n    return route;\n}\n\nprivate boolean dfs(String at, Map<String, List<String>> adj, List<String> route, int target) {\n    if (route.size() == target) return true;\n    List<String> next = adj.getOrDefault(at, new ArrayList<>());\n    for (int i = 0; i < next.size(); i++) {\n        String to = next.remove(i);\n        route.add(to);\n        if (dfs(to, adj, route, target)) return true;\n        route.remove(route.size() - 1);\n        next.add(i, to);\n    }\n    return false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Hierholzer's algorithm",
@@ -59,7 +60,8 @@
       ],
       "java": "private final Map<String, PriorityQueue<String>> adj = new HashMap<>();\nprivate final LinkedList<String> route = new LinkedList<>();\n\npublic List<String> findItinerary(List<List<String>> tickets) {\n    for (List<String> t : tickets) adj.computeIfAbsent(t.get(0), k -> new PriorityQueue<>()).add(t.get(1));\n    visit(\"JFK\");\n    return route;\n}\n\nprivate void visit(String a) {\n    PriorityQueue<String> next = adj.get(a);\n    while (next != null && !next.isEmpty()) visit(next.poll());\n    route.addFirst(a);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

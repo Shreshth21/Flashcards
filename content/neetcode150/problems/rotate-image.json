@@ -35,7 +35,8 @@
         "write copy back into m"
       ],
       "java": "public void rotate(int[][] matrix) {\n    int n = matrix.length;\n    int[][] copy = new int[n][n];\n    for (int r = 0; r < n; r++)\n        for (int c = 0; c < n; c++) copy[c][n - 1 - r] = matrix[r][c];\n    for (int r = 0; r < n; r++) matrix[r] = copy[r];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Rotate four cells at a time",
@@ -52,7 +53,8 @@
         "    m[l+i][r] = top                // top → right"
       ],
       "java": "public void rotate(int[][] matrix) {\n    int n = matrix.length;\n    for (int l = 0; l < n / 2; l++) {\n        int r = n - 1 - l;\n        for (int i = 0; i < r - l; i++) {\n            int top = matrix[l][l + i];\n            matrix[l][l + i] = matrix[r - i][l];\n            matrix[r - i][l] = matrix[r][r - i];\n            matrix[r][r - i] = matrix[l + i][r];\n            matrix[l + i][r] = top;\n        }\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Transpose, then reverse rows",
@@ -65,7 +67,8 @@
       ],
       "java": "public void rotate(int[][] matrix) {\n    int n = matrix.length;\n    for (int r = 0; r < n; r++)\n        for (int c = r + 1; c < n; c++) {\n            int t = matrix[r][c];\n            matrix[r][c] = matrix[c][r];\n            matrix[c][r] = t;\n        }\n    for (int[] row : matrix)\n        for (int i = 0, j = n - 1; i < j; i++, j--) {\n            int t = row[i];\n            row[i] = row[j];\n            row[j] = t;\n        }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

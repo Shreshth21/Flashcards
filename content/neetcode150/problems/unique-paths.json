@@ -38,7 +38,8 @@
         "return f(m-1, n-1)"
       ],
       "java": "public int uniquePaths(int m, int n) {\n    if (m == 1 || n == 1) return 1;\n    return uniquePaths(m - 1, n) + uniquePaths(m, n - 1);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -49,7 +50,8 @@
         "same recursion with memo[r][c]"
       ],
       "java": "private int[][] memo;\n\npublic int uniquePaths(int m, int n) {\n    memo = new int[m][n];\n    return f(m - 1, n - 1);\n}\n\nprivate int f(int r, int c) {\n    if (r == 0 || c == 0) return 1;\n    if (memo[r][c] != 0) return memo[r][c];\n    return memo[r][c] = f(r - 1, c) + f(r, c - 1);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "2-D table",
@@ -62,7 +64,8 @@
         "return dp[m-1][n-1]"
       ],
       "java": "public int uniquePaths(int m, int n) {\n    int[][] dp = new int[m][n];\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            dp[r][c] = (r == 0 || c == 0) ? 1 : dp[r - 1][c] + dp[r][c - 1];\n    return dp[m - 1][n - 1];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "One row",
@@ -75,7 +78,8 @@
         "return row[n-1]"
       ],
       "java": "public int uniquePaths(int m, int n) {\n    int[] row = new int[n];\n    Arrays.fill(row, 1);\n    for (int r = 1; r < m; r++)\n        for (int c = 1; c < n; c++) row[c] += row[c - 1];\n    return row[n - 1];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Combinatorics",
@@ -89,7 +93,8 @@
       ],
       "java": "public int uniquePaths(int m, int n) {\n    int k = Math.min(m, n) - 1, N = m + n - 2;\n    long res = 1;\n    for (int i = 1; i <= k; i++) res = res * (N - k + i) / i;\n    return (int) res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

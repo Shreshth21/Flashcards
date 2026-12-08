@@ -49,7 +49,8 @@
         "return -1"
       ],
       "java": "public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n    List<List<int[]>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    for (int[] f : flights) adj.get(f[0]).add(new int[]{f[1], f[2]});\n    int[] bestStops = new int[n];\n    Arrays.fill(bestStops, Integer.MAX_VALUE);\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    heap.add(new int[]{0, src, 0});\n    while (!heap.isEmpty()) {\n        int[] cur = heap.poll();\n        int cost = cur[0], u = cur[1], stops = cur[2];\n        if (u == dst) return cost;\n        if (stops > k || stops >= bestStops[u]) continue;\n        bestStops[u] = stops;\n        for (int[] e : adj.get(u)) heap.add(new int[]{cost + e[1], e[0], stops + 1});\n    }\n    return -1;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "BFS by number of flights",
@@ -64,7 +65,8 @@
         "return cost[dst] or -1"
       ],
       "java": "public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n    List<List<int[]>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    for (int[] f : flights) adj.get(f[0]).add(new int[]{f[1], f[2]});\n    int[] cost = new int[n];\n    Arrays.fill(cost, Integer.MAX_VALUE);\n    cost[src] = 0;\n    Deque<int[]> q = new ArrayDeque<>();\n    q.add(new int[]{src, 0});\n    for (int level = 0; level <= k && !q.isEmpty(); level++) {\n        for (int size = q.size(); size > 0; size--) {\n            int[] cur = q.poll();\n            for (int[] e : adj.get(cur[0])) {\n                int c = cur[1] + e[1];\n                if (c < cost[e[0]]) {\n                    cost[e[0]] = c;\n                    q.add(new int[]{e[0], c});\n                }\n            }\n        }\n    }\n    return cost[dst] == Integer.MAX_VALUE ? -1 : cost[dst];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bellman-Ford, k + 1 rounds",
@@ -81,7 +83,8 @@
       ],
       "java": "public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n    int INF = Integer.MAX_VALUE;\n    int[] prices = new int[n];\n    Arrays.fill(prices, INF);\n    prices[src] = 0;\n    for (int round = 0; round <= k; round++) {\n        int[] tmp = prices.clone();\n        for (int[] f : flights)\n            if (prices[f[0]] != INF && prices[f[0]] + f[2] < tmp[f[1]]) tmp[f[1]] = prices[f[0]] + f[2];\n        prices = tmp;\n    }\n    return prices[dst] == INF ? -1 : prices[dst];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

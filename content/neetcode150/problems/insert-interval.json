@@ -36,7 +36,8 @@
         "merge overlapping neighbours as in Merge Intervals"
       ],
       "java": "public int[][] insert(int[][] intervals, int[] newInterval) {\n    List<int[]> all = new ArrayList<>(Arrays.asList(intervals));\n    all.add(newInterval);\n    all.sort((a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] iv : all) {\n        if (!res.isEmpty() && res.get(res.size() - 1)[1] >= iv[0])\n            res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], iv[1]);\n        else res.add(new int[]{iv[0], iv[1]});\n    }\n    return res.toArray(new int[0][]);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Linear scan",
@@ -53,7 +54,8 @@
       ],
       "java": "public int[][] insert(int[][] intervals, int[] newInterval) {\n    List<int[]> res = new ArrayList<>();\n    int i = 0, n = intervals.length;\n    int start = newInterval[0], end = newInterval[1];\n    while (i < n && intervals[i][1] < start) res.add(intervals[i++]);\n    while (i < n && intervals[i][0] <= end) {\n        start = Math.min(start, intervals[i][0]);\n        end = Math.max(end, intervals[i][1]);\n        i++;\n    }\n    res.add(new int[]{start, end});\n    while (i < n) res.add(intervals[i++]);\n    return res.toArray(new int[0][]);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

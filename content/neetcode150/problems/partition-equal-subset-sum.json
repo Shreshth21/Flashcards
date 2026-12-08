@@ -36,7 +36,8 @@
         "         return f(i+1, t - nums[i]) or f(i+1, t)"
       ],
       "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    return f(nums, 0, total / 2);\n}\n\nprivate boolean f(int[] nums, int i, int t) {\n    if (t == 0) return true;\n    if (i == nums.length || t < 0) return false;\n    return f(nums, i + 1, t - nums[i]) || f(nums, i + 1, t);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -47,7 +48,8 @@
         "same recursion with memo[i][t]"
       ],
       "java": "private Boolean[][] memo;\n\npublic boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    memo = new Boolean[nums.length][total / 2 + 1];\n    return f(nums, 0, total / 2);\n}\n\nprivate boolean f(int[] nums, int i, int t) {\n    if (t == 0) return true;\n    if (i == nums.length || t < 0) return false;\n    if (memo[i][t] != null) return memo[i][t];\n    return memo[i][t] = f(nums, i + 1, t - nums[i]) || f(nums, i + 1, t);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Set of reachable sums",
@@ -60,7 +62,8 @@
         "return target in sums"
       ],
       "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    int target = total / 2;\n    Set<Integer> sums = new HashSet<>(List.of(0));\n    for (int x : nums) {\n        Set<Integer> next = new HashSet<>(sums);\n        for (int s : sums) if (s + x <= target) next.add(s + x);\n        sums = next;\n        if (sums.contains(target)) return true;\n    }\n    return sums.contains(target);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "1-D boolean DP",
@@ -75,7 +78,8 @@
       ],
       "java": "public boolean canPartition(int[] nums) {\n    int total = 0;\n    for (int x : nums) total += x;\n    if (total % 2 == 1) return false;\n    int target = total / 2;\n    boolean[] dp = new boolean[target + 1];\n    dp[0] = true;\n    for (int x : nums)\n        for (int s = target; s >= x; s--)\n            dp[s] = dp[s] || dp[s - x];\n    return dp[target];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

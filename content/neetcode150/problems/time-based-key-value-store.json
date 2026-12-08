@@ -37,7 +37,8 @@
         "     return \"\""
       ],
       "java": "class TimeMap {\n    private final Map<String, List<Object[]>> map = new HashMap<>();\n\n    public void set(String key, String value, int timestamp) {\n        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new Object[]{timestamp, value});\n    }\n\n    public String get(String key, int timestamp) {\n        List<Object[]> list = map.getOrDefault(key, List.of());\n        for (int i = list.size() - 1; i >= 0; i--)\n            if ((int) list.get(i)[0] <= timestamp) return (String) list.get(i)[1];\n        return \"\";\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Map of TreeMaps",
@@ -50,7 +51,8 @@
         "             return e ? e.value : \"\""
       ],
       "java": "class TimeMap {\n    private final Map<String, TreeMap<Integer, String>> map = new HashMap<>();\n\n    public void set(String key, String value, int timestamp) {\n        map.computeIfAbsent(key, k -> new TreeMap<>()).put(timestamp, value);\n    }\n\n    public String get(String key, int timestamp) {\n        TreeMap<Integer, String> t = map.get(key);\n        if (t == null) return \"\";\n        Map.Entry<Integer, String> e = t.floorEntry(timestamp);\n        return e == null ? \"\" : e.getValue();\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Map + binary search for the floor",
@@ -68,9 +70,10 @@
         "    else: high = mid - 1",
         "  return res"
       ],
-      "java": "class TimeMap {\n    private record Data(int time, String value) {}\n    private final Map<String, List<Data>> map = new HashMap<>();\n\n    public void set(String key, String value, int timestamp) {\n        map.computeIfAbsent(key, k -> new ArrayList<>()).add(new Data(timestamp, value));\n    }\n\n    public String get(String key, int timestamp) {\n        List<Data> arr = map.get(key);\n        if (arr == null) return \"\";\n        int low = 0, high = arr.size() - 1;\n        String res = \"\";\n        while (low <= high) {\n            int mid = low + (high - low) / 2;\n            Data d = arr.get(mid);\n            if (d.time() == timestamp) return d.value();\n            if (d.time() < timestamp) {\n                res = d.value();\n                low = mid + 1;\n            } else high = mid - 1;\n        }\n        return res;\n    }\n}",
+      "java": "class Data {\n    String value;\n    Integer time;\n\n    public Data(String value, Integer time){\n        this.value = value;\n        this.time = time;\n    }\n}\n\nclass TimeMap {\n\n    HashMap<String, List<Data>> map;\n\n    public TimeMap() {\n        map = new HashMap<>();\n    }\n\n    public void set(String key, String value, int timestamp) {\n        if(!map.containsKey(key)){\n            map.put(key, new ArrayList<Data>());\n        }\n        map.get(key).add(new Data(value, timestamp));\n    }\n\n    public String get(String key, int timestamp) {\n        List<Data> arr = map.get(key);\n        if(arr == null) return \"\";\n        return binarySearch(arr, timestamp);\n    }\n\n    public String binarySearch(List<Data> arr, int time) {\n        int low = 0;\n        int high = arr.size() - 1;\n        String res = \"\";\n\n        while (low <= high) {\n            int mid = low + (high - low) / 2;\n\n            if (arr.get(mid).time == time) {\n                return arr.get(mid).value; // Exact match found\n            } else if (arr.get(mid).time < time) {\n                res = arr.get(mid).value;  // This is a valid floor candidate\n                low = mid + 1; // Try to find a larger valid timestamp\n            } else {\n                high = mid - 1; // Too big, search left\n            }\n        }\n        return res;\n    }\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

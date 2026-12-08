@@ -40,7 +40,8 @@
         "build a list from vals"
       ],
       "java": "public ListNode mergeKLists(ListNode[] lists) {\n    List<Integer> vals = new ArrayList<>();\n    for (ListNode l : lists) for (ListNode p = l; p != null; p = p.next) vals.add(p.val);\n    Collections.sort(vals);\n    ListNode dummy = new ListNode(0), t = dummy;\n    for (int v : vals) { t.next = new ListNode(v); t = t.next; }\n    return dummy.next;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Merge one by one",
@@ -53,7 +54,8 @@
         "return res"
       ],
       "java": "public ListNode mergeKLists(ListNode[] lists) {\n    ListNode res = null;\n    for (ListNode l : lists) res = mergeTwo(res, l);\n    return res;\n}\n\nprivate ListNode mergeTwo(ListNode a, ListNode b) {\n    ListNode dummy = new ListNode(0), t = dummy;\n    while (a != null && b != null) {\n        if (a.val <= b.val) { t.next = a; a = a.next; }\n        else { t.next = b; b = b.next; }\n        t = t.next;\n    }\n    t.next = a != null ? a : b;\n    return dummy.next;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Min-heap of list heads",
@@ -70,7 +72,8 @@
       ],
       "java": "public ListNode mergeKLists(ListNode[] lists) {\n    PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> a.val - b.val);\n    for (ListNode l : lists) if (l != null) heap.add(l);\n    ListNode dummy = new ListNode(0), tail = dummy;\n    while (!heap.isEmpty()) {\n        ListNode node = heap.poll();\n        tail.next = node;\n        tail = node;\n        if (node.next != null) heap.add(node.next);\n    }\n    return dummy.next;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     },
     {
       "name": "Divide and conquer",
@@ -85,7 +88,8 @@
         "return lists[0]"
       ],
       "java": "public ListNode mergeKLists(ListNode[] lists) {\n    if (lists.length == 0) return null;\n    for (int step = 1; step < lists.length; step *= 2)\n        for (int i = 0; i + step < lists.length; i += 2 * step)\n            lists[i] = mergeTwo(lists[i], lists[i + step]);\n    return lists[0];\n}\n\nprivate ListNode mergeTwo(ListNode a, ListNode b) {\n    ListNode dummy = new ListNode(0), t = dummy;\n    while (a != null && b != null) {\n        if (a.val <= b.val) { t.next = a; a = a.next; }\n        else { t.next = b; b = b.next; }\n        t = t.next;\n    }\n    t.next = a != null ? a : b;\n    return dummy.next;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

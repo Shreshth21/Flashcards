@@ -42,7 +42,8 @@
         "return best"
       ],
       "java": "public String minWindow(String s, String t) {\n    int[] need = new int[128];\n    for (char c : t.toCharArray()) need[c]++;\n    String best = \"\";\n    for (int i = 0; i < s.length(); i++) {\n        int[] have = new int[128];\n        for (int j = i; j < s.length(); j++) {\n            have[s.charAt(j)]++;\n            if ((best.isEmpty() || j - i + 1 < best.length()) && covers(have, need)) {\n                best = s.substring(i, j + 1);\n                break;\n            }\n        }\n    }\n    return best;\n}\n\nprivate boolean covers(int[] have, int[] need) {\n    for (int c = 0; c < 128; c++) if (have[c] < need[c]) return false;\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sliding window with have / need",
@@ -62,9 +63,10 @@
         "    left++",
         "return minLen == inf ? \"\" : s[minLeft .. minLeft+minLen)"
       ],
-      "java": "public String minWindow(String s, String t) {\n    if (s.length() < t.length()) return \"\";\n    int[] tMap = new int[128], window = new int[128];\n    int need = 0;\n    for (char c : t.toCharArray()) if (tMap[c]++ == 0) need++;\n    int have = 0, left = 0, minLen = Integer.MAX_VALUE, minLeft = 0;\n    for (int right = 0; right < s.length(); right++) {\n        char c = s.charAt(right);\n        window[c]++;\n        if (tMap[c] > 0 && window[c] == tMap[c]) have++;\n        while (have == need) {\n            if (right - left + 1 < minLen) {\n                minLen = right - left + 1;\n                minLeft = left;\n            }\n            char d = s.charAt(left++);\n            window[d]--;\n            if (tMap[d] > 0 && window[d] < tMap[d]) have--;\n        }\n    }\n    return minLen == Integer.MAX_VALUE ? \"\" : s.substring(minLeft, minLeft + minLen);\n}",
+      "java": "public String minWindow(String s, String t) {\n\n    if(s.length() < t.length()) return \"\";\n\n    int[] tMap = new int[128];\n    int[] windowMap = new int[128];\n\n    int need = 0;\n    for(char x: t.toCharArray()){\n        if(tMap[x] == 0) need++;\n        tMap[x]++;\n    }\n\n    int have = 0;\n    int minLen = Integer.MAX_VALUE;\n    int minLeft = 0;\n\n    int left = 0;\n\n    for(int right = 0; right<s.length(); right++){\n\n        char rChar = s.charAt(right);\n        windowMap[rChar]++;\n\n        if(tMap[rChar] > 0 && tMap[rChar] == windowMap[rChar]) have++;\n\n        while(have == need){\n\n            if((right-left+1) < minLen){\n                minLeft = left;\n                minLen = right-left+1;\n            }\n\n            char lChar = s.charAt(left);\n            windowMap[lChar]--;\n            if(tMap[lChar]>0 && windowMap[lChar]<tMap[lChar]) have--;\n            left++;\n\n        }\n    }\n\n    return minLen == Integer.MAX_VALUE ? \"\" : s.substring(minLeft, minLeft+minLen);\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

@@ -38,7 +38,8 @@
         "  dfs(left, d+1); dfs(right, d+1)"
       ],
       "java": "public List<List<Integer>> levelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(root, 0, res);\n    return res;\n}\n\nprivate void dfs(TreeNode n, int d, List<List<Integer>> res) {\n    if (n == null) return;\n    if (d == res.size()) res.add(new ArrayList<>());\n    res.get(d).add(n.val);\n    dfs(n.left, d + 1, res);\n    dfs(n.right, d + 1, res);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "BFS by levels",
@@ -55,7 +56,8 @@
       ],
       "java": "public List<List<Integer>> levelOrder(TreeNode root) {\n    List<List<Integer>> res = new ArrayList<>();\n    if (root == null) return res;\n    Deque<TreeNode> q = new ArrayDeque<>();\n    q.add(root);\n    while (!q.isEmpty()) {\n        List<Integer> level = new ArrayList<>();\n        for (int i = q.size(); i > 0; i--) {\n            TreeNode n = q.poll();\n            level.add(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        res.add(level);\n    }\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

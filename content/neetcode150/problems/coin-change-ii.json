@@ -40,7 +40,8 @@
         "         return f(i, a - coins[i]) + f(i+1, a)"
       ],
       "java": "public int change(int amount, int[] coins) {\n    return f(coins, 0, amount);\n}\n\nprivate int f(int[] coins, int i, int a) {\n    if (a == 0) return 1;\n    if (a < 0 || i == coins.length) return 0;\n    return f(coins, i, a - coins[i]) + f(coins, i + 1, a);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -51,7 +52,8 @@
         "same recursion with memo[i][a]"
       ],
       "java": "private Integer[][] memo;\n\npublic int change(int amount, int[] coins) {\n    memo = new Integer[coins.length][amount + 1];\n    return f(coins, 0, amount);\n}\n\nprivate int f(int[] coins, int i, int a) {\n    if (a == 0) return 1;\n    if (a < 0 || i == coins.length) return 0;\n    if (memo[i][a] != null) return memo[i][a];\n    return memo[i][a] = f(coins, i, a - coins[i]) + f(coins, i + 1, a);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "2-D table",
@@ -65,7 +67,8 @@
         "return dp[n][amount]"
       ],
       "java": "public int change(int amount, int[] coins) {\n    int n = coins.length;\n    int[][] dp = new int[n + 1][amount + 1];\n    for (int i = 0; i <= n; i++) dp[i][0] = 1;\n    for (int i = 1; i <= n; i++)\n        for (int a = 1; a <= amount; a++) {\n            dp[i][a] = dp[i - 1][a];\n            if (a >= coins[i - 1]) dp[i][a] += dp[i][a - coins[i - 1]];\n        }\n    return dp[n][amount];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "1-D array, coins outer",
@@ -80,7 +83,8 @@
       ],
       "java": "public int change(int amount, int[] coins) {\n    int[] dp = new int[amount + 1];\n    dp[0] = 1;\n    for (int c : coins)\n        for (int a = c; a <= amount; a++) dp[a] += dp[a - c];\n    return dp[amount];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

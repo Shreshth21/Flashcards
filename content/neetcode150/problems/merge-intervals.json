@@ -36,7 +36,8 @@
         "  replace them with [min start, max end]"
       ],
       "java": "public int[][] merge(int[][] intervals) {\n    List<int[]> list = new ArrayList<>();\n    for (int[] iv : intervals) list.add(new int[]{iv[0], iv[1]});\n    boolean changed = true;\n    while (changed) {\n        changed = false;\n        outer:\n        for (int i = 0; i < list.size(); i++)\n            for (int j = i + 1; j < list.size(); j++) {\n                int[] a = list.get(i), b = list.get(j);\n                if (a[0] <= b[1] && b[0] <= a[1]) {\n                    a[0] = Math.min(a[0], b[0]);\n                    a[1] = Math.max(a[1], b[1]);\n                    list.remove(j);\n                    changed = true;\n                    break outer;\n                }\n            }\n    }\n    list.sort((a, b) -> a[0] - b[0]);\n    return list.toArray(new int[0][]);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sweep line with a TreeMap",
@@ -49,7 +50,8 @@
         "  count 0 → >0: open at p;  count → 0: close at p"
       ],
       "java": "public int[][] merge(int[][] intervals) {\n    TreeMap<Integer, int[]> events = new TreeMap<>();\n    for (int[] iv : intervals) {\n        events.computeIfAbsent(iv[0], k -> new int[2])[0]++;\n        events.computeIfAbsent(iv[1], k -> new int[2])[1]++;\n    }\n    List<int[]> res = new ArrayList<>();\n    int count = 0, open = 0;\n    for (Map.Entry<Integer, int[]> e : events.entrySet()) {\n        int p = e.getKey();\n        if (count == 0 && e.getValue()[0] > 0) open = p;\n        count += e.getValue()[0];\n        count -= e.getValue()[1];\n        if (count == 0) res.add(new int[]{open, p});\n    }\n    return res.toArray(new int[0][]);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sort by start, then merge",
@@ -64,7 +66,8 @@
       ],
       "java": "public int[][] merge(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    List<int[]> res = new ArrayList<>();\n    for (int[] iv : intervals) {\n        if (!res.isEmpty() && res.get(res.size() - 1)[1] >= iv[0])\n            res.get(res.size() - 1)[1] = Math.max(res.get(res.size() - 1)[1], iv[1]);\n        else res.add(new int[]{iv[0], iv[1]});\n    }\n    return res.toArray(new int[0][]);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

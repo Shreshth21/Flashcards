@@ -48,7 +48,8 @@
         "return map[node]"
       ],
       "java": "public Node cloneGraph(Node node) {\n    if (node == null) return null;\n    Map<Node, Node> copies = new HashMap<>();\n    copies.put(node, new Node(node.val));\n    Deque<Node> q = new ArrayDeque<>();\n    q.add(node);\n    while (!q.isEmpty()) {\n        Node cur = q.poll();\n        for (Node nb : cur.neighbors) {\n            if (!copies.containsKey(nb)) {\n                copies.put(nb, new Node(nb.val));\n                q.add(nb);\n            }\n            copies.get(cur).neighbors.add(copies.get(nb));\n        }\n    }\n    return copies.get(node);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DFS with a map",
@@ -64,7 +65,8 @@
       ],
       "java": "private final Map<Node, Node> copies = new HashMap<>();\n\npublic Node cloneGraph(Node node) {\n    if (node == null) return null;\n    if (copies.containsKey(node)) return copies.get(node);\n    Node copy = new Node(node.val);\n    copies.put(node, copy);\n    for (Node nb : node.neighbors) copy.neighbors.add(cloneGraph(nb));\n    return copy;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

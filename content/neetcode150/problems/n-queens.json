@@ -37,7 +37,8 @@
         "      board[r][c] = 'Q'; dfs(r + 1); board[r][c] = '.'"
       ],
       "java": "public List<List<String>> solveNQueens(int n) {\n    char[][] b = new char[n][n];\n    for (char[] row : b) Arrays.fill(row, '.');\n    List<List<String>> res = new ArrayList<>();\n    dfs(b, 0, res);\n    return res;\n}\n\nprivate void dfs(char[][] b, int r, List<List<String>> res) {\n    int n = b.length;\n    if (r == n) {\n        List<String> board = new ArrayList<>();\n        for (char[] row : b) board.add(new String(row));\n        res.add(board);\n        return;\n    }\n    for (int c = 0; c < n; c++) {\n        if (!safe(b, r, c)) continue;\n        b[r][c] = 'Q';\n        dfs(b, r + 1, res);\n        b[r][c] = '.';\n    }\n}\n\nprivate boolean safe(char[][] b, int r, int c) {\n    for (int i = r - 1, d = 1; i >= 0; i--, d++) {\n        if (b[i][c] == 'Q') return false;\n        if (c - d >= 0 && b[i][c - d] == 'Q') return false;\n        if (c + d < b.length && b[i][c + d] == 'Q') return false;\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Backtracking with column and diagonal sets",
@@ -55,7 +56,8 @@
       ],
       "java": "public List<List<String>> solveNQueens(int n) {\n    char[][] b = new char[n][n];\n    for (char[] row : b) Arrays.fill(row, '.');\n    List<List<String>> res = new ArrayList<>();\n    dfs(b, 0, new boolean[n], new boolean[2 * n], new boolean[2 * n], res);\n    return res;\n}\n\nprivate void dfs(char[][] b, int r, boolean[] cols, boolean[] pos, boolean[] neg, List<List<String>> res) {\n    int n = b.length;\n    if (r == n) {\n        List<String> board = new ArrayList<>();\n        for (char[] row : b) board.add(new String(row));\n        res.add(board);\n        return;\n    }\n    for (int c = 0; c < n; c++) {\n        if (cols[c] || pos[r + c] || neg[r - c + n]) continue;\n        cols[c] = pos[r + c] = neg[r - c + n] = true;\n        b[r][c] = 'Q';\n        dfs(b, r + 1, cols, pos, neg, res);\n        b[r][c] = '.';\n        cols[c] = pos[r + c] = neg[r - c + n] = false;\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

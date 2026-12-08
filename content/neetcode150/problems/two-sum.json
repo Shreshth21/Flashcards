@@ -37,7 +37,8 @@
         "    if nums[i] + nums[j] == target: return [i, j]"
       ],
       "java": "public int[] twoSum(int[] nums, int target) {\n    for (int i = 0; i < nums.length; i++)\n        for (int j = i + 1; j < nums.length; j++)\n            if (nums[i] + nums[j] == target) return new int[]{i, j};\n    return new int[0];\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sort indices + two pointers",
@@ -53,7 +54,8 @@
         "  if sum < target: l++ else: r--"
       ],
       "java": "public int[] twoSum(int[] nums, int target) {\n    Integer[] idx = new Integer[nums.length];\n    for (int i = 0; i < nums.length; i++) idx[i] = i;\n    Arrays.sort(idx, (x, y) -> Integer.compare(nums[x], nums[y]));\n    int l = 0, r = nums.length - 1;\n    while (l < r) {\n        int sum = nums[idx[l]] + nums[idx[r]];\n        if (sum == target) return new int[]{idx[l], idx[r]};\n        if (sum < target) l++;\n        else r--;\n    }\n    return new int[0];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "One-pass HashMap",
@@ -66,9 +68,10 @@
         "  if nums[i] in need: return [need[nums[i]], i]",
         "  need[target - nums[i]] = i"
       ],
-      "java": "public int[] twoSum(int[] nums, int target) {\n    Map<Integer, Integer> need = new HashMap<>();\n    for (int i = 0; i < nums.length; i++) {\n        if (need.containsKey(nums[i])) return new int[]{need.get(nums[i]), i};\n        need.put(target - nums[i], i);\n    }\n    return new int[0];\n}",
+      "java": "public int[] twoSum(int[] nums, int target) {\n    HashMap<Integer, Integer> map = new HashMap<>();\n\n    int[] res = new int[2];\n\n    int n = nums.length;\n    for (int i=0; i<n; i++){\n        if(map.containsKey(nums[i])){\n            res[0] = i;\n            res[1] = map.get(nums[i]);\n            return res;\n        }\n        map.put(target - nums[i], i);\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

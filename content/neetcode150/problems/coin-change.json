@@ -40,7 +40,8 @@
         "      return 1 + min(f(a - c) for c in coins)"
       ],
       "java": "public int coinChange(int[] coins, int amount) {\n    int res = f(coins, amount);\n    return res >= Integer.MAX_VALUE / 2 ? -1 : res;\n}\n\nprivate int f(int[] coins, int a) {\n    if (a == 0) return 0;\n    if (a < 0) return Integer.MAX_VALUE / 2;\n    int best = Integer.MAX_VALUE / 2;\n    for (int c : coins) best = Math.min(best, 1 + f(coins, a - c));\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -51,7 +52,8 @@
         "same recursion with memo[a]"
       ],
       "java": "private int[] memo;\n\npublic int coinChange(int[] coins, int amount) {\n    memo = new int[amount + 1];\n    Arrays.fill(memo, -2);\n    return f(coins, amount);\n}\n\nprivate int f(int[] coins, int a) {\n    if (a == 0) return 0;\n    if (memo[a] != -2) return memo[a];\n    int best = Integer.MAX_VALUE;\n    for (int c : coins) {\n        if (c > a) continue;\n        int sub = f(coins, a - c);\n        if (sub != -1) best = Math.min(best, sub + 1);\n    }\n    return memo[a] = best == Integer.MAX_VALUE ? -1 : best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "BFS over amounts",
@@ -68,7 +70,8 @@
         "return amount == 0 ? 0 : -1"
       ],
       "java": "public int coinChange(int[] coins, int amount) {\n    if (amount == 0) return 0;\n    boolean[] seen = new boolean[amount + 1];\n    Deque<Integer> q = new ArrayDeque<>();\n    q.add(0);\n    for (int used = 1; !q.isEmpty(); used++) {\n        for (int size = q.size(); size > 0; size--) {\n            int x = q.poll();\n            for (int c : coins) {\n                long y = (long) x + c;\n                if (y == amount) return used;\n                if (y < amount && !seen[(int) y]) {\n                    seen[(int) y] = true;\n                    q.add((int) y);\n                }\n            }\n        }\n    }\n    return -1;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up DP",
@@ -83,7 +86,8 @@
       ],
       "java": "public int coinChange(int[] coins, int amount) {\n    int[] dp = new int[amount + 1];\n    Arrays.fill(dp, amount + 1);\n    dp[0] = 0;\n    for (int a = 1; a <= amount; a++)\n        for (int c : coins)\n            if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\n    return dp[amount] > amount ? -1 : dp[amount];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

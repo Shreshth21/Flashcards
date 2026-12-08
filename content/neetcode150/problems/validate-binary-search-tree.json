@@ -43,7 +43,8 @@
         "  return inorder(right)"
       ],
       "java": "private Integer prev = null;\n\npublic boolean isValidBST(TreeNode root) {\n    if (root == null) return true;\n    if (!isValidBST(root.left)) return false;\n    if (prev != null && root.val <= prev) return false;\n    prev = root.val;\n    return isValidBST(root.right);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DFS with min/max bounds",
@@ -59,7 +60,8 @@
       ],
       "java": "public boolean isValidBST(TreeNode root) {\n    return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);\n}\n\nprivate boolean valid(TreeNode n, long low, long high) {\n    if (n == null) return true;\n    if (n.val <= low || n.val >= high) return false;\n    return valid(n.left, low, n.val) && valid(n.right, n.val, high);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

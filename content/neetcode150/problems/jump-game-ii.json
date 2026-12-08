@@ -37,7 +37,8 @@
         "return dp[n-1]"
       ],
       "java": "public int jump(int[] nums) {\n    int n = nums.length;\n    int[] dp = new int[n];\n    Arrays.fill(dp, Integer.MAX_VALUE);\n    dp[0] = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j <= Math.min(n - 1, i + nums[i]); j++)\n            dp[j] = Math.min(dp[j], dp[i] + 1);\n    return dp[n - 1];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Greedy ranges (implicit BFS)",
@@ -53,7 +54,8 @@
       ],
       "java": "public int jump(int[] nums) {\n    int jumps = 0, l = 0, r = 0;\n    while (r < nums.length - 1) {\n        int far = 0;\n        for (int i = l; i <= r; i++) far = Math.max(far, i + nums[i]);\n        l = r + 1;\n        r = far;\n        jumps++;\n    }\n    return jumps;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

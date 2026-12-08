@@ -36,8 +36,9 @@
         "  groups[key].add(w)",
         "return groups.values()"
       ],
-      "java": "public List<List<String>> groupAnagrams(String[] strs) {\n    Map<String, List<String>> map = new HashMap<>();\n    for (String w : strs) {\n        char[] c = w.toCharArray();\n        Arrays.sort(c);\n        map.computeIfAbsent(new String(c), x -> new ArrayList<>()).add(w);\n    }\n    return new ArrayList<>(map.values());\n}",
-      "source": "notes"
+      "java": "public List<List<String>> groupAnagrams(String[] strs) {\n\n    HashMap<String, List<String>> map = new HashMap<>();\n    int n = strs.length;\n\n    for(String i : strs){\n        String sorted = sortString(i);\n        if(map.containsKey(sorted)){\n            map.get(sorted).add(i);\n        }else{\n            map.put(sorted, new ArrayList<>(Arrays.asList(i)));\n        }\n    }\n\n    return new ArrayList<>(map.values());\n}\n\npublic String sortString(String str){\n    char[] charArray = str.toCharArray();\n    Arrays.sort(charArray);\n    return new String(charArray);\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Letter-count key",
@@ -54,7 +55,8 @@
       ],
       "java": "public List<List<String>> groupAnagrams(String[] strs) {\n    Map<String, List<String>> map = new HashMap<>();\n    for (String w : strs) {\n        int[] count = new int[26];\n        for (char c : w.toCharArray()) count[c - 'a']++;\n        StringBuilder key = new StringBuilder();\n        for (int x : count) key.append(x).append('#');\n        map.computeIfAbsent(key.toString(), k -> new ArrayList<>()).add(w);\n    }\n    return new ArrayList<>(map.values());\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -40,7 +40,8 @@
         "return true"
       ],
       "java": "public boolean isSameTree(TreeNode p, TreeNode q) {\n    Deque<TreeNode[]> queue = new LinkedList<>();\n    queue.add(new TreeNode[]{p, q});\n    while (!queue.isEmpty()) {\n        TreeNode[] pair = queue.poll();\n        TreeNode a = pair[0], b = pair[1];\n        if (a == null && b == null) continue;\n        if (a == null || b == null || a.val != b.val) return false;\n        queue.add(new TreeNode[]{a.left, b.left});\n        queue.add(new TreeNode[]{a.right, b.right});\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Recursive comparison",
@@ -55,7 +56,8 @@
       ],
       "java": "public boolean isSameTree(TreeNode p, TreeNode q) {\n    if (p == null && q == null) return true;\n    if (p == null || q == null || p.val != q.val) return false;\n    return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

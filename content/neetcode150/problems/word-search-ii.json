@@ -36,7 +36,8 @@
         "  if exists(board, word): res.add(word)"
       ],
       "java": "public List<String> findWords(char[][] board, String[] words) {\n    List<String> res = new ArrayList<>();\n    for (String w : words) {\n        boolean found = false;\n        for (int r = 0; r < board.length && !found; r++)\n            for (int c = 0; c < board[0].length && !found; c++)\n                found = dfs(board, w, 0, r, c);\n        if (found) res.add(w);\n    }\n    return res;\n}\n\nprivate boolean dfs(char[][] b, String w, int i, int r, int c) {\n    if (i == w.length()) return true;\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != w.charAt(i)) return false;\n    char t = b[r][c];\n    b[r][c] = '#';\n    boolean ok = dfs(b, w, i + 1, r + 1, c) || dfs(b, w, i + 1, r - 1, c)\n              || dfs(b, w, i + 1, r, c + 1) || dfs(b, w, i + 1, r, c - 1);\n    b[r][c] = t;\n    return ok;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Trie + backtracking",
@@ -55,7 +56,8 @@
       ],
       "java": "private static class Node {\n    Node[] child = new Node[26];\n    String word;\n}\n\npublic List<String> findWords(char[][] board, String[] words) {\n    Node root = new Node();\n    for (String w : words) {\n        Node n = root;\n        for (char ch : w.toCharArray()) {\n            if (n.child[ch - 'a'] == null) n.child[ch - 'a'] = new Node();\n            n = n.child[ch - 'a'];\n        }\n        n.word = w;\n    }\n    List<String> res = new ArrayList<>();\n    for (int r = 0; r < board.length; r++)\n        for (int c = 0; c < board[0].length; c++)\n            dfs(board, r, c, root, res);\n    return res;\n}\n\nprivate void dfs(char[][] b, int r, int c, Node parent, List<String> res) {\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] == '#') return;\n    char ch = b[r][c];\n    Node n = parent.child[ch - 'a'];\n    if (n == null) return;\n    if (n.word != null) {\n        res.add(n.word);\n        n.word = null;\n    }\n    b[r][c] = '#';\n    dfs(b, r + 1, c, n, res);\n    dfs(b, r - 1, c, n, res);\n    dfs(b, r, c + 1, n, res);\n    dfs(b, r, c - 1, n, res);\n    b[r][c] = ch;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

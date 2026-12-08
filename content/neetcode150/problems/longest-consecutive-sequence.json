@@ -39,7 +39,8 @@
         "  best = max(best, len)"
       ],
       "java": "public int longestConsecutive(int[] nums) {\n    int best = 0;\n    for (int x : nums) {\n        int len = 1;\n        while (contains(nums, x + len)) len++;\n        best = Math.max(best, len);\n    }\n    return best;\n}\n\nprivate boolean contains(int[] nums, int v) {\n    for (int x : nums) if (x == v) return true;\n    return false;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sorting",
@@ -54,7 +55,8 @@
         "  best = max(best, cur)"
       ],
       "java": "public int longestConsecutive(int[] nums) {\n    if (nums.length == 0) return 0;\n    Arrays.sort(nums);\n    int best = 1, cur = 1;\n    for (int i = 1; i < nums.length; i++) {\n        if (nums[i] == nums[i - 1]) continue;\n        cur = nums[i] == nums[i - 1] + 1 ? cur + 1 : 1;\n        best = Math.max(best, cur);\n    }\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "HashSet, count from sequence starts",
@@ -70,9 +72,10 @@
         "    best = max(best, len)",
         "return best"
       ],
-      "java": "public int longestConsecutive(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) set.add(x);\n    int best = 0;\n    for (int x : set) {\n        if (!set.contains(x - 1)) {\n            int len = 1;\n            while (set.contains(x + len)) len++;\n            best = Math.max(best, len);\n        }\n    }\n    return best;\n}",
+      "java": "public int longestConsecutive(int[] nums) {\n    HashSet<Integer> set = new HashSet<>();\n    int res = 0;\n\n    for(int i: nums){\n        set.add(i);\n    }\n\n    int count = 1;\n    for(int i: set){\n        count = 1;\n        if(!set.contains(i-1)){\n            while(set.contains(i+1)){\n                i++;\n                count++;\n            }\n            res = Math.max(count, res);\n        }\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

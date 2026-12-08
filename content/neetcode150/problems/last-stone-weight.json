@@ -39,7 +39,8 @@
         "return stones empty ? 0 : stones[0]"
       ],
       "java": "public int lastStoneWeight(int[] stones) {\n    List<Integer> list = new ArrayList<>();\n    for (int s : stones) list.add(s);\n    while (list.size() > 1) {\n        Collections.sort(list);\n        int y = list.remove(list.size() - 1), x = list.remove(list.size() - 1);\n        if (y != x) list.add(y - x);\n    }\n    return list.isEmpty() ? 0 : list.get(0);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Max-heap",
@@ -55,7 +56,8 @@
       ],
       "java": "public int lastStoneWeight(int[] stones) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n    for (int s : stones) heap.add(s);\n    while (heap.size() > 1) {\n        int y = heap.poll(), x = heap.poll();\n        if (y != x) heap.add(y - x);\n    }\n    return heap.isEmpty() ? 0 : heap.peek();\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -37,7 +37,8 @@
         "for i in 0..31: count += n & 1; n >>>= 1"
       ],
       "java": "public int hammingWeight(int n) {\n    int count = 0;\n    for (int i = 0; i < 32; i++) {\n        count += n & 1;\n        n >>>= 1;\n    }\n    return count;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Clear the lowest set bit",
@@ -49,7 +50,8 @@
       ],
       "java": "public int hammingWeight(int n) {\n    int count = 0;\n    while (n != 0) {\n        n &= n - 1;\n        count++;\n    }\n    return count;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

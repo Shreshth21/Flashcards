@@ -38,7 +38,8 @@
         "return digits empty ? [] : res"
       ],
       "java": "public List<String> letterCombinations(String digits) {\n    if (digits.isEmpty()) return new ArrayList<>();\n    String[] keys = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n    List<String> res = new ArrayList<>(List.of(\"\"));\n    for (char d : digits.toCharArray()) {\n        List<String> next = new ArrayList<>();\n        for (String p : res) for (char ch : keys[d - '0'].toCharArray()) next.add(p + ch);\n        res = next;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Backtracking",
@@ -53,7 +54,8 @@
       ],
       "java": "private static final String[] KEYS = {\"\", \"\", \"abc\", \"def\", \"ghi\", \"jkl\", \"mno\", \"pqrs\", \"tuv\", \"wxyz\"};\n\npublic List<String> letterCombinations(String digits) {\n    List<String> res = new ArrayList<>();\n    if (!digits.isEmpty()) dfs(digits, 0, new StringBuilder(), res);\n    return res;\n}\n\nprivate void dfs(String digits, int i, StringBuilder cur, List<String> res) {\n    if (i == digits.length()) {\n        res.add(cur.toString());\n        return;\n    }\n    for (char ch : KEYS[digits.charAt(i) - '0'].toCharArray()) {\n        cur.append(ch);\n        dfs(digits, i + 1, cur, res);\n        cur.deleteCharAt(cur.length() - 1);\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

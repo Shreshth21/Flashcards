@@ -38,7 +38,8 @@
       ],
       "java": "public List<Integer> rightSideView(TreeNode root) {\n    List<Integer> res = new ArrayList<>();\n    if (root == null) return res;\n    Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n    while (!q.isEmpty()) {\n        int size = q.size();\n        for (int i = 0; i < size; i++) {\n            TreeNode n = q.poll();\n            if (i == size - 1) res.add(n.val);\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n    }\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     },
     {
       "name": "DFS right-first",
@@ -52,7 +53,8 @@
         "  dfs(node.right, d+1); dfs(node.left, d+1)"
       ],
       "java": "public List<Integer> rightSideView(TreeNode root) {\n    List<Integer> res = new ArrayList<>();\n    dfs(root, 0, res);\n    return res;\n}\n\nprivate void dfs(TreeNode n, int d, List<Integer> res) {\n    if (n == null) return;\n    if (d == res.size()) res.add(n.val);\n    dfs(n.right, d + 1, res);\n    dfs(n.left, d + 1, res);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

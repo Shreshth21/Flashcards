@@ -40,7 +40,8 @@
         "return n < 0 ? 1 / res : res"
       ],
       "java": "public double myPow(double x, int n) {\n    long N = Math.abs((long) n);\n    double res = 1;\n    for (long i = 0; i < N; i++) res *= x;\n    return n < 0 ? 1 / res : res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Recursive halving",
@@ -54,7 +55,8 @@
         "return n < 0 ? 1 / pow(x, -n) : pow(x, n)"
       ],
       "java": "public double myPow(double x, int n) {\n    long N = n;\n    double r = pow(x, Math.abs(N));\n    return N < 0 ? 1 / r : r;\n}\n\nprivate double pow(double x, long n) {\n    if (n == 0) return 1;\n    double half = pow(x, n / 2);\n    return n % 2 == 0 ? half * half : half * half * x;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Iterative binary exponentiation",
@@ -70,7 +72,8 @@
       ],
       "java": "public double myPow(double x, int n) {\n    long N = Math.abs((long) n);\n    double res = 1;\n    while (N > 0) {\n        if ((N & 1) == 1) res *= x;\n        x *= x;\n        N >>= 1;\n    }\n    return n < 0 ? 1 / res : res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -39,7 +39,8 @@
         "return false"
       ],
       "java": "public boolean containsDuplicate(int[] nums) {\n    for (int i = 0; i < nums.length; i++)\n        for (int j = i + 1; j < nums.length; j++)\n            if (nums[i] == nums[j]) return true;\n    return false;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sorting",
@@ -53,7 +54,8 @@
         "return false"
       ],
       "java": "public boolean containsDuplicate(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 1; i < nums.length; i++)\n        if (nums[i] == nums[i - 1]) return true;\n    return false;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "HashSet",
@@ -67,9 +69,10 @@
         "  seen.add(x)",
         "return false"
       ],
-      "java": "public boolean containsDuplicate(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) {\n        if (set.contains(x)) return true;\n        set.add(x);\n    }\n    return false;\n}",
+      "java": "public boolean containsDuplicate(int[] nums) {\n    HashSet<Integer> set = new HashSet<>();\n    for(int i : nums){\n        if(set.contains(i)){\n            return true;\n        }\n        set.add(i);\n    }\n    return false;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

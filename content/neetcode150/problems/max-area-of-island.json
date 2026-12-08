@@ -39,7 +39,8 @@
         "  best = max(best, area)"
       ],
       "java": "public int maxAreaOfIsland(int[][] grid) {\n    int m = grid.length, n = grid[0].length, best = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] != 1) continue;\n            int area = 0;\n            grid[r][c] = 0;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                area++;\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != 1) continue;\n                    grid[nr][nc] = 0;\n                    q.add(new int[]{nr, nc});\n                }\n            }\n            best = Math.max(best, area);\n        }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DFS flood fill",
@@ -55,7 +56,8 @@
       ],
       "java": "public int maxAreaOfIsland(int[][] grid) {\n    int best = 0;\n    for (int r = 0; r < grid.length; r++)\n        for (int c = 0; c < grid[0].length; c++)\n            best = Math.max(best, area(grid, r, c));\n    return best;\n}\n\nprivate int area(int[][] g, int r, int c) {\n    if (r < 0 || c < 0 || r >= g.length || c >= g[0].length || g[r][c] == 0) return 0;\n    g[r][c] = 0;\n    return 1 + area(g, r + 1, c) + area(g, r - 1, c) + area(g, r, c + 1) + area(g, r, c - 1);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

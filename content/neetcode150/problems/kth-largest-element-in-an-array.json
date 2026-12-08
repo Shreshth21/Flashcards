@@ -38,7 +38,8 @@
         "return nums[n - k]"
       ],
       "java": "public int findKthLargest(int[] nums, int k) {\n    Arrays.sort(nums);\n    return nums[nums.length - k];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Min-heap of size k",
@@ -51,7 +52,8 @@
         "return top"
       ],
       "java": "public int findKthLargest(int[] nums, int k) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>();\n    for (int x : nums) {\n        heap.add(x);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.peek();\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Quickselect",
@@ -67,7 +69,8 @@
       ],
       "java": "public int findKthLargest(int[] nums, int k) {\n    int target = nums.length - k, lo = 0, hi = nums.length - 1;\n    Random rnd = new Random(42);\n    while (true) {\n        int pi = lo + rnd.nextInt(hi - lo + 1);\n        swap(nums, pi, hi);\n        int pivot = nums[hi], store = lo;\n        for (int i = lo; i < hi; i++) if (nums[i] < pivot) swap(nums, i, store++);\n        swap(nums, store, hi);\n        if (store == target) return nums[store];\n        if (store < target) lo = store + 1;\n        else hi = store - 1;\n    }\n}\n\nprivate void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

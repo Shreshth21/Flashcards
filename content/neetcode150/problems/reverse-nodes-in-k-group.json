@@ -39,7 +39,8 @@
         "  return newHead"
       ],
       "java": "public ListNode reverseKGroup(ListNode head, int k) {\n    ListNode p = head;\n    for (int i = 0; i < k; i++) {\n        if (p == null) return head;\n        p = p.next;\n    }\n    ListNode prev = reverseKGroup(p, k), curr = head;\n    for (int i = 0; i < k; i++) {\n        ListNode next = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = next;\n    }\n    return prev;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Iterative with a dummy",
@@ -59,7 +60,8 @@
       ],
       "java": "public ListNode reverseKGroup(ListNode head, int k) {\n    ListNode dummy = new ListNode(0, head), groupPrev = dummy;\n    while (true) {\n        ListNode kth = groupPrev;\n        for (int i = 0; i < k && kth != null; i++) kth = kth.next;\n        if (kth == null) break;\n        ListNode groupNext = kth.next;\n        ListNode prev = groupNext, curr = groupPrev.next;\n        while (curr != groupNext) {\n            ListNode next = curr.next;\n            curr.next = prev;\n            prev = curr;\n            curr = next;\n        }\n        ListNode oldHead = groupPrev.next;\n        groupPrev.next = kth;\n        groupPrev = oldHead;\n    }\n    return dummy.next;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

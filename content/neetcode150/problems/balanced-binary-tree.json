@@ -34,7 +34,8 @@
         "balanced(node) = |height(L) - height(R)| <= 1 and balanced(L) and balanced(R)"
       ],
       "java": "public boolean isBalanced(TreeNode root) {\n    if (root == null) return true;\n    return Math.abs(height(root.left) - height(root.right)) <= 1\n        && isBalanced(root.left) && isBalanced(root.right);\n}\n\nprivate int height(TreeNode n) {\n    return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up with −1 sentinel",
@@ -52,7 +53,8 @@
       ],
       "java": "public boolean isBalanced(TreeNode root) {\n    return dfs(root) != -1;\n}\n\nprivate int dfs(TreeNode n) {\n    if (n == null) return 0;\n    int l = dfs(n.left);\n    if (l == -1) return -1;\n    int r = dfs(n.right);\n    if (r == -1 || Math.abs(l - r) > 1) return -1;\n    return 1 + Math.max(l, r);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

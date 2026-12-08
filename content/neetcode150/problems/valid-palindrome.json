@@ -42,7 +42,8 @@
         "return clean == reverse(clean)"
       ],
       "java": "public boolean isPalindrome(String s) {\n    StringBuilder sb = new StringBuilder();\n    for (char c : s.toCharArray())\n        if (Character.isLetterOrDigit(c)) sb.append(Character.toLowerCase(c));\n    String clean = sb.toString();\n    return clean.equals(sb.reverse().toString());\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Two pointers",
@@ -58,9 +59,10 @@
         "  l++, r--",
         "return true"
       ],
-      "java": "public boolean isPalindrome(String s) {\n    int l = 0, r = s.length() - 1;\n    while (l < r) {\n        while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;\n        while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;\n        if (Character.toLowerCase(s.charAt(l)) != Character.toLowerCase(s.charAt(r))) return false;\n        l++;\n        r--;\n    }\n    return true;\n}",
+      "java": "public boolean isPalindrome(String s) {\n\n    int n = s.length();\n    int first = 0;\n    int last = n-1;\n\n    while(first<last){\n        while(first<n && !Character.isLetterOrDigit(s.charAt(first)))\n        {\n            first++;\n        }\n\n        while(last>=0 && !Character.isLetterOrDigit(s.charAt(last))){\n            last--;\n        }\n\n        if(first < n\n           && last >= 0\n           && Character.toLowerCase(s.charAt(first))\n              != Character.toLowerCase(s.charAt(last))){\n            return false;\n        }\n        else{\n            first++;\n            last--;\n        }\n\n    }\n\n    return true;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

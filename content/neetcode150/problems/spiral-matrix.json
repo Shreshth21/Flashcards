@@ -38,7 +38,8 @@
         "  step"
       ],
       "java": "public List<Integer> spiralOrder(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    int[][] dirs = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};\n    boolean[][] seen = new boolean[m][n];\n    List<Integer> res = new ArrayList<>();\n    int r = 0, c = 0, d = 0;\n    for (int k = 0; k < m * n; k++) {\n        res.add(matrix[r][c]);\n        seen[r][c] = true;\n        int nr = r + dirs[d][0], nc = c + dirs[d][1];\n        if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc]) {\n            d = (d + 1) % 4;\n            nr = r + dirs[d][0];\n            nc = c + dirs[d][1];\n        }\n        r = nr;\n        c = nc;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Shrinking boundaries",
@@ -55,7 +56,8 @@
       ],
       "java": "public List<Integer> spiralOrder(int[][] matrix) {\n    List<Integer> res = new ArrayList<>();\n    int top = 0, bottom = matrix.length - 1, left = 0, right = matrix[0].length - 1;\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; c++) res.add(matrix[top][c]);\n        top++;\n        for (int r = top; r <= bottom; r++) res.add(matrix[r][right]);\n        right--;\n        if (top <= bottom) {\n            for (int c = right; c >= left; c--) res.add(matrix[bottom][c]);\n            bottom--;\n        }\n        if (left <= right) {\n            for (int r = bottom; r >= top; r--) res.add(matrix[r][left]);\n            left++;\n        }\n    }\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

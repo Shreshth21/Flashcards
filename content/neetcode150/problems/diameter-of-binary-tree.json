@@ -35,7 +35,8 @@
         "diameter(node) = max(height(L) + height(R), diameter(L), diameter(R))"
       ],
       "java": "public int diameterOfBinaryTree(TreeNode root) {\n    if (root == null) return 0;\n    int through = height(root.left) + height(root.right);\n    return Math.max(through, Math.max(diameterOfBinaryTree(root.left), diameterOfBinaryTree(root.right)));\n}\n\nprivate int height(TreeNode n) {\n    return n == null ? 0 : 1 + Math.max(height(n.left), height(n.right));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "One DFS returning height",
@@ -52,7 +53,8 @@
       ],
       "java": "private int best = 0;\n\npublic int diameterOfBinaryTree(TreeNode root) {\n    dfs(root);\n    return best;\n}\n\nprivate int dfs(TreeNode n) {\n    if (n == null) return 0;\n    int l = dfs(n.left), r = dfs(n.right);\n    best = Math.max(best, l + r);\n    return 1 + Math.max(l, r);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

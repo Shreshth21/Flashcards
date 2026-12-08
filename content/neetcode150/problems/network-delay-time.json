@@ -39,7 +39,8 @@
         "ans = max(dist[1..n]); return ans == ∞ ? -1 : ans"
       ],
       "java": "public int networkDelayTime(int[][] times, int n, int k) {\n    int INF = Integer.MAX_VALUE;\n    int[] dist = new int[n + 1];\n    Arrays.fill(dist, INF);\n    dist[k] = 0;\n    for (int round = 1; round < n; round++)\n        for (int[] t : times)\n            if (dist[t[0]] != INF && dist[t[0]] + t[2] < dist[t[1]]) dist[t[1]] = dist[t[0]] + t[2];\n    int ans = 0;\n    for (int i = 1; i <= n; i++) ans = Math.max(ans, dist[i]);\n    return ans == INF ? -1 : ans;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Dijkstra with a min-heap",
@@ -57,7 +58,8 @@
       ],
       "java": "public int networkDelayTime(int[][] times, int n, int k) {\n    List<List<int[]>> adj = new ArrayList<>();\n    for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());\n    for (int[] t : times) adj.get(t[0]).add(new int[]{t[1], t[2]});\n    int[] dist = new int[n + 1];\n    Arrays.fill(dist, -1);\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    heap.add(new int[]{0, k});\n    int reached = 0, last = 0;\n    while (!heap.isEmpty()) {\n        int[] top = heap.poll();\n        int t = top[0], u = top[1];\n        if (dist[u] != -1) continue;\n        dist[u] = t;\n        reached++;\n        last = t;\n        for (int[] e : adj.get(u)) if (dist[e[0]] == -1) heap.add(new int[]{t + e[1], e[0]});\n    }\n    return reached == n ? last : -1;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

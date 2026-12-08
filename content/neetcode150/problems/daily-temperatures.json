@@ -37,7 +37,8 @@
         "    if t[j] > t[i]: res[i] = j - i; break"
       ],
       "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length;\n    int[] res = new int[n];\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            if (t[j] > t[i]) { res[i] = j - i; break; }\n    return res;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Monotonic decreasing stack",
@@ -52,9 +53,10 @@
         "  push(i)",
         "return res"
       ],
-      "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length;\n    int[] res = new int[n];\n    Deque<Integer> st = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!st.isEmpty() && t[st.peek()] < t[i]) {\n            int idx = st.pop();\n            res[idx] = i - idx;\n        }\n        st.push(i);\n    }\n    return res;\n}",
+      "java": "public int[] dailyTemperatures(int[] temp) {\n    Stack<Integer> st = new Stack<>();\n    int n = temp.length;\n    int[] res = new int[n];\n\n    for(int i=0; i<n; i++){\n        while(!st.isEmpty() && temp[st.peek()] < temp[i]){\n            int idx = st.pop();\n            res[idx] = i-idx;\n        }\n        st.push(i);\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     },
     {
       "name": "Right to left with jumps",
@@ -70,7 +72,8 @@
         "  res[i] = j - i"
       ],
       "java": "public int[] dailyTemperatures(int[] t) {\n    int n = t.length, hottest = 0;\n    int[] res = new int[n];\n    for (int i = n - 1; i >= 0; i--) {\n        if (t[i] >= hottest) {\n            hottest = t[i];\n            continue;\n        }\n        int j = i + 1;\n        while (t[j] <= t[i]) j += res[j];\n        res[i] = j - i;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

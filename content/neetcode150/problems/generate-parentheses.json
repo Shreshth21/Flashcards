@@ -38,7 +38,8 @@
         "  gen(cur + \"(\"); gen(cur + \")\")"
       ],
       "java": "public List<String> generateParenthesis(int n) {\n    List<String> res = new ArrayList<>();\n    gen(\"\", n, res);\n    return res;\n}\n\nprivate void gen(String cur, int n, List<String> res) {\n    if (cur.length() == 2 * n) {\n        if (balanced(cur)) res.add(cur);\n        return;\n    }\n    gen(cur + \"(\", n, res);\n    gen(cur + \")\", n, res);\n}\n\nprivate boolean balanced(String s) {\n    int bal = 0;\n    for (char c : s.toCharArray()) {\n        bal += c == '(' ? 1 : -1;\n        if (bal < 0) return false;\n    }\n    return bal == 0;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Backtracking with open/close counts",
@@ -51,9 +52,10 @@
         "  if open < n:     backtrack(cur + \"(\", open + 1, close)",
         "  if close < open: backtrack(cur + \")\", open, close + 1)"
       ],
-      "java": "public List<String> generateParenthesis(int n) {\n    List<String> res = new ArrayList<>();\n    backtrack(res, new StringBuilder(), 0, 0, n);\n    return res;\n}\n\nprivate void backtrack(List<String> res, StringBuilder cur, int open, int close, int n) {\n    if (open == n && close == n) {\n        res.add(cur.toString());\n        return;\n    }\n    if (open < n) {\n        cur.append('(');\n        backtrack(res, cur, open + 1, close, n);\n        cur.deleteCharAt(cur.length() - 1);\n    }\n    if (close < open) {\n        cur.append(')');\n        backtrack(res, cur, open, close + 1, n);\n        cur.deleteCharAt(cur.length() - 1);\n    }\n}",
+      "java": "public List<String> generateParenthesis(int n) {\n\n    ArrayList<String> res = new ArrayList<>();\n    backTrack(res, 0, 0, \"\", n);\n    return res;\n\n}\n\npublic void backTrack(ArrayList<String> res, int open, int close, String current, int n){\n\n    if(open==n && close==n){\n        res.add(current);\n        return;\n    }\n\n    if(open < n){\n        backTrack(res, open+1, close, current+\"(\", n);\n    }\n\n    if(close < open){\n        backTrack(res, open, close+1, current+\")\", n);\n    }\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     },
     {
       "name": "Dynamic programming",
@@ -69,7 +71,8 @@
         "return dp[n]"
       ],
       "java": "public List<String> generateParenthesis(int n) {\n    List<List<String>> dp = new ArrayList<>();\n    dp.add(List.of(\"\"));\n    for (int k = 1; k <= n; k++) {\n        List<String> cur = new ArrayList<>();\n        for (int i = 0; i < k; i++)\n            for (String a : dp.get(i))\n                for (String b : dp.get(k - 1 - i))\n                    cur.add(\"(\" + a + \")\" + b);\n        dp.add(cur);\n    }\n    return dp.get(n);\n}",
-      "source": "added"
+      "source": "notes",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

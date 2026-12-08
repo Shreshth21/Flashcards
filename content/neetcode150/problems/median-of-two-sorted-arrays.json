@@ -38,7 +38,8 @@
         "return (merged[len/2 - 1] + merged[len/2]) / 2"
       ],
       "java": "public double findMedianSortedArrays(int[] a, int[] b) {\n    int m = a.length, n = b.length, i = 0, j = 0, k = 0;\n    int[] merged = new int[m + n];\n    while (i < m || j < n) {\n        if (j == n || (i < m && a[i] <= b[j])) merged[k++] = a[i++];\n        else merged[k++] = b[j++];\n    }\n    int len = m + n;\n    if (len % 2 == 1) return merged[len / 2];\n    return (merged[len / 2 - 1] + merged[len / 2]) / 2.0;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Binary search the partition",
@@ -59,7 +60,8 @@
       ],
       "java": "public double findMedianSortedArrays(int[] a, int[] b) {\n    if (a.length > b.length) return findMedianSortedArrays(b, a);\n    int m = a.length, n = b.length, half = (m + n + 1) / 2;\n    int low = 0, high = m;\n    while (low <= high) {\n        int i = (low + high) / 2, j = half - i;\n        int aL = i > 0 ? a[i - 1] : Integer.MIN_VALUE;\n        int aR = i < m ? a[i] : Integer.MAX_VALUE;\n        int bL = j > 0 ? b[j - 1] : Integer.MIN_VALUE;\n        int bR = j < n ? b[j] : Integer.MAX_VALUE;\n        if (aL <= bR && bL <= aR) {\n            if ((m + n) % 2 == 1) return Math.max(aL, bL);\n            return (Math.max(aL, bL) + (double) Math.min(aR, bR)) / 2.0;\n        }\n        if (aL > bR) high = i - 1;\n        else low = i + 1;\n    }\n    return 0;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

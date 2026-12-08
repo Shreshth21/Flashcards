@@ -40,9 +40,10 @@
         "  else: push(int(tok))",
         "return pop()"
       ],
-      "java": "public int evalRPN(String[] tokens) {\n    Deque<Integer> st = new ArrayDeque<>();\n    for (String t : tokens) {\n        switch (t) {\n            case \"+\" -> st.push(st.pop() + st.pop());\n            case \"*\" -> st.push(st.pop() * st.pop());\n            case \"-\" -> { int a = st.pop(), b = st.pop(); st.push(b - a); }\n            case \"/\" -> { int a = st.pop(), b = st.pop(); st.push(b / a); }\n            default -> st.push(Integer.parseInt(t));\n        }\n    }\n    return st.pop();\n}",
+      "java": "public int evalRPN(String[] tokens) {\n\n    Stack<Integer> st = new Stack<>();\n\n    for(String x: tokens){\n\n        if(x.equals(\"+\")){\n            int a = st.pop();\n            int b = st.pop();\n            st.push(b+a);\n        }\n        else if(x.equals(\"-\")){\n            int a = st.pop();\n            int b = st.pop();\n            st.push(b-a);\n        }\n        else if(x.equals(\"/\")){\n            int a = st.pop();\n            int b = st.pop();\n            st.push(b/a);\n        }\n        else if(x.equals(\"*\")){\n            int a = st.pop();\n            int b = st.pop();\n            st.push(b*a);\n        }\n        else{\n            st.push((Integer.parseInt(x)));\n        }\n    }\n\n    return !st.isEmpty() ? st.peek() : -1;\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

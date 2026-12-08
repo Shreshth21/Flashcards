@@ -37,7 +37,8 @@
         "  res[i] = max(nums[i .. i+k))"
       ],
       "java": "public int[] maxSlidingWindow(int[] nums, int k) {\n    int n = nums.length;\n    int[] res = new int[n - k + 1];\n    for (int i = 0; i + k <= n; i++) {\n        int m = Integer.MIN_VALUE;\n        for (int j = i; j < i + k; j++) m = Math.max(m, nums[j]);\n        res[i] = m;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Max-heap",
@@ -53,7 +54,8 @@
         "    res[i-k+1] = top.value"
       ],
       "java": "public int[] maxSlidingWindow(int[] nums, int k) {\n    int n = nums.length;\n    int[] res = new int[n - k + 1];\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> b[0] - a[0]);\n    for (int i = 0; i < n; i++) {\n        heap.add(new int[]{nums[i], i});\n        if (i >= k - 1) {\n            while (heap.peek()[1] <= i - k) heap.poll();\n            res[i - k + 1] = heap.peek()[0];\n        }\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Monotonic deque",
@@ -68,9 +70,10 @@
         "  if dq.front <= i - k: dq.popFront()",
         "  if i >= k - 1: res[i-k+1] = nums[dq.front]"
       ],
-      "java": "public int[] maxSlidingWindow(int[] nums, int k) {\n    int n = nums.length;\n    int[] res = new int[n - k + 1];\n    Deque<Integer> dq = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n        while (!dq.isEmpty() && nums[i] > nums[dq.peekLast()]) dq.pollLast();\n        dq.offerLast(i);\n        if (dq.peekFirst() <= i - k) dq.pollFirst();\n        if (i >= k - 1) res[i - k + 1] = nums[dq.peekFirst()];\n    }\n    return res;\n}",
+      "java": "public int[] maxSlidingWindow(int[] nums, int k) {\n    int n = nums.length;\n    Deque<Integer> queue = new ArrayDeque<>();\n    int[] res = new int[n-k+1];\n\n    for(int i=0; i<n; i++){\n\n        while(!queue.isEmpty() && nums[i] > nums[queue.peekLast()]){\n            queue.pollLast();\n        }\n\n        queue.offerLast(i);\n\n        while(queue.peekFirst() <= i-k){\n            queue.pollFirst();\n        }\n\n        if(i >= k-1){\n            res[i-k+1] = nums[queue.peekFirst()];\n        }\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

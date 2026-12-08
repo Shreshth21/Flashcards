@@ -37,7 +37,8 @@
         "  res.add(subset)"
       ],
       "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    int n = nums.length;\n    for (int mask = 0; mask < (1 << n); mask++) {\n        List<Integer> sub = new ArrayList<>();\n        for (int i = 0; i < n; i++) if ((mask >> i & 1) == 1) sub.add(nums[i]);\n        res.add(sub);\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Cascading",
@@ -50,7 +51,8 @@
         "  for each s in res (snapshot): res.add(s + [x])"
       ],
       "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    res.add(new ArrayList<>());\n    for (int x : nums) {\n        int size = res.size();\n        for (int i = 0; i < size; i++) {\n            List<Integer> next = new ArrayList<>(res.get(i));\n            next.add(x);\n            res.add(next);\n        }\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Backtracking",
@@ -65,7 +67,8 @@
       ],
       "java": "public List<List<Integer>> subsets(int[] nums) {\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(nums, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] nums, int i, List<Integer> cur, List<List<Integer>> res) {\n    if (i == nums.length) {\n        res.add(new ArrayList<>(cur));\n        return;\n    }\n    cur.add(nums[i]);\n    dfs(nums, i + 1, cur, res);\n    cur.remove(cur.size() - 1);\n    dfs(nums, i + 1, cur, res);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

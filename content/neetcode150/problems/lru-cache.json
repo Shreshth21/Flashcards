@@ -34,7 +34,8 @@
         "removeEldestEntry: size > capacity"
       ],
       "java": "class LRUCache extends LinkedHashMap<Integer, Integer> {\n    private final int cap;\n\n    public LRUCache(int capacity) {\n        super(capacity, 0.75f, true);\n        this.cap = capacity;\n    }\n    public int get(int key) { return super.getOrDefault(key, -1); }\n    public void put(int key, int value) { super.put(key, value); }\n\n    @Override\n    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {\n        return size() > cap;\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "HashMap + doubly linked list",
@@ -53,9 +54,10 @@
         "    node = new Node(key, val)",
         "  addAfterHead(node); map[key] = node"
       ],
-      "java": "class LRUCache {\n    private static class Node {\n        int key, val;\n        Node prev, next;\n        Node(int k, int v) { key = k; val = v; }\n    }\n\n    private final Map<Integer, Node> map = new HashMap<>();\n    private final Node head = new Node(0, 0), tail = new Node(0, 0);\n    private final int cap;\n\n    public LRUCache(int capacity) {\n        cap = capacity;\n        head.next = tail;\n        tail.prev = head;\n    }\n\n    public int get(int key) {\n        Node n = map.get(key);\n        if (n == null) return -1;\n        remove(n);\n        addFirst(n);\n        return n.val;\n    }\n\n    public void put(int key, int value) {\n        Node n = map.get(key);\n        if (n != null) {\n            n.val = value;\n            remove(n);\n        } else {\n            if (map.size() == cap) {\n                Node lru = tail.prev;\n                remove(lru);\n                map.remove(lru.key);\n            }\n            n = new Node(key, value);\n            map.put(key, n);\n        }\n        addFirst(n);\n    }\n\n    private void addFirst(Node n) {\n        n.next = head.next;\n        n.prev = head;\n        head.next.prev = n;\n        head.next = n;\n    }\n\n    private void remove(Node n) {\n        n.prev.next = n.next;\n        n.next.prev = n.prev;\n    }\n}",
+      "java": "class LRUCache {\n\n    Node head;\n    Node tail;\n    HashMap<Integer, Node> map;\n    int cap;\n\n    public LRUCache(int capacity) {\n        head = new Node(0,0);\n        tail = new Node(0,0);\n        head.next = tail;\n        tail.prev = head;\n        map = new HashMap<>();\n        cap = capacity;\n    }\n\n    public int get(int key) {\n        if(map.containsKey(key)){\n            Node nn = map.get(key);\n            removeNode(nn);\n            addNode(nn);\n            return nn.val;\n        }\n        return -1;\n    }\n\n    public void put(int key, int value) {\n        Node nn = map.containsKey(key) ? map.get(key) : null;\n        // if in map, update val and remove that node from there\n        if(nn != null){\n            nn.val = value;\n            removeNode(nn);\n        }\n        // if not in map, check if size > cap remove last node\n        else{\n            nn = new Node(key, value);\n            if(map.size() >= cap){\n                Node lruNode = tail.prev;\n                map.remove(lruNode.key);\n                removeNode(lruNode);\n            }\n        }\n        // finally add the node to head\n        addNode(nn);\n        map.put(key, nn);\n    }\n\n    // add always next to head\n    public void addNode(Node nn){\n        nn.next = head.next;\n        nn.prev = head;\n        head.next.prev = nn;\n        head.next = nn;\n    }\n\n    // remove can be from anywhere\n    public void removeNode(Node nn){\n        nn.prev.next = nn.next;\n        nn.next.prev = nn.prev;\n    }\n}\n\nclass Node{\n    int key;\n    int val;\n    Node prev;\n    Node next;\n\n    Node(){}\n    Node(int key, int val){\n        this.key = key;\n        this.val = val;\n    }\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

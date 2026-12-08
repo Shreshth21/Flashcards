@@ -36,7 +36,8 @@
         "return first 10 ids"
       ],
       "java": "class Twitter {\n    private int time = 0;\n    private final Map<Integer, List<int[]>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new int[]{time++, tweetId});\n    }\n\n    public List<Integer> getNewsFeed(int userId) {\n        List<int[]> all = new ArrayList<>(tweets.getOrDefault(userId, List.of()));\n        for (int f : follows.getOrDefault(userId, Set.of())) if (f != userId) all.addAll(tweets.getOrDefault(f, List.of()));\n        all.sort((a, b) -> b[0] - a[0]);\n        List<Integer> res = new ArrayList<>();\n        for (int i = 0; i < Math.min(10, all.size()); i++) res.add(all.get(i)[1]);\n        return res;\n    }\n\n    public void follow(int followerId, int followeeId) {\n        follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);\n    }\n\n    public void unfollow(int followerId, int followeeId) {\n        follows.getOrDefault(followerId, new HashSet<>()).remove(followeeId);\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Max-heap k-way merge",
@@ -53,7 +54,8 @@
       ],
       "java": "class Twitter {\n    private int time = 0;\n    private final Map<Integer, List<int[]>> tweets = new HashMap<>();\n    private final Map<Integer, Set<Integer>> follows = new HashMap<>();\n\n    public void postTweet(int userId, int tweetId) {\n        tweets.computeIfAbsent(userId, k -> new ArrayList<>()).add(new int[]{time++, tweetId});\n    }\n\n    public List<Integer> getNewsFeed(int userId) {\n        // heap entries: {time, tweetId, userId, index}\n        PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> b[0] - a[0]);\n        Set<Integer> users = new HashSet<>(follows.getOrDefault(userId, Set.of()));\n        users.add(userId);\n        for (int u : users) {\n            List<int[]> list = tweets.get(u);\n            if (list != null && !list.isEmpty()) {\n                int i = list.size() - 1;\n                heap.add(new int[]{list.get(i)[0], list.get(i)[1], u, i});\n            }\n        }\n        List<Integer> res = new ArrayList<>();\n        while (!heap.isEmpty() && res.size() < 10) {\n            int[] top = heap.poll();\n            res.add(top[1]);\n            if (top[3] > 0) {\n                int[] prev = tweets.get(top[2]).get(top[3] - 1);\n                heap.add(new int[]{prev[0], prev[1], top[2], top[3] - 1});\n            }\n        }\n        return res;\n    }\n\n    public void follow(int followerId, int followeeId) {\n        follows.computeIfAbsent(followerId, k -> new HashSet<>()).add(followeeId);\n    }\n\n    public void unfollow(int followerId, int followeeId) {\n        Set<Integer> s = follows.get(followerId);\n        if (s != null) s.remove(followeeId);\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

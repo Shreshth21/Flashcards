@@ -37,7 +37,8 @@
         "for i < j: if nums[i] == nums[j]: return nums[i]"
       ],
       "java": "public int findDuplicate(int[] nums) {\n    for (int i = 0; i < nums.length; i++)\n        for (int j = i + 1; j < nums.length; j++)\n            if (nums[i] == nums[j]) return nums[i];\n    return -1;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Sorting",
@@ -49,7 +50,8 @@
         "for i in 1..n: if nums[i] == nums[i-1]: return nums[i]"
       ],
       "java": "public int findDuplicate(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 1; i < nums.length; i++) if (nums[i] == nums[i - 1]) return nums[i];\n    return -1;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "HashSet",
@@ -61,7 +63,8 @@
         "for x in nums: if x in seen: return x; seen.add(x)"
       ],
       "java": "public int findDuplicate(int[] nums) {\n    Set<Integer> seen = new HashSet<>();\n    for (int x : nums) if (!seen.add(x)) return x;\n    return -1;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Binary search on the value range",
@@ -77,7 +80,8 @@
         "return lo"
       ],
       "java": "public int findDuplicate(int[] nums) {\n    int lo = 1, hi = nums.length - 1;\n    while (lo < hi) {\n        int mid = (lo + hi) / 2, cnt = 0;\n        for (int x : nums) if (x <= mid) cnt++;\n        if (cnt > mid) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Mark visited by negating",
@@ -90,8 +94,9 @@
         "  if nums[idx] < 0: return |x|",
         "  nums[idx] = -nums[idx]"
       ],
-      "java": "public int findDuplicate(int[] nums) {\n    for (int i = 0; i < nums.length; i++) {\n        int idx = Math.abs(nums[i]) - 1;\n        if (nums[idx] < 0) return idx + 1;\n        nums[idx] = -nums[idx];\n    }\n    return -1;\n}",
-      "source": "notes"
+      "java": "public int findDuplicate(int[] nums) {\n    int n = nums.length;\n    int res = -1;\n\n    for(int i=0; i<n; i++){\n        int idx = Math.abs(nums[i])-1;\n        if(nums[idx] <= 0){\n            res = idx+1;\n            break;\n        }\n        nums[idx] *= -1;\n    }\n\n    return res;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Floyd's cycle detection",
@@ -105,9 +110,10 @@
         "while slow != fast: slow = nums[slow]; fast = nums[fast]",
         "return slow"
       ],
-      "java": "public int findDuplicate(int[] nums) {\n    int slow = nums[0], fast = nums[0];\n    do {\n        slow = nums[slow];\n        fast = nums[nums[fast]];\n    } while (slow != fast);\n    slow = nums[0];\n    while (slow != fast) {\n        slow = nums[slow];\n        fast = nums[fast];\n    }\n    return slow;\n}",
+      "java": "public int findDuplicate(int[] nums) {\n\n    int slow = nums[0];\n    int fast = nums[0];\n\n    do{\n        slow = nums[slow];\n        fast = nums[nums[fast]];\n    }while(slow != fast);\n\n    slow = nums[0];\n    while(slow != fast){\n        slow = nums[slow];\n        fast = nums[fast];\n    }\n\n    return slow;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

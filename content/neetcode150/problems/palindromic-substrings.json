@@ -35,7 +35,8 @@
         "for i, for j >= i: if isPal(i, j): count += 1"
       ],
       "java": "public int countSubstrings(String s) {\n    int count = 0;\n    for (int i = 0; i < s.length(); i++)\n        for (int j = i; j < s.length(); j++)\n            if (isPal(s, i, j)) count++;\n    return count;\n}\n\nprivate boolean isPal(String s, int l, int r) {\n    while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DP table",
@@ -48,7 +49,8 @@
         "  if pal[i][j]: count += 1"
       ],
       "java": "public int countSubstrings(String s) {\n    int n = s.length(), count = 0;\n    boolean[][] pal = new boolean[n][n];\n    for (int i = n - 1; i >= 0; i--)\n        for (int j = i; j < n; j++) {\n            pal[i][j] = s.charAt(i) == s.charAt(j) && (j - i < 3 || pal[i + 1][j - 1]);\n            if (pal[i][j]) count++;\n        }\n    return count;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Expand around centre",
@@ -64,7 +66,8 @@
       ],
       "java": "public int countSubstrings(String s) {\n    int count = 0;\n    for (int i = 0; i < s.length(); i++) count += expand(s, i, i) + expand(s, i, i + 1);\n    return count;\n}\n\nprivate int expand(String s, int l, int r) {\n    int c = 0;\n    while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) {\n        c++;\n        l--;\n        r++;\n    }\n    return c;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

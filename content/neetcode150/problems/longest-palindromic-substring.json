@@ -37,7 +37,8 @@
         "  if j - i + 1 > best length and isPal(i, j): best = (i, j)"
       ],
       "java": "public String longestPalindrome(String s) {\n    int bestL = 0, bestR = 0;\n    for (int i = 0; i < s.length(); i++)\n        for (int j = i; j < s.length(); j++)\n            if (j - i > bestR - bestL && isPal(s, i, j)) {\n                bestL = i;\n                bestR = j;\n            }\n    return s.substring(bestL, bestR + 1);\n}\n\nprivate boolean isPal(String s, int l, int r) {\n    while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false;\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DP table",
@@ -50,7 +51,8 @@
         "  if pal[i][j] and longer: best = (i, j)"
       ],
       "java": "public String longestPalindrome(String s) {\n    int n = s.length(), bestL = 0, bestR = 0;\n    boolean[][] pal = new boolean[n][n];\n    for (int i = n - 1; i >= 0; i--)\n        for (int j = i; j < n; j++) {\n            pal[i][j] = s.charAt(i) == s.charAt(j) && (j - i < 3 || pal[i + 1][j - 1]);\n            if (pal[i][j] && j - i > bestR - bestL) {\n                bestL = i;\n                bestR = j;\n            }\n        }\n    return s.substring(bestL, bestR + 1);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Expand around centre",
@@ -65,7 +67,8 @@
       ],
       "java": "public String longestPalindrome(String s) {\n    int bestL = 0, bestLen = 0;\n    for (int i = 0; i < s.length(); i++)\n        for (int k = 0; k < 2; k++) {\n            int l = i, r = i + k;\n            while (l >= 0 && r < s.length() && s.charAt(l) == s.charAt(r)) {\n                l--;\n                r++;\n            }\n            if (r - l - 1 > bestLen) {\n                bestLen = r - l - 1;\n                bestL = l + 1;\n            }\n        }\n    return s.substring(bestL, bestL + bestLen);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -37,7 +37,8 @@
         "return n == 1"
       ],
       "java": "public boolean isHappy(int n) {\n    Set<Integer> seen = new HashSet<>();\n    while (n != 1 && seen.add(n)) n = next(n);\n    return n == 1;\n}\n\nprivate int next(int n) {\n    int sum = 0;\n    for (; n > 0; n /= 10) sum += (n % 10) * (n % 10);\n    return sum;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Floyd's slow and fast",
@@ -51,7 +52,8 @@
       ],
       "java": "public boolean isHappy(int n) {\n    int slow = n, fast = next(n);\n    while (fast != 1 && slow != fast) {\n        slow = next(slow);\n        fast = next(next(fast));\n    }\n    return fast == 1;\n}\n\nprivate int next(int n) {\n    int sum = 0;\n    for (; n > 0; n /= 10) sum += (n % 10) * (n % 10);\n    return sum;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

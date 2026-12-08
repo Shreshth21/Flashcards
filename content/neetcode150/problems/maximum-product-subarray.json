@@ -37,7 +37,8 @@
         "  for j from i: prod *= nums[j]; best = max(best, prod)"
       ],
       "java": "public int maxProduct(int[] nums) {\n    int best = Integer.MIN_VALUE;\n    for (int i = 0; i < nums.length; i++) {\n        int prod = 1;\n        for (int j = i; j < nums.length; j++) {\n            prod *= nums[j];\n            best = Math.max(best, prod);\n        }\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Prefix and suffix products",
@@ -52,7 +53,8 @@
         "  best = max(best, pre, suf)"
       ],
       "java": "public int maxProduct(int[] nums) {\n    int n = nums.length, pre = 1, suf = 1, best = Integer.MIN_VALUE;\n    for (int i = 0; i < n; i++) {\n        pre = (pre == 0 ? 1 : pre) * nums[i];\n        suf = (suf == 0 ? 1 : suf) * nums[n - 1 - i];\n        best = Math.max(best, Math.max(pre, suf));\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Track max and min ending here",
@@ -67,7 +69,8 @@
       ],
       "java": "public int maxProduct(int[] nums) {\n    int hi = nums[0], lo = nums[0], best = nums[0];\n    for (int i = 1; i < nums.length; i++) {\n        int x = nums[i];\n        int a = x * hi, b = x * lo;\n        hi = Math.max(x, Math.max(a, b));\n        lo = Math.min(x, Math.min(a, b));\n        best = Math.max(best, hi);\n    }\n    return best;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

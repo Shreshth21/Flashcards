@@ -36,7 +36,8 @@
         "return false"
       ],
       "java": "public boolean searchMatrix(int[][] matrix, int target) {\n    for (int[] row : matrix)\n        for (int x : row) if (x == target) return true;\n    return false;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Staircase from the top-right",
@@ -52,7 +53,8 @@
         "return false"
       ],
       "java": "public boolean searchMatrix(int[][] matrix, int target) {\n    int r = 0, c = matrix[0].length - 1;\n    while (r < matrix.length && c >= 0) {\n        if (matrix[r][c] == target) return true;\n        if (matrix[r][c] > target) c--;\n        else r++;\n    }\n    return false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Binary search twice",
@@ -70,8 +72,9 @@
         "if row == -1: return false",
         "binary search target in matrix[row]"
       ],
-      "java": "public boolean searchMatrix(int[][] matrix, int target) {\n    int m = matrix.length, n = matrix[0].length;\n    int low = 0, high = m - 1, row = -1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (target < matrix[mid][0]) high = mid - 1;\n        else if (target > matrix[mid][n - 1]) low = mid + 1;\n        else { row = mid; break; }\n    }\n    if (row == -1) return false;\n    low = 0;\n    high = n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (matrix[row][mid] == target) return true;\n        if (matrix[row][mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return false;\n}",
-      "source": "notes"
+      "java": "public boolean searchMatrix(int[][] matrix, int target) {\n    int n = matrix.length;\n    int m = matrix[0].length;\n\n    int low = 0;\n    int high = n-1;\n    int colMid = 0;\n    while(low<=high){\n        colMid = low + (high-low)/2;\n        if(matrix[colMid][0] == target) return true;\n        else if(matrix[colMid][0] > target) high = colMid-1;\n        else{\n            if(matrix[colMid][0] < target && matrix[colMid][m-1] >= target) break;\n            low = colMid+1;\n        }\n    }\n\n    low = 0;\n    high = m-1;\n    while(low<=high){\n        int mid = low + (high-low)/2;\n        if(matrix[colMid][mid] == target) return true;\n        else if(matrix[colMid][mid] > target) high = mid-1;\n        else low = mid+1;\n    }\n\n    return false;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Flattened binary search",
@@ -87,9 +90,10 @@
         "  if v < target: low = mid + 1 else: high = mid - 1",
         "return false"
       ],
-      "java": "public boolean searchMatrix(int[][] matrix, int target) {\n    int m = matrix.length, n = matrix[0].length;\n    int low = 0, high = m * n - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        int v = matrix[mid / n][mid % n];\n        if (v == target) return true;\n        if (v < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return false;\n}",
+      "java": "public boolean searchMatrix(int[][] matrix, int target) {\n    int n = matrix.length;\n    int m = matrix[0].length;\n\n    int low = 0;\n    int high = (n*m) - 1;\n\n    while(low <= high){\n        int mid = low + (high-low)/2;\n        int row = mid/m;\n        int col = mid%m;\n\n        if(matrix[row][col] == target) return true;\n        else if(matrix[row][col] < target) low = mid+1;\n        else high = mid-1;\n    }\n\n    return false;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

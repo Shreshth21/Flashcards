@@ -37,7 +37,8 @@
         "  return max(wait, p[i] + f(i+2, true))"
       ],
       "java": "public int maxProfit(int[] prices) {\n    return f(prices, 0, true);\n}\n\nprivate int f(int[] p, int i, boolean canBuy) {\n    if (i >= p.length) return 0;\n    int wait = f(p, i + 1, canBuy);\n    if (canBuy) return Math.max(wait, -p[i] + f(p, i + 1, false));\n    return Math.max(wait, p[i] + f(p, i + 2, true));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -48,7 +49,8 @@
         "same recursion with memo[i][canBuy]"
       ],
       "java": "private Integer[][] memo;\n\npublic int maxProfit(int[] prices) {\n    memo = new Integer[prices.length][2];\n    return f(prices, 0, 1);\n}\n\nprivate int f(int[] p, int i, int canBuy) {\n    if (i >= p.length) return 0;\n    if (memo[i][canBuy] != null) return memo[i][canBuy];\n    int wait = f(p, i + 1, canBuy);\n    int act = canBuy == 1 ? -p[i] + f(p, i + 1, 0) : p[i] + f(p, i + 2, 1);\n    return memo[i][canBuy] = Math.max(wait, act);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Three-state machine",
@@ -63,7 +65,8 @@
       ],
       "java": "public int maxProfit(int[] prices) {\n    int hold = Integer.MIN_VALUE / 2, sold = 0, rest = 0;\n    for (int p : prices) {\n        int prevHold = hold, prevSold = sold;\n        hold = Math.max(hold, rest - p);\n        sold = prevHold + p;\n        rest = Math.max(rest, prevSold);\n    }\n    return Math.max(sold, rest);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

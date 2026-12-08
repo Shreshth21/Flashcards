@@ -39,7 +39,8 @@
         "return dummy.next"
       ],
       "java": "public ListNode removeNthFromEnd(ListNode head, int n) {\n    int len = 0;\n    for (ListNode p = head; p != null; p = p.next) len++;\n    ListNode dummy = new ListNode(0, head), p = dummy;\n    for (int i = 0; i < len - n; i++) p = p.next;\n    p.next = p.next.next;\n    return dummy.next;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "One pass with a gap",
@@ -53,9 +54,10 @@
         "second.next = second.next.next",
         "return dummy.next"
       ],
-      "java": "public ListNode removeNthFromEnd(ListNode head, int n) {\n    ListNode dummy = new ListNode(-1, head), first = dummy, second = dummy;\n    for (int i = 0; i <= n; i++) first = first.next;\n    while (first != null) {\n        first = first.next;\n        second = second.next;\n    }\n    second.next = second.next.next;\n    return dummy.next;\n}",
+      "java": "public ListNode removeNthFromEnd(ListNode head, int n) {\n    ListNode dummy = new ListNode(-1, head);\n    ListNode first = dummy;\n    ListNode second = dummy;\n\n    for(int i=0; i<=n; i++){\n        first = first.next;\n    }\n\n    while(first != null){\n        first = first.next;\n        second = second.next;\n    }\n\n    second.next = second.next.next;\n    return dummy.next;\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

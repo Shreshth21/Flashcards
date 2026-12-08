@@ -43,7 +43,8 @@
         "  return false"
       ],
       "java": "public boolean wordBreak(String s, List<String> wordDict) {\n    return f(s, 0, wordDict);\n}\n\nprivate boolean f(String s, int start, List<String> dict) {\n    if (start == s.length()) return true;\n    for (String w : dict)\n        if (s.startsWith(w, start) && f(s, start + w.length(), dict)) return true;\n    return false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -54,7 +55,8 @@
         "same recursion with memo[start]"
       ],
       "java": "private Boolean[] memo;\n\npublic boolean wordBreak(String s, List<String> wordDict) {\n    memo = new Boolean[s.length()];\n    return f(s, 0, wordDict);\n}\n\nprivate boolean f(String s, int start, List<String> dict) {\n    if (start == s.length()) return true;\n    if (memo[start] != null) return memo[start];\n    for (String w : dict)\n        if (s.startsWith(w, start) && f(s, start + w.length(), dict)) return memo[start] = true;\n    return memo[start] = false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up DP",
@@ -70,7 +72,8 @@
       ],
       "java": "public boolean wordBreak(String s, List<String> wordDict) {\n    int n = s.length();\n    boolean[] dp = new boolean[n + 1];\n    dp[0] = true;\n    for (int i = 1; i <= n; i++)\n        for (String w : wordDict) {\n            int start = i - w.length();\n            if (start >= 0 && dp[start] && s.startsWith(w, start)) {\n                dp[i] = true;\n                break;\n            }\n        }\n    return dp[n];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

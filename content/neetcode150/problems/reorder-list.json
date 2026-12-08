@@ -41,8 +41,9 @@
         "  l++, r--",
         "nodes[l].next = null"
       ],
-      "java": "public void reorderList(ListNode head) {\n    List<ListNode> nodes = new ArrayList<>();\n    for (ListNode p = head; p != null; p = p.next) nodes.add(p);\n    int l = 0, r = nodes.size() - 1;\n    while (l < r) {\n        nodes.get(r).next = nodes.get(l).next;\n        nodes.get(l).next = nodes.get(r);\n        l++;\n        r--;\n    }\n    nodes.get(l).next = null;\n}",
-      "source": "notes"
+      "java": "public void reorderList(ListNode head) {\n\n    int n = 0;\n    HashMap<Integer, ListNode> map = new HashMap<>();\n    ListNode pointer = head;\n\n    while(pointer != null){\n        map.put(n, pointer);\n        pointer = pointer.next;\n        n++;\n    }\n\n    int left = 0;\n    int right = n-1;\n\n    while(left < right){\n        ListNode l = map.get(left);\n        ListNode r = map.get(right);\n\n        r.next = l.next;\n        l.next = r;\n\n        left++;\n        right--;\n    }\n\n    ListNode l = map.get(left);\n    l.next = null;\n\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Middle, reverse, merge",
@@ -59,9 +60,10 @@
         "  first.next = second; second.next = f",
         "  first = f; second = s"
       ],
-      "java": "public void reorderList(ListNode head) {\n    if (head == null || head.next == null) return;\n    ListNode slow = head, fast = head;\n    while (fast != null && fast.next != null) {\n        slow = slow.next;\n        fast = fast.next.next;\n    }\n    ListNode prev = null, curr = slow.next;\n    slow.next = null;\n    while (curr != null) {\n        ListNode ahead = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = ahead;\n    }\n    ListNode first = head, second = prev;\n    while (second != null) {\n        ListNode f = first.next, s = second.next;\n        first.next = second;\n        second.next = f;\n        first = f;\n        second = s;\n    }\n}",
+      "java": "public void reorderList(ListNode head) {\n\n    if (head == null || head.next == null) return;\n\n    // 1. find middle\n    ListNode slow = head;\n    ListNode fast = head;\n    while(fast!=null && fast.next != null){\n        slow = slow.next;\n        fast = fast.next.next;\n    }\n\n    // 2. reverse 2nd half\n    ListNode prev = null;\n    ListNode curr = slow.next;\n    slow.next = null;\n    while(curr != null){\n        ListNode ahead = curr.next;\n        curr.next = prev;\n        prev = curr;\n        curr = ahead;\n    }\n\n    // 3. merge the 2 lists\n    ListNode first = head;\n    ListNode second = prev;\n    // 2nd list will always be equal or shorter\n    while(second != null){\n        ListNode fNext = first.next;\n        ListNode sNext = second.next;\n\n        first.next = second;\n        second.next = fNext;\n\n        first = fNext;\n        second = sNext;\n    }\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

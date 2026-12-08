@@ -41,7 +41,8 @@
         "return false"
       ],
       "java": "public boolean checkInclusion(String s1, String s2) {\n    int m = s1.length();\n    int[] need = new int[26];\n    for (char c : s1.toCharArray()) need[c - 'a']++;\n    for (int i = 0; i + m <= s2.length(); i++) {\n        int[] have = new int[26];\n        for (int j = i; j < i + m; j++) have[s2.charAt(j) - 'a']++;\n        if (Arrays.equals(need, have)) return true;\n    }\n    return false;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Two count arrays + matches",
@@ -59,8 +60,9 @@
         "    if equal after change: matches++",
         "return matches == 26"
       ],
-      "java": "public boolean checkInclusion(String s1, String s2) {\n    int m = s1.length(), n = s2.length();\n    if (m > n) return false;\n    int[] a = new int[26], b = new int[26];\n    for (int i = 0; i < m; i++) {\n        a[s1.charAt(i) - 'a']++;\n        b[s2.charAt(i) - 'a']++;\n    }\n    int matches = 0;\n    for (int i = 0; i < 26; i++) if (a[i] == b[i]) matches++;\n    for (int r = m; r < n; r++) {\n        if (matches == 26) return true;\n        int in = s2.charAt(r) - 'a', out = s2.charAt(r - m) - 'a';\n        if (a[in] == b[in]) matches--;\n        b[in]++;\n        if (a[in] == b[in]) matches++;\n        if (a[out] == b[out]) matches--;\n        b[out]--;\n        if (a[out] == b[out]) matches++;\n    }\n    return matches == 26;\n}",
-      "source": "notes"
+      "java": "public boolean checkInclusion(String s1, String s2) {\n    int n = s2.length();\n    int windowSize = s1.length();\n\n    if(windowSize > n) return false;\n\n    int[] s1Map = new int[26];\n    int[] s2Map = new int[26];\n\n    int low = 0;\n    int high = windowSize-1;\n\n    int matches = 0;\n\n    for(int i=0; i<windowSize; i++){\n        s1Map[s1.charAt(i) - 'a']++;\n        s2Map[s2.charAt(i) - 'a']++;\n    }\n\n    for(int i=0; i<26; i++){\n        if(s1Map[i]==s2Map[i]){\n            matches++;\n        }\n    }\n\n    while(high < n){\n        if(matches == 26){\n            return true;\n        }\n\n        if(high == n-1) break;\n\n        int lowIndx = s2.charAt(low) - 'a';\n        int highIndx = s2.charAt(high+1) - 'a';\n\n        if(s1Map[lowIndx] == s2Map[lowIndx]) matches--;\n        s2Map[lowIndx]--;\n        if(s1Map[lowIndx] == s2Map[lowIndx]) matches++;\n\n        if(s1Map[highIndx] == s2Map[highIndx]) matches--;\n        s2Map[highIndx]++;\n        if(s1Map[highIndx] == s2Map[highIndx]) matches++;\n\n        low++;\n        high++;\n    }\n\n    return false;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "One count array with a guard",
@@ -76,9 +78,10 @@
         "  if right - left + 1 == len(s1): return true",
         "return false"
       ],
-      "java": "public boolean checkInclusion(String s1, String s2) {\n    int[] count = new int[26];\n    for (char c : s1.toCharArray()) count[c - 'a']++;\n    int left = 0;\n    for (int right = 0; right < s2.length(); right++) {\n        int c = s2.charAt(right) - 'a';\n        count[c]--;\n        while (count[c] < 0) count[s2.charAt(left++) - 'a']++;\n        if (right - left + 1 == s1.length()) return true;\n    }\n    return false;\n}",
+      "java": "public boolean checkInclusion(String s1, String s2) {\n\n    int len1 = s1.length();\n    int len2 = s2.length();\n\n    int[] map = new int[26];\n\n    int left = 0;\n\n    for(int i=0; i<len1; i++){\n        map[s1.charAt(i) - 'a']++;\n    }\n\n    for(int right=0; right<len2; right++){\n        int rChar = s2.charAt(right) - 'a';\n        map[rChar]--;\n\n        while(map[rChar] < 0){\n            map[s2.charAt(left) - 'a']++;\n            left++;\n        }\n\n        if(right-left+1 == len1){\n            return true;\n        }\n    }\n\n    return false;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

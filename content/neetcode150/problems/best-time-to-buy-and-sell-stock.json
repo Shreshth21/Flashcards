@@ -39,7 +39,8 @@
         "return best"
       ],
       "java": "public int maxProfit(int[] prices) {\n    int best = 0;\n    for (int i = 0; i < prices.length; i++)\n        for (int j = i + 1; j < prices.length; j++)\n            best = Math.max(best, prices[j] - prices[i]);\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Two pointers (buy, sell)",
@@ -54,8 +55,9 @@
         "  else: buy = sell",
         "  sell++"
       ],
-      "java": "public int maxProfit(int[] prices) {\n    int buy = 0, best = 0;\n    for (int sell = 1; sell < prices.length; sell++) {\n        if (prices[sell] >= prices[buy]) best = Math.max(best, prices[sell] - prices[buy]);\n        else buy = sell;\n    }\n    return best;\n}",
-      "source": "notes"
+      "java": "public int maxProfit(int[] prices) {\n    int n = prices.length;\n    int buy = 0;\n    int sell = 1;\n    int maxProfit = 0;\n\n    while(sell<n){\n        if(prices[sell] >= prices[buy]){\n            int profit = prices[sell] - prices[buy];\n            maxProfit = Math.max(maxProfit, profit);\n            sell++;\n        }else{\n            buy = sell;\n        }\n    }\n\n    return maxProfit;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "One pass, min so far",
@@ -69,9 +71,10 @@
         "  minPrice = min(minPrice, prices[i])",
         "return best"
       ],
-      "java": "public int maxProfit(int[] prices) {\n    int minPrice = prices[0], best = 0;\n    for (int i = 1; i < prices.length; i++) {\n        best = Math.max(best, prices[i] - minPrice);\n        minPrice = Math.min(minPrice, prices[i]);\n    }\n    return best;\n}",
+      "java": "public int maxProfit(int[] prices) {\n\n    int maxProfit = 0;\n    int minPriceYet = prices[0];\n    int n = prices.length;\n\n    for(int i=1; i<n; i++){\n        int profit = prices[i] - minPriceYet;\n        maxProfit = Math.max(profit, maxProfit);\n        minPriceYet = Math.min(prices[i], minPriceYet);\n    }\n\n    return maxProfit;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

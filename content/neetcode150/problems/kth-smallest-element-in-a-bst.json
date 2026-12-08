@@ -36,7 +36,8 @@
         "return list[k-1]"
       ],
       "java": "public int kthSmallest(TreeNode root, int k) {\n    List<Integer> vals = new ArrayList<>();\n    inorder(root, vals);\n    return vals.get(k - 1);\n}\n\nprivate void inorder(TreeNode n, List<Integer> vals) {\n    if (n == null) return;\n    inorder(n.left, vals);\n    vals.add(n.val);\n    inorder(n.right, vals);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Iterative in-order, stop early",
@@ -53,7 +54,8 @@
       ],
       "java": "public int kthSmallest(TreeNode root, int k) {\n    Deque<TreeNode> st = new ArrayDeque<>();\n    TreeNode cur = root;\n    while (true) {\n        while (cur != null) {\n            st.push(cur);\n            cur = cur.left;\n        }\n        cur = st.pop();\n        if (--k == 0) return cur.val;\n        cur = cur.right;\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     },
     {
       "name": "Morris traversal",
@@ -71,7 +73,8 @@
         "visit counts down k and returns the k-th value"
       ],
       "java": "public int kthSmallest(TreeNode root, int k) {\n    TreeNode cur = root;\n    int ans = -1;\n    while (cur != null) {\n        if (cur.left == null) {\n            if (--k == 0) ans = cur.val;\n            cur = cur.right;\n        } else {\n            TreeNode pre = cur.left;\n            while (pre.right != null && pre.right != cur) pre = pre.right;\n            if (pre.right == null) {\n                pre.right = cur;\n                cur = cur.left;\n            } else {\n                pre.right = null;\n                if (--k == 0) ans = cur.val;\n                cur = cur.right;\n            }\n        }\n    }\n    return ans; // finishes the walk so every temporary thread is removed\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -33,7 +33,8 @@
         "findMedian: n odd ? list[n/2] : (list[n/2-1] + list[n/2]) / 2"
       ],
       "java": "class MedianFinder {\n    private final List<Integer> list = new ArrayList<>();\n\n    public void addNum(int num) {\n        int lo = 0, hi = list.size();\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (list.get(mid) < num) lo = mid + 1;\n            else hi = mid;\n        }\n        list.add(lo, num);\n    }\n\n    public double findMedian() {\n        int n = list.size();\n        return n % 2 == 1 ? list.get(n / 2) : (list.get(n / 2 - 1) + list.get(n / 2)) / 2.0;\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two heaps",
@@ -51,7 +52,8 @@
       ],
       "java": "class MedianFinder {\n    private final PriorityQueue<Integer> small = new PriorityQueue<>(Collections.reverseOrder());\n    private final PriorityQueue<Integer> large = new PriorityQueue<>();\n\n    public void addNum(int num) {\n        small.add(num);\n        large.add(small.poll());\n        if (large.size() > small.size()) small.add(large.poll());\n    }\n\n    public double findMedian() {\n        if (small.size() > large.size()) return small.peek();\n        return (small.peek() + large.peek()) / 2.0;\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

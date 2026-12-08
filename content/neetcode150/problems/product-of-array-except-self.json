@@ -36,7 +36,8 @@
         "  res[i] = product of nums[j] for j != i"
       ],
       "java": "public int[] productExceptSelf(int[] nums) {\n    int n = nums.length;\n    int[] res = new int[n];\n    for (int i = 0; i < n; i++) {\n        int p = 1;\n        for (int j = 0; j < n; j++) if (j != i) p *= nums[j];\n        res[i] = p;\n    }\n    return res;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Prefix and suffix arrays",
@@ -48,8 +49,9 @@
         "suffix[n-1] = 1; for i in n-2..0: suffix[i] = suffix[i+1] * nums[i+1]",
         "res[i] = prefix[i] * suffix[i]"
       ],
-      "java": "public int[] productExceptSelf(int[] nums) {\n    int n = nums.length;\n    int[] prefix = new int[n], suffix = new int[n], res = new int[n];\n    prefix[0] = 1;\n    for (int i = 1; i < n; i++) prefix[i] = prefix[i - 1] * nums[i - 1];\n    suffix[n - 1] = 1;\n    for (int i = n - 2; i >= 0; i--) suffix[i] = suffix[i + 1] * nums[i + 1];\n    for (int i = 0; i < n; i++) res[i] = prefix[i] * suffix[i];\n    return res;\n}",
-      "source": "notes"
+      "java": "public int[] productExceptSelf(int[] nums) {\n    List<Integer> productFromLeft = new ArrayList<>();\n    List<Integer> productFromRight = new ArrayList<>();\n\n    int n = nums.length;\n    productFromLeft.add(1);\n    productFromRight.add(1);\n\n    int product = 1;\n    for(int i=1; i<n; i++){\n        product *= nums[i-1];\n        productFromLeft.add(product);\n    }\n\n    product = 1;\n    for(int i=n-2; i>=0; i--){\n        product *= nums[i+1];\n        productFromRight.add(0, product);\n    }\n\n    int[] res = new int[n];\n    for(int i=0; i<n; i++){\n        res[i] = productFromLeft.get(i)*productFromRight.get(i);\n    }\n\n    return res;\n\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Prefix in output, suffix on the fly",
@@ -64,9 +66,10 @@
         "for i in n-2..0: prod *= nums[i+1]; res[i] *= prod",
         "return res"
       ],
-      "java": "public int[] productExceptSelf(int[] nums) {\n    int n = nums.length;\n    int[] res = new int[n];\n    Arrays.fill(res, 1);\n    int prod = 1;\n    for (int i = 1; i < n; i++) {\n        prod *= nums[i - 1];\n        res[i] *= prod;\n    }\n    prod = 1;\n    for (int i = n - 2; i >= 0; i--) {\n        prod *= nums[i + 1];\n        res[i] *= prod;\n    }\n    return res;\n}",
+      "java": "public int[] productExceptSelf(int[] nums) {\n    int n = nums.length;\n\n    int[] res = new int[n];\n    Arrays.fill(res,1);\n\n    int prod = 1;\n    for(int i=1; i<n; i++){\n        prod *= nums[i-1];\n        res[i] *= prod;\n    }\n\n    prod = 1;\n    for(int i=n-2; i>=0; i--){\n        prod *= nums[i+1];\n        res[i] *= prod;\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

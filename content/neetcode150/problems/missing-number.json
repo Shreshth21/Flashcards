@@ -42,7 +42,8 @@
         "return n"
       ],
       "java": "public int missingNumber(int[] nums) {\n    Arrays.sort(nums);\n    for (int i = 0; i < nums.length; i++) if (nums[i] != i) return i;\n    return nums.length;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Hash set",
@@ -54,7 +55,8 @@
         "for i in 0..n: if i not in set: return i"
       ],
       "java": "public int missingNumber(int[] nums) {\n    Set<Integer> set = new HashSet<>();\n    for (int x : nums) set.add(x);\n    for (int i = 0; i <= nums.length; i++) if (!set.contains(i)) return i;\n    return -1;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Gauss sum",
@@ -65,7 +67,8 @@
         "return n*(n+1)/2 - sum(nums)"
       ],
       "java": "public int missingNumber(int[] nums) {\n    int n = nums.length, sum = 0;\n    for (int x : nums) sum += x;\n    return n * (n + 1) / 2 - sum;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "XOR indices and values",
@@ -79,7 +82,8 @@
       ],
       "java": "public int missingNumber(int[] nums) {\n    int res = nums.length;\n    for (int i = 0; i < nums.length; i++) res ^= i ^ nums[i];\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

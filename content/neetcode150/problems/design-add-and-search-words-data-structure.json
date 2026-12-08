@@ -34,7 +34,8 @@
         "search(p): for w in words: if len(w) == len(p) and all chars match or p[i] == '.': return true"
       ],
       "java": "class WordDictionary {\n    private final List<String> words = new ArrayList<>();\n\n    public void addWord(String w) { words.add(w); }\n\n    public boolean search(String p) {\n        outer:\n        for (String w : words) {\n            if (w.length() != p.length()) continue;\n            for (int i = 0; i < p.length(); i++)\n                if (p.charAt(i) != '.' && p.charAt(i) != w.charAt(i)) continue outer;\n            return true;\n        }\n        return false;\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Trie + DFS on dots",
@@ -52,7 +53,8 @@
       ],
       "java": "class WordDictionary {\n    private static class Node {\n        Node[] child = new Node[26];\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void addWord(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) {\n            if (n.child[c - 'a'] == null) n.child[c - 'a'] = new Node();\n            n = n.child[c - 'a'];\n        }\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        return dfs(word, 0, root);\n    }\n\n    private boolean dfs(String w, int i, Node n) {\n        if (i == w.length()) return n.end;\n        char c = w.charAt(i);\n        if (c == '.') {\n            for (Node ch : n.child) if (ch != null && dfs(w, i + 1, ch)) return true;\n            return false;\n        }\n        Node next = n.child[c - 'a'];\n        return next != null && dfs(w, i + 1, next);\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -41,7 +41,8 @@
         "return dfs(0, -1) and all seen"
       ],
       "java": "public boolean validTree(int n, int[][] edges) {\n    if (edges.length != n - 1) return false;\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    for (int[] e : edges) {\n        adj.get(e[0]).add(e[1]);\n        adj.get(e[1]).add(e[0]);\n    }\n    boolean[] seen = new boolean[n];\n    if (!dfs(0, -1, adj, seen)) return false;\n    for (boolean s : seen) if (!s) return false;\n    return true;\n}\n\nprivate boolean dfs(int u, int parent, List<List<Integer>> adj, boolean[] seen) {\n    seen[u] = true;\n    for (int v : adj.get(u)) {\n        if (v == parent) continue;\n        if (seen[v] || !dfs(v, u, adj, seen)) return false;\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Edge count + Union-Find",
@@ -55,7 +56,8 @@
       ],
       "java": "private int[] parent;\n\npublic boolean validTree(int n, int[][] edges) {\n    if (edges.length != n - 1) return false;\n    parent = new int[n];\n    for (int i = 0; i < n; i++) parent[i] = i;\n    for (int[] e : edges) {\n        int a = find(e[0]), b = find(e[1]);\n        if (a == b) return false;\n        parent[a] = b;\n    }\n    return true;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

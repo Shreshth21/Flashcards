@@ -41,7 +41,8 @@
         "  return res"
       ],
       "java": "public int lengthOfLIS(int[] nums) {\n    return f(nums, 0, -1);\n}\n\nprivate int f(int[] nums, int i, int prev) {\n    if (i == nums.length) return 0;\n    int res = f(nums, i + 1, prev);\n    if (prev == -1 || nums[i] > nums[prev]) res = Math.max(res, 1 + f(nums, i + 1, i));\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "O(n²) DP",
@@ -54,7 +55,8 @@
         "return max(dp)"
       ],
       "java": "public int lengthOfLIS(int[] nums) {\n    int n = nums.length, best = 1;\n    int[] dp = new int[n];\n    Arrays.fill(dp, 1);\n    for (int i = 1; i < n; i++) {\n        for (int j = 0; j < i; j++)\n            if (nums[j] < nums[i]) dp[i] = Math.max(dp[i], dp[j] + 1);\n        best = Math.max(best, dp[i]);\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Tails + binary search",
@@ -70,7 +72,8 @@
       ],
       "java": "public int lengthOfLIS(int[] nums) {\n    int[] tails = new int[nums.length];\n    int size = 0;\n    for (int x : nums) {\n        int lo = 0, hi = size;\n        while (lo < hi) {\n            int mid = (lo + hi) / 2;\n            if (tails[mid] < x) lo = mid + 1;\n            else hi = mid;\n        }\n        tails[lo] = x;\n        if (lo == size) size++;\n    }\n    return size;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

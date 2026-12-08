@@ -45,7 +45,8 @@
         "  return first and f(i+1, j+1)"
       ],
       "java": "public boolean isMatch(String s, String p) {\n    return f(s, p, 0, 0);\n}\n\nprivate boolean f(String s, String p, int i, int j) {\n    if (j == p.length()) return i == s.length();\n    boolean first = i < s.length() && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');\n    if (j + 1 < p.length() && p.charAt(j + 1) == '*')\n        return f(s, p, i, j + 2) || (first && f(s, p, i + 1, j));\n    return first && f(s, p, i + 1, j + 1);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -56,7 +57,8 @@
         "same recursion with memo[i][j]"
       ],
       "java": "private Boolean[][] memo;\n\npublic boolean isMatch(String s, String p) {\n    memo = new Boolean[s.length() + 1][p.length() + 1];\n    return f(s, p, 0, 0);\n}\n\nprivate boolean f(String s, String p, int i, int j) {\n    if (j == p.length()) return i == s.length();\n    if (memo[i][j] != null) return memo[i][j];\n    boolean first = i < s.length() && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');\n    boolean ok;\n    if (j + 1 < p.length() && p.charAt(j + 1) == '*') ok = f(s, p, i, j + 2) || (first && f(s, p, i + 1, j));\n    else ok = first && f(s, p, i + 1, j + 1);\n    return memo[i][j] = ok;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up table",
@@ -73,7 +75,8 @@
       ],
       "java": "public boolean isMatch(String s, String p) {\n    int m = s.length(), n = p.length();\n    boolean[][] dp = new boolean[m + 1][n + 1];\n    dp[m][n] = true;\n    for (int i = m; i >= 0; i--)\n        for (int j = n - 1; j >= 0; j--) {\n            boolean first = i < m && (p.charAt(j) == s.charAt(i) || p.charAt(j) == '.');\n            if (j + 1 < n && p.charAt(j + 1) == '*') dp[i][j] = dp[i][j + 2] || (first && dp[i + 1][j]);\n            else dp[i][j] = first && dp[i + 1][j + 1];\n        }\n    return dp[0][0];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

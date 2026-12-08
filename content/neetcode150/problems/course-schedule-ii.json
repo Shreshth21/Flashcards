@@ -43,7 +43,8 @@
         "return cycle ? [] : reverse(order)"
       ],
       "java": "private boolean cycle;\n\npublic int[] findOrder(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    for (int[] p : prerequisites) adj.get(p[1]).add(p[0]);\n    int[] state = new int[numCourses];\n    List<Integer> order = new ArrayList<>();\n    for (int u = 0; u < numCourses && !cycle; u++) if (state[u] == 0) dfs(u, adj, state, order);\n    if (cycle) return new int[0];\n    int[] res = new int[numCourses];\n    for (int i = 0; i < numCourses; i++) res[i] = order.get(numCourses - 1 - i);\n    return res;\n}\n\nprivate void dfs(int u, List<List<Integer>> adj, int[] state, List<Integer> order) {\n    state[u] = 1;\n    for (int v : adj.get(u)) {\n        if (state[v] == 1) { cycle = true; return; }\n        if (state[v] == 0) dfs(v, adj, state, order);\n        if (cycle) return;\n    }\n    state[u] = 2;\n    order.add(u);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Kahn's algorithm",
@@ -57,7 +58,8 @@
       ],
       "java": "public int[] findOrder(int numCourses, int[][] prerequisites) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < numCourses; i++) adj.add(new ArrayList<>());\n    int[] indeg = new int[numCourses];\n    for (int[] p : prerequisites) {\n        adj.get(p[1]).add(p[0]);\n        indeg[p[0]]++;\n    }\n    Deque<Integer> q = new ArrayDeque<>();\n    for (int i = 0; i < numCourses; i++) if (indeg[i] == 0) q.add(i);\n    int[] order = new int[numCourses];\n    int k = 0;\n    while (!q.isEmpty()) {\n        int u = q.poll();\n        order[k++] = u;\n        for (int v : adj.get(u)) if (--indeg[v] == 0) q.add(v);\n    }\n    return k == numCourses ? order : new int[0];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

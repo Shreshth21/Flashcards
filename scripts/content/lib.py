@@ -3,7 +3,7 @@ import json, os, textwrap
 
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'content', 'neetcode150', 'problems')
 
-def A(name, idea, time, space, pseudo, java, source='notes', optimal=False):
+def A(name, idea, time, space, pseudo, java, source='notes', optimal=False, codeBy=None, fixes=None):
     a = {
         'name': name, 'idea': idea, 'time': time, 'space': space,
         'pseudocode': [l for l in textwrap.dedent(pseudo).strip('\n').split('\n')],
@@ -12,10 +12,35 @@ def A(name, idea, time, space, pseudo, java, source='notes', optimal=False):
     }
     if optimal:
         a['optimal'] = True
+    if codeBy:
+        a['codeBy'] = codeBy
+    if fixes:
+        a['fixes'] = fixes
     return a
+
+
+def apply_your_code(slug, approaches):
+    """Swap in Shreshth's own Java from your_code.py and label who wrote each approach's code."""
+    from your_code import YOURS, NOTES_LISTED
+    mine = YOURS.get(slug, {})
+    names = {a['name'] for a in approaches}
+    unknown = set(mine) - names
+    assert not unknown, f'{slug}: your_code.py names no approach called {sorted(unknown)}'
+    for a in approaches:
+        if a['name'] in NOTES_LISTED.get(slug, []):
+            a['source'] = 'notes'
+        y = mine.get(a['name'])
+        if y:
+            a['java'] = textwrap.dedent(y['java']).strip('\n')
+            a['codeBy'] = 'you'
+            if y.get('fixes'):
+                a['fixes'] = list(y['fixes'])
+        else:
+            a.setdefault('codeBy', 'claude')
 
 def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, pitfalls):
     assert sum(1 for a in approaches if a.get('optimal')) == 1, slug
+    apply_your_code(slug, approaches)
     data = {
         'slug': slug, 'tags': tags, 'summary': ' '.join(summary.split()),
         'examples': [dict(zip(('input', 'output', 'explanation'), e)) for e in examples],

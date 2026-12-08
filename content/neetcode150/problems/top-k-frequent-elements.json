@@ -39,8 +39,9 @@
         "entries = sort count entries by freq desc",
         "return first k keys"
       ],
-      "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    List<Map.Entry<Integer, Integer>> list = new ArrayList<>(count.entrySet());\n    list.sort((a, b) -> b.getValue() - a.getValue());\n    int[] res = new int[k];\n    for (int i = 0; i < k; i++) res[i] = list.get(i).getKey();\n    return res;\n}",
-      "source": "notes"
+      "java": "public int[] topKFrequent(int[] nums, int k) {\n\n    HashMap<Integer, Integer> map = new HashMap<>();\n    int[] res = new int[k];\n\n    for(int i: nums){\n        if(map.containsKey(i)){\n            map.put(i, map.get(i)+1);\n        }else{\n            map.put(i, 1);\n        }\n    }\n\n    List<Map.Entry<Integer, Integer>> list = new ArrayList<>(map.entrySet());\n    Collections.sort(list, new Comparator<Map.Entry<Integer, Integer>>() {\n        public int compare(Map.Entry<Integer, Integer> o1, Map.Entry<Integer, Integer> o2){\n            return o2.getValue() - o1.getValue();\n        }\n    });\n\n\n    int i=0;\n\n    HashMap<Integer, Integer> sortedMap = new LinkedHashMap<>();\n    for(Map.Entry<Integer, Integer> entry: list){\n        sortedMap.put(entry.getKey(), entry.getValue());\n        if(i<k){\n            res[i] = entry.getKey();\n        }\n        i++;\n    }\n\n    return res;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Min-heap of size k",
@@ -56,7 +57,8 @@
         "return heap contents"
       ],
       "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    PriorityQueue<Integer> heap = new PriorityQueue<>((a, b) -> count.get(a) - count.get(b));\n    for (int num : count.keySet()) {\n        heap.add(num);\n        if (heap.size() > k) heap.poll();\n    }\n    int[] res = new int[k];\n    for (int i = 0; i < k; i++) res[i] = heap.poll();\n    return res;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Quickselect",
@@ -70,7 +72,8 @@
         "return u[target ..]"
       ],
       "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    int[] u = count.keySet().stream().mapToInt(Integer::intValue).toArray();\n    int target = u.length - k, lo = 0, hi = u.length - 1;\n    Random rnd = new Random(7);\n    while (lo < hi) {\n        int p = partition(u, lo, hi, lo + rnd.nextInt(hi - lo + 1), count);\n        if (p == target) break;\n        if (p < target) lo = p + 1;\n        else hi = p - 1;\n    }\n    return Arrays.copyOfRange(u, target, u.length);\n}\n\nprivate int partition(int[] u, int lo, int hi, int pivotIdx, Map<Integer, Integer> count) {\n    int pf = count.get(u[pivotIdx]);\n    swap(u, pivotIdx, hi);\n    int store = lo;\n    for (int i = lo; i < hi; i++) if (count.get(u[i]) < pf) swap(u, store++, i);\n    swap(u, store, hi);\n    return store;\n}\n\nprivate void swap(int[] u, int i, int j) { int t = u[i]; u[i] = u[j]; u[j] = t; }",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bucket sort",
@@ -86,9 +89,10 @@
         "  for num in buckets[f]:",
         "    res.add(num); if len(res) == k: return res"
       ],
-      "java": "public int[] topKFrequent(int[] nums, int k) {\n    Map<Integer, Integer> count = new HashMap<>();\n    for (int x : nums) count.merge(x, 1, Integer::sum);\n    List<List<Integer>> buckets = new ArrayList<>();\n    for (int i = 0; i <= nums.length; i++) buckets.add(new ArrayList<>());\n    for (int num : count.keySet()) buckets.get(count.get(num)).add(num);\n    int[] res = new int[k];\n    int idx = 0;\n    for (int f = nums.length; f > 0 && idx < k; f--)\n        for (int num : buckets.get(f))\n            if (idx < k) res[idx++] = num;\n    return res;\n}",
+      "java": "public int[] topKFrequent(int[] nums, int k) {\n\n    int[] res = new int[k];\n    HashMap<Integer, Integer> map = new HashMap<>();\n    int n = nums.length;\n\n    for(int i: nums){\n        if(map.containsKey(i)){\n            map.put(i, map.get(i)+1);\n        }else{\n            map.put(i, 1);\n        }\n    }\n\n    List<List<Integer>> buckets = new ArrayList<>();\n    for(int i=0; i<n+1; i++){\n        buckets.add(new ArrayList<Integer>());\n    }\n\n    for(int key: map.keySet()){\n        int frequency = map.get(key);\n        buckets.get(frequency).add(key);\n    }\n\n    int count = 0;\n    for(int i=n; i>0; i--){\n        List<Integer> l = buckets.get(i);\n        for(int j: l){\n            if(count < k){\n                res[count++] = j;\n            }\n\n        }\n    }\n\n    return res;\n\n\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

@@ -38,7 +38,8 @@
         "  return res"
       ],
       "java": "public int numDistinct(String s, String t) {\n    return f(s, t, 0, 0);\n}\n\nprivate int f(String s, String t, int i, int j) {\n    if (j == t.length()) return 1;\n    if (i == s.length()) return 0;\n    int res = f(s, t, i + 1, j);\n    if (s.charAt(i) == t.charAt(j)) res += f(s, t, i + 1, j + 1);\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -49,7 +50,8 @@
         "same recursion with memo[i][j]"
       ],
       "java": "private Integer[][] memo;\n\npublic int numDistinct(String s, String t) {\n    memo = new Integer[s.length()][t.length()];\n    return f(s, t, 0, 0);\n}\n\nprivate int f(String s, String t, int i, int j) {\n    if (j == t.length()) return 1;\n    if (i == s.length()) return 0;\n    if (memo[i][j] != null) return memo[i][j];\n    int res = f(s, t, i + 1, j);\n    if (s.charAt(i) == t.charAt(j)) res += f(s, t, i + 1, j + 1);\n    return memo[i][j] = res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "2-D table",
@@ -63,7 +65,8 @@
         "return dp[n][m]"
       ],
       "java": "public int numDistinct(String s, String t) {\n    int n = s.length(), m = t.length();\n    int[][] dp = new int[n + 1][m + 1];\n    for (int i = 0; i <= n; i++) dp[i][0] = 1;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) {\n            dp[i][j] = dp[i - 1][j];\n            if (s.charAt(i - 1) == t.charAt(j - 1)) dp[i][j] += dp[i - 1][j - 1];\n        }\n    return dp[n][m];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "1-D array",
@@ -78,7 +81,8 @@
       ],
       "java": "public int numDistinct(String s, String t) {\n    int m = t.length();\n    int[] dp = new int[m + 1];\n    dp[0] = 1;\n    for (int i = 0; i < s.length(); i++)\n        for (int j = m; j >= 1; j--)\n            if (s.charAt(i) == t.charAt(j - 1)) dp[j] += dp[j - 1];\n    return dp[m];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -39,7 +39,8 @@
         "  if pac and atl: add cell"
       ],
       "java": "private int m, n;\nprivate boolean pac, atl;\n\npublic List<List<Integer>> pacificAtlantic(int[][] heights) {\n    m = heights.length;\n    n = heights[0].length;\n    List<List<Integer>> res = new ArrayList<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            pac = atl = false;\n            flow(heights, r, c, new boolean[m][n]);\n            if (pac && atl) res.add(List.of(r, c));\n        }\n    return res;\n}\n\nprivate void flow(int[][] h, int r, int c, boolean[][] seen) {\n    seen[r][c] = true;\n    if (r == 0 || c == 0) pac = true;\n    if (r == m - 1 || c == n - 1) atl = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int[] d : dirs) {\n        int nr = r + d[0], nc = c + d[1];\n        if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc] || h[nr][nc] > h[r][c]) continue;\n        flow(h, nr, nc, seen);\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Reverse DFS from both oceans",
@@ -55,7 +56,8 @@
       ],
       "java": "private int[][] h;\n\npublic List<List<Integer>> pacificAtlantic(int[][] heights) {\n    h = heights;\n    int m = h.length, n = h[0].length;\n    boolean[][] pac = new boolean[m][n], atl = new boolean[m][n];\n    for (int r = 0; r < m; r++) {\n        climb(r, 0, pac);\n        climb(r, n - 1, atl);\n    }\n    for (int c = 0; c < n; c++) {\n        climb(0, c, pac);\n        climb(m - 1, c, atl);\n    }\n    List<List<Integer>> res = new ArrayList<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (pac[r][c] && atl[r][c]) res.add(List.of(r, c));\n    return res;\n}\n\nprivate void climb(int r, int c, boolean[][] ocean) {\n    if (ocean[r][c]) return;\n    ocean[r][c] = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int[] d : dirs) {\n        int nr = r + d[0], nc = c + d[1];\n        if (nr < 0 || nc < 0 || nr >= h.length || nc >= h[0].length) continue;\n        if (h[nr][nc] >= h[r][c]) climb(nr, nc, ocean);\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

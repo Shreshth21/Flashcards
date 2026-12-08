@@ -36,7 +36,8 @@
         "return -1"
       ],
       "java": "public int search(int[] nums, int target) {\n    for (int i = 0; i < nums.length; i++) if (nums[i] == target) return i;\n    return -1;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Binary search",
@@ -52,9 +53,10 @@
         "  else: high = mid - 1",
         "return -1"
       ],
-      "java": "public int search(int[] nums, int target) {\n    int low = 0, high = nums.length - 1;\n    while (low <= high) {\n        int mid = low + (high - low) / 2;\n        if (nums[mid] == target) return mid;\n        if (nums[mid] < target) low = mid + 1;\n        else high = mid - 1;\n    }\n    return -1;\n}",
+      "java": "public int search(int[] nums, int target) {\n    int n = nums.length;\n    int low = 0;\n    int high = n-1;\n\n    while(low <= high){\n        int mid = low + (high-low)/2;\n\n        if(nums[mid] == target){\n            return mid;\n        }\n        else if(nums[mid] < target){\n            low = mid+1;\n        }\n        else{\n            high = mid-1;\n        }\n    }\n\n    return -1;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

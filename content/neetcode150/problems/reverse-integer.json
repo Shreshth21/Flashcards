@@ -42,7 +42,8 @@
         "return v in int range ? v : 0"
       ],
       "java": "public int reverse(int x) {\n    String s = new StringBuilder(String.valueOf(Math.abs((long) x))).reverse().toString();\n    long v = Long.parseLong(s) * (x < 0 ? -1 : 1);\n    return v > Integer.MAX_VALUE || v < Integer.MIN_VALUE ? 0 : (int) v;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Pop digits with an overflow check",
@@ -59,7 +60,8 @@
       ],
       "java": "public int reverse(int x) {\n    int res = 0;\n    while (x != 0) {\n        int d = x % 10;\n        x /= 10;\n        if (res > Integer.MAX_VALUE / 10 || res < Integer.MIN_VALUE / 10) return 0;\n        res = res * 10 + d;\n    }\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

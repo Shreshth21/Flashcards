@@ -40,7 +40,8 @@
         "return good"
       ],
       "java": "public int goodNodes(TreeNode root) {\n    Deque<Object[]> q = new ArrayDeque<>();\n    q.add(new Object[]{root, root.val});\n    int good = 0;\n    while (!q.isEmpty()) {\n        Object[] top = q.poll();\n        TreeNode n = (TreeNode) top[0];\n        int mx = (int) top[1];\n        if (n.val >= mx) good++;\n        int next = Math.max(mx, n.val);\n        if (n.left != null) q.add(new Object[]{n.left, next});\n        if (n.right != null) q.add(new Object[]{n.right, next});\n    }\n    return good;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DFS with running max",
@@ -57,7 +58,8 @@
       ],
       "java": "public int goodNodes(TreeNode root) {\n    return dfs(root, root.val);\n}\n\nprivate int dfs(TreeNode n, int mx) {\n    if (n == null) return 0;\n    int good = n.val >= mx ? 1 : 0;\n    mx = Math.max(mx, n.val);\n    return good + dfs(n.left, mx) + dfs(n.right, mx);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

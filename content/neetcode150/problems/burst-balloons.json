@@ -37,7 +37,8 @@
         "  return max"
       ],
       "java": "public int maxCoins(int[] nums) {\n    List<Integer> list = new ArrayList<>();\n    for (int x : nums) list.add(x);\n    return f(list);\n}\n\nprivate int f(List<Integer> list) {\n    if (list.isEmpty()) return 0;\n    int best = 0;\n    for (int i = 0; i < list.size(); i++) {\n        int left = i > 0 ? list.get(i - 1) : 1, right = i + 1 < list.size() ? list.get(i + 1) : 1;\n        int x = list.remove(i);\n        best = Math.max(best, left * x * right + f(list));\n        list.add(i, x);\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised interval recursion",
@@ -51,7 +52,8 @@
         "return f(0, n+1)"
       ],
       "java": "private int[][] memo;\nprivate int[] v;\n\npublic int maxCoins(int[] nums) {\n    int n = nums.length;\n    v = new int[n + 2];\n    v[0] = v[n + 1] = 1;\n    for (int i = 0; i < n; i++) v[i + 1] = nums[i];\n    memo = new int[n + 2][n + 2];\n    for (int[] row : memo) Arrays.fill(row, -1);\n    return f(0, n + 1);\n}\n\nprivate int f(int l, int r) {\n    if (l + 1 == r) return 0;\n    if (memo[l][r] != -1) return memo[l][r];\n    int best = 0;\n    for (int k = l + 1; k < r; k++) best = Math.max(best, f(l, k) + v[l] * v[k] * v[r] + f(k, r));\n    return memo[l][r] = best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up interval DP",
@@ -67,7 +69,8 @@
       ],
       "java": "public int maxCoins(int[] nums) {\n    int n = nums.length;\n    int[] v = new int[n + 2];\n    v[0] = v[n + 1] = 1;\n    for (int i = 0; i < n; i++) v[i + 1] = nums[i];\n    int[][] dp = new int[n + 2][n + 2];\n    for (int len = 2; len <= n + 1; len++)\n        for (int l = 0; l + len <= n + 1; l++) {\n            int r = l + len;\n            for (int k = l + 1; k < r; k++)\n                dp[l][r] = Math.max(dp[l][r], dp[l][k] + v[l] * v[k] * v[r] + dp[k][r]);\n        }\n    return dp[0][n + 1];\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

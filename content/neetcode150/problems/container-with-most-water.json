@@ -39,7 +39,8 @@
         "return best"
       ],
       "java": "public int maxArea(int[] height) {\n    int best = 0;\n    for (int i = 0; i < height.length; i++)\n        for (int j = i + 1; j < height.length; j++)\n            best = Math.max(best, Math.min(height[i], height[j]) * (j - i));\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Two pointers",
@@ -54,7 +55,8 @@
         "return best"
       ],
       "java": "public int maxArea(int[] height) {\n    int l = 0, r = height.length - 1, best = 0;\n    while (l < r) {\n        best = Math.max(best, Math.min(height[l], height[r]) * (r - l));\n        if (height[l] < height[r]) l++;\n        else r--;\n    }\n    return best;\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Two pointers, skip shorter lines",
@@ -70,9 +72,10 @@
         "  while l < r and height[r] <= h: r--",
         "return best"
       ],
-      "java": "public int maxArea(int[] height) {\n    int l = 0, r = height.length - 1, best = 0;\n    while (l < r) {\n        int h = Math.min(height[l], height[r]);\n        best = Math.max(best, h * (r - l));\n        while (l < r && height[l] <= h) l++;\n        while (l < r && height[r] <= h) r--;\n    }\n    return best;\n}",
+      "java": "public int maxArea(int[] height) {\n\n    int n = height.length;\n    int low = 0;\n    int high = n-1;\n    int maxArea = 0;\n\n    while(low<high){\n        int h = Math.min(height[low], height[high]);\n        int area = h * (high-low);\n        maxArea = Math.max(area, maxArea);\n\n        while(low<high && height[low]<=h){\n            low++;\n        }\n        while(low<high && height[high]<=h){\n            high--;\n        }\n    }\n\n    return maxArea;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

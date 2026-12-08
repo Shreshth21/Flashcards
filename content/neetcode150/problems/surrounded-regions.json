@@ -38,7 +38,8 @@
         "  if not border: flip all collected cells to 'X'"
       ],
       "java": "public void solve(char[][] board) {\n    int m = board.length, n = board[0].length;\n    boolean[][] seen = new boolean[m][n];\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (board[r][c] != 'O' || seen[r][c]) continue;\n            List<int[]> region = new ArrayList<>();\n            boolean border = false;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            seen[r][c] = true;\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                region.add(cur);\n                if (cur[0] == 0 || cur[1] == 0 || cur[0] == m - 1 || cur[1] == n - 1) border = true;\n                for (int[] d : dirs) {\n                    int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || seen[nr][nc] || board[nr][nc] != 'O') continue;\n                    seen[nr][nc] = true;\n                    q.add(new int[]{nr, nc});\n                }\n            }\n            if (!border) for (int[] p : region) board[p[0]][p[1]] = 'X';\n        }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Mark safe cells from the border",
@@ -51,7 +52,8 @@
       ],
       "java": "public void solve(char[][] board) {\n    int m = board.length, n = board[0].length;\n    for (int r = 0; r < m; r++) {\n        mark(board, r, 0);\n        mark(board, r, n - 1);\n    }\n    for (int c = 0; c < n; c++) {\n        mark(board, 0, c);\n        mark(board, m - 1, c);\n    }\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            board[r][c] = board[r][c] == 'T' ? 'O' : 'X';\n}\n\nprivate void mark(char[][] b, int r, int c) {\n    if (r < 0 || c < 0 || r >= b.length || c >= b[0].length || b[r][c] != 'O') return;\n    b[r][c] = 'T';\n    mark(b, r + 1, c);\n    mark(b, r - 1, c);\n    mark(b, r, c + 1);\n    mark(b, r, c - 1);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

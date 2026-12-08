@@ -44,6 +44,10 @@ describe.each(files)('%s', (file) => {
       expect(a.pseudocode.length).toBeGreaterThan(0)
       expect(a.java.length).toBeGreaterThan(0)
       expect(['notes', 'added']).toContain(a.source)
+      expect(['you', 'claude']).toContain(a.codeBy)
+      if (a.codeBy === 'claude') expect(a.fixes).toBeUndefined()
+      if (a.source === 'added') expect(a.codeBy).toBe('claude')
+      for (const f of a.fixes ?? []) expect(f.length).toBeGreaterThan(10)
     }
   })
 })

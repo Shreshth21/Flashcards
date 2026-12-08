@@ -35,7 +35,8 @@
         "startsWith(p): p in prefixes"
       ],
       "java": "class Trie {\n    private final Set<String> words = new HashSet<>(), prefixes = new HashSet<>();\n\n    public void insert(String w) {\n        words.add(w);\n        for (int i = 1; i <= w.length(); i++) prefixes.add(w.substring(0, i));\n    }\n    public boolean search(String w) { return words.contains(w); }\n    public boolean startsWith(String p) { return prefixes.contains(p); }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Trie nodes with HashMap children",
@@ -47,7 +48,8 @@
         "insert/search/startsWith walk the map exactly like the array version"
       ],
       "java": "class Trie {\n    private static class Node {\n        Map<Character, Node> child = new HashMap<>();\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void insert(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) n = n.child.computeIfAbsent(c, k -> new Node());\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        Node n = find(word);\n        return n != null && n.end;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Node find(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.child.get(c);\n            if (n == null) return null;\n        }\n        return n;\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Trie nodes with child arrays",
@@ -62,7 +64,8 @@
       ],
       "java": "class Trie {\n    private static class Node {\n        Node[] child = new Node[26];\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void insert(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) {\n            if (n.child[c - 'a'] == null) n.child[c - 'a'] = new Node();\n            n = n.child[c - 'a'];\n        }\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        Node n = find(word);\n        return n != null && n.end;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Node find(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.child[c - 'a'];\n            if (n == null) return null;\n        }\n        return n;\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

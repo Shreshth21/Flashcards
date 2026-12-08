@@ -37,7 +37,8 @@
         "  add edge u-v"
       ],
       "java": "public int[] findRedundantConnection(int[][] edges) {\n    int n = edges.length;\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());\n    for (int[] e : edges) {\n        if (reach(adj, e[0], e[1], new boolean[n + 1])) return e;\n        adj.get(e[0]).add(e[1]);\n        adj.get(e[1]).add(e[0]);\n    }\n    return new int[0];\n}\n\nprivate boolean reach(List<List<Integer>> adj, int u, int target, boolean[] seen) {\n    if (u == target) return true;\n    seen[u] = true;\n    for (int v : adj.get(u)) if (!seen[v] && reach(adj, v, target, seen)) return true;\n    return false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Union-Find",
@@ -52,7 +53,8 @@
       ],
       "java": "private int[] parent, rank;\n\npublic int[] findRedundantConnection(int[][] edges) {\n    int n = edges.length;\n    parent = new int[n + 1];\n    rank = new int[n + 1];\n    for (int i = 0; i <= n; i++) parent[i] = i;\n    for (int[] e : edges) if (!union(e[0], e[1])) return e;\n    return new int[0];\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}\n\nprivate boolean union(int a, int b) {\n    int ra = find(a), rb = find(b);\n    if (ra == rb) return false;\n    if (rank[ra] < rank[rb]) { int t = ra; ra = rb; rb = t; }\n    parent[rb] = ra;\n    if (rank[ra] == rank[rb]) rank[ra]++;\n    return true;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

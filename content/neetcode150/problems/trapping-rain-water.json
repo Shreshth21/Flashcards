@@ -39,7 +39,8 @@
         "  res += min(lmax, rmax) - h[i]"
       ],
       "java": "public int trap(int[] height) {\n    int n = height.length, res = 0;\n    for (int i = 1; i < n - 1; i++) {\n        int lmax = 0, rmax = 0;\n        for (int j = 0; j <= i; j++) lmax = Math.max(lmax, height[j]);\n        for (int j = i; j < n; j++) rmax = Math.max(rmax, height[j]);\n        res += Math.min(lmax, rmax) - height[i];\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Prefix and suffix max arrays",
@@ -50,8 +51,9 @@
         "maxL[i] = max(h[0..i]); maxR[i] = max(h[i..n-1])",
         "res = sum over i of min(maxL[i], maxR[i]) - h[i]"
       ],
-      "java": "public int trap(int[] height) {\n    int n = height.length;\n    int[] maxL = new int[n], maxR = new int[n];\n    maxL[0] = height[0];\n    for (int i = 1; i < n; i++) maxL[i] = Math.max(maxL[i - 1], height[i]);\n    maxR[n - 1] = height[n - 1];\n    for (int i = n - 2; i >= 0; i--) maxR[i] = Math.max(maxR[i + 1], height[i]);\n    int res = 0;\n    for (int i = 0; i < n; i++) res += Math.min(maxL[i], maxR[i]) - height[i];\n    return res;\n}",
-      "source": "notes"
+      "java": "public int trap(int[] height) {\n\n    int n = height.length;\n    int[] maxPrefix = new int[n];\n    int[] maxSuffix = new int[n];\n\n    int max = height[0];\n    for(int i=1; i<n; i++){\n        max = Math.max(max, height[i]);\n        maxPrefix[i] = max;\n    }\n\n    max = height[n-1];\n    for(int i=n-2; i>=0; i--){\n        max = Math.max(max, height[i]);\n        maxSuffix[i] = max;\n    }\n\n    int res = 0;\n    for(int i=1; i<n-1; i++){\n        int water = Math.min(maxPrefix[i], maxSuffix[i]) - height[i];\n        if(water>0){\n            res += water;\n        }\n    }\n\n    return res;\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Monotonic stack",
@@ -70,7 +72,8 @@
         "return res"
       ],
       "java": "public int trap(int[] height) {\n    Deque<Integer> st = new ArrayDeque<>();\n    int res = 0;\n    for (int i = 0; i < height.length; i++) {\n        while (!st.isEmpty() && height[i] > height[st.peek()]) {\n            int bottom = st.pop();\n            if (st.isEmpty()) break;\n            int left = st.peek();\n            res += (Math.min(height[left], height[i]) - height[bottom]) * (i - left - 1);\n        }\n        st.push(i);\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two pointers",
@@ -87,9 +90,10 @@
         "    rmax = max(rmax, h[r]); res += rmax - h[r]; r--",
         "return res"
       ],
-      "java": "public int trap(int[] height) {\n    int n = height.length;\n    if (n <= 2) return 0;\n    int lmax = height[0], rmax = height[n - 1];\n    int l = 1, r = n - 2, res = 0;\n    while (l <= r) {\n        if (lmax <= rmax) {\n            lmax = Math.max(lmax, height[l]);\n            res += lmax - height[l];\n            l++;\n        } else {\n            rmax = Math.max(rmax, height[r]);\n            res += rmax - height[r];\n            r--;\n        }\n    }\n    return res;\n}",
+      "java": "public int trap(int[] height) {\n    int n = height.length;\n    if (n <= 2) return 0;\n\n    int leftMax = height[0];\n    int rightMax = height[n-1];\n    int left = 1;\n    int right = n-2;\n    int res = 0;\n\n    while (left <= right) {\n        if (leftMax <= rightMax) {\n            leftMax = Math.max(leftMax, height[left]);\n            res += leftMax - height[left];\n            left++;\n        } else {\n            rightMax = Math.max(rightMax, height[right]);\n            res += rightMax - height[right];\n            right--;\n        }\n    }\n\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

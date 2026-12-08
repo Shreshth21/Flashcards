@@ -41,7 +41,8 @@
         "  for j from i: sum += nums[j]; best = max(best, sum)"
       ],
       "java": "public int maxSubArray(int[] nums) {\n    int best = Integer.MIN_VALUE;\n    for (int i = 0; i < nums.length; i++) {\n        int sum = 0;\n        for (int j = i; j < nums.length; j++) {\n            sum += nums[j];\n            best = Math.max(best, sum);\n        }\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Divide and conquer",
@@ -55,7 +56,8 @@
         "  return max(solve(l, m), solve(m+1, r), cross)"
       ],
       "java": "public int maxSubArray(int[] nums) {\n    return solve(nums, 0, nums.length - 1);\n}\n\nprivate int solve(int[] a, int l, int r) {\n    if (l == r) return a[l];\n    int m = (l + r) / 2;\n    int leftBest = Integer.MIN_VALUE, sum = 0;\n    for (int i = m; i >= l; i--) {\n        sum += a[i];\n        leftBest = Math.max(leftBest, sum);\n    }\n    int rightBest = Integer.MIN_VALUE;\n    sum = 0;\n    for (int i = m + 1; i <= r; i++) {\n        sum += a[i];\n        rightBest = Math.max(rightBest, sum);\n    }\n    return Math.max(Math.max(solve(a, l, m), solve(a, m + 1, r)), leftBest + rightBest);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Kadane's algorithm",
@@ -69,7 +71,8 @@
       ],
       "java": "public int maxSubArray(int[] nums) {\n    int cur = nums[0], best = nums[0];\n    for (int i = 1; i < nums.length; i++) {\n        cur = Math.max(nums[i], cur + nums[i]);\n        best = Math.max(best, cur);\n    }\n    return best;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

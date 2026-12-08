@@ -39,8 +39,9 @@
         "s = reverse(string(a + b))",
         "build list from s"
       ],
-      "java": "public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    BigInteger a = new BigInteger(digits(l1)), b = new BigInteger(digits(l2));\n    String sum = new StringBuilder(a.add(b).toString()).reverse().toString();\n    ListNode dummy = new ListNode(0), cur = dummy;\n    for (char c : sum.toCharArray()) {\n        cur.next = new ListNode(c - '0');\n        cur = cur.next;\n    }\n    return dummy.next;\n}\n\nprivate String digits(ListNode head) {\n    StringBuilder sb = new StringBuilder();\n    for (ListNode p = head; p != null; p = p.next) sb.append(p.val);\n    return sb.reverse().toString();\n}",
-      "source": "notes"
+      "java": "public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    // 1. Convert both linked lists to their reversed string representations\n    String numStr1 = getReversedNumberString(l1);\n    String numStr2 = getReversedNumberString(l2);\n\n    // 2. Parse strings into BigInteger to prevent overflow\n    BigInteger b1 = new BigInteger(numStr1);\n    BigInteger b2 = new BigInteger(numStr2);\n\n    // 3. Add the two BigIntegers\n    BigInteger sum = b1.add(b2);\n\n    // 4. Convert the sum back to a string and reverse it\n    String sumStr = sum.toString();\n    String reversedSumStr = new StringBuilder(sumStr).reverse().toString();\n\n    // 5. Build the output linked list from the reversed string\n    ListNode dummy = new ListNode(0);\n    ListNode curr = dummy;\n    for (int i = 0; i < reversedSumStr.length(); i++) {\n        int digit = Character.getNumericValue(reversedSumStr.charAt(i));\n        curr.next = new ListNode(digit);\n        curr = curr.next;\n    }\n\n    return dummy.next;\n}\n\n// Helper method to extract numbers from the linked list into a standard number string\nprivate String getReversedNumberString(ListNode head) {\n    StringBuilder sb = new StringBuilder();\n    ListNode curr = head;\n    while (curr != null) {\n        sb.append(curr.val);\n        curr = curr.next;\n    }\n    // Since the list is reversed (least significant digit first),\n    // reversing our appended string gives us the actual number representation.\n    // e.g., List: 2 -> 4 -> 3 (representing 342)\n    // sb initially builds \"243\". Reversing it gives \"342\".\n    return sb.reverse().toString();\n}",
+      "source": "notes",
+      "codeBy": "you"
     },
     {
       "name": "Digit by digit with carry",
@@ -56,9 +57,10 @@
         "  advance l1, l2",
         "return dummy.next"
       ],
-      "java": "public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    ListNode dummy = new ListNode(-1), cur = dummy;\n    int carry = 0;\n    while (l1 != null || l2 != null || carry != 0) {\n        int sum = carry;\n        if (l1 != null) { sum += l1.val; l1 = l1.next; }\n        if (l2 != null) { sum += l2.val; l2 = l2.next; }\n        carry = sum / 10;\n        cur.next = new ListNode(sum % 10);\n        cur = cur.next;\n    }\n    return dummy.next;\n}",
+      "java": "public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n    ListNode p1 = l1;\n    ListNode p2 = l2;\n    ListNode dummy = new ListNode(-1);\n    ListNode pointer = dummy;\n    int carry = 0;\n\n    while(p1!=null && p2!=null){\n        int sum = p1.val + p2.val + carry;\n        carry = sum/10;\n        ListNode temp = new ListNode(sum%10);\n        pointer.next = temp;\n        p1 = p1.next;\n        p2 = p2.next;\n        pointer = pointer.next;\n    }\n\n    if(p2!=null) p1 = p2;\n\n    while(p1!=null){\n        int sum = p1.val + carry;\n        carry = sum/10;\n        ListNode temp = new ListNode(sum%10);\n        pointer.next = temp;\n        pointer = pointer.next;\n        p1 = p1.next;\n    }\n\n    if(carry>0){\n        ListNode temp = new ListNode(carry);\n        pointer.next = temp;\n    }\n\n    return dummy.next;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

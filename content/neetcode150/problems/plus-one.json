@@ -37,7 +37,8 @@
         "return digits"
       ],
       "java": "public int[] plusOne(int[] digits) {\n    int carry = 1;\n    for (int i = digits.length - 1; i >= 0; i--) {\n        int s = digits[i] + carry;\n        digits[i] = s % 10;\n        carry = s / 10;\n    }\n    if (carry == 0) return digits;\n    int[] res = new int[digits.length + 1];\n    res[0] = 1;\n    System.arraycopy(digits, 0, res, 1, digits.length);\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Stop at the first non-9",
@@ -52,7 +53,8 @@
       ],
       "java": "public int[] plusOne(int[] digits) {\n    for (int i = digits.length - 1; i >= 0; i--) {\n        if (digits[i] < 9) {\n            digits[i]++;\n            return digits;\n        }\n        digits[i] = 0;\n    }\n    int[] res = new int[digits.length + 1];\n    res[0] = 1;\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

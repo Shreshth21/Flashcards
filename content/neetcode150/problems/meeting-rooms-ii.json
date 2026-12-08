@@ -40,7 +40,8 @@
         "return len(heap)"
       ],
       "java": "public int minMeetingRooms(int[][] intervals) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    PriorityQueue<Integer> ends = new PriorityQueue<>();\n    for (int[] m : intervals) {\n        if (!ends.isEmpty() && ends.peek() <= m[0]) ends.poll();\n        ends.add(m[1]);\n    }\n    return ends.size();\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sweep line with a TreeMap",
@@ -52,7 +53,8 @@
         "running = 0; for t in sorted keys: running += delta[t]; best = max(best, running)"
       ],
       "java": "public int minMeetingRooms(int[][] intervals) {\n    TreeMap<Integer, Integer> delta = new TreeMap<>();\n    for (int[] m : intervals) {\n        delta.merge(m[0], 1, Integer::sum);\n        delta.merge(m[1], -1, Integer::sum);\n    }\n    int running = 0, best = 0;\n    for (int d : delta.values()) {\n        running += d;\n        best = Math.max(best, running);\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sorted starts and ends",
@@ -68,7 +70,8 @@
       ],
       "java": "public int minMeetingRooms(int[][] intervals) {\n    int n = intervals.length;\n    int[] starts = new int[n], ends = new int[n];\n    for (int i = 0; i < n; i++) {\n        starts[i] = intervals[i][0];\n        ends[i] = intervals[i][1];\n    }\n    Arrays.sort(starts);\n    Arrays.sort(ends);\n    int rooms = 0, e = 0;\n    for (int s : starts) {\n        if (s < ends[e]) rooms++;\n        else e++;\n    }\n    return rooms;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

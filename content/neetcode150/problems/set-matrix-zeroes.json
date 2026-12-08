@@ -35,7 +35,8 @@
         "for each (r, c) with copy[r][c] == 0: zero row r and column c in m"
       ],
       "java": "public void setZeroes(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    int[][] copy = new int[m][];\n    for (int r = 0; r < m; r++) copy[r] = matrix[r].clone();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (copy[r][c] == 0) {\n                for (int k = 0; k < n; k++) matrix[r][k] = 0;\n                for (int k = 0; k < m; k++) matrix[k][c] = 0;\n            }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Row and column flag arrays",
@@ -47,7 +48,8 @@
         "m[r][c] = 0 if rows[r] or cols[c]"
       ],
       "java": "public void setZeroes(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    boolean[] rows = new boolean[m], cols = new boolean[n];\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (matrix[r][c] == 0) rows[r] = cols[c] = true;\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (rows[r] || cols[c]) matrix[r][c] = 0;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Markers in row 0 and column 0",
@@ -63,7 +65,8 @@
       ],
       "java": "public void setZeroes(int[][] matrix) {\n    int m = matrix.length, n = matrix[0].length;\n    boolean firstCol = false;\n    for (int r = 0; r < m; r++) {\n        if (matrix[r][0] == 0) firstCol = true;\n        for (int c = 1; c < n; c++)\n            if (matrix[r][c] == 0) matrix[r][0] = matrix[0][c] = 0;\n    }\n    for (int r = m - 1; r >= 0; r--) {\n        for (int c = n - 1; c >= 1; c--)\n            if (matrix[r][0] == 0 || matrix[0][c] == 0) matrix[r][c] = 0;\n        if (firstCol) matrix[r][0] = 0;\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

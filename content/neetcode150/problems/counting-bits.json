@@ -34,7 +34,8 @@
         "for i in 0..n: res[i] = popcount(i)"
       ],
       "java": "public int[] countBits(int n) {\n    int[] res = new int[n + 1];\n    for (int i = 0; i <= n; i++) {\n        int x = i, c = 0;\n        while (x != 0) {\n            x &= x - 1;\n            c++;\n        }\n        res[i] = c;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "DP: drop the last bit",
@@ -47,7 +48,8 @@
       ],
       "java": "public int[] countBits(int n) {\n    int[] res = new int[n + 1];\n    for (int i = 1; i <= n; i++) res[i] = res[i >> 1] + (i & 1);\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

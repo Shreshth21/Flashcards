@@ -44,7 +44,8 @@
         "return any fresh left ? -1 : minutes"
       ],
       "java": "public int orangesRotting(int[][] grid) {\n    int m = grid.length, n = grid[0].length, minutes = 0;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (true) {\n        int[][] next = new int[m][];\n        for (int r = 0; r < m; r++) next[r] = grid[r].clone();\n        boolean changed = false;\n        for (int r = 0; r < m; r++)\n            for (int c = 0; c < n; c++) {\n                if (grid[r][c] != 1) continue;\n                for (int[] d : dirs) {\n                    int nr = r + d[0], nc = c + d[1];\n                    if (nr >= 0 && nc >= 0 && nr < m && nc < n && grid[nr][nc] == 2) {\n                        next[r][c] = 2;\n                        changed = true;\n                        break;\n                    }\n                }\n            }\n        if (!changed) break;\n        grid = next;\n        minutes++;\n    }\n    for (int[] row : grid) for (int v : row) if (v == 1) return -1;\n    return minutes;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Multi-source BFS",
@@ -61,7 +62,8 @@
       ],
       "java": "public int orangesRotting(int[][] grid) {\n    int m = grid.length, n = grid[0].length, fresh = 0, minutes = 0;\n    Deque<int[]> q = new ArrayDeque<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (grid[r][c] == 2) q.add(new int[]{r, c});\n            else if (grid[r][c] == 1) fresh++;\n        }\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!q.isEmpty() && fresh > 0) {\n        for (int size = q.size(); size > 0; size--) {\n            int[] cur = q.poll();\n            for (int[] d : dirs) {\n                int nr = cur[0] + d[0], nc = cur[1] + d[1];\n                if (nr < 0 || nc < 0 || nr >= m || nc >= n || grid[nr][nc] != 1) continue;\n                grid[nr][nc] = 2;\n                fresh--;\n                q.add(new int[]{nr, nc});\n            }\n        }\n        minutes++;\n    }\n    return fresh == 0 ? minutes : -1;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

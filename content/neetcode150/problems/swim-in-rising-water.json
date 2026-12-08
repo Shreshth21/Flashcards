@@ -41,7 +41,8 @@
         "return lo"
       ],
       "java": "public int swimInWater(int[][] grid) {\n    int n = grid.length, lo = Math.max(grid[0][0], grid[n - 1][n - 1]), hi = n * n - 1;\n    while (lo < hi) {\n        int mid = (lo + hi) / 2;\n        if (canReach(grid, mid)) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}\n\nprivate boolean canReach(int[][] g, int t) {\n    int n = g.length;\n    boolean[][] seen = new boolean[n][n];\n    Deque<int[]> q = new ArrayDeque<>();\n    q.add(new int[]{0, 0});\n    seen[0][0] = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!q.isEmpty()) {\n        int[] cur = q.poll();\n        if (cur[0] == n - 1 && cur[1] == n - 1) return true;\n        for (int[] d : dirs) {\n            int r = cur[0] + d[0], c = cur[1] + d[1];\n            if (r < 0 || c < 0 || r >= n || c >= n || seen[r][c] || g[r][c] > t) continue;\n            seen[r][c] = true;\n            q.add(new int[]{r, c});\n        }\n    }\n    return false;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Dijkstra (min-heap on max height)",
@@ -57,7 +58,8 @@
       ],
       "java": "public int swimInWater(int[][] grid) {\n    int n = grid.length;\n    boolean[][] seen = new boolean[n][n];\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    heap.add(new int[]{grid[0][0], 0, 0});\n    seen[0][0] = true;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!heap.isEmpty()) {\n        int[] cur = heap.poll();\n        int t = cur[0], r = cur[1], c = cur[2];\n        if (r == n - 1 && c == n - 1) return t;\n        for (int[] d : dirs) {\n            int nr = r + d[0], nc = c + d[1];\n            if (nr < 0 || nc < 0 || nr >= n || nc >= n || seen[nr][nc]) continue;\n            seen[nr][nc] = true;\n            heap.add(new int[]{Math.max(t, grid[nr][nc]), nr, nc});\n        }\n    }\n    return -1;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

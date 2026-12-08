@@ -37,7 +37,8 @@
         "  ans = best or -1"
       ],
       "java": "public int[] minInterval(int[][] intervals, int[] queries) {\n    int[] res = new int[queries.length];\n    for (int k = 0; k < queries.length; k++) {\n        int q = queries[k], best = Integer.MAX_VALUE;\n        for (int[] iv : intervals)\n            if (iv[0] <= q && q <= iv[1]) best = Math.min(best, iv[1] - iv[0] + 1);\n        res[k] = best == Integer.MAX_VALUE ? -1 : best;\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sort both + min-heap",
@@ -53,7 +54,8 @@
       ],
       "java": "public int[] minInterval(int[][] intervals, int[] queries) {\n    Arrays.sort(intervals, (a, b) -> a[0] - b[0]);\n    Integer[] order = new Integer[queries.length];\n    for (int k = 0; k < order.length; k++) order[k] = k;\n    Arrays.sort(order, (a, b) -> queries[a] - queries[b]);\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> a[0] - b[0]);\n    int[] res = new int[queries.length];\n    int i = 0;\n    for (int idx : order) {\n        int q = queries[idx];\n        while (i < intervals.length && intervals[i][0] <= q) {\n            heap.add(new int[]{intervals[i][1] - intervals[i][0] + 1, intervals[i][1]});\n            i++;\n        }\n        while (!heap.isEmpty() && heap.peek()[1] < q) heap.poll();\n        res[idx] = heap.isEmpty() ? -1 : heap.peek()[0];\n    }\n    return res;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

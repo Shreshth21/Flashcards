@@ -37,7 +37,8 @@
         "return -1"
       ],
       "java": "public int canCompleteCircuit(int[] gas, int[] cost) {\n    int n = gas.length;\n    for (int s = 0; s < n; s++) {\n        int tank = 0, k = 0;\n        for (; k < n; k++) {\n            int i = (s + k) % n;\n            tank += gas[i] - cost[i];\n            if (tank < 0) break;\n        }\n        if (k == n) return s;\n    }\n    return -1;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "One pass",
@@ -53,7 +54,8 @@
       ],
       "java": "public int canCompleteCircuit(int[] gas, int[] cost) {\n    int total = 0, tank = 0, start = 0;\n    for (int i = 0; i < gas.length; i++) {\n        int diff = gas[i] - cost[i];\n        total += diff;\n        tank += diff;\n        if (tank < 0) {\n            tank = 0;\n            start = i + 1;\n        }\n    }\n    return total < 0 ? -1 : start;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

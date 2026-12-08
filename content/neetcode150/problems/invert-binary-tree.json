@@ -36,7 +36,8 @@
         "while queue: node = pop; if node: swap(node.left, node.right); push children"
       ],
       "java": "public TreeNode invertTree(TreeNode root) {\n    Deque<TreeNode> q = new ArrayDeque<>();\n    if (root != null) q.add(root);\n    while (!q.isEmpty()) {\n        TreeNode n = q.poll();\n        TreeNode t = n.left; n.left = n.right; n.right = t;\n        if (n.left != null) q.add(n.left);\n        if (n.right != null) q.add(n.right);\n    }\n    return root;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Recursive DFS",
@@ -52,7 +53,8 @@
       ],
       "java": "public TreeNode invertTree(TreeNode root) {\n    if (root == null) return null;\n    TreeNode t = root.left;\n    root.left = invertTree(root.right);\n    root.right = invertTree(t);\n    return root;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

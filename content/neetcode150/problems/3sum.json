@@ -43,7 +43,8 @@
         "return list(res)"
       ],
       "java": "public List<List<Integer>> threeSum(int[] nums) {\n    Set<List<Integer>> res = new HashSet<>();\n    int n = nums.length;\n    for (int i = 0; i < n; i++)\n        for (int j = i + 1; j < n; j++)\n            for (int k = j + 1; k < n; k++)\n                if (nums[i] + nums[j] + nums[k] == 0) {\n                    List<Integer> t = Arrays.asList(nums[i], nums[j], nums[k]);\n                    Collections.sort(t);\n                    res.add(t);\n                }\n    return new ArrayList<>(res);\n}",
-      "source": "notes"
+      "source": "notes",
+      "codeBy": "claude"
     },
     {
       "name": "Fix one, hash set for the third",
@@ -61,7 +62,8 @@
         "return list(res)"
       ],
       "java": "public List<List<Integer>> threeSum(int[] nums) {\n    Arrays.sort(nums);\n    Set<List<Integer>> res = new HashSet<>();\n    for (int i = 0; i < nums.length; i++) {\n        Set<Integer> seen = new HashSet<>();\n        for (int j = i + 1; j < nums.length; j++) {\n            int need = -(nums[i] + nums[j]);\n            if (seen.contains(need)) res.add(Arrays.asList(nums[i], need, nums[j]));\n            seen.add(nums[j]);\n        }\n    }\n    return new ArrayList<>(res);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Sort + fixed pointer + two pointers",
@@ -81,9 +83,10 @@
         "    else if sum > 0: hi--",
         "    else: lo++"
       ],
-      "java": "public List<List<Integer>> threeSum(int[] nums) {\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n    int n = nums.length;\n    for (int i = 0; i < n - 2; i++) {\n        if (i > 0 && nums[i] == nums[i - 1]) continue;\n        int lo = i + 1, hi = n - 1;\n        while (lo < hi) {\n            int sum = nums[i] + nums[lo] + nums[hi];\n            if (sum == 0) {\n                res.add(Arrays.asList(nums[i], nums[lo], nums[hi]));\n                while (lo < hi && nums[lo] == nums[lo + 1]) lo++;\n                while (lo < hi && nums[hi] == nums[hi - 1]) hi--;\n                lo++;\n                hi--;\n            } else if (sum > 0) hi--;\n            else lo++;\n        }\n    }\n    return res;\n}",
+      "java": "public List<List<Integer>> threeSum(int[] nums) {\n    int n = nums.length;\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n\n    for(int i=0; i<n-2; i++){\n        if(i>0 && nums[i]==nums[i-1]){\n                continue;\n        }\n\n        int low = i+1;\n        int high = n-1;\n\n        while(low<high){\n            int sum = nums[high] + nums[low] + nums[i];\n            if(sum == 0 ){\n                List<Integer> temp = Arrays.asList(nums[i], nums[low], nums[high]);\n                res.add(temp);\n\n                while(low<high && nums[low]==nums[low+1]){\n                    low++;\n                }\n                while(low<high && nums[high]==nums[high-1]){\n                    high--;\n                }\n\n                high--;\n                low++;\n            }\n            if(sum > 0){\n                high--;\n            }\n            if(sum < 0){\n                low++;\n            }\n        }\n    }\n    return res;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     }
   ],
   "pitfalls": [

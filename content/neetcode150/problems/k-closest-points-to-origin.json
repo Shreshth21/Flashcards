@@ -38,7 +38,8 @@
         "return first k"
       ],
       "java": "public int[][] kClosest(int[][] points, int k) {\n    int[][] p = points.clone();\n    Arrays.sort(p, (a, b) -> Integer.compare(a[0] * a[0] + a[1] * a[1], b[0] * b[0] + b[1] * b[1]));\n    return Arrays.copyOfRange(p, 0, k);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Max-heap of size k",
@@ -54,7 +55,8 @@
       ],
       "java": "public int[][] kClosest(int[][] points, int k) {\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(b[0] * b[0] + b[1] * b[1], a[0] * a[0] + a[1] * a[1]));\n    for (int[] p : points) {\n        heap.add(p);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.toArray(new int[0][]);\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     },
     {
       "name": "Quickselect",
@@ -70,7 +72,8 @@
         "return points[0 .. k)"
       ],
       "java": "public int[][] kClosest(int[][] points, int k) {\n    int lo = 0, hi = points.length - 1;\n    while (lo < hi) {\n        int p = partition(points, lo, hi);\n        if (p == k) break;\n        if (p < k) lo = p + 1;\n        else hi = p - 1;\n    }\n    return Arrays.copyOfRange(points, 0, k);\n}\n\nprivate int dist(int[] p) { return p[0] * p[0] + p[1] * p[1]; }\n\nprivate int partition(int[][] pts, int lo, int hi) {\n    int pivot = dist(pts[hi]), store = lo;\n    for (int i = lo; i < hi; i++) {\n        if (dist(pts[i]) < pivot) {\n            int[] t = pts[i]; pts[i] = pts[store]; pts[store] = t;\n            store++;\n        }\n    }\n    int[] t = pts[hi]; pts[hi] = pts[store]; pts[store] = t;\n    return store;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

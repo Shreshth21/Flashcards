@@ -34,7 +34,8 @@
         "    else: stop at this cell"
       ],
       "java": "public void wallsAndGates(int[][] rooms) {\n    int m = rooms.length, n = rooms[0].length;\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++) {\n            if (rooms[r][c] != 0) continue;\n            Deque<int[]> q = new ArrayDeque<>();\n            q.add(new int[]{r, c});\n            while (!q.isEmpty()) {\n                int[] cur = q.poll();\n                int d = rooms[cur[0]][cur[1]] + 1;\n                for (int[] dir : dirs) {\n                    int nr = cur[0] + dir[0], nc = cur[1] + dir[1];\n                    if (nr < 0 || nc < 0 || nr >= m || nc >= n || rooms[nr][nc] <= d) continue;\n                    rooms[nr][nc] = d;\n                    q.add(new int[]{nr, nc});\n                }\n            }\n        }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Multi-source BFS from all gates",
@@ -49,7 +50,8 @@
       ],
       "java": "public void wallsAndGates(int[][] rooms) {\n    int m = rooms.length, n = rooms[0].length;\n    Deque<int[]> q = new ArrayDeque<>();\n    for (int r = 0; r < m; r++)\n        for (int c = 0; c < n; c++)\n            if (rooms[r][c] == 0) q.add(new int[]{r, c});\n    int[][] dirs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};\n    while (!q.isEmpty()) {\n        int[] cur = q.poll();\n        for (int[] d : dirs) {\n            int nr = cur[0] + d[0], nc = cur[1] + d[1];\n            if (nr < 0 || nc < 0 || nr >= m || nc >= n || rooms[nr][nc] != Integer.MAX_VALUE) continue;\n            rooms[nr][nc] = rooms[cur[0]][cur[1]] + 1;\n            q.add(new int[]{nr, nc});\n        }\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

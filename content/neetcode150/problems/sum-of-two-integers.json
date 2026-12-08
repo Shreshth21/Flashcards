@@ -39,7 +39,8 @@
         "return res"
       ],
       "java": "public int getSum(int a, int b) {\n    int res = 0, carry = 0;\n    for (int i = 0; i < 32; i++) {\n        int x = (a >> i) & 1, y = (b >> i) & 1;\n        res |= (x ^ y ^ carry) << i;\n        carry = (x & y) | (x & carry) | (y & carry);\n    }\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "XOR + carry loop",
@@ -55,7 +56,8 @@
       ],
       "java": "public int getSum(int a, int b) {\n    while (b != 0) {\n        int carry = (a & b) << 1;\n        a ^= b;\n        b = carry;\n    }\n    return a;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -41,9 +41,10 @@
         "  add d to rows[r], cols[c], boxes[b]",
         "return true"
       ],
-      "java": "public boolean isValidSudoku(char[][] board) {\n    List<Set<Character>> rows = new ArrayList<>(), cols = new ArrayList<>(), boxes = new ArrayList<>();\n    for (int i = 0; i < 9; i++) {\n        rows.add(new HashSet<>());\n        cols.add(new HashSet<>());\n        boxes.add(new HashSet<>());\n    }\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            char d = board[r][c];\n            if (d == '.') continue;\n            int b = (r / 3) * 3 + c / 3;\n            if (!rows.get(r).add(d) || !cols.get(c).add(d) || !boxes.get(b).add(d)) return false;\n        }\n    }\n    return true;\n}",
+      "java": "public boolean isValidSudoku(char[][] board) {\n    List<HashSet<Character>> setBox = new ArrayList<>();\n    for (int i = 0; i < 9; i++) {\n        setBox.add(new HashSet<>());\n    }\n\n    for (int i = 0; i < 9; i++) {\n        HashSet<Character> setRow = new HashSet<>();\n        HashSet<Character> setCol = new HashSet<>();\n\n        for (int j = 0; j < 9; j++) {\n            // Row Check (Current cell)\n            char x = board[i][j];\n            if (x != '.') {\n                if (!setRow.add(x)) return false; // .add() returns false if item exists\n\n                // Box Check (Current cell)\n                int boxIndex = (i / 3) * 3 + (j / 3);\n                if (!setBox.get(boxIndex).add(x)) return false;\n            }\n\n            // Column Check (Transposed cell)\n            char y = board[j][i];\n            if (y != '.') {\n                if (!setCol.add(y)) return false;\n            }\n        }\n    }\n    return true;\n}",
       "source": "notes",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "you"
     },
     {
       "name": "Bit masks",
@@ -59,7 +60,8 @@
         "return true"
       ],
       "java": "public boolean isValidSudoku(char[][] board) {\n    int[] rows = new int[9], cols = new int[9], boxes = new int[9];\n    for (int r = 0; r < 9; r++) {\n        for (int c = 0; c < 9; c++) {\n            if (board[r][c] == '.') continue;\n            int bit = 1 << (board[r][c] - '1');\n            int b = (r / 3) * 3 + c / 3;\n            if ((rows[r] & bit) != 0 || (cols[c] & bit) != 0 || (boxes[b] & bit) != 0) return false;\n            rows[r] |= bit;\n            cols[c] |= bit;\n            boxes[b] |= bit;\n        }\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "notes",
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

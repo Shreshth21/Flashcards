@@ -39,7 +39,8 @@
         "return f(0, false)"
       ],
       "java": "public int rob(int[] nums) {\n    if (nums.length == 1) return nums[0];\n    return f(nums, 0, false);\n}\n\nprivate int f(int[] nums, int i, boolean tookFirst) {\n    if (i >= nums.length || (i == nums.length - 1 && tookFirst)) return 0;\n    return Math.max(f(nums, i + 1, tookFirst), nums[i] + f(nums, i + 2, tookFirst || i == 0));\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion with the flag",
@@ -50,7 +51,8 @@
         "same recursion with memo[i][flag]"
       ],
       "java": "private int[][] memo;\n\npublic int rob(int[] nums) {\n    if (nums.length == 1) return nums[0];\n    memo = new int[nums.length][2];\n    for (int[] row : memo) Arrays.fill(row, -1);\n    return f(nums, 0, 0);\n}\n\nprivate int f(int[] nums, int i, int tookFirst) {\n    if (i >= nums.length || (i == nums.length - 1 && tookFirst == 1)) return 0;\n    if (memo[i][tookFirst] != -1) return memo[i][tookFirst];\n    int take = nums[i] + f(nums, i + 2, (tookFirst == 1 || i == 0) ? 1 : 0);\n    return memo[i][tookFirst] = Math.max(f(nums, i + 1, tookFirst), take);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two linear passes",
@@ -66,7 +68,8 @@
       ],
       "java": "public int rob(int[] nums) {\n    int n = nums.length;\n    if (n == 1) return nums[0];\n    return Math.max(line(nums, 0, n - 2), line(nums, 1, n - 1));\n}\n\nprivate int line(int[] nums, int lo, int hi) {\n    int prev2 = 0, prev1 = 0;\n    for (int i = lo; i <= hi; i++) {\n        int cur = Math.max(prev1, prev2 + nums[i]);\n        prev2 = prev1;\n        prev1 = cur;\n    }\n    return prev1;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

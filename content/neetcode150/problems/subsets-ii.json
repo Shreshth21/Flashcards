@@ -37,7 +37,8 @@
         "return list(set)"
       ],
       "java": "public List<List<Integer>> subsetsWithDup(int[] nums) {\n    Arrays.sort(nums);\n    Set<List<Integer>> set = new HashSet<>();\n    for (int mask = 0; mask < (1 << nums.length); mask++) {\n        List<Integer> sub = new ArrayList<>();\n        for (int i = 0; i < nums.length; i++) if ((mask >> i & 1) == 1) sub.add(nums[i]);\n        set.add(sub);\n    }\n    return new ArrayList<>(set);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Backtracking, skip equal values",
@@ -54,7 +55,8 @@
       ],
       "java": "public List<List<Integer>> subsetsWithDup(int[] nums) {\n    Arrays.sort(nums);\n    List<List<Integer>> res = new ArrayList<>();\n    dfs(nums, 0, new ArrayList<>(), res);\n    return res;\n}\n\nprivate void dfs(int[] nums, int start, List<Integer> cur, List<List<Integer>> res) {\n    res.add(new ArrayList<>(cur));\n    for (int i = start; i < nums.length; i++) {\n        if (i > start && nums[i] == nums[i - 1]) continue;\n        cur.add(nums[i]);\n        dfs(nums, i + 1, cur, res);\n        cur.remove(cur.size() - 1);\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -39,7 +39,8 @@
         "return count"
       ],
       "java": "public int countComponents(int n, int[][] edges) {\n    List<List<Integer>> adj = new ArrayList<>();\n    for (int i = 0; i < n; i++) adj.add(new ArrayList<>());\n    for (int[] e : edges) {\n        adj.get(e[0]).add(e[1]);\n        adj.get(e[1]).add(e[0]);\n    }\n    boolean[] seen = new boolean[n];\n    int count = 0;\n    for (int u = 0; u < n; u++)\n        if (!seen[u]) {\n            count++;\n            dfs(u, adj, seen);\n        }\n    return count;\n}\n\nprivate void dfs(int u, List<List<Integer>> adj, boolean[] seen) {\n    seen[u] = true;\n    for (int v : adj.get(u)) if (!seen[v]) dfs(v, adj, seen);\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Union-Find",
@@ -53,7 +54,8 @@
       ],
       "java": "private int[] parent;\n\npublic int countComponents(int n, int[][] edges) {\n    parent = new int[n];\n    for (int i = 0; i < n; i++) parent[i] = i;\n    int count = n;\n    for (int[] e : edges) {\n        int a = find(e[0]), b = find(e[1]);\n        if (a != b) {\n            parent[a] = b;\n            count--;\n        }\n    }\n    return count;\n}\n\nprivate int find(int x) {\n    while (parent[x] != x) x = parent[x] = parent[parent[x]];\n    return x;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -38,7 +38,8 @@
         "  return node"
       ],
       "java": "public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n    if (p.val < root.val && q.val < root.val) return lowestCommonAncestor(root.left, p, q);\n    if (p.val > root.val && q.val > root.val) return lowestCommonAncestor(root.right, p, q);\n    return root;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Iterative walk",
@@ -54,7 +55,8 @@
       ],
       "java": "public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n    TreeNode n = root;\n    while (true) {\n        if (p.val < n.val && q.val < n.val) n = n.left;\n        else if (p.val > n.val && q.val > n.val) n = n.right;\n        else return n;\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

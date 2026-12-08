@@ -93,7 +93,20 @@ export function CodeToggle({ a }: { a: Approach }) {
           { value: 'java', label: 'Java' },
         ]}
       />
+      {current === 'java' && a.codeBy && (
+        <span className="text-xs text-muted">{a.codeBy === 'you' ? 'Your code' : "Claude's code"}</span>
+      )}
       <CodeBlock lang={current} code={current === 'pseudo' ? a.pseudocode.join('\n') : a.java} />
+      {current === 'java' && a.fixes && a.fixes.length > 0 && (
+        <div className="rounded-xl border border-medium/30 bg-medium/10 px-3 py-2 text-xs leading-relaxed text-medium">
+          <span className="font-semibold">Fixed from your notes:</span>
+          <ul className="m-0 mt-1 list-disc pl-4">
+            {a.fixes.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

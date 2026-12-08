@@ -11,7 +11,7 @@ import glob, json, os, re, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..', 'content', 'neetcode150')
-IMPORTS = 'import java.util.*;\nimport java.util.function.*;\nimport java.math.BigInteger;\nimport static java.lang.Math.*;\n'
+IMPORTS = 'import java.util.*;\nimport java.util.stream.*;\nimport java.util.function.*;\nimport java.math.BigInteger;\nimport static java.lang.Math.*;\n'
 
 def _parse(s, i=0):
     """Parse H.s-style text ([a,[b,c]]) into nested lists of atom strings."""
@@ -44,6 +44,10 @@ def class_name(code):
     m = re.match(r'^\s*(?:public\s+)?class\s+(\w+)', code)
     return m.group(1) if m else None
 
+def top_classes(code):
+    """Names of top-level classes (declared at column 0)."""
+    return re.findall(r'(?m)^(?:public\s+)?class\s+(\w+)', code)
+
 def main():
     only = set(sys.argv[1:])
     files = sorted(glob.glob(os.path.join(ROOT, 'problems', '*.json')))
@@ -59,13 +63,21 @@ def main():
             if not os.path.exists(tpath):
                 missing_tests.append(slug); continue
             tests = json.load(open(tpath))
+            # The design class is the top-level class every approach declares (e.g. TimeMap).
+            tops_all = [set(top_classes(a['java'])) for a in data['approaches'] if class_name(a['java'])]
+            common = set.intersection(*tops_all) if tops_all else set()
+            design = next(iter(common)) if len(common) == 1 else None
             for a in data['approaches']:
                 k += 1; cid = f'C{k}'
                 code = a['java']
                 name = class_name(code)
                 if name:
-                    # design problem: one top-level class (maybe with nested ones). Rename it to cid.
-                    body = re.sub(rf'\b{name}\b', cid, code)
+                    # design problem: the design class becomes cid; helper top-level classes get unique names.
+                    tops = top_classes(code)
+                    main_cls = design if design in tops else tops[-1]
+                    body = code
+                    for t in tops:
+                        body = re.sub(rf'\b{t}\b', cid if t == main_cls else f'{t}_{cid}', body)
                     sol = body
                 else:
                     sol = f'class {cid} {{\n{code}\n}}'

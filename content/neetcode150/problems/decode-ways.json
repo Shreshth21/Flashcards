@@ -43,7 +43,8 @@
         "      return res"
       ],
       "java": "public int numDecodings(String s) {\n    return f(s, 0);\n}\n\nprivate int f(String s, int i) {\n    if (i == s.length()) return 1;\n    if (s.charAt(i) == '0') return 0;\n    int res = f(s, i + 1);\n    if (i + 1 < s.length() && Integer.parseInt(s.substring(i, i + 2)) <= 26) res += f(s, i + 2);\n    return res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Memoised recursion",
@@ -54,7 +55,8 @@
         "same as recursion with memo[i]"
       ],
       "java": "private Integer[] memo;\n\npublic int numDecodings(String s) {\n    memo = new Integer[s.length()];\n    return f(s, 0);\n}\n\nprivate int f(String s, int i) {\n    if (i == s.length()) return 1;\n    if (s.charAt(i) == '0') return 0;\n    if (memo[i] != null) return memo[i];\n    int res = f(s, i + 1);\n    if (i + 1 < s.length() && Integer.parseInt(s.substring(i, i + 2)) <= 26) res += f(s, i + 2);\n    return memo[i] = res;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Bottom-up table",
@@ -69,7 +71,8 @@
         "return dp[0]"
       ],
       "java": "public int numDecodings(String s) {\n    int n = s.length();\n    int[] dp = new int[n + 1];\n    dp[n] = 1;\n    for (int i = n - 1; i >= 0; i--) {\n        if (s.charAt(i) == '0') continue;\n        dp[i] = dp[i + 1];\n        if (i + 1 < n && (s.charAt(i) == '1' || (s.charAt(i) == '2' && s.charAt(i + 1) <= '6'))) dp[i] += dp[i + 2];\n    }\n    return dp[0];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Two variables",
@@ -85,7 +88,8 @@
       ],
       "java": "public int numDecodings(String s) {\n    int one = 1, two = 0;\n    for (int i = s.length() - 1; i >= 0; i--) {\n        int cur = 0;\n        if (s.charAt(i) != '0') {\n            cur = one;\n            if (i + 1 < s.length() && (s.charAt(i) == '1' || (s.charAt(i) == '2' && s.charAt(i + 1) <= '6'))) cur += two;\n        }\n        two = one;\n        one = cur;\n    }\n    return one;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

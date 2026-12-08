@@ -38,7 +38,8 @@
         "return good[0]"
       ],
       "java": "public boolean canJump(int[] nums) {\n    int n = nums.length;\n    boolean[] good = new boolean[n];\n    good[n - 1] = true;\n    for (int i = n - 2; i >= 0; i--)\n        for (int j = i + 1; j <= Math.min(n - 1, i + nums[i]); j++)\n            if (good[j]) {\n                good[i] = true;\n                break;\n            }\n    return good[0];\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Greedy max reach",
@@ -53,7 +54,8 @@
         "return true"
       ],
       "java": "public boolean canJump(int[] nums) {\n    int reach = 0;\n    for (int i = 0; i < nums.length; i++) {\n        if (i > reach) return false;\n        reach = Math.max(reach, i + nums[i]);\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Greedy goal shifting",
@@ -67,7 +69,8 @@
       ],
       "java": "public boolean canJump(int[] nums) {\n    int goal = nums.length - 1;\n    for (int i = nums.length - 2; i >= 0; i--)\n        if (i + nums[i] >= goal) goal = i;\n    return goal == 0;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -38,7 +38,8 @@
         "  for v in x..x+k-1: if v not in list: return false; remove one v"
       ],
       "java": "public boolean isNStraightHand(int[] hand, int groupSize) {\n    if (hand.length % groupSize != 0) return false;\n    List<Integer> cards = new ArrayList<>();\n    for (int x : hand) cards.add(x);\n    Collections.sort(cards);\n    while (!cards.isEmpty()) {\n        int x = cards.get(0);\n        for (int v = x; v < x + groupSize; v++)\n            if (!cards.remove(Integer.valueOf(v))) return false;\n    }\n    return true;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "TreeMap of counts",
@@ -55,7 +56,8 @@
       ],
       "java": "public boolean isNStraightHand(int[] hand, int groupSize) {\n    if (hand.length % groupSize != 0) return false;\n    TreeMap<Integer, Integer> count = new TreeMap<>();\n    for (int x : hand) count.merge(x, 1, Integer::sum);\n    for (int x : count.keySet()) {\n        int c = count.get(x);\n        if (c == 0) continue;\n        for (int v = x; v < x + groupSize; v++) {\n            int have = count.getOrDefault(v, 0);\n            if (have < c) return false;\n            count.put(v, have - c);\n        }\n    }\n    return true;\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

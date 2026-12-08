@@ -36,7 +36,8 @@
         "while queue: process one whole level; depth++"
       ],
       "java": "public int maxDepth(TreeNode root) {\n    if (root == null) return 0;\n    Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n    int depth = 0;\n    while (!q.isEmpty()) {\n        for (int i = q.size(); i > 0; i--) {\n            TreeNode n = q.poll();\n            if (n.left != null) q.add(n.left);\n            if (n.right != null) q.add(n.right);\n        }\n        depth++;\n    }\n    return depth;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Iterative DFS with a stack",
@@ -48,7 +49,8 @@
         "while stack: (n, d) = pop(); if n: best = max(best, d); push (n.left, d+1), (n.right, d+1)"
       ],
       "java": "public int maxDepth(TreeNode root) {\n    Deque<Object[]> st = new ArrayDeque<>();\n    st.push(new Object[]{root, 1});\n    int best = 0;\n    while (!st.isEmpty()) {\n        Object[] top = st.pop();\n        TreeNode n = (TreeNode) top[0];\n        int d = (int) top[1];\n        if (n == null) continue;\n        best = Math.max(best, d);\n        st.push(new Object[]{n.left, d + 1});\n        st.push(new Object[]{n.right, d + 1});\n    }\n    return best;\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Recursive DFS",
@@ -60,7 +62,8 @@
       ],
       "java": "public int maxDepth(TreeNode root) {\n    if (root == null) return 0;\n    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

@@ -33,7 +33,8 @@
         "          return list[len - k]"
       ],
       "java": "class KthLargest {\n    private final List<Integer> list = new ArrayList<>();\n    private final int k;\n\n    public KthLargest(int k, int[] nums) {\n        this.k = k;\n        for (int x : nums) list.add(x);\n    }\n\n    public int add(int val) {\n        list.add(val);\n        Collections.sort(list);\n        return list.get(list.size() - k);\n    }\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Min-heap of size k",
@@ -49,7 +50,8 @@
       ],
       "java": "class KthLargest {\n    private final PriorityQueue<Integer> heap = new PriorityQueue<>();\n    private final int k;\n\n    public KthLargest(int k, int[] nums) {\n        this.k = k;\n        for (int x : nums) add(x);\n    }\n\n    public int add(int val) {\n        heap.add(val);\n        if (heap.size() > k) heap.poll();\n        return heap.peek();\n    }\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

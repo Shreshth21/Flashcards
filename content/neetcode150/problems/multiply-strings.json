@@ -39,7 +39,8 @@
         "  total = addStrings(total, part)"
       ],
       "java": "public String multiply(String num1, String num2) {\n    if (num1.equals(\"0\") || num2.equals(\"0\")) return \"0\";\n    String total = \"0\";\n    for (int j = num2.length() - 1, shift = 0; j >= 0; j--, shift++) {\n        StringBuilder part = new StringBuilder();\n        int d = num2.charAt(j) - '0', carry = 0;\n        for (int i = num1.length() - 1; i >= 0; i--) {\n            int p = (num1.charAt(i) - '0') * d + carry;\n            part.append(p % 10);\n            carry = p / 10;\n        }\n        if (carry > 0) part.append(carry);\n        part.reverse();\n        for (int k = 0; k < shift; k++) part.append('0');\n        total = add(total, part.toString());\n    }\n    return total;\n}\n\nprivate String add(String a, String b) {\n    StringBuilder sb = new StringBuilder();\n    int i = a.length() - 1, j = b.length() - 1, carry = 0;\n    while (i >= 0 || j >= 0 || carry > 0) {\n        int s = carry + (i >= 0 ? a.charAt(i--) - '0' : 0) + (j >= 0 ? b.charAt(j--) - '0' : 0);\n        sb.append(s % 10);\n        carry = s / 10;\n    }\n    return sb.reverse().toString();\n}",
-      "source": "added"
+      "source": "added",
+      "codeBy": "claude"
     },
     {
       "name": "Position array",
@@ -55,7 +56,8 @@
       ],
       "java": "public String multiply(String num1, String num2) {\n    int m = num1.length(), n = num2.length();\n    int[] res = new int[m + n];\n    for (int i = m - 1; i >= 0; i--)\n        for (int j = n - 1; j >= 0; j--) {\n            int sum = (num1.charAt(i) - '0') * (num2.charAt(j) - '0') + res[i + j + 1];\n            res[i + j + 1] = sum % 10;\n            res[i + j] += sum / 10;\n        }\n    StringBuilder sb = new StringBuilder();\n    for (int d : res) if (!(sb.length() == 0 && d == 0)) sb.append(d);\n    return sb.length() == 0 ? \"0\" : sb.toString();\n}",
       "source": "added",
-      "optimal": true
+      "optimal": true,
+      "codeBy": "claude"
     }
   ],
   "pitfalls": [

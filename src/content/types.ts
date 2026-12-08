@@ -28,6 +28,10 @@ export interface Approach {
   java: string
   optimal?: boolean
   source: 'notes' | 'added'
+  /** Who wrote the Java: transcribed from the user's own notes, or written by Claude. */
+  codeBy?: 'you' | 'claude'
+  /** Plain-English notes on changes made to the user's code so it compiles and is correct. */
+  fixes?: string[]
 }
 
 export interface Example {
