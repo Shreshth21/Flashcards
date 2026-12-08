@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { IconBack, IconChevron, IconPlay } from '../components/icons'
-import type { ArrayPanel, BoxesPanel, GraphPanel, RingPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
+import type { ArrayPanel, FlowPanel, GraphPanel, RingPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
 
 const MARK: Record<Mark, string> = {
   active: 'border-accent bg-[#24305a] text-ink',
@@ -487,88 +487,149 @@ function RingView({ p }: { p: RingPanel }) {
   )
 }
 
-function BoxesView({ p }: { p: BoxesPanel }) {
-  const CW = 118
-  const RH = 112
-  const BW = 96
-  const BH = 38
-  const pad = 24
-  const xs = p.nodes.map((n) => n.x)
-  const ys = p.nodes.map((n) => n.y)
-  const minX = Math.min(...xs), minY = Math.min(...ys)
-  const width = (Math.max(...xs) - minX) * CW + BW + pad * 2
-  const height = (Math.max(...ys) - minY) * RH + BH + pad * 2
-  const pos = new Map(p.nodes.map((n) => [n.id, { x: (n.x - minX) * CW + pad + BW / 2, y: (n.y - minY) * RH + pad + BH / 2 }]))
-  const has = new Set(p.edges.map((e) => `${e.from}-${e.to}`))
-  const edge = (from: string, to: string) => {
-    const a = pos.get(from)!, b = pos.get(to)!
-    const dx = b.x - a.x, dy = b.y - a.y
-    const len = Math.hypot(dx, dy) || 1
-    const ux = dx / len, uy = dy / len
-    const off = has.has(`${to}-${from}`) ? 9 : 0
-    const ox = -uy * off, oy = ux * off
-    const clip = (sx: number, sy: number) => {
-      const t = Math.min(BW / 2 / Math.max(Math.abs(sx), 1e-6), BH / 2 / Math.max(Math.abs(sy), 1e-6))
-      return t
-    }
-    const t = clip(ux, uy)
-    // Badges sit beside the arrow (on its own side when there is a return arrow), never on top of it.
-    const side = off + 14
-    return { x1: a.x + ux * (t + 2) + ox, y1: a.y + uy * (t + 2) + oy, x2: b.x - ux * (t + 5) + ox, y2: b.y - uy * (t + 5) + oy, nx: -uy * side, ny: ux * side }
+type FlowNode = FlowPanel['nodes'][number] & { w: number; h: number }
+type FlowHop = FlowPanel['hops'][number]
+
+const FLOW = {
+  cur: { stroke: '#8FA6FF', width: 2.4 },
+  done: { stroke: '#666D80', width: 1.6 },
+  future: { stroke: '#262B36', width: 1.2 },
+}
+
+function FlowView({ p }: { p: FlowPanel }) {
+  const nodes = new Map<string, FlowNode>(p.nodes.map((n) => [n.id, { ...n, w: n.w ?? 104, h: n.h ?? 40 }]))
+  const state = (n: number) => (n === p.current ? 'cur' : n < p.current ? 'done' : 'future') as keyof typeof FLOW
+  const involved = new Set(p.hops.filter((h) => h.n === p.current).flatMap((h) => [h.from, h.to]))
+
+  // Hops between the same two boxes get parallel lanes so they never overlap.
+  const pairs = new Map<string, FlowHop[]>()
+  for (const h of p.hops) {
+    if (h.from === h.to || h.points) continue
+    const k = [h.from, h.to].sort().join('|')
+    pairs.set(k, [...(pairs.get(k) ?? []), h])
   }
+  const border = (nd: FlowNode, dx: number, dy: number) => Math.min(nd.w / 2 / Math.max(Math.abs(dx), 1e-6), nd.h / 2 / Math.max(Math.abs(dy), 1e-6))
+
+  const arrows = [...pairs.entries()].flatMap(([k, hs]) => {
+    const [ia, ib] = k.split('|')
+    const A = nodes.get(ia)!, B = nodes.get(ib)!
+    const len = Math.hypot(B.x - A.x, B.y - A.y) || 1
+    const nx = -(B.y - A.y) / len, ny = (B.x - A.x) / len
+    const gap = hs.length <= 2 ? 16 : 22
+    return [...hs].sort((a, b) => a.n - b.n).map((h, i) => {
+      const o = (i - (hs.length - 1) / 2) * gap
+      const F = nodes.get(h.from)!, T = nodes.get(h.to)!
+      const sx = F.x + nx * o, sy = F.y + ny * o, ex = T.x + nx * o, ey = T.y + ny * o
+      const L = Math.hypot(ex - sx, ey - sy) || 1
+      const dx = (ex - sx) / L, dy = (ey - sy) / L
+      const t0 = border(F, dx, dy) + 3, t1 = border(T, dx, dy) + 3
+      const side = o !== 0 ? Math.sign(o) : h.side ?? 1
+      const x1 = sx + dx * t0, y1 = sy + dy * t0, x2 = ex - dx * t1, y2 = ey - dy * t1
+      const off = Math.abs(o) + 16
+      return { h, x1, y1, x2, y2, px: nx * side * off, py: ny * side * off, bx: 0, by: 0 }
+    })
+  })
+  // Hand-routed hops: badge beside the middle of the longest segment.
+  for (const h of p.hops) {
+    if (!h.points || h.points.length < 2) continue
+    const pts = h.points
+    let best = 0
+    for (let i = 1; i < pts.length - 1; i++)
+      if (Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) > Math.hypot(pts[best + 1][0] - pts[best][0], pts[best + 1][1] - pts[best][1])) best = i
+    const [ax, ay] = pts[best], [bx2, by2] = pts[best + 1]
+    const L = Math.hypot(bx2 - ax, by2 - ay) || 1
+    const side = h.side ?? 1
+    arrows.push({ h, x1: ax, y1: ay, x2: bx2, y2: by2, px: (-(by2 - ay) / L) * side * 16, py: ((bx2 - ax) / L) * side * 16, bx: 0, by: 0 })
+  }
+  // Number badges sit beside their arrow; slide along it if another badge is already there.
+  const placed: { x: number; y: number }[] = []
+  for (const a of [...arrows].sort((u, v) => u.h.n - v.h.n)) {
+    for (const t of [0.5, 0.38, 0.62, 0.28, 0.72]) {
+      const x = a.x1 + (a.x2 - a.x1) * t + a.px, y = a.y1 + (a.y2 - a.y1) * t + a.py
+      a.bx = x
+      a.by = y
+      if (placed.every((q) => Math.hypot(q.x - x, q.y - y) > 22)) break
+    }
+    placed.push({ x: a.bx, y: a.by })
+  }
+  const order = { future: 0, done: 1, cur: 2 }
+  arrows.sort((a, b) => order[state(a.h.n)] - order[state(b.h.n)])
+  const chips = p.hops.filter((h) => h.from === h.to && h.n <= p.current)
+  const hasReply = p.hops.some((h) => h.reply)
+
   return (
     <div>
       {p.label && <Label>{p.label}</Label>}
-      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: width * 1.25 }} role="img" aria-label="Architecture diagram">
+      <svg viewBox={`0 0 ${p.width} ${p.height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: p.width * 1.3 }} role="img" aria-label="Architecture diagram">
         <defs>
-          {Object.entries(EDGE).map(([k, c]) => (
-            <marker key={k} id={`bx-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M0,0 L10,5 L0,10 z" fill={c} />
+          {Object.entries(FLOW).map(([k, v]) => (
+            <marker key={k} id={`flow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth={k === 'cur' ? 10 : 8} markerHeight={k === 'cur' ? 10 : 8} markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill={v.stroke} />
             </marker>
           ))}
         </defs>
-        {p.edges.map((e) => {
-          const k = `${e.from}-${e.to}`
-          const m = p.edgeMarks?.[k]
-          const { x1, y1, x2, y2, nx, ny } = edge(e.from, e.to)
-          const badge = p.badges?.[k]
-          const bx = x1 + (x2 - x1) * 0.5 + nx, by = y1 + (y2 - y1) * 0.5 + ny
-          return (
-            <g key={k}>
-              <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={EDGE[m ?? 'none']} strokeWidth={m === 'active' ? 2.4 : 1.5} strokeDasharray={e.dashed ? '4 3' : undefined} markerEnd={`url(#bx-arrow-${m ?? 'none'})`} />
-              {e.label && (
-                <text x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 5} textAnchor="middle" fontSize={8.5} fontFamily={MONO} fill="#9AA1B2">{e.label}</text>
-              )}
-              {badge && (
-                <g>
-                  <circle cx={bx} cy={by} r={8} fill={m === 'active' ? '#8FA6FF' : '#1F2430'} stroke={m === 'active' ? '#8FA6FF' : '#3A404D'} />
-                  <text x={bx} y={by + 3} textAnchor="middle" fontSize={badge.length > 2 ? 6.5 : 8} fontWeight={700} fontFamily={MONO} fill={m === 'active' ? '#0F1115' : '#C9CEDA'}>{badge}</text>
-                </g>
-              )}
-            </g>
+        {arrows.map((a) => {
+          const st = state(a.h.n)
+          const common = { stroke: FLOW[st].stroke, strokeWidth: FLOW[st].width, strokeDasharray: a.h.reply ? '5 4' : undefined, markerEnd: `url(#flow-${st})`, fill: 'none' }
+          return a.h.points ? (
+            <polyline key={`l${a.h.n}`} points={a.h.points.map((q) => q.join(',')).join(' ')} strokeLinejoin="round" {...common} />
+          ) : (
+            <line key={`l${a.h.n}`} x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} {...common} />
           )
         })}
-        {p.nodes.map((n) => {
-          const q = pos.get(n.id)!
-          const [fill, stroke, textColor] = SVG_FILL[p.marks?.[n.id] ?? 'none']
-          const x = q.x - BW / 2, y = q.y - BH / 2
+        {[...nodes.values()].map((n) => {
+          const [fill, stroke, textColor] = SVG_FILL[p.marks?.[n.id] ?? (involved.has(n.id) ? 'active' : 'none')]
+          const x = n.x - n.w / 2, y = n.y - n.h / 2
           return (
             <g key={n.id}>
               {n.shape === 'db' ? (
                 <>
-                  <path d={`M ${x} ${y + 6} v ${BH - 12} a ${BW / 2} 6 0 0 0 ${BW} 0 v ${-(BH - 12)}`} fill={fill} stroke={stroke} strokeWidth={1.5} />
-                  <ellipse cx={q.x} cy={y + 6} rx={BW / 2} ry={6} fill={fill} stroke={stroke} strokeWidth={1.5} />
+                  <path d={`M ${x} ${y + 6} v ${n.h - 12} a ${n.w / 2} 6 0 0 0 ${n.w} 0 v ${-(n.h - 12)}`} fill={fill} stroke={stroke} strokeWidth={1.5} />
+                  <ellipse cx={n.x} cy={y + 6} rx={n.w / 2} ry={6} fill={fill} stroke={stroke} strokeWidth={1.5} />
                 </>
               ) : (
-                <rect x={x} y={y} width={BW} height={BH} rx={n.shape === 'client' ? BH / 2 : 8} fill={fill} stroke={stroke} strokeWidth={1.5} strokeDasharray={n.shape === 'cache' ? '5 2' : undefined} />
+                <rect x={x} y={y} width={n.w} height={n.h} rx={n.shape === 'client' ? n.h / 2 : 9} fill={fill} stroke={stroke} strokeWidth={1.5} strokeDasharray={n.shape === 'cache' ? '5 3' : undefined} />
               )}
-              <text x={q.x} y={q.y + (n.shape === 'db' ? 7 : 4)} textAnchor="middle" fontSize={11} fontWeight={600} fontFamily="Inter Variable, sans-serif" fill={textColor}>
+              <text x={n.x} y={n.y + (n.shape === 'db' ? 7 : 4)} textAnchor="middle" fontSize={11.5} fontWeight={600} fontFamily="Inter Variable, sans-serif" fill={textColor}>
                 {n.label}
               </text>
             </g>
           )
         })}
+        {arrows
+          .filter((a) => a.h.n <= p.current)
+          .map((a) => {
+            const cur = a.h.n === p.current
+            return (
+              <g key={`b${a.h.n}`}>
+                <circle cx={a.bx} cy={a.by} r={9} fill={cur ? '#8FA6FF' : '#1F2430'} stroke={cur ? '#8FA6FF' : '#4A5060'} strokeWidth={1.2} />
+                <text x={a.bx} y={a.by + 3.4} textAnchor="middle" fontSize={10} fontWeight={700} fontFamily={MONO} fill={cur ? '#0F1115' : '#C9CEDA'}>
+                  {a.h.n}
+                </text>
+              </g>
+            )
+          })}
+        {chips.map((h) => {
+          const n = nodes.get(h.from)!
+          const label = `${h.n} · ${h.note ?? ''}`
+          const w = label.length * 6.4 + 16
+          const cur = h.n === p.current
+          return (
+            <g key={`c${h.n}`}>
+              <rect x={n.x - n.w / 2} y={n.y + n.h / 2 + 7} width={w} height={19} rx={9.5} fill={cur ? '#8FA6FF' : '#1F2430'} stroke={cur ? '#8FA6FF' : '#4A5060'} strokeWidth={1.2} />
+              <text x={n.x - n.w / 2 + w / 2} y={n.y + n.h / 2 + 20} textAnchor="middle" fontSize={10} fontWeight={700} fontFamily={MONO} fill={cur ? '#0F1115' : '#C9CEDA'}>
+                {label}
+              </text>
+            </g>
+          )
+        })}
       </svg>
+      {hasReply && (
+        <div className="mt-1 flex justify-center gap-4 text-[11px] text-muted">
+          <span className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-[#9AA1B2]" />request</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-dashed border-[#9AA1B2]" />reply</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -593,8 +654,8 @@ export function PanelView({ panel }: { panel: Panel }) {
       return <IntervalsView p={panel} />
     case 'ring':
       return <RingView p={panel} />
-    case 'boxes':
-      return <BoxesView p={panel} />
+    case 'flow':
+      return <FlowView p={panel} />
     case 'text':
       return (
         <div>

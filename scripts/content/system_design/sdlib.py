@@ -70,15 +70,17 @@ def ring(points, arcs=None, marks=None, notes=None, label=None):
     return p
 
 
-def boxes(nodes, edges, marks=None, edge_marks=None, badges=None, label=None):
-    """Architecture diagram. nodes: [{'id','label','x','y','shape'}], edges: [{'from','to','label'?}]."""
-    p = {'kind': 'boxes', 'nodes': nodes, 'edges': edges}
+def flow(nodes, hops, current, marks=None, label=None, width=340, height=None):
+    """Architecture flow with numbered hops (see FlowPanel). nodes: pixel centres; hops: [{'n','from','to','reply'?,'note'?,'side'?}]."""
+    ns = [h['n'] for h in hops]
+    assert ns == list(range(1, len(hops) + 1)), 'hops must be numbered 1..k in order'
+    assert 0 <= current <= len(hops)
+    if height is None:
+        height = max(n['y'] + n.get('h', 40) / 2 for n in nodes) + (34 if any(h['from'] == h['to'] for h in hops) else 14)
+    p = {'kind': 'flow', 'width': width, 'height': height, 'nodes': nodes, 'hops': hops, 'current': current}
     if marks: p['marks'] = marks
-    if edge_marks: p['edgeMarks'] = edge_marks
-    if badges: p['badges'] = badges
     if label: p['label'] = label
     return p
-
 
 def mp(label, entries, marks=None):
     p = {'kind': 'map', 'label': label, 'entries': [[str(k), None if v is None else str(v)] for k, v in entries]}

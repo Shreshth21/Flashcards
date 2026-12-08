@@ -27,7 +27,7 @@ A chapter has:
 - **Recap:** a 2–3 minute read in short sections (the problem, the core idea, trade-offs, real-world uses). Always readable.
 - **Concept cards:** a question and a short answer (one or two sentences plus a few bullets), optionally linked to a diagram.
 - **Design card** (design chapters only): the interview question and four stages (requirements and scale with back-of-envelope numbers; API and data model; high-level design; deep dives and trade-offs), each with a "say it first" prompt.
-- **Diagrams:** step-through animations in the same player as the DSA walkthroughs, including a hash-ring view (servers, keys coloured by owner, highlighted arcs) and an architecture view (boxes, databases, caches, numbered request paths).
+- **Diagrams:** step-through animations in the same player as the DSA walkthroughs, including a hash-ring view (round server dots, the ring coloured by the range each server owns) and an architecture flow view. The flow view uses hand-placed boxes with numbered hops: step N of the player shows hop N in the accent colour, earlier hops stay dimmed with their numbers, and later hops are faint. Each hop has its own arrow (requests solid, replies dashed, repeated calls between the same two boxes on parallel lanes), its number sits beside the arrow, and work done inside a box appears as a numbered chip under it. The URL shortener has separate flows for creating a link, a first visit, and a cached repeat visit.
 - **Notes:** your own note on the chapter, plus notes on individual cards during review.
 
 **Deck switcher.** Today, Browse and Stats have a DSA / System Design toggle; the choice is remembered on the device, and the sidebar's Start review follows it.

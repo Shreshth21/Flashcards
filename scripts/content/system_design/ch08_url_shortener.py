@@ -1,7 +1,7 @@
 """Chapter: Design a URL Shortener (design chapter: recap, concept cards, design card, diagrams)."""
 import hashlib
 import math
-from sdlib import Steps, arr, boxes, diagram, mp, text, save_chapter, write_catalog
+from sdlib import Steps, arr, diagram, flow, mp, text, save_chapter, write_catalog
 
 ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
@@ -29,20 +29,42 @@ six, seven = 62 ** 6, 62 ** 7
 assert six < total < seven
 fmt_b = lambda x: f'{x / 1e9:.0f} billion' if x < 1e12 else f'{x / 1e12:.1f} trillion'
 
-# ---------------------------------------------------------------- architecture (shared layout)
-NODES = [
-    {'id': 'client', 'label': 'Client', 'x': 1, 'y': 0, 'shape': 'client'},
-    {'id': 'lb', 'label': 'Load balancer', 'x': 1, 'y': 1, 'shape': 'box'},
-    {'id': 'web', 'label': 'Web servers', 'x': 1, 'y': 2, 'shape': 'box'},
-    {'id': 'cache', 'label': 'Cache', 'x': 0, 'y': 3, 'shape': 'cache'},
-    {'id': 'db', 'label': 'Database', 'x': 1, 'y': 3, 'shape': 'db'},
-    {'id': 'idgen', 'label': 'ID generator', 'x': 2, 'y': 3, 'shape': 'box'},
-]
-E = lambda a, b, label=None, dashed=False: {k: v for k, v in {'from': a, 'to': b, 'label': label, 'dashed': dashed or None}.items() if v}
+# ---------------------------------------------------------------- architecture (shared, hand-placed layout)
+# Pixel centres in a 340-wide drawing: the request path runs down the left column,
+# storage and helpers sit in the right column.
+L, R = 72, 264
+N = {
+    'client': {'id': 'client', 'label': 'Client', 'x': L, 'y': 36, 'w': 112, 'shape': 'client'},
+    'lb': {'id': 'lb', 'label': 'Load balancer', 'x': L, 'y': 132, 'w': 112, 'shape': 'box'},
+    'web': {'id': 'web', 'label': 'Web servers', 'x': L, 'y': 236, 'w': 112, 'shape': 'box'},
+    'site': {'id': 'site', 'label': 'example.com', 'x': R, 'y': 36, 'w': 112, 'shape': 'client'},
+    'db': {'id': 'db', 'label': 'Database', 'x': R, 'y': 236, 'w': 112, 'h': 44, 'shape': 'db'},
+    'idgen': {'id': 'idgen', 'label': 'ID generator', 'x': R, 'y': 336, 'w': 112, 'shape': 'box'},
+    # Redirect layout: cache beside the web servers, database underneath them.
+    'cache': {'id': 'cache', 'label': 'Cache', 'x': R, 'y': 236, 'w': 112, 'shape': 'cache'},
+    'db_low': {'id': 'db', 'label': 'Database', 'x': L, 'y': 340, 'w': 112, 'h': 44, 'shape': 'db'},
+}
+# Web servers → ID generator: down from the right of the web box, then across (no diagonal).
+TO_IDGEN = [[116, 259], [116, 336], [205, 336]]
 
 
-def arch(edges, marks=None, edge_marks=None, badges=None, nodes=None, label=None):
-    return boxes(nodes or NODES, edges, marks, edge_marks, badges, label)
+def H(n, a, b, reply=False, note=None, side=None, points=None):
+    h = {'n': n, 'from': a, 'to': b}
+    if points: h['points'] = points
+    if reply: h['reply'] = True
+    if note: h['note'] = note
+    if side: h['side'] = side
+    return h
+
+
+def play(steps, nodes, hops, label, intro, captions, extras=None, marks=None):
+    """One player step per hop: step 0 is the intro, step n shows hop n."""
+    assert len(captions) == len(hops)
+    nds = [N[k] for k in nodes]
+    steps.add(intro, flow(nds, hops, 0, marks, label))
+    for n, cap in enumerate(captions, 1):
+        panels, v = (extras or {}).get(n, ([], {}))
+        steps.add(f'{n} · {cap}', flow(nds, hops, n, marks, label), *panels, **v)
 
 
 LONG = 'https://example.com/guides/system-design/url-shortener?ref=notes'
@@ -50,66 +72,59 @@ ID = 98_765_432_109
 CODE = base62(ID)
 
 # ---------------------------------------------------------------- diagram 1: create a short link
-CREATE = [E('client', 'lb'), E('lb', 'web'), E('web', 'db'), E('web', 'idgen'), E('web', 'lb', dashed=True), E('lb', 'client', dashed=True)]
 S1 = Steps()
-done = {}
-seq = []
-
-
-def step(caption, edge, nodes_active, **v):
-    seq.append(edge)
-    em = {f'{a}-{b}': 'done' for a, b in seq[:-1]}
-    em[f'{edge[0]}-{edge[1]}'] = 'active'
-    badges = {f'{a}-{b}': str(i + 1) for i, (a, b) in enumerate(seq)}
-    S1.add(caption, arch(CREATE, {n: 'active' for n in nodes_active}, em, badges, label='create a short link'), **v)
-
-
-S1.add('Creating a short link: the request goes through the load balancer to any (stateless) web server.',
-       arch(CREATE, label='create a short link'))
-step('The client sends POST /api/links with the long URL in the body.', ('client', 'lb'), ['client'])
-step('The load balancer forwards it to one of the web servers.', ('lb', 'web'), ['web'])
-step('Optional dedupe: look up the long URL. If it was shortened before, return the existing code. Here it is new.', ('web', 'db'), ['db'], lookup='not found')
-step(f'Ask the ID generator for a globally unique number: {ID:,}.', ('web', 'idgen'), ['idgen'], id=f'{ID:,}')
-S1.add(f'Encode the ID in base62 (0-9, a-z, A-Z): {ID:,} → "{CODE}".', arch(CREATE, {'web': 'active'}, {f'{a}-{b}': 'done' for a, b in seq}, {f'{a}-{b}': str(i + 1) for i, (a, b) in enumerate(seq)}, label='create a short link'),
-       text('encode', f'{ID} → {CODE}'), code=CODE)
-seq.append(('web', 'db'))
-S1.add(f'Store the row (id, code, long URL, created_at) in the database.', arch(CREATE, {'db': 'active'}, {f'{a}-{b}': ('active' if (a, b) == ('web', 'db') else 'done') for a, b in seq}, {'client-lb': '1', 'lb-web': '2', 'web-db': '3·6', 'web-idgen': '4'}, label='create a short link'),
-       mp('links table', [('id', f'{ID}'), ('code', CODE), ('long_url', LONG[:34] + '…')]))
-S1.add(f'Respond 201 with the short URL: https://sho.rt/{CODE}.',
-       arch(CREATE, {'client': 'found'}, {'web-lb': 'active', 'lb-client': 'active', 'client-lb': 'done', 'lb-web': 'done', 'web-db': 'done', 'web-idgen': 'done'}, {'client-lb': '1', 'lb-web': '2', 'web-db': '3·6', 'web-idgen': '4', 'web-lb': '7', 'lb-client': '7'}, label='create a short link'),
-       short=f'sho.rt/{CODE}')
+play(S1, ['client', 'lb', 'web', 'db', 'idgen'], [
+    H(1, 'client', 'lb'), H(2, 'lb', 'web'), H(3, 'web', 'db'), H(4, 'web', 'idgen', side=-1, points=TO_IDGEN), H(5, 'web', 'web', note='encode'),
+    H(6, 'web', 'db'), H(7, 'web', 'lb', reply=True), H(8, 'lb', 'client', reply=True),
+], 'create a short link',
+    'Creating a short link. Requests go down the left side; the database and the ID generator sit on the right.',
+    ['The client sends POST /api/links with the long URL in the body.',
+     'The load balancer hands it to any web server. They keep no state, so any one will do.',
+     'Optional dedupe: ask the database whether this URL was shortened before. Here it is new.',
+     f'Ask the ID generator for a globally unique number. It returns {ID:,}.',
+     f'Inside the web server: encode the ID in base62 (0-9, a-z, A-Z) → "{CODE}".',
+     'Store the row (id, code, long URL, created_at) in the database.',
+     'The web server answers 201 Created with the short URL.',
+     f'The load balancer passes it back: https://sho.rt/{CODE}.'],
+    extras={3: ([], {'lookup': 'not found'}), 4: ([], {'id': f'{ID:,}'}),
+            5: ([text('encode', f'{ID} → {CODE}')], {'code': CODE}),
+            6: ([mp('links table', [('id', f'{ID}'), ('code', CODE), ('long_url', LONG[:34] + '…')])], {}),
+            8: ([], {'short': f'sho.rt/{CODE}'})})
 d_create = diagram('create-flow', 'Creating a short link', f'POST a long URL, ID {ID:,}', S1)
 
-# ---------------------------------------------------------------- diagram 2: redirect
-RNODES = NODES[:5] + [{'id': 'site', 'label': 'example.com', 'x': 0, 'y': 0, 'shape': 'client'}]
-REDIR = [E('client', 'lb'), E('lb', 'web'), E('web', 'cache'), E('web', 'db'), E('cache', 'web', dashed=True), E('db', 'web', dashed=True), E('web', 'lb', dashed=True), E('lb', 'client', dashed=True), E('client', 'site')]
+# ---------------------------------------------------------------- diagram 2: redirect, first visit
 S2 = Steps()
+play(S2, ['client', 'lb', 'web', 'site', 'cache', 'db_low'], [
+    H(1, 'client', 'lb'), H(2, 'lb', 'web'), H(3, 'web', 'cache'), H(4, 'web', 'db'), H(5, 'web', 'cache'),
+    H(6, 'web', 'lb', reply=True), H(7, 'lb', 'client', reply=True), H(8, 'client', 'site'),
+], 'follow a short link (first visit)',
+    f'Someone opens https://sho.rt/{CODE}. Reads outnumber writes about {READ_RATIO}:1, so this path has to be fast.',
+    [f'GET /{CODE} arrives at the load balancer.',
+     'It goes to any web server.',
+     'Check the cache first (code → long URL). First visit, so it is a miss.',
+     'Fall back to the database: SELECT long_url WHERE code = ?. Found.',
+     'Write the mapping into the cache so the next click skips the database.',
+     'Answer 302 Found, with a Location header set to the long URL (301 if repeat clicks never need to reach you).',
+     'The load balancer passes the 302 back to the browser.',
+     'The browser follows the Location header to the real page.'],
+    extras={3: ([], {'cache': 'miss'}), 5: ([], {'cache': 'filled'}), 6: ([], {'status': 302})})
+d_redirect = diagram('redirect-flow', 'Following a short link', f'GET /{CODE}, first visit', S2)
 
-
-def rd(caption, active_edges, done_edges, nodes_active, badges, **v):
-    em = {f'{a}-{b}': 'done' for a, b in done_edges}
-    em.update({f'{a}-{b}': 'active' for a, b in active_edges})
-    S2.add(caption, boxes(RNODES, REDIR, {n: 'active' for n in nodes_active}, em, badges, label='follow a short link'), **v)
-
-
-cache = {}
-B = {}
-rd(f'Someone opens https://sho.rt/{CODE}. Reads outnumber writes about {READ_RATIO}:1, so this path must be fast.', [], [], [], {})
-B.update({'client-lb': '1', 'lb-web': '1'})
-rd(f'GET /{CODE} reaches a web server through the load balancer.', [('client', 'lb'), ('lb', 'web')], [], ['web'], dict(B))
-B['web-cache'] = '2'
-rd(f'Check the cache first (code → long URL). First visit: cache miss.', [('web', 'cache')], [('client', 'lb'), ('lb', 'web')], ['cache'], dict(B), cache='miss')
-B['web-db'] = '3'; B['db-web'] = '3'
-rd('Fall back to the database: SELECT long_url WHERE code = ?. Found.', [('web', 'db'), ('db', 'web')], [('client', 'lb'), ('lb', 'web'), ('web', 'cache')], ['db'], dict(B))
-cache[CODE] = LONG
-B['cache-web'] = '4'
-rd('Put the mapping in the cache so the next click skips the database.', [('web', 'cache')], [('client', 'lb'), ('lb', 'web'), ('web', 'db'), ('db', 'web')], ['cache'], dict(B), cache='filled')
-B['web-lb'] = '5'; B['lb-client'] = '5'
-rd('Reply 302 Found with a Location header set to the long URL (301 if you never need to see repeat clicks).', [('web', 'lb'), ('lb', 'client')], [('client', 'lb'), ('lb', 'web'), ('web', 'db'), ('db', 'web'), ('web', 'cache')], ['client'], dict(B), status=302)
-B['client-site'] = '6'
-rd('The browser follows the Location header to the real page.', [('client', 'site')], [('client', 'lb'), ('lb', 'web'), ('web', 'lb'), ('lb', 'client')], ['site'], dict(B))
-rd('Next click on the same link: web server → cache hit → 302. The database is not touched.', [('client', 'lb'), ('lb', 'web'), ('web', 'cache'), ('cache', 'web'), ('web', 'lb'), ('lb', 'client')], [], ['cache'], {'client-lb': '1', 'lb-web': '1', 'web-cache': '2', 'cache-web': '2', 'web-lb': '3', 'lb-client': '3'}, cache='hit')
-d_redirect = diagram('redirect-flow', 'Following a short link', f'GET /{CODE}', S2)
+# ---------------------------------------------------------------- diagram 3: redirect, cache hit
+S2b = Steps()
+play(S2b, ['client', 'lb', 'web', 'site', 'cache', 'db_low'], [
+    H(1, 'client', 'lb'), H(2, 'lb', 'web'), H(3, 'web', 'cache'),
+    H(4, 'web', 'lb', reply=True), H(5, 'lb', 'client', reply=True), H(6, 'client', 'site'),
+], 'follow a short link (cache hit)',
+    'The same link is clicked again. This time the cache already has the code.',
+    [f'GET /{CODE} arrives at the load balancer.',
+     'It goes to any web server.',
+     'Cache hit: the long URL comes straight back.',
+     'Answer 302 Found with the Location header.',
+     'The load balancer passes the 302 back to the browser.',
+     'The browser lands on the real page. The database was never touched.'],
+    extras={3: ([], {'cache': 'hit'})}, marks={'db': 'muted'})
+d_hit = diagram('cache-hit-flow', 'Following a short link: cache hit', f'GET /{CODE}, repeat visit', S2b)
 
 # ---------------------------------------------------------------- diagram 3: base62 encoding
 S3 = Steps()
@@ -239,7 +254,7 @@ chapter = {
              'diagram': 'redirect-flow'},
         ],
     },
-    'diagrams': [d_create, d_redirect, d_base62, d_hash],
+    'diagrams': [d_create, d_redirect, d_hit, d_base62, d_hash],
 }
 
 write_catalog()

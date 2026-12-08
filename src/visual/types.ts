@@ -115,19 +115,25 @@ export interface RingPanel {
 }
 
 /** Architecture diagram: boxes on a small grid with arrows between them. */
-export interface BoxesPanel {
-  kind: 'boxes'
+/**
+ * Architecture flow: boxes at hand-placed positions plus numbered hops.
+ * Coordinates are pixels in a `width` × `height` drawing (box centres).
+ * Hop n is shown bright when n === current, dimmed when n < current and
+ * faint (no number) when n > current. A hop with from === to is work inside
+ * a box, drawn as a numbered chip under it.
+ */
+export interface FlowPanel {
+  kind: 'flow'
   label?: string
-  nodes: { id: string; label: string; x: number; y: number; shape?: 'box' | 'db' | 'cache' | 'client' }[]
-  edges: { from: string; to: string; label?: string; dashed?: boolean }[]
+  width: number
+  height: number
+  nodes: { id: string; label: string; x: number; y: number; w?: number; h?: number; shape?: 'box' | 'db' | 'cache' | 'client' }[]
+  hops: { n: number; from: string; to: string; reply?: boolean; /** Which side of the arrow the number sits on (1 or -1). */ side?: 1 | -1; /** Chip text for work inside a box. */ note?: string; /** Hand-routed polyline (pixels, box edge to box edge) instead of a straight arrow. */ points?: [number, number][] }[]
+  current: number
   marks?: Record<string, Mark>
-  /** Edge marks keyed "from-to". */
-  edgeMarks?: Record<string, Mark>
-  /** Step numbers drawn on edges, keyed "from-to". */
-  badges?: Record<string, string>
 }
 
-export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel | RingPanel | BoxesPanel
+export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel | RingPanel | FlowPanel
 
 export interface VisualStep {
   caption: string

@@ -180,358 +180,461 @@
     "input": "POST a long URL, ID 98,765,432,109",
     "steps": [
      {
-      "caption": "Creating a short link: the request goes through the load balancer to any (stateless) web server.",
+      "caption": "Creating a short link. Requests go down the left side; the database and the ID generator sit on the right.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
+        "current": 0,
         "label": "create a short link"
        }
       ]
      },
      {
-      "caption": "The client sends POST /api/links with the long URL in the body.",
+      "caption": "1 · The client sends POST /api/links with the long URL in the body.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "client": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "active"
-        },
-        "badges": {
-         "client-lb": "1"
-        },
+        "current": 1,
         "label": "create a short link"
        }
       ]
      },
      {
-      "caption": "The load balancer forwards it to one of the web servers.",
+      "caption": "2 · The load balancer hands it to any web server. They keep no state, so any one will do.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "web": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "2"
-        },
+        "current": 2,
         "label": "create a short link"
        }
       ]
      },
      {
-      "caption": "Optional dedupe: look up the long URL. If it was shortened before, return the existing code. Here it is new.",
+      "caption": "3 · Optional dedupe: ask the database whether this URL was shortened before. Here it is new.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "db": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "2",
-         "web-db": "3"
-        },
+        "current": 3,
         "label": "create a short link"
        }
       ],
@@ -540,97 +643,116 @@
       }
      },
      {
-      "caption": "Ask the ID generator for a globally unique number: 98,765,432,109.",
+      "caption": "4 · Ask the ID generator for a globally unique number. It returns 98,765,432,109.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "idgen": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "done",
-         "web-idgen": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "2",
-         "web-db": "3",
-         "web-idgen": "4"
-        },
+        "current": 4,
         "label": "create a short link"
        }
       ],
@@ -639,97 +761,116 @@
       }
      },
      {
-      "caption": "Encode the ID in base62 (0-9, a-z, A-Z): 98,765,432,109 → \"1JO1GEt\".",
+      "caption": "5 · Inside the web server: encode the ID in base62 (0-9, a-z, A-Z) → \"1JO1GEt\".",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "web": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "done",
-         "web-idgen": "done"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "2",
-         "web-db": "3",
-         "web-idgen": "4"
-        },
+        "current": 5,
         "label": "create a short link"
        },
        {
@@ -743,97 +884,116 @@
       }
      },
      {
-      "caption": "Store the row (id, code, long URL, created_at) in the database.",
+      "caption": "6 · Store the row (id, code, long URL, created_at) in the database.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "db": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "active",
-         "web-idgen": "done"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "2",
-         "web-db": "3·6",
-         "web-idgen": "4"
-        },
+        "current": 6,
         "label": "create a short link"
        },
        {
@@ -857,101 +1017,231 @@
       ]
      },
      {
-      "caption": "Respond 201 with the short URL: https://sho.rt/1JO1GEt.",
+      "caption": "7 · The web server answers 201 Created with the short URL.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
-         },
-         {
-          "id": "cache",
-          "label": "Cache",
-          "x": 0,
-          "y": 3,
-          "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
           "shape": "db"
          },
          {
           "id": "idgen",
           "label": "ID generator",
-          "x": 2,
-          "y": 3,
+          "x": 264,
+          "y": 336,
+          "w": 112,
           "shape": "box"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "db"
          },
          {
+          "n": 4,
           "from": "web",
-          "to": "idgen"
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
          },
          {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          }
         ],
-        "marks": {
-         "client": "found"
-        },
-        "edgeMarks": {
-         "web-lb": "active",
-         "lb-client": "active",
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "done",
-         "web-idgen": "done"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "2",
-         "web-db": "3·6",
-         "web-idgen": "4",
-         "web-lb": "7",
-         "lb-client": "7"
-        },
+        "current": 7,
+        "label": "create a short link"
+       }
+      ]
+     },
+     {
+      "caption": "8 · The load balancer passes it back: https://sho.rt/1JO1GEt.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 390.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         },
+         {
+          "id": "idgen",
+          "label": "ID generator",
+          "x": 264,
+          "y": 336,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "idgen",
+          "points": [
+           [
+            116,
+            259
+           ],
+           [
+            116,
+            336
+           ],
+           [
+            205,
+            336
+           ]
+          ],
+          "side": -1
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "web",
+          "note": "encode"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 8,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 8,
         "label": "create a short link"
        }
       ],
@@ -966,314 +1256,433 @@
    "id": "redirect-flow",
    "title": "Following a short link",
    "visual": {
-    "input": "GET /1JO1GEt",
+    "input": "GET /1JO1GEt, first visit",
     "steps": [
      {
-      "caption": "Someone opens https://sho.rt/1JO1GEt. Reads outnumber writes about 10:1, so this path must be fast.",
+      "caption": "Someone opens https://sho.rt/1JO1GEt. Reads outnumber writes about 10:1, so this path has to be fast.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "label": "follow a short link"
+        "current": 0,
+        "label": "follow a short link (first visit)"
        }
       ]
      },
      {
-      "caption": "GET /1JO1GEt reaches a web server through the load balancer.",
+      "caption": "1 · GET /1JO1GEt arrives at the load balancer.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "marks": {
-         "web": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "active",
-         "lb-web": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1"
-        },
-        "label": "follow a short link"
+        "current": 1,
+        "label": "follow a short link (first visit)"
        }
       ]
      },
      {
-      "caption": "Check the cache first (code → long URL). First visit: cache miss.",
+      "caption": "2 · It goes to any web server.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "marks": {
-         "cache": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-cache": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1",
-         "web-cache": "2"
-        },
-        "label": "follow a short link"
+        "current": 2,
+        "label": "follow a short link (first visit)"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Check the cache first (code → long URL). First visit, so it is a miss.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 8,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 3,
+        "label": "follow a short link (first visit)"
        }
       ],
       "vars": {
@@ -1281,227 +1690,216 @@
       }
      },
      {
-      "caption": "Fall back to the database: SELECT long_url WHERE code = ?. Found.",
+      "caption": "4 · Fall back to the database: SELECT long_url WHERE code = ?. Found.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "marks": {
-         "db": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-cache": "done",
-         "web-db": "active",
-         "db-web": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1",
-         "web-cache": "2",
-         "web-db": "3",
-         "db-web": "3"
-        },
-        "label": "follow a short link"
+        "current": 4,
+        "label": "follow a short link (first visit)"
        }
       ]
      },
      {
-      "caption": "Put the mapping in the cache so the next click skips the database.",
+      "caption": "5 · Write the mapping into the cache so the next click skips the database.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "marks": {
-         "cache": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "done",
-         "db-web": "done",
-         "web-cache": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1",
-         "web-cache": "2",
-         "web-db": "3",
-         "db-web": "3",
-         "cache-web": "4"
-        },
-        "label": "follow a short link"
+        "current": 5,
+        "label": "follow a short link (first visit)"
        }
       ],
       "vars": {
@@ -1509,119 +1907,109 @@
       }
      },
      {
-      "caption": "Reply 302 Found with a Location header set to the long URL (301 if you never need to see repeat clicks).",
+      "caption": "6 · Answer 302 Found, with a Location header set to the long URL (301 if repeat clicks never need to reach you).",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "marks": {
-         "client": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-db": "done",
-         "db-web": "done",
-         "web-cache": "done",
-         "web-lb": "active",
-         "lb-client": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1",
-         "web-cache": "2",
-         "web-db": "3",
-         "db-web": "3",
-         "cache-web": "4",
-         "web-lb": "5",
-         "lb-client": "5"
-        },
-        "label": "follow a short link"
+        "current": 6,
+        "label": "follow a short link (first visit)"
        }
       ],
       "vars": {
@@ -1629,237 +2017,930 @@
       }
      },
      {
-      "caption": "The browser follows the Location header to the real page.",
+      "caption": "7 · The load balancer passes the 302 back to the browser.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
-        "marks": {
-         "site": "active"
-        },
-        "edgeMarks": {
-         "client-lb": "done",
-         "lb-web": "done",
-         "web-lb": "done",
-         "lb-client": "done",
-         "client-site": "active"
-        },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1",
-         "web-cache": "2",
-         "web-db": "3",
-         "db-web": "3",
-         "cache-web": "4",
-         "web-lb": "5",
-         "lb-client": "5",
-         "client-site": "6"
-        },
-        "label": "follow a short link"
+        "current": 7,
+        "label": "follow a short link (first visit)"
        }
       ]
      },
      {
-      "caption": "Next click on the same link: web server → cache hit → 302. The database is not touched.",
+      "caption": "8 · The browser follows the Location header to the real page.",
       "panels": [
        {
-        "kind": "boxes",
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
         "nodes": [
          {
           "id": "client",
           "label": "Client",
-          "x": 1,
-          "y": 0,
+          "x": 72,
+          "y": 36,
+          "w": 112,
           "shape": "client"
          },
          {
           "id": "lb",
           "label": "Load balancer",
-          "x": 1,
-          "y": 1,
+          "x": 72,
+          "y": 132,
+          "w": 112,
           "shape": "box"
          },
          {
           "id": "web",
           "label": "Web servers",
-          "x": 1,
-          "y": 2,
+          "x": 72,
+          "y": 236,
+          "w": 112,
           "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
          },
          {
           "id": "cache",
           "label": "Cache",
-          "x": 0,
-          "y": 3,
+          "x": 264,
+          "y": 236,
+          "w": 112,
           "shape": "cache"
          },
          {
           "id": "db",
           "label": "Database",
-          "x": 1,
-          "y": 3,
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
           "shape": "db"
-         },
-         {
-          "id": "site",
-          "label": "example.com",
-          "x": 0,
-          "y": 0,
-          "shape": "client"
          }
         ],
-        "edges": [
+        "hops": [
          {
+          "n": 1,
           "from": "client",
           "to": "lb"
          },
          {
+          "n": 2,
           "from": "lb",
           "to": "web"
          },
          {
+          "n": 3,
           "from": "web",
           "to": "cache"
          },
          {
+          "n": 4,
           "from": "web",
           "to": "db"
          },
          {
-          "from": "cache",
-          "to": "web",
-          "dashed": true
+          "n": 5,
+          "from": "web",
+          "to": "cache"
          },
          {
-          "from": "db",
-          "to": "web",
-          "dashed": true
-         },
-         {
+          "n": 6,
           "from": "web",
           "to": "lb",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 7,
           "from": "lb",
           "to": "client",
-          "dashed": true
+          "reply": true
          },
          {
+          "n": 8,
           "from": "client",
           "to": "site"
          }
         ],
+        "current": 8,
+        "label": "follow a short link (first visit)"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "cache-hit-flow",
+   "title": "Following a short link: cache hit",
+   "visual": {
+    "input": "GET /1JO1GEt, repeat visit",
+    "steps": [
+     {
+      "caption": "The same link is clicked again. This time the cache already has the code.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 0,
         "marks": {
-         "cache": "active"
+         "db": "muted"
         },
-        "edgeMarks": {
-         "client-lb": "active",
-         "lb-web": "active",
-         "web-cache": "active",
-         "cache-web": "active",
-         "web-lb": "active",
-         "lb-client": "active"
+        "label": "follow a short link (cache hit)"
+       }
+      ]
+     },
+     {
+      "caption": "1 · GET /1JO1GEt arrives at the load balancer.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 1,
+        "marks": {
+         "db": "muted"
         },
-        "badges": {
-         "client-lb": "1",
-         "lb-web": "1",
-         "web-cache": "2",
-         "cache-web": "2",
-         "web-lb": "3",
-         "lb-client": "3"
+        "label": "follow a short link (cache hit)"
+       }
+      ]
+     },
+     {
+      "caption": "2 · It goes to any web server.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 2,
+        "marks": {
+         "db": "muted"
         },
-        "label": "follow a short link"
+        "label": "follow a short link (cache hit)"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Cache hit: the long URL comes straight back.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 3,
+        "marks": {
+         "db": "muted"
+        },
+        "label": "follow a short link (cache hit)"
        }
       ],
       "vars": {
        "cache": "hit"
       }
+     },
+     {
+      "caption": "4 · Answer 302 Found with the Location header.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 4,
+        "marks": {
+         "db": "muted"
+        },
+        "label": "follow a short link (cache hit)"
+       }
+      ]
+     },
+     {
+      "caption": "5 · The load balancer passes the 302 back to the browser.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 5,
+        "marks": {
+         "db": "muted"
+        },
+        "label": "follow a short link (cache hit)"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The browser lands on the real page. The database was never touched.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 376.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 72,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 72,
+          "y": 132,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 72,
+          "y": 236,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "site",
+          "label": "example.com",
+          "x": 264,
+          "y": 36,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 264,
+          "y": 236,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 72,
+          "y": 340,
+          "w": 112,
+          "h": 44,
+          "shape": "db"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 4,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "client",
+          "to": "site"
+         }
+        ],
+        "current": 6,
+        "marks": {
+         "db": "muted"
+        },
+        "label": "follow a short link (cache hit)"
+       }
+      ]
      }
     ]
    }

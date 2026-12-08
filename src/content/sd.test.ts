@@ -6,7 +6,7 @@ import type { ChapterContent } from './sd'
 
 const dir = join(__dirname, '../../content/system-design/chapters')
 const files = readdirSync(dir).filter((f) => f.endsWith('.json'))
-const KINDS = ['array', 'map', 'stack', 'list', 'tree', 'grid', 'text', 'graph', 'intervals', 'ring', 'boxes']
+const KINDS = ['array', 'map', 'stack', 'list', 'tree', 'grid', 'text', 'graph', 'intervals', 'ring', 'flow']
 
 describe('system design catalog', () => {
   it('lists chapters in book order with unique slugs', () => {
@@ -58,4 +58,22 @@ describe.each(files)('%s', (file) => {
       }
     }
   })
+  it('flow diagrams show exactly one numbered hop per player step', () => {
+    for (const d of c.diagrams) {
+      const flows = d.visual.steps.map((st) => st.panels.find((p) => p.kind === 'flow'))
+      if (!flows.some(Boolean)) continue
+      flows.forEach((f, i) => {
+        expect(f, `${d.id} step ${i}`).toBeTruthy()
+        if (f?.kind !== 'flow') return
+        expect(f.current).toBe(i)
+        expect(f.hops.map((h) => h.n)).toEqual(f.hops.map((_, j) => j + 1))
+        const ids = new Set(f.nodes.map((n) => n.id))
+        for (const h of f.hops) expect(ids.has(h.from) && ids.has(h.to)).toBe(true)
+        if (i > 0) expect(st(d, i)).toMatch(new RegExp(`^${i} · `))
+      })
+      expect(flows.length - 1).toBe((flows[0] as { hops: unknown[] }).hops.length)
+    }
+  })
 })
+
+const st = (d: ChapterContent['diagrams'][number], i: number) => d.visual.steps[i].caption
