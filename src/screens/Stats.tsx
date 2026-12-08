@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useCachedLiveQuery } from '../data/cache'
 import { Link } from 'react-router-dom'
 import { patternName } from '../content/patterns'
 import { db } from '../data/db'
@@ -197,9 +197,9 @@ export default function Stats() {
 
 /** Pattern drill history (DSA) and extra-practice counts (both decks). Kept apart from recall and streaks. */
 function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since30: string }) {
-  const practice = useLiveQuery(() => db.reviews.where('deck').equals(practiceDeck(deck)).toArray(), [deck])
-  const drill = useLiveQuery(async (): Promise<ReviewLog[]> => (sd ? [] : db.reviews.where('deck').equals(DRILL_DECK).toArray()), [sd])
-  const estimates = useLiveQuery(async (): Promise<ReviewLog[]> => (sd ? db.reviews.where('deck').equals(ESTIMATE_DECK).toArray() : []), [sd])
+  const practice = useCachedLiveQuery(`stats:practice:${deck}`, () => db.reviews.where('deck').equals(practiceDeck(deck)).toArray(), [deck])
+  const drill = useCachedLiveQuery(`stats:drill:${sd}`, async (): Promise<ReviewLog[]> => (sd ? [] : db.reviews.where('deck').equals(DRILL_DECK).toArray()), [sd])
+  const estimates = useCachedLiveQuery(`stats:estimate:${sd}`, async (): Promise<ReviewLog[]> => (sd ? db.reviews.where('deck').equals(ESTIMATE_DECK).toArray() : []), [sd])
   if (!practice || !drill || !estimates) return null
   const est = summariseEstimates(estimates)
   const estRecent = est.sessions.slice(-10)

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
+import { useRememberedState } from './cache'
 import { DECK } from '../content'
 import { todaysPlan } from './actions'
 import { db } from './db'
@@ -23,7 +24,7 @@ export function usePlan(deck = DECK): PlanView | undefined {
     const cardSig = cards.reduce((n, c) => n + c.updatedAt, 0)
     return `${cards.length}:${cardSig}:${reviews}:${plans.map((p) => p.slugs.length).join(',')}:${JSON.stringify(settings ?? {})}`
   }, [deck])
-  const [plan, setPlan] = useState<PlanView>()
+  const [plan, setPlan] = useRememberedState<PlanView>(`plan:${deck}`)
   useEffect(() => {
     if (version === undefined) return
     let alive = true
@@ -33,6 +34,6 @@ export function usePlan(deck = DECK): PlanView | undefined {
     return () => {
       alive = false
     }
-  }, [version, deck])
+  }, [version, deck, setPlan])
   return plan
 }

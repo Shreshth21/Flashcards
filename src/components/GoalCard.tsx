@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useRememberedState } from '../data/cache'
+import { useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
 import { DECK } from '../content'
@@ -16,7 +17,8 @@ export function GoalCard({ deck, className = '' }: { deck: string; className?: s
   const dsa = deck === DECK
   const goal = dsa ? settings.goalDate : settings.sdGoalDate
   const stamp = useLiveQuery(async () => `${await db.cards.count()}:${await db.reviews.count()}`, [], '')
-  const [result, setP] = useState<Pacing | null>(null)
+  const [cachedPacing, setP] = useRememberedState<Pacing>(`pacing:${deck}`)
+  const result = cachedPacing ?? null
   useEffect(() => {
     if (!goal) return
     let live = true
@@ -27,7 +29,7 @@ export function GoalCard({ deck, className = '' }: { deck: string; className?: s
       live = false
       clearTimeout(t)
     }
-  }, [deck, goal, stamp, settings])
+  }, [deck, goal, stamp, settings, setP])
 
   if (!goal) return null
   // A result for an earlier goal date is stale until the new one arrives.

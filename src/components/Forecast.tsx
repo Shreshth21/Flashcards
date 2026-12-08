@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useRememberedState } from '../data/cache'
+import { useEffect } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { DECK } from '../content'
 import { db } from '../data/db'
@@ -19,7 +20,8 @@ export function ForecastCard({ deck, className = '' }: { deck: string; className
   const settings = useSettings()
   // Recompute when cards or reviews change (cheap counters), or the settings change.
   const stamp = useLiveQuery(async () => `${await db.cards.count()}:${await db.reviews.count()}`, [], '')
-  const [f, setF] = useState<Forecast | null>(null)
+  const [cached, setF] = useRememberedState<Forecast>(`forecast:${deck}`)
+  const f = cached ?? null
   useEffect(() => {
     let live = true
     const t = setTimeout(() => {
@@ -29,7 +31,7 @@ export function ForecastCard({ deck, className = '' }: { deck: string; className
       live = false
       clearTimeout(t)
     }
-  }, [deck, stamp, settings])
+  }, [deck, stamp, settings, setF])
 
   const dsa = deck === DECK
   return (

@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useCachedLiveQuery } from '../data/cache'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SD_DECK } from '../content/sd'
@@ -15,7 +15,7 @@ export function ModeChooser({ deck, hasCards }: { deck: string; hasCards: boolea
   const [size, setSize] = useState(loadSize)
   const [weakOpen, setWeakOpen] = useState(false)
   const navigate = useNavigate()
-  const weak = useLiveQuery(() => weakGroups(deck), [deck])
+  const weak = useCachedLiveQuery(`weak:${deck}`, () => weakGroups(deck), [deck])
   const go = (mode: ReviseMode, filter: { pattern?: string; chapter?: string } = {}) => navigate(practiceUrl(deck, mode, size, filter))
 
   const tiles: { mode: ReviseMode; title: string; text: string; disabled?: boolean; extra?: string }[] = [

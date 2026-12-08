@@ -1,4 +1,4 @@
-import { useLiveQuery } from 'dexie-react-hooks'
+import { useCachedLiveQuery } from '../data/cache'
 import { Link } from 'react-router-dom'
 import { IconArrow, IconTarget, IconTimer } from '../components/icons'
 import { Page } from '../components/ui'
@@ -9,10 +9,10 @@ import { summariseEstimates } from '../data/estimates'
 
 /** Practice: activities and games that train a skill rather than recall a card. */
 export default function Practice() {
-  const logs = useLiveQuery(() => db.reviews.where('deck').equals(DRILL_DECK).toArray(), [])
+  const logs = useCachedLiveQuery('practice:drill', () => db.reviews.where('deck').equals(DRILL_DECK).toArray(), [])
   const s = logs ? summariseDrill(logs) : undefined
   const last = s?.sessions.at(-1)
-  const elogs = useLiveQuery(() => db.reviews.where('deck').equals(ESTIMATE_DECK).toArray(), [])
+  const elogs = useCachedLiveQuery('practice:estimate', () => db.reviews.where('deck').equals(ESTIMATE_DECK).toArray(), [])
   const e = elogs ? summariseEstimates(elogs) : undefined
   const lastE = e?.sessions.at(-1)
   return (

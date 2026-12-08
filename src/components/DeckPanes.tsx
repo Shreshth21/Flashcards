@@ -8,14 +8,21 @@ import { useDeck } from '../data/deck'
  * but hidden (it is warmed up shortly after the first paint). Switching decks is then
  * instant: no remount, no data arriving in stages, no layout jump.
  */
+/** After the first warm-up, later visits mount both decks straight away. */
+let warmedOnce = false
+
 export function DeckPanes({ dsa, sd }: { dsa: () => ReactNode; sd: () => ReactNode }) {
   const deck = useDeck()
   const isSD = deck === SD_DECK
-  const [warm, setWarm] = useState(false)
+  const [warm, setWarm] = useState(warmedOnce)
   useEffect(() => {
-    const id = setTimeout(() => setWarm(true), 400)
+    if (warm) return
+    const id = setTimeout(() => {
+      warmedOnce = true
+      setWarm(true)
+    }, 400)
     return () => clearTimeout(id)
-  }, [])
+  }, [warm])
   const showDSA = !isSD || warm
   const showSD = isSD || warm
   return (

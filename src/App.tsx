@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { IconCards, IconList, IconSettings, IconStats, IconTarget } from './components/icons'
@@ -7,19 +7,32 @@ import { useSyncLabel } from './sync/useSyncLabel'
 import Today from './screens/Today'
 
 // Everything but the start screen loads in its own chunk (precached, so it still works offline).
-const Browse = lazy(() => import('./screens/Browse'))
-const Import = lazy(() => import('./screens/Import'))
-const ProblemPage = lazy(() => import('./screens/ProblemPage'))
-const Review = lazy(() => import('./screens/Review'))
-const SettingsScreen = lazy(() => import('./screens/Settings'))
-const Stats = lazy(() => import('./screens/Stats'))
-const ChapterPage = lazy(() => import('./screens/sd/ChapterPage'))
-const ReviewSD = lazy(() => import('./screens/sd/ReviewSD'))
-const Practice = lazy(() => import('./screens/Practice'))
-const PatternDrill = lazy(() => import('./screens/PatternDrill'))
-const EstimationDrill = lazy(() => import('./screens/EstimationDrill'))
-const PatternPage = lazy(() => import('./screens/PatternPage'))
+const loadBrowse = () => import('./screens/Browse')
+const Browse = lazy(loadBrowse)
+const loadImport = () => import('./screens/Import')
+const Import = lazy(loadImport)
+const loadProblemPage = () => import('./screens/ProblemPage')
+const ProblemPage = lazy(loadProblemPage)
+const loadReview = () => import('./screens/Review')
+const Review = lazy(loadReview)
+const loadSettingsScreen = () => import('./screens/Settings')
+const SettingsScreen = lazy(loadSettingsScreen)
+const loadStats = () => import('./screens/Stats')
+const Stats = lazy(loadStats)
+const loadChapterPage = () => import('./screens/sd/ChapterPage')
+const ChapterPage = lazy(loadChapterPage)
+const loadReviewSD = () => import('./screens/sd/ReviewSD')
+const ReviewSD = lazy(loadReviewSD)
+const loadPractice = () => import('./screens/Practice')
+const Practice = lazy(loadPractice)
+const loadPatternDrill = () => import('./screens/PatternDrill')
+const PatternDrill = lazy(loadPatternDrill)
+const loadEstimationDrill = () => import('./screens/EstimationDrill')
+const EstimationDrill = lazy(loadEstimationDrill)
+const loadPatternPage = () => import('./screens/PatternPage')
+const PatternPage = lazy(loadPatternPage)
 import { DECKS, useDeck } from './data/deck'
+import { prefetchCommon } from './data/hooks'
 import { SD_DECK } from './content/sd'
 
 const tabs = [
@@ -117,8 +130,18 @@ function UpdateBar() {
   )
 }
 
+// Fetch every screen's code shortly after start-up, so opening a tab never shows a blank frame.
+const ALL_SCREENS = [loadBrowse, loadImport, loadProblemPage, loadReview, loadSettingsScreen, loadStats, loadChapterPage, loadReviewSD, loadPractice, loadPatternDrill, loadEstimationDrill, loadPatternPage]
+
 function Shell() {
   const { pathname } = useLocation()
+  useEffect(() => {
+    const t = setTimeout(() => {
+      ALL_SCREENS.forEach((load) => void load())
+      void prefetchCommon(DECKS.map((d) => d.id))
+    }, 800)
+    return () => clearTimeout(t)
+  }, [])
   // Reviews and drills take the whole screen.
   const inReview = pathname.startsWith('/review') || pathname.startsWith('/practice/')
   const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
