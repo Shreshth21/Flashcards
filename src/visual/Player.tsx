@@ -489,10 +489,10 @@ function RingView({ p }: { p: RingPanel }) {
 
 function BoxesView({ p }: { p: BoxesPanel }) {
   const CW = 118
-  const RH = 72
+  const RH = 112
   const BW = 96
   const BH = 38
-  const pad = 10
+  const pad = 24
   const xs = p.nodes.map((n) => n.x)
   const ys = p.nodes.map((n) => n.y)
   const minX = Math.min(...xs), minY = Math.min(...ys)
@@ -505,14 +505,16 @@ function BoxesView({ p }: { p: BoxesPanel }) {
     const dx = b.x - a.x, dy = b.y - a.y
     const len = Math.hypot(dx, dy) || 1
     const ux = dx / len, uy = dy / len
-    const off = has.has(`${to}-${from}`) ? 5 : 0
+    const off = has.has(`${to}-${from}`) ? 9 : 0
     const ox = -uy * off, oy = ux * off
     const clip = (sx: number, sy: number) => {
       const t = Math.min(BW / 2 / Math.max(Math.abs(sx), 1e-6), BH / 2 / Math.max(Math.abs(sy), 1e-6))
       return t
     }
     const t = clip(ux, uy)
-    return { x1: a.x + ux * (t + 2) + ox, y1: a.y + uy * (t + 2) + oy, x2: b.x - ux * (t + 5) + ox, y2: b.y - uy * (t + 5) + oy }
+    // Badges sit beside the arrow (on its own side when there is a return arrow), never on top of it.
+    const side = off + 14
+    return { x1: a.x + ux * (t + 2) + ox, y1: a.y + uy * (t + 2) + oy, x2: b.x - ux * (t + 5) + ox, y2: b.y - uy * (t + 5) + oy, nx: -uy * side, ny: ux * side }
   }
   return (
     <div>
@@ -520,7 +522,7 @@ function BoxesView({ p }: { p: BoxesPanel }) {
       <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: width * 1.25 }} role="img" aria-label="Architecture diagram">
         <defs>
           {Object.entries(EDGE).map(([k, c]) => (
-            <marker key={k} id={`bx-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <marker key={k} id={`bx-arrow-${k}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0,0 L10,5 L0,10 z" fill={c} />
             </marker>
           ))}
@@ -528,9 +530,9 @@ function BoxesView({ p }: { p: BoxesPanel }) {
         {p.edges.map((e) => {
           const k = `${e.from}-${e.to}`
           const m = p.edgeMarks?.[k]
-          const { x1, y1, x2, y2 } = edge(e.from, e.to)
+          const { x1, y1, x2, y2, nx, ny } = edge(e.from, e.to)
           const badge = p.badges?.[k]
-          const bx = x1 + (x2 - x1) * 0.45, by = y1 + (y2 - y1) * 0.45
+          const bx = x1 + (x2 - x1) * 0.5 + nx, by = y1 + (y2 - y1) * 0.5 + ny
           return (
             <g key={k}>
               <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={EDGE[m ?? 'none']} strokeWidth={m === 'active' ? 2.4 : 1.5} strokeDasharray={e.dashed ? '4 3' : undefined} markerEnd={`url(#bx-arrow-${m ?? 'none'})`} />
@@ -539,7 +541,7 @@ function BoxesView({ p }: { p: BoxesPanel }) {
               )}
               {badge && (
                 <g>
-                  <circle cx={bx} cy={by} r={7} fill={m === 'active' ? '#8FA6FF' : '#1F2430'} stroke={m === 'active' ? '#8FA6FF' : '#3A404D'} />
+                  <circle cx={bx} cy={by} r={8} fill={m === 'active' ? '#8FA6FF' : '#1F2430'} stroke={m === 'active' ? '#8FA6FF' : '#3A404D'} />
                   <text x={bx} y={by + 3} textAnchor="middle" fontSize={badge.length > 2 ? 6.5 : 8} fontWeight={700} fontFamily={MONO} fill={m === 'active' ? '#0F1115' : '#C9CEDA'}>{badge}</text>
                 </g>
               )}
