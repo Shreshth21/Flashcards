@@ -62,6 +62,8 @@ describe.each(files)('%s', (file) => {
     for (const d of c.diagrams) {
       const flows = d.visual.steps.map((st) => st.panels.find((p) => p.kind === 'flow'))
       if (!flows.some(Boolean)) continue
+      // Architecture overviews (no hops at all) are static pictures, not numbered flows.
+      if (flows.every((f) => !f || (f.kind === 'flow' && f.hops.length === 0))) continue
       flows.forEach((f, i) => {
         expect(f, `${d.id} step ${i}`).toBeTruthy()
         if (f?.kind !== 'flow') return

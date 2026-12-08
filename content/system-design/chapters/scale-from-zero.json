@@ -1,0 +1,2263 @@
+{
+ "slug": "scale-from-zero",
+ "title": "Scale From Zero to Millions of Users",
+ "kind": "concept",
+ "blurb": "The standard path from one server to a fault-tolerant, multi-tier system, one bottleneck at a time.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The idea",
+   "body": [
+    "Start with one box and fix the next bottleneck each time traffic grows. Each step removes a single point of failure or moves load somewhere cheaper."
+   ]
+  },
+  {
+   "heading": "The usual steps",
+   "bullets": [
+    "Split web and database tiers so each can scale on its own.",
+    "Load balancer + several web servers: horizontal scaling and failover.",
+    "Database replication: one primary for writes, replicas for reads.",
+    "Cache hot reads; CDN for static files.",
+    "Make the web tier stateless: sessions live in a shared store.",
+    "Message queues for slow work; several data centres; shard the data."
+   ]
+  },
+  {
+   "heading": "Trade-offs to mention",
+   "bullets": [
+    "Vertical scaling is simple but has a ceiling and no failover.",
+    "Replicas give read scale but lag behind the primary.",
+    "Caches and CDNs add speed but bring staleness and invalidation work.",
+    "Sharding scales writes but makes joins, resharding and hot keys hard."
+   ]
+  },
+  {
+   "heading": "Keep it running",
+   "bullets": [
+    "Logs, metrics and alerts per tier; automated deploys and tests. At scale you cannot fix what you cannot see."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Vertical vs horizontal scaling: what is the difference, and when does vertical stop working?",
+   "a": "Vertical: a bigger machine (more CPU, RAM). Horizontal: more machines behind a load balancer.",
+   "bullets": [
+    "Vertical is simplest but has a hardware ceiling and is a single point of failure.",
+    "Horizontal scales further and survives a machine failing, but needs a load balancer and stateless servers."
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What two problems does a load balancer solve?",
+   "a": "It spreads traffic across web servers, and it routes around a server that goes down.",
+   "bullets": [
+    "Clients talk to its public IP; servers sit on private IPs.",
+    "Add servers behind it when traffic grows."
+   ],
+   "diagram": "growth"
+  },
+  {
+   "id": "c03",
+   "q": "How does primary–replica database replication work, and what does it buy you?",
+   "a": "All writes go to the primary, which streams changes to replicas; reads are spread across replicas.",
+   "bullets": [
+    "More read throughput, and data survives a machine loss.",
+    "If the primary fails, promote a replica; replicas may lag, so a just-written value can be missing."
+   ],
+   "diagram": "growth"
+  },
+  {
+   "id": "c04",
+   "q": "What should you think about before adding a cache?",
+   "a": "Cache data that is read often and changes rarely, and decide how it goes stale and gets evicted.",
+   "bullets": [
+    "Expiry (TTL): too short means many misses, too long means stale data.",
+    "Eviction when full: LRU is the usual default.",
+    "Keep the database as the source of truth; one cache server is a single point of failure."
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What does a CDN do, and what are the catches?",
+   "a": "Servers spread around the world keep copies of static files (images, video, CSS, JS) and serve each user from the nearest one.",
+   "bullets": [
+    "Costs money per byte, so do not put rarely used files there.",
+    "Set sensible TTLs; change files by versioned URLs (app.v42.js) rather than purging.",
+    "Have a fallback to the origin if the CDN is down."
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Why make the web tier stateless, and how?",
+   "a": "If a server keeps a user's session, that user must always hit the same server (sticky sessions), which makes scaling and failover painful.",
+   "bullets": [
+    "Move session data to a shared store (Redis, a NoSQL database).",
+    "Then any server can handle any request, and autoscaling is easy."
+   ],
+   "diagram": "request"
+  },
+  {
+   "id": "c07",
+   "q": "What changes when you run in several data centres?",
+   "a": "GeoDNS sends each user to a nearby data centre; if one fails, traffic moves to another.",
+   "bullets": [
+    "Data must be replicated across regions.",
+    "Caches and deploys must stay consistent everywhere.",
+    "Test failover regularly."
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What is a message queue for in a web system?",
+   "a": "Producers put jobs on a durable queue; workers take them off later. Slow work (image processing, emails) leaves the request path.",
+   "bullets": [
+    "Producers and consumers scale and fail independently.",
+    "Queue length tells you when to add workers."
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "What is sharding, and how do you pick a shard key?",
+   "a": "Split one large database into many smaller ones with the same schema. A shard key (like user_id) decides which shard a row lives on.",
+   "bullets": [
+    "Pick a key that spreads data and traffic evenly.",
+    "Queries that know the key hit one shard."
+   ],
+   "diagram": "sharding"
+  },
+  {
+   "id": "c10",
+   "q": "What gets hard once data is sharded?",
+   "a": "Resharding when shards fill up, hot keys that overload one shard, and joins across shards.",
+   "bullets": [
+    "Consistent hashing reduces data movement when shards are added.",
+    "Give very hot keys their own shard.",
+    "Denormalise so queries stay on one shard."
+   ],
+   "diagram": "sharding"
+  },
+  {
+   "id": "c11",
+   "q": "Besides more servers, what does a large system need to stay healthy?",
+   "a": "Observability and automation: logs, metrics (host, tier, business) and alerts, plus automated builds, tests and deploys."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "growth",
+   "title": "Growing the architecture",
+   "visual": {
+    "input": "one server → millions of users",
+    "steps": [
+     {
+      "caption": "Day one: one machine runs the website and the database. Users find it through DNS.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 154.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "single",
+          "label": "Web + DB",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "single"
+         }
+        ],
+        "marks": {
+         "single": "active"
+        },
+        "label": "architecture"
+       }
+      ]
+     },
+     {
+      "caption": "Split the database onto its own machine, so web traffic and data can grow separately.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 246.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 70,
+          "y": 210,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         }
+        ],
+        "marks": {
+         "db": "active"
+        },
+        "label": "architecture"
+       }
+      ]
+     },
+     {
+      "caption": "Put a load balancer in front of two or more web servers. One server can die and the site stays up; add servers as traffic grows.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 336.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers ×2",
+          "x": 70,
+          "y": 210,
+          "w": 120,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Primary DB",
+          "x": 70,
+          "y": 300,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         }
+        ],
+        "marks": {
+         "lb": "active",
+         "web": "active"
+        },
+        "label": "architecture"
+       }
+      ]
+     },
+     {
+      "caption": "Replicate the database: writes go to the primary, reads spread across replicas. A replica can be promoted if the primary fails.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 336.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers ×2",
+          "x": 70,
+          "y": 210,
+          "w": 120,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Primary DB",
+          "x": 70,
+          "y": 300,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rep",
+          "label": "Read replicas",
+          "x": 250,
+          "y": 300,
+          "w": 120,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "db",
+          "to": "rep"
+         }
+        ],
+        "marks": {
+         "rep": "active"
+        },
+        "label": "architecture"
+       }
+      ]
+     },
+     {
+      "caption": "Add a cache for hot data, and keep login sessions there too, so any web server can handle any request (a stateless web tier).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 336.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers ×2",
+          "x": 70,
+          "y": 210,
+          "w": 120,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Primary DB",
+          "x": 70,
+          "y": 300,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rep",
+          "label": "Read replicas",
+          "x": 250,
+          "y": 300,
+          "w": 120,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Cache + sessions",
+          "x": 250,
+          "y": 210,
+          "w": 130,
+          "shape": "cache"
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "db",
+          "to": "rep"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "marks": {
+         "cache": "active"
+        },
+        "label": "architecture"
+       }
+      ]
+     },
+     {
+      "caption": "Serve images, scripts and videos from a CDN close to each user, so they never reach your servers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 336.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers ×2",
+          "x": 70,
+          "y": 210,
+          "w": 120,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Primary DB",
+          "x": 70,
+          "y": 300,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rep",
+          "label": "Read replicas",
+          "x": 250,
+          "y": 300,
+          "w": 120,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Cache + sessions",
+          "x": 250,
+          "y": 210,
+          "w": 130,
+          "shape": "cache"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "db",
+          "to": "rep"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "client",
+          "to": "cdn"
+         }
+        ],
+        "marks": {
+         "cdn": "active"
+        },
+        "label": "architecture"
+       }
+      ]
+     },
+     {
+      "caption": "Next steps at real scale: message queues for slow work, several data centres, and sharding the database (see the cards).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 336.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 30,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 30,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers ×2",
+          "x": 70,
+          "y": 210,
+          "w": 120,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Primary DB",
+          "x": 70,
+          "y": 300,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rep",
+          "label": "Read replicas",
+          "x": 250,
+          "y": 300,
+          "w": 120,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "cache",
+          "label": "Cache + sessions",
+          "x": 250,
+          "y": 210,
+          "w": 130,
+          "shape": "cache"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 120,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [],
+        "current": 0,
+        "links": [
+         {
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "from": "db",
+          "to": "rep"
+         },
+         {
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "from": "client",
+          "to": "cdn"
+         }
+        ],
+        "label": "architecture"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "request",
+   "title": "One request through the scaled design",
+   "visual": {
+    "input": "a page load",
+    "steps": [
+     {
+      "caption": "A user opens the site. Static files and API calls take different paths.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The browser asks DNS for the site's address.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "2 · DNS answers with the load balancer's public IP (often the nearest data centre's).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Images, CSS and scripts come from the CDN edge closest to the user.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The page's API call goes to the load balancer.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "5 · It forwards to any healthy web server. Servers keep no session state, so any one works.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The server reads the session and hot data from the cache first.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "7 · On a cache miss it reads from a database replica, then fills the cache.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 7,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "8 · The web server returns the response.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 8,
+        "label": "one page load"
+       }
+      ]
+     },
+     {
+      "caption": "9 · The load balancer passes it back to the browser.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 358.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Users",
+          "x": 70,
+          "y": 52,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "dns",
+          "label": "DNS",
+          "x": 250,
+          "y": 52,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 70,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 250,
+          "y": 142,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 70,
+          "y": 232,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 232,
+          "w": 112,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replica",
+          "x": 70,
+          "y": 322,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "dns"
+         },
+         {
+          "n": 2,
+          "from": "dns",
+          "to": "client",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "client",
+          "to": "cdn",
+          "side": -1
+         },
+         {
+          "n": 4,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 5,
+          "from": "lb",
+          "to": "web"
+         },
+         {
+          "n": 6,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 7,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 8,
+          "from": "web",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 9,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 9,
+        "label": "one page load"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "sharding",
+   "title": "Sharding users by key",
+   "visual": {
+    "input": "user_id % 4",
+    "steps": [
+     {
+      "caption": "One database is full. Split users across 4 shards. The shard key is user_id; the rule is user_id % 4.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "—"
+         ],
+         [
+          "shard 2",
+          "—"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "user 1017 (ana): 1017 % 4 = 1 → shard 1. Every query for this user goes straight to one shard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "—"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 1": "active"
+        }
+       }
+      ],
+      "vars": {
+       "user_id": 1017
+      }
+     },
+     {
+      "caption": "user 2290 (raj): 2290 % 4 = 2 → shard 2. Every query for this user goes straight to one shard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "raj"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 2": "active"
+        }
+       }
+      ],
+      "vars": {
+       "user_id": 2290
+      }
+     },
+     {
+      "caption": "user 3303 (li): 3303 % 4 = 3 → shard 3. Every query for this user goes straight to one shard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "raj"
+         ],
+         [
+          "shard 3",
+          "li"
+         ]
+        ],
+        "marks": {
+         "shard 3": "active"
+        }
+       }
+      ],
+      "vars": {
+       "user_id": 3303
+      }
+     },
+     {
+      "caption": "user 4471 (sam): 4471 % 4 = 3 → shard 3. Every query for this user goes straight to one shard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "raj"
+         ],
+         [
+          "shard 3",
+          "li, sam"
+         ]
+        ],
+        "marks": {
+         "shard 3": "active"
+        }
+       }
+      ],
+      "vars": {
+       "user_id": 4471
+      }
+     },
+     {
+      "caption": "user 5512 (zoe): 5512 % 4 = 0 → shard 0. Every query for this user goes straight to one shard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "zoe"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "raj"
+         ],
+         [
+          "shard 3",
+          "li, sam"
+         ]
+        ],
+        "marks": {
+         "shard 0": "active"
+        }
+       }
+      ],
+      "vars": {
+       "user_id": 5512
+      }
+     },
+     {
+      "caption": "user 6880 (kai): 6880 % 4 = 0 → shard 0. Every query for this user goes straight to one shard.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "zoe, kai"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "raj"
+         ],
+         [
+          "shard 3",
+          "li, sam"
+         ]
+        ],
+        "marks": {
+         "shard 0": "active"
+        }
+       }
+      ],
+      "vars": {
+       "user_id": 6880
+      }
+     },
+     {
+      "caption": "Trouble spots: if ana is a celebrity, shard 1 gets far more traffic than the rest (a hot key); adding a 5th shard changes % 5 for most users (use consistent hashing); joins across shards no longer work.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "shards",
+        "entries": [
+         [
+          "shard 0",
+          "zoe, kai"
+         ],
+         [
+          "shard 1",
+          "ana"
+         ],
+         [
+          "shard 2",
+          "raj"
+         ],
+         [
+          "shard 3",
+          "li, sam"
+         ]
+        ],
+        "marks": {
+         "shard 1": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -2,6 +2,12 @@
  "deck": "system-design",
  "chapters": [
   {
+   "slug": "scale-from-zero",
+   "title": "Scale From Zero to Millions of Users",
+   "number": 1,
+   "kind": "concept"
+  },
+  {
    "slug": "consistent-hashing",
    "title": "Consistent Hashing",
    "number": 5,

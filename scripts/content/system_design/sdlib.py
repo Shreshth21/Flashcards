@@ -13,13 +13,14 @@ OUT = os.path.join(ROOT, 'content', 'system-design')
 CATALOG = [
     {'slug': 'consistent-hashing', 'title': 'Consistent Hashing', 'number': 5, 'kind': 'concept'},
     {'slug': 'url-shortener', 'title': 'Design a URL Shortener', 'number': 8, 'kind': 'design'},
+    {'slug': 'scale-from-zero', 'title': 'Scale From Zero to Millions of Users', 'number': 1, 'kind': 'concept'},
 ]
 
 
 def write_catalog():
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, 'catalog.json'), 'w') as f:
-        json.dump({'deck': 'system-design', 'chapters': CATALOG}, f, indent=1, ensure_ascii=False)
+        json.dump({'deck': 'system-design', 'chapters': sorted(CATALOG, key=lambda c: c['number'])}, f, indent=1, ensure_ascii=False)
         f.write('\n')
 
 
@@ -108,6 +109,15 @@ def check_flow(nodes, hops, width, height):
         for b in ids[i + 1:]:
             ra, rb = boxes[a], boxes[b]
             assert ra[2] + 8 <= rb[0] or rb[2] + 8 <= ra[0] or ra[3] + 8 <= rb[1] or rb[3] + 8 <= ra[1], ('boxes too close', a, b)
+    pairs = {}
+    for h in hops:
+        if h['from'] != h['to'] and not h.get('points') and h['n'] > 0:
+            pairs.setdefault(tuple(sorted((h['from'], h['to']))), []).append(h)
+    for (a, b), hs in pairs.items():
+        A, B = by[a], by[b]
+        if A['y'] == B['y']:
+            room = 8 * len(hs) + 24
+            assert A['y'] - room >= 0 and A['y'] + room <= height, ('no room for badges beside', a, b)
     for h in hops:
         if h['from'] == h['to']:
             continue
@@ -124,7 +134,7 @@ def check_flow(nodes, hops, width, height):
                 assert gap >= 38, ('arrow too short', h, gap)
 
 
-def flow(nodes, hops, current, marks=None, label=None, width=340, height=None):
+def flow(nodes, hops, current, marks=None, label=None, width=340, height=None, links=None):
     """Architecture flow with numbered hops (see FlowPanel). nodes: pixel centres; hops: [{'n','from','to','reply'?,'note'?,'side'?}]."""
     ns = [h['n'] for h in hops]
     assert ns == list(range(1, len(hops) + 1)), 'hops must be numbered 1..k in order'
@@ -132,8 +142,9 @@ def flow(nodes, hops, current, marks=None, label=None, width=340, height=None):
     if height is None:
         rows = chip_rows(hops)
         height = max(n['y'] + n.get('h', 40) / 2 + (rows.get(n['id'], 0) * 23 + 8 if rows.get(n['id']) else 0) for n in nodes) + 14
-    check_flow(nodes, hops, width, height)
+    check_flow(nodes, hops + [dict(l, n=0) for l in (links or [])], width, height)
     p = {'kind': 'flow', 'width': width, 'height': height, 'nodes': nodes, 'hops': hops, 'current': current}
+    if links: p['links'] = links
     if marks: p['marks'] = marks
     if label: p['label'] = label
     return p
@@ -193,3 +204,15 @@ def table(label, rows, marks=None):
 import sys as _sys
 _sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'visuals'))
 from vlib import grid, tree_from_level, tree, graph, st, intervals, lst, chain  # noqa: E402,F401
+
+
+def arch(nodes, links, marks=None, label=None, width=340):
+    """Static architecture picture: boxes and plain connections, no numbered hops."""
+    return flow(nodes, [], 0, marks, label, width, links=links)
+
+
+def L_(a, b, dashed=False, points=None):
+    l = {'from': a, 'to': b}
+    if dashed: l['dashed'] = True
+    if points: l['points'] = points
+    return l

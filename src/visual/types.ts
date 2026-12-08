@@ -131,6 +131,8 @@ export interface FlowPanel {
   hops: { n: number; from: string; to: string; reply?: boolean; /** Which side of the arrow the number sits on (1 or -1). */ side?: 1 | -1; /** Chip text for work inside a box. */ note?: string; /** Hand-routed polyline (pixels, box edge to box edge) instead of a straight arrow. */ points?: [number, number][] }[]
   current: number
   marks?: Record<string, Mark>
+  /** Plain unnumbered connections (architecture overviews), drawn under the hops. */
+  links?: { from: string; to: string; dashed?: boolean; points?: [number, number][] }[]
 }
 
 export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel | RingPanel | FlowPanel

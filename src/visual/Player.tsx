@@ -552,6 +552,14 @@ function FlowView({ p }: { p: FlowPanel }) {
     }
     placed.push({ x: a.bx, y: a.by })
   }
+  const links = (p.links ?? []).map((l) => {
+    if (l.points) return { l, d: 'M ' + l.points.map(([x, y]) => `${x} ${y}`).join(' L ') }
+    const F = nodes.get(l.from)!, T = nodes.get(l.to)!
+    const L = Math.hypot(T.x - F.x, T.y - F.y) || 1
+    const dx = (T.x - F.x) / L, dy = (T.y - F.y) / L
+    const t0 = border(F, dx, dy) + 2, t1 = border(T, dx, dy) + 2
+    return { l, d: `M ${F.x + dx * t0} ${F.y + dy * t0} L ${T.x - dx * t1} ${T.y - dy * t1}` }
+  })
   const order = { future: 0, done: 1, cur: 2 }
   arrows.sort((a, b) => order[state(a.h.n)] - order[state(b.h.n)])
   const chips = p.hops.filter((h) => h.from === h.to && h.n <= p.current)
@@ -568,6 +576,9 @@ function FlowView({ p }: { p: FlowPanel }) {
             </marker>
           ))}
         </defs>
+        {links.map(({ l, d }, i) => (
+          <path key={`l${i}`} d={d} fill="none" stroke="#4A5060" strokeWidth={1.6} strokeDasharray={l.dashed ? '4 3' : undefined} />
+        ))}
         {arrows.map((a) => {
           const st = state(a.h.n)
           const common = { stroke: FLOW[st].stroke, strokeWidth: FLOW[st].width, strokeDasharray: a.h.reply ? '5 4' : undefined, markerEnd: `url(#flow-${st})`, fill: 'none' }
