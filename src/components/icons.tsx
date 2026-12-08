@@ -112,3 +112,22 @@ export const IconPencil = (p: P) => (
     <path d="M4 20h4L19 9l-4-4L4 16z" />
   </Svg>
 )
+export const IconCards = (p: P) => (
+  <Svg {...p}>
+    <rect x="3" y="7" width="14" height="13" rx="2.5" />
+    <path d="M7 4h11.5A2.5 2.5 0 0 1 21 6.5V16" />
+  </Svg>
+)
+export const IconTarget = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="4.5" />
+    <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+  </Svg>
+)
+export const IconTimer = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="13" r="7.5" />
+    <path d="M12 9v4l2.5 1.5M9.5 3h5" />
+  </Svg>
+)

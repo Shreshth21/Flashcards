@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
-import { IconList, IconSettings, IconStats, IconToday } from './components/icons'
+import { IconCards, IconList, IconSettings, IconStats, IconTarget } from './components/icons'
 import { ResetPassword } from './screens/Account'
 import { useSyncLabel } from './sync/useSyncLabel'
 import Today from './screens/Today'
@@ -15,11 +15,14 @@ const SettingsScreen = lazy(() => import('./screens/Settings'))
 const Stats = lazy(() => import('./screens/Stats'))
 const ChapterPage = lazy(() => import('./screens/sd/ChapterPage'))
 const ReviewSD = lazy(() => import('./screens/sd/ReviewSD'))
+const Practice = lazy(() => import('./screens/Practice'))
+const PatternDrill = lazy(() => import('./screens/PatternDrill'))
 import { DECKS, useDeck } from './data/deck'
 import { SD_DECK } from './content/sd'
 
 const tabs = [
-  { to: '/', label: 'Today', Icon: IconToday },
+  { to: '/', label: 'Revise', Icon: IconCards },
+  { to: '/practice', label: 'Practice', Icon: IconTarget },
   { to: '/browse', label: 'Browse', Icon: IconList },
   { to: '/stats', label: 'Stats', Icon: IconStats },
   { to: '/settings', label: 'Settings', Icon: IconSettings },
@@ -114,8 +117,9 @@ function UpdateBar() {
 
 function Shell() {
   const { pathname } = useLocation()
-  const inReview = pathname.startsWith('/review')
-  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/import')
+  // Reviews and drills take the whole screen.
+  const inReview = pathname.startsWith('/review') || pathname.startsWith('/practice/')
+  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
   return (
     <div className={`${showTabs ? 'pb-24 md:pb-0' : ''} ${inReview ? '' : 'md:pl-56'}`}>
       <UpdateBar />
@@ -128,6 +132,9 @@ function Shell() {
         <Route path="/import" element={<Import />} />
         <Route path="/review" element={<Review />} />
         <Route path="/review/sd" element={<ReviewSD />} />
+        <Route path="/revise" element={<Navigate to="/" replace />} />
+        <Route path="/practice" element={<Practice />} />
+        <Route path="/practice/patterns" element={<PatternDrill />} />
         <Route path="/sd/:slug" element={<ChapterPage />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/p/:slug" element={<ProblemPage />} />

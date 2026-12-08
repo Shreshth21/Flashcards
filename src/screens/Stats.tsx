@@ -1,4 +1,9 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router-dom'
+import { patternName } from '../content/patterns'
+import { db } from '../data/db'
+import { summariseDrill } from '../data/drill'
+import { DRILL_DECK, practiceDeck } from '../data/practice'
 import { Card, Page, ProgressBar } from '../components/ui'
 import { DeckSwitcher } from '../components/DeckSwitcher'
 import { categories, problemBySlug } from '../content'
@@ -180,7 +185,91 @@ export default function Stats() {
           </Link>
         </Card>
       )}
+      <PracticeStats deck={deck} sd={sd} since30={since30} />
       </div>
     </Page>
+  )
+}
+
+/** Pattern drill history (DSA) and extra-practice counts (both decks). Kept apart from recall and streaks. */
+function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since30: string }) {
+  const practice = useLiveQuery(() => db.reviews.where('deck').equals(practiceDeck(deck)).toArray(), [deck])
+  const drill = useLiveQuery(async (): Promise<ReviewLog[]> => (sd ? [] : db.reviews.where('deck').equals(DRILL_DECK).toArray()), [sd])
+  if (!practice || !drill) return null
+  const p30 = practice.filter((r) => r.day >= since30)
+  const s = summariseDrill(drill)
+  const recent = s.sessions.slice(-10)
+  return (
+    <>
+      {!sd && s.answers > 0 && (
+        <Card className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="m-0 text-[15px] font-semibold">Pattern drill</h2>
+            <Link to="/practice/patterns" className="text-xs font-semibold text-accent">
+              Drill now
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              [`${Math.round((s.correct / s.answers) * 100)}%`, 'accuracy'],
+              [`${(s.avgMs / 1000).toFixed(1)}s`, 'avg answer'],
+              [String(s.answers), 'answers'],
+            ].map(([v, k]) => (
+              <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-2.5">
+                <span className="text-lg font-bold">{v}</span>
+                <span className="text-[11px] text-muted">{k}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted">Last {recent.length} drill{recent.length === 1 ? '' : 's'}, accuracy</span>
+            <div className="flex h-[72px] items-end gap-[5px]" role="img" aria-label="Accuracy of recent drills">
+              {recent.map((x) => {
+                const rate = x.correct / x.total
+                return (
+                  <div key={x.id} title={`${x.correct}/${x.total}`} className="flex h-full flex-1 flex-col justify-end">
+                    <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          {s.missed.length > 0 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Most missed</span>
+              {s.missed.slice(0, 4).map((m) => (
+                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2">
+                  <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
+                  <span className="flex-none font-mono text-xs text-hard">
+                    {m.misses}/{m.attempts} missed
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
+          {s.slowest.length > 1 && (
+            <div className="flex flex-col gap-1">
+              <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Slowest to spot</span>
+              {s.slowest.slice(0, 3).map((m) => (
+                <Link key={m.id} to={`/pattern/${m.id}`} className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2">
+                  <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
+                  <span className="flex-none font-mono text-xs text-muted">{(m.avgMs / 1000).toFixed(1)}s</span>
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+      )}
+      {practice.length > 0 && (
+        <Card className="flex flex-col gap-1.5">
+          <h2 className="m-0 text-[15px] font-semibold">Extra practice</h2>
+          <p className="m-0 text-sm text-ink-2">
+            {p30.length} card{p30.length === 1 ? '' : 's'} in Weak spots, Random or Interview in the last 30 days
+            {p30.length > 0 && <> ({Math.round((p30.filter(recalled).length / p30.length) * 100)}% recalled)</>}. These don't count towards
+            your streak or recall above.
+          </p>
+        </Card>
+      )}
+    </>
   )
 }
