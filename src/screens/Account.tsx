@@ -1,37 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Card, Page } from '../components/ui'
 import { auth, syncNow, useSyncStatus } from '../sync'
+import { useSyncLabel } from '../sync/useSyncLabel'
 
 const input =
   'h-12 w-full rounded-xl border border-line-2 bg-bg px-3 text-[15px] text-ink placeholder:text-muted focus:border-accent focus:outline-none'
 const primary = 'h-12 rounded-xl bg-accent font-semibold text-bg disabled:opacity-50'
 const secondary = 'h-11 rounded-xl border border-line-2 text-sm font-semibold text-accent disabled:opacity-50'
-
-function ago(t: number | null, now: number) {
-  if (!t) return 'not yet'
-  const s = Math.round((now - t) / 1000)
-  if (s < 10) return 'just now'
-  if (s < 60) return `${s}s ago`
-  const m = Math.round(s / 60)
-  if (m < 60) return `${m} min ago`
-  return new Date(t).toLocaleString()
-}
-
-/** Short status for the sidebar and settings. */
-export function useSyncLabel(): string {
-  const s = useSyncStatus()
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 15_000)
-    return () => clearInterval(id)
-  }, [])
-  if (!s.user) return 'Progress is saved in this browser.'
-  if (s.phase === 'syncing') return 'Syncing…'
-  if (s.phase === 'offline') return 'Offline. Changes sync when you are back online.'
-  if (s.phase === 'error') return `Sync failed: ${s.error ?? 'unknown error'}`
-  return `Synced ${ago(s.lastSyncedAt, now)}.`
-}
 
 export function AccountCard() {
   const status = useSyncStatus()
@@ -71,7 +47,7 @@ export function AccountCard() {
           <span className="text-[15px] font-semibold">Account</span>
           <span className="text-sm text-ink-2">Signed in as {status.user.email}</span>
         </div>
-        <p role="status" className={`m-0 text-sm ${status.phase === 'error' ? 'text-hard' : 'text-muted'}`}>
+        <p role="status" className={`m-0 text-sm ${status.phase === 'error' ? 'text-hard' : status.phase === 'unreachable' ? 'text-medium' : 'text-muted'}`}>
           {label}
         </p>
         <div className="grid grid-cols-2 gap-2">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildScript, parseImport } from './Import'
+import { buildScript, parseImport } from '../data/leetcodeImport'
 
 describe('console script', () => {
   it('collects accepted problems and copies them in the import format', async () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseImport } from './Import'
+import { parseImport } from '../data/leetcodeImport'
 
 describe('parseImport', () => {
   it('reads the script output', () => {

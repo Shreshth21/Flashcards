@@ -687,15 +687,13 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
   const n = visual.steps.length
   const step = visual.steps[Math.min(i, n - 1)]
 
+  // Playback stops by itself on the last step (derived, so no state update inside the effect).
+  const running = playing && i < n - 1
   useEffect(() => {
-    if (!playing) return
-    if (i >= n - 1) {
-      setPlaying(false)
-      return
-    }
+    if (!running) return
     const t = setTimeout(() => setI((x) => Math.min(n - 1, x + 1)), 1400)
     return () => clearTimeout(t)
-  }, [playing, i, n])
+  }, [running, i, n])
 
   const go = (d: number) => {
     setPlaying(false)
@@ -757,12 +755,14 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
         <button
           type="button"
           onClick={() => {
-            if (i >= n - 1) setI(0)
-            setPlaying((x) => !x || i >= n - 1)
+            if (i >= n - 1) {
+              setI(0)
+              setPlaying(true)
+            } else setPlaying(!running)
           }}
           className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-bg transition hover:brightness-110"
         >
-          {playing ? (
+          {running ? (
             'Pause'
           ) : (
             <>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Card, Page, Segmented, Sheet } from '../components/ui'
 import { problems } from '../content'
 import { exportData, importData, resetAll, saveSettings } from '../data/actions'
+import { backupDue, dismissBackupReminder, lastExportAt, recordExport } from '../data/backupReminder'
 import { useSettings } from '../data/hooks'
 import { deleteRemoteData, useSyncStatus } from '../sync'
 import { AccountCard } from './Account'
@@ -41,6 +42,8 @@ export default function SettingsScreen() {
   const [msg, setMsg] = useState<string | null>(null)
   const [resetOpen, setResetOpen] = useState(false)
   const { user } = useSyncStatus()
+  const [showBackup, setShowBackup] = useState(() => backupDue())
+  const lastExport = lastExportAt()
 
   const doExport = async () => {
     const data = await exportData()
@@ -51,6 +54,8 @@ export default function SettingsScreen() {
     a.download = `flashcards-progress-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
+    recordExport()
+    setShowBackup(false)
     setMsg('Progress exported.')
   }
 
@@ -161,6 +166,25 @@ export default function SettingsScreen() {
 
       <Card className="flex flex-col gap-2">
         <span className="text-[15px] font-semibold">Your data</span>
+        {showBackup && (
+          <div className="flex flex-col gap-2 rounded-xl border border-medium/30 bg-medium/10 p-3 text-sm text-ink-2">
+            <span>
+              It's been a while since your last backup. Export a copy now and then, so your progress is safe even if sync or this device has a
+              problem.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                dismissBackupReminder()
+                setShowBackup(false)
+              }}
+              className="h-9 self-start text-[13px] font-semibold text-muted"
+            >
+              Remind me next month
+            </button>
+          </div>
+        )}
+        {lastExport && <span className="text-xs text-muted">Last exported on this device: {new Date(lastExport).toLocaleDateString()}</span>}
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={doExport} className="h-11 rounded-xl border border-line-2 text-sm font-semibold text-accent">
             Export

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconClose, IconDown, IconEye } from '../components/icons'
 import { ApproachList, CodeToggle, Complexity, NoteEditor, Pattern, ProblemLinks, Statement } from '../components/problem'
 import { DifficultyBadge, Page, ProgressBar } from '../components/ui'
+import { RATINGS } from '../components/ratings'
 import { DECK, hasWalkthrough, optimalApproach, preloadProblems, problemBySlug, useProblemContent } from '../content'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../data/actions'
 import { useCard } from '../data/hooks'
@@ -18,12 +19,6 @@ export interface Result {
   rating: RatingName
 }
 
-export const RATINGS: { r: RatingName; label: string; cls: string }[] = [
-  { r: 'again', label: 'Again', cls: 'bg-[#3A1A1C] text-[#FFB3B5]' },
-  { r: 'hard', label: 'Hard', cls: 'bg-[#3A2E14] text-[#F6CF8A]' },
-  { r: 'good', label: 'Good', cls: 'bg-[#143326] text-[#9FE6C6]' },
-  { r: 'easy', label: 'Easy', cls: 'bg-accent-soft text-[#C3CEFF]' },
-]
 
 export default function Review() {
   const [params] = useSearchParams()
@@ -80,6 +75,8 @@ export default function Review() {
   }
 
   useEffect(() => {
+    // Loading the session from storage is exactly what this effect is for.
+    // oxlint-disable-next-line react/set-state-in-effect
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drill])
@@ -142,7 +139,9 @@ export default function Review() {
     shownAt.current = Date.now()
   }
 
-  rateRef.current = rate
+  useEffect(() => {
+    rateRef.current = rate
+  })
 
   if (!queue) return <Page><p className="text-muted">Loading…</p></Page>
 

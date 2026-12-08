@@ -13,7 +13,8 @@ import type { RatingName } from '../../data/types'
 import { orderSession } from '../../srs/queue'
 import { formatInterval, previewIntervals } from '../../srs/scheduler'
 import Player from '../../visual/Player'
-import { RATINGS, Summary, type Result } from '../Review'
+import { RATINGS } from '../../components/ratings'
+import { Summary, type Result } from '../Review'
 
 /**
  * System Design review. Concept cards: question → reveal answer → rate.
@@ -69,6 +70,8 @@ export default function ReviewSD() {
   }
 
   useEffect(() => {
+    // Loading the session from storage is exactly what this effect is for.
+    // oxlint-disable-next-line react/set-state-in-effect
     void load()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drill])
@@ -127,7 +130,9 @@ export default function ReviewSD() {
     setShowDiagram(false)
     shownAt.current = Date.now()
   }
-  rateRef.current = rate
+  useEffect(() => {
+    rateRef.current = rate
+  })
 
   if (!queue) return <Page><p className="text-muted">Loading…</p></Page>
 

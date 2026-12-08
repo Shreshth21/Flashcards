@@ -1,11 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import type { Difficulty } from '../content/types'
 
-export const diffText: Record<Difficulty, string> = {
-  Easy: 'text-easy',
-  Medium: 'text-medium',
-  Hard: 'text-hard',
-}
 const diffBg: Record<Difficulty, string> = {
   Easy: 'bg-[#143326] text-easy',
   Medium: 'bg-[#3A2E14] text-medium',

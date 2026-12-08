@@ -44,7 +44,11 @@ const backend: SyncBackend | null = provider && {
   deleteAll: async () => (await provider).backend.deleteAll(),
 }
 
-export type SyncPhase = 'local' | 'idle' | 'syncing' | 'offline' | 'error'
+export type SyncPhase = 'local' | 'idle' | 'syncing' | 'offline' | 'unreachable' | 'error'
+
+/** Network-level failures and gateway errors: the server is paused (Supabase free tier) or down. */
+export const isUnreachable = (message: string) =>
+  /failed to fetch|load failed|networkerror|network request failed|fetch failed|paused|\b(502|503|504|520|521|522|523|524|540)\b|gateway|timed? ?out/i.test(message)
 
 export interface SyncStatus {
   ready: boolean
@@ -94,7 +98,8 @@ export function syncNow(): Promise<void> {
         await syncOnce(db, backend, user.id)
         set({ phase: 'idle', lastSyncedAt: Date.now() })
       } catch (e) {
-        set({ phase: navigator.onLine ? 'error' : 'offline', error: e instanceof Error ? e.message : String(e) })
+        const message = e instanceof Error ? e.message : String(e)
+        set({ phase: !navigator.onLine ? 'offline' : isUnreachable(message) ? 'unreachable' : 'error', error: message })
       }
     } while (again)
   })().finally(() => {

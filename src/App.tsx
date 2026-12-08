@@ -2,7 +2,8 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { IconList, IconSettings, IconStats, IconToday } from './components/icons'
-import { ResetPassword, useSyncLabel } from './screens/Account'
+import { ResetPassword } from './screens/Account'
+import { useSyncLabel } from './sync/useSyncLabel'
 import Today from './screens/Today'
 
 // Everything but the start screen loads in its own chunk (precached, so it still works offline).
