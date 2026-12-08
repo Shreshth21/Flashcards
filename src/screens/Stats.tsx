@@ -6,6 +6,7 @@ import { summariseDrill } from '../data/drill'
 import { DRILL_DECK, practiceDeck } from '../data/practice'
 import { Card, Page, ProgressBar } from '../components/ui'
 import { DeckSwitcher } from '../components/DeckSwitcher'
+import { ForecastCard } from '../components/Forecast'
 import { categories, problemBySlug } from '../content'
 import { SD_DECK, chapters, sdCardBySlug } from '../content/sd'
 import { useDeck } from '../data/deck'
@@ -108,6 +109,8 @@ export default function Stats() {
       {reviews.length === 0 && (
         <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
       )}
+
+      <ForecastCard deck={deck} />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
       <Card className="flex flex-col gap-2.5">
