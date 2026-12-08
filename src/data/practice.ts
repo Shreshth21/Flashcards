@@ -6,6 +6,8 @@
  * change) but never count towards a deck's plan, streak or recall:
  *   practice:<deck>   self-ratings from non-default revision modes
  *   drill:patterns    pattern-drill answers (rating good = correct, again = wrong or timed out)
+ *   drill:estimation  estimation-drill answers, one row per number asked
+ *                     (slug `<type>:<ask>`; rating good = within 2×, hard = within 10×, again = further off)
  */
 import { dayKey } from '../srs/day'
 import { getSettings } from './actions'
@@ -15,6 +17,7 @@ import type { RatingName, ReviewLog } from './types'
 
 export const practiceDeck = (deck: string) => `practice:${deck}`
 export const DRILL_DECK = 'drill:patterns'
+export const ESTIMATE_DECK = 'drill:estimation'
 
 export type ReviseMode = 'weak' | 'random' | 'interview'
 export const REVISE_MODES: { id: ReviseMode; label: string }[] = [
@@ -58,6 +61,21 @@ export function recordDrillAnswer(a: { slug: string; answer: string; expected: s
     answer: a.answer,
     expected: a.expected,
     ...(a.titleShown ? { titleShown: true } : {}),
+  })
+}
+
+/** One estimation-drill answer (one of the numbers a question asks for). */
+export function recordEstimate(a: { type: string; ask: string; grade: 'green' | 'amber' | 'red'; value: number; expected: number; durationMs: number; sessionId: string; now?: number }) {
+  return addLog({
+    deck: ESTIMATE_DECK,
+    slug: `${a.type}:${a.ask}`,
+    rating: a.grade === 'green' ? 'good' : a.grade === 'amber' ? 'hard' : 'again',
+    reviewedAt: a.now ?? Date.now(),
+    durationMs: a.durationMs,
+    sessionId: a.sessionId,
+    mode: 'estimation',
+    answer: String(a.value),
+    expected: String(a.expected),
   })
 }
 

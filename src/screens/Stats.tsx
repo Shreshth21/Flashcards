@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { patternName } from '../content/patterns'
 import { db } from '../data/db'
 import { summariseDrill } from '../data/drill'
-import { DRILL_DECK, practiceDeck } from '../data/practice'
+import { DRILL_DECK, ESTIMATE_DECK, practiceDeck } from '../data/practice'
+import { summariseEstimates } from '../data/estimates'
 import { Card, Page, ProgressBar } from '../components/ui'
 import { DeckSwitcher } from '../components/DeckSwitcher'
 import { ForecastCard } from '../components/Forecast'
@@ -198,7 +199,10 @@ export default function Stats() {
 function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since30: string }) {
   const practice = useLiveQuery(() => db.reviews.where('deck').equals(practiceDeck(deck)).toArray(), [deck])
   const drill = useLiveQuery(async (): Promise<ReviewLog[]> => (sd ? [] : db.reviews.where('deck').equals(DRILL_DECK).toArray()), [sd])
-  if (!practice || !drill) return null
+  const estimates = useLiveQuery(async (): Promise<ReviewLog[]> => (sd ? db.reviews.where('deck').equals(ESTIMATE_DECK).toArray() : []), [sd])
+  if (!practice || !drill || !estimates) return null
+  const est = summariseEstimates(estimates)
+  const estRecent = est.sessions.slice(-10)
   const p30 = practice.filter((r) => r.day >= since30)
   const s = summariseDrill(drill)
   const recent = s.sessions.slice(-10)
@@ -266,6 +270,52 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
               ))}
             </div>
           )}
+        </Card>
+      )}
+      {sd && est.answers > 0 && (
+        <Card className="flex flex-col gap-3">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="m-0 text-[15px] font-semibold">Estimation drill</h2>
+            <Link to="/practice/estimation" className="text-xs font-semibold text-accent">
+              Drill now
+            </Link>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              [`${Math.round((est.green / est.answers) * 100)}%`, 'within 2×', 'text-easy'],
+              [`${Math.round(((est.green + est.amber) / est.answers) * 100)}%`, 'within 10×', 'text-medium'],
+              [String(est.answers), 'numbers', 'text-ink'],
+            ].map(([v, k, cls]) => (
+              <div key={k} className="flex flex-col gap-0.5 rounded-xl border border-line bg-bg p-2.5">
+                <span className={`text-lg font-bold ${cls}`}>{v}</span>
+                <span className="text-[11px] text-muted">{k}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-xs text-muted">Last {estRecent.length} drill{estRecent.length === 1 ? '' : 's'}, share within 2×</span>
+            <div className="flex h-[72px] items-end gap-[5px]" role="img" aria-label="Share of answers within 2× in recent drills">
+              {estRecent.map((x) => {
+                const rate = x.green / x.total
+                return (
+                  <div key={x.id} title={`${x.green}/${x.total}`} className="flex h-full max-w-7 flex-1 flex-col justify-end">
+                    <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">By question type, weakest first</span>
+            {est.types.slice(0, 6).map((t) => (
+              <div key={t.id} className="flex min-h-9 items-center justify-between gap-3 text-sm">
+                <span className="min-w-0 leading-snug text-ink">{t.title}</span>
+                <span className="flex-none font-mono text-xs text-muted">
+                  {t.green}/{t.answers} within 2×
+                </span>
+              </div>
+            ))}
+          </div>
         </Card>
       )}
       {practice.length > 0 && (

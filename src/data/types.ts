@@ -42,9 +42,9 @@ export interface ReviewLog {
   day: string
   durationMs: number
   sessionId: string
-  /** Extra-practice rows only (decks `practice:<deck>` and `drill:patterns`): which activity produced them. */
+  /** Extra-practice rows only (decks `practice:<deck>`, `drill:patterns`, `drill:estimation`): which activity produced them. */
   mode?: string
-  /** Pattern drill: the pattern picked (or 'timeout') and the expected one. */
+  /** Pattern drill: the pattern picked (or 'timeout') and the expected one. Estimation drill: your number and ours (base units). */
   answer?: string
   expected?: string
   /** Pattern drill: the problem title was revealed before answering (not counted in recognition accuracy). */
