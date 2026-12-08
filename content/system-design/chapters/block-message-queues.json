@@ -1,0 +1,602 @@
+{
+ "slug": "block-message-queues",
+ "title": "Message queues",
+ "kind": "block",
+ "blurb": "Hand work to background workers so spikes and slow jobs don't block users.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A durable buffer (Kafka, RabbitMQ, SQS) between producers that create messages and consumers that process them."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Decouple: producers don't wait for the work to finish.",
+    "Absorb spikes: the queue grows, workers drain it at their own pace.",
+    "Scale workers independently; retry failed messages; park poison messages in a dead-letter queue."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Usually at-least-once delivery: consumers must be idempotent.",
+    "Ordering is only guaranteed within a partition/queue, not globally."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "What does a queue buy you between an API and a slow job?",
+   "a": "The API answers immediately, spikes are buffered, and workers scale on their own.",
+   "diagram": "queue-job",
+   "id": "c01"
+  },
+  {
+   "q": "At-least-once delivery means what for consumers?",
+   "a": "A message can arrive twice (for example after a crash before the ack), so processing must be idempotent: dedupe by message ID or make the effect safe to repeat.",
+   "id": "c02"
+  },
+  {
+   "q": "When is a message deleted from the queue?",
+   "a": "After the consumer acknowledges it. Unacknowledged messages become visible again for another worker.",
+   "diagram": "queue-job",
+   "id": "c03"
+  },
+  {
+   "q": "What is a dead-letter queue?",
+   "a": "Where messages go after failing a set number of times, so one bad message doesn't block or loop forever.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "queue-job",
+   "title": "A job through a queue",
+   "visual": {
+    "input": "resize photo 81",
+    "steps": [
+     {
+      "caption": "A queue lets the fast part (taking the request) and the slow part (doing the work) run separately.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The API server puts a job on the queue: \"resize photo 81\".",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · It answers the user straight away; the work happens later.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · A free worker asks the queue for the next job.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The queue hands over photo 81.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · The worker resizes it.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 5
+       }
+      ]
+     },
+     {
+      "caption": "6 · It acknowledges the job; only now is it removed from the queue. If the worker had crashed, the job would be handed out again.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 80,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Queue",
+          "x": 260,
+          "y": 60,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "w",
+          "label": "Workers",
+          "x": 260,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "api",
+          "to": "q"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "api",
+          "note": "reply 202 now"
+         },
+         {
+          "n": 3,
+          "from": "w",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "q",
+          "to": "w",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "w",
+          "to": "w",
+          "note": "do the work"
+         },
+         {
+          "n": 6,
+          "from": "w",
+          "to": "q"
+         }
+        ],
+        "current": 6
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "Workers process slow jobs from a queue instead of the web tier."
+  },
+  {
+   "chapter": "notification-system",
+   "note": "One queue per channel (push, SMS, email) feeds sending workers."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Fan-out of new posts to followers' feeds runs through a queue."
+  },
+  {
+   "chapter": "web-crawler",
+   "note": "The URL frontier is a set of queues feeding downloaders."
+  },
+  {
+   "chapter": "youtube",
+   "note": "Transcoding tasks are queued for workers."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "Offline messages and push notifications go through queues."
+  }
+ ]
+}

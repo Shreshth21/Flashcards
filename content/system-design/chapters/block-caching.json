@@ -1,0 +1,502 @@
+{
+ "slug": "block-caching",
+ "title": "Caching",
+ "kind": "block",
+ "blurb": "Keep hot data in memory so most reads never reach the database.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A fast key-value store in memory (Redis, Memcached) holding copies of data that is read often."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Cache-aside: read the cache, on a miss read the database and fill the cache.",
+    "Write-through: write to cache and database together.",
+    "Expire entries with a TTL; evict with LRU when memory is full."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Stale data until the TTL runs out or the entry is invalidated.",
+    "Cache stampede when a hot key expires: many requests hit the database at once.",
+    "Memory is expensive: size it for the hot set, not everything."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Walk through a cache-aside read.",
+   "a": "Check the cache; on a miss read the database, return the value and store it in the cache with a TTL.",
+   "diagram": "cache-aside",
+   "id": "c01"
+  },
+  {
+   "q": "When is caching a bad fit?",
+   "a": "Data that changes on almost every read, data read only once, or data that must be strongly consistent with no tolerance for staleness.",
+   "id": "c02"
+  },
+  {
+   "q": "How do you keep a cache from serving stale data forever?",
+   "a": "Give entries a TTL, and delete or update the cached key when the source data changes.",
+   "id": "c03"
+  },
+  {
+   "q": "What is a cache stampede and how do you soften it?",
+   "a": "A hot key expires and many requests miss at once, all hitting the database.",
+   "bullets": [
+    "Let one request refill the key while others wait (a lock).",
+    "Add jitter to TTLs so keys don't expire together.",
+    "Refresh popular keys before they expire."
+   ],
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "cache-aside",
+   "title": "Cache-aside read",
+   "visual": {
+    "input": "user:42, first read",
+    "steps": [
+     {
+      "caption": "Cache-aside: the application checks the cache first and fills it on a miss.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 90,
+          "y": 60,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 60,
+          "w": 96,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 90,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 2,
+          "from": "cache",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "db",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · Look up user:42 in the cache.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 90,
+          "y": 60,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 60,
+          "w": 96,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 90,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 2,
+          "from": "cache",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "db",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · Miss: nothing stored yet.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 90,
+          "y": 60,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 60,
+          "w": 96,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 90,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 2,
+          "from": "cache",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "db",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · Read the row from the database.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 90,
+          "y": 60,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 60,
+          "w": 96,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 90,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 2,
+          "from": "cache",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "db",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The database returns it.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 90,
+          "y": 60,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 60,
+          "w": 96,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 90,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 2,
+          "from": "cache",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "db",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · Store it in the cache with a TTL, so the next read of user:42 skips the database.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "web",
+          "label": "Web server",
+          "x": 90,
+          "y": 60,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "cache",
+          "label": "Cache",
+          "x": 250,
+          "y": 60,
+          "w": 96,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Database",
+          "x": 90,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "web",
+          "to": "cache"
+         },
+         {
+          "n": 2,
+          "from": "cache",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "db"
+         },
+         {
+          "n": 4,
+          "from": "db",
+          "to": "web",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "web",
+          "to": "cache"
+         }
+        ],
+        "current": 5
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "A cache tier in front of the database takes most reads."
+  },
+  {
+   "chapter": "rate-limiter",
+   "note": "Request counters live in an in-memory store with expiry."
+  },
+  {
+   "chapter": "url-shortener",
+   "note": "Hot code → long URL pairs are cached so redirects skip the database."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Each user's feed (post IDs) is kept in a cache."
+  },
+  {
+   "chapter": "search-autocomplete",
+   "note": "Top suggestions per prefix are cached, down to the browser."
+  },
+  {
+   "chapter": "youtube",
+   "note": "Video metadata and popular thumbnails are cached."
+  },
+  {
+   "chapter": "google-drive",
+   "note": "File metadata is cached in front of the metadata database."
+  }
+ ]
+}

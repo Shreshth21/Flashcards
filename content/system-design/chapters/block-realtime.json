@@ -1,0 +1,338 @@
+{
+ "slug": "block-realtime",
+ "title": "Real-time connections",
+ "kind": "block",
+ "blurb": "Get updates to clients quickly: polling, long polling, WebSockets.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Options",
+   "bullets": [
+    "Polling: ask every few seconds; simple, wasteful, adds delay.",
+    "Long polling: the server holds the request until there's news, then the client asks again.",
+    "WebSocket: one persistent two-way connection; the server pushes instantly."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Persistent connections are stateful: each user is tied to one server, so you need discovery and reconnection logic.",
+    "Millions of open connections need servers tuned for many idle sockets."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Polling vs long polling vs WebSocket?",
+   "a": "Polling asks on a timer; long polling holds each request until there's news; a WebSocket keeps one two-way connection open so the server can push at any time.",
+   "diagram": "long-poll",
+   "id": "c01"
+  },
+  {
+   "q": "Why is a WebSocket server harder to scale than a stateless web server?",
+   "a": "Each connection lives on one server, so routing, failover and deploys must handle reconnecting users and finding which server holds whom.",
+   "id": "c02"
+  },
+  {
+   "q": "When is long polling good enough?",
+   "a": "When updates are infrequent and you want plain HTTP (proxies, firewalls), such as change notifications for file sync.",
+   "diagram": "long-poll",
+   "id": "c03"
+  },
+  {
+   "q": "How do you know a user is online over a persistent connection?",
+   "a": "Heartbeats: the client pings every few seconds; if none arrive for a while, mark the user offline.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "long-poll",
+   "title": "Long polling",
+   "visual": {
+    "input": "one update",
+    "steps": [
+     {
+      "caption": "Long polling: the client asks, and the server holds the request open until it has something new.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 80,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "s",
+          "label": "Server",
+          "x": 80,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "s"
+         },
+         {
+          "n": 2,
+          "from": "s",
+          "to": "s",
+          "note": "hold until news"
+         },
+         {
+          "n": 3,
+          "from": "s",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "c",
+          "to": "s"
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The client asks \"anything new?\".",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 80,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "s",
+          "label": "Server",
+          "x": 80,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "s"
+         },
+         {
+          "n": 2,
+          "from": "s",
+          "to": "s",
+          "note": "hold until news"
+         },
+         {
+          "n": 3,
+          "from": "s",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "c",
+          "to": "s"
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · Nothing yet: the server keeps the request open (up to a timeout).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 80,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "s",
+          "label": "Server",
+          "x": 80,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "s"
+         },
+         {
+          "n": 2,
+          "from": "s",
+          "to": "s",
+          "note": "hold until news"
+         },
+         {
+          "n": 3,
+          "from": "s",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "c",
+          "to": "s"
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · A message arrives: the server answers at once.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 80,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "s",
+          "label": "Server",
+          "x": 80,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "s"
+         },
+         {
+          "n": 2,
+          "from": "s",
+          "to": "s",
+          "note": "hold until news"
+         },
+         {
+          "n": 3,
+          "from": "s",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "c",
+          "to": "s"
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The client immediately asks again. A WebSocket replaces this loop with one open two-way connection the server can push on.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 265.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 80,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "s",
+          "label": "Server",
+          "x": 80,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "s"
+         },
+         {
+          "n": 2,
+          "from": "s",
+          "to": "s",
+          "note": "hold until news"
+         },
+         {
+          "n": 3,
+          "from": "s",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "c",
+          "to": "s"
+         }
+        ],
+        "current": 4
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "chat-system",
+   "note": "WebSocket connections carry messages both ways; heartbeats track presence."
+  },
+  {
+   "chapter": "google-drive",
+   "note": "Long polling tells clients that files changed."
+  },
+  {
+   "chapter": "notification-system",
+   "note": "Mobile push relies on the platform's persistent connection (APNs, FCM)."
+  }
+ ]
+}

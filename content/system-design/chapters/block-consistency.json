@@ -1,0 +1,156 @@
+{
+ "slug": "block-consistency",
+ "title": "Consistency and quorums",
+ "kind": "block",
+ "blurb": "How up to date reads are when data lives on several machines, and what it costs.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "When copies can disagree, a consistency model says what a read may return: strong (always the latest) or eventual (catches up later)."
+   ]
+  },
+  {
+   "heading": "Key ideas",
+   "bullets": [
+    "CAP: during a network partition you choose consistency or availability.",
+    "Quorums: with N copies, W + R > N makes reads overlap the latest write.",
+    "Conflicts from concurrent writes are resolved by last-write-wins or detected with version vectors."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Stronger consistency means more coordination: higher latency, less availability.",
+    "Eventual consistency is fast and available but can show stale or conflicting data."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "State CAP in one sentence.",
+   "a": "When the network splits, a distributed store must either refuse some requests (stay consistent) or answer them with possibly stale data (stay available).",
+   "id": "c01"
+  },
+  {
+   "q": "Why does W + R > N give strong-ish reads?",
+   "a": "Any R replicas you read overlap at least one of the W that took the latest write, so the newest version is always among the answers.",
+   "diagram": "quorum",
+   "id": "c02"
+  },
+  {
+   "q": "Which settings favour fast writes, and which fast reads?",
+   "a": "W = 1, R = N for fast writes; W = N, R = 1 for fast reads. W = R = majority balances both.",
+   "diagram": "quorum",
+   "id": "c03"
+  },
+  {
+   "q": "How are conflicting concurrent writes handled?",
+   "a": "Last write wins (simple, can drop data) or version vectors that detect the conflict so the client or app merges.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "quorum",
+   "title": "Quorum read and write",
+   "visual": {
+    "input": "N = 3, W = 2, R = 2",
+    "steps": [
+     {
+      "caption": "N = 3 copies. A write needs W = 2 acknowledgements; a read asks R = 2 replicas. W + R > N, so every read overlaps the latest write.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "v1",
+         "v1",
+         "v1"
+        ],
+        "label": "replicas A B C"
+       }
+      ]
+     },
+     {
+      "caption": "Write v2: A and B acknowledge (W = 2). C is slow and still has v1.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "v2",
+         "v2",
+         "v1"
+        ],
+        "marks": {
+         "0": "good",
+         "1": "good",
+         "2": "bad"
+        },
+        "label": "replicas A B C"
+       }
+      ]
+     },
+     {
+      "caption": "Read with R = 2 from B and C: answers v2 and v1. The newer version wins, so the read returns v2.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "v2",
+         "v2",
+         "v1"
+        ],
+        "marks": {
+         "1": "active",
+         "2": "active"
+        },
+        "label": "replicas A B C"
+       },
+       {
+        "kind": "text",
+        "label": "read result",
+        "text": "v2 (newest of v2, v1)"
+       }
+      ]
+     },
+     {
+      "caption": "With W = 1 and R = 1 (W + R ≤ N) the read could hit C alone and return v1: faster, but only eventually consistent.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "v2",
+         "v2",
+         "v1"
+        ],
+        "marks": {
+         "2": "bad"
+        },
+        "label": "replicas A B C"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "key-value-store",
+   "note": "Tunable N, W, R; vector clocks for conflicts; gossip and repair."
+  },
+  {
+   "chapter": "google-drive",
+   "note": "Edits from two devices can conflict; the second one becomes a conflict copy."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "Messages must appear in the same order for everyone in a channel."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Feeds are eventually consistent: a new post may take a moment to show."
+  }
+ ]
+}

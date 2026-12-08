@@ -9,7 +9,7 @@ import { Card, Page, ProgressBar } from '../components/ui'
 import { DeckSwitcher } from '../components/DeckSwitcher'
 import { ForecastCard } from '../components/Forecast'
 import { categories, problemBySlug } from '../content'
-import { SD_DECK, chapters, sdCardBySlug } from '../content/sd'
+import { SD_DECK, allChapters, sdCardBySlug } from '../content/sd'
 import { useDeck } from '../data/deck'
 import { useReviews, useSettings } from '../data/hooks'
 import type { ReviewLog } from '../data/types'
@@ -69,7 +69,7 @@ export default function Stats() {
 
   // Weakest groups: categories for DSA, chapters for System Design.
   const groups = sd
-    ? chapters.map((c) => ({ id: c.slug, name: c.title, has: (slug: string) => sdCardBySlug.get(slug)?.chapter.slug === c.slug }))
+    ? allChapters.map((c) => ({ id: c.slug, name: c.title, has: (slug: string) => sdCardBySlug.get(slug)?.chapter.slug === c.slug }))
     : categories.map((c) => ({ id: c.id, name: c.name, has: (slug: string) => problemBySlug.get(slug)?.category === c.id }))
   const catStats = groups
     .map((c) => {

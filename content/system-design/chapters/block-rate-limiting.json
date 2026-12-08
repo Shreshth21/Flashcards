@@ -1,0 +1,196 @@
+{
+ "slug": "block-rate-limiting",
+ "title": "Rate limiting",
+ "kind": "block",
+ "blurb": "Cap how often a client can do something, to protect services and share capacity fairly.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A check before the real work: has this client (user, IP, API key) used up its allowance for the current window?"
+   ]
+  },
+  {
+   "heading": "Algorithms",
+   "bullets": [
+    "Token bucket: allows bursts up to the bucket size, steady refill.",
+    "Fixed window counter: simple, but double bursts at window edges.",
+    "Sliding window log or counter: smoother, costs more memory or approximates."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Counters must be shared across servers (an in-memory store with atomic increments).",
+    "Fail open (allow) or fail closed (reject) when the limiter itself is down."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "How does a token bucket allow bursts but cap the average?",
+   "a": "The bucket holds up to its capacity, so a burst can spend saved tokens; refill speed sets the long-run rate.",
+   "diagram": "token-bucket",
+   "id": "c01"
+  },
+  {
+   "q": "What is wrong with a fixed window counter?",
+   "a": "A client can send the full limit at the end of one window and again at the start of the next: twice the rate across the boundary.",
+   "id": "c02"
+  },
+  {
+   "q": "Where does the limiter keep its counters in a multi-server setup?",
+   "a": "In a shared in-memory store with atomic increment and expiry (for example Redis INCR + EXPIRE or a script), so every server sees the same count.",
+   "id": "c03"
+  },
+  {
+   "q": "What should a client see when it is limited?",
+   "a": "HTTP 429 Too Many Requests, ideally with headers saying the limit, what remains and when to retry.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "token-bucket",
+   "title": "Token bucket",
+   "visual": {
+    "input": "capacity 4, refill 1/s",
+    "steps": [
+     {
+      "caption": "Token bucket: capacity 4, refill 1 token per second. Each request takes a token; no token means HTTP 429.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "●",
+         "●",
+         "●"
+        ],
+        "label": "bucket"
+       }
+      ],
+      "vars": {
+       "tokens": 4
+      }
+     },
+     {
+      "caption": "3 requests: 3 allowed.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket"
+       }
+      ],
+      "vars": {
+       "tokens": 1
+      }
+     },
+     {
+      "caption": "2 requests: 1 allowed, 1 rejected (429).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "marks": {
+         "0": "bad",
+         "1": "bad",
+         "2": "bad",
+         "3": "bad"
+        },
+        "label": "bucket"
+       }
+      ],
+      "vars": {
+       "tokens": 0
+      }
+     },
+     {
+      "caption": "Second 1: one token refilled.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket"
+       }
+      ],
+      "vars": {
+       "tokens": 1
+      }
+     },
+     {
+      "caption": "1 request: 1 allowed.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "○",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket"
+       }
+      ],
+      "vars": {
+       "tokens": 0
+      }
+     },
+     {
+      "caption": "Second 2: no requests, one token refilled.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "●",
+         "○",
+         "○",
+         "○"
+        ],
+        "label": "bucket"
+       }
+      ],
+      "vars": {
+       "tokens": 1
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "rate-limiter",
+   "note": "The whole chapter: algorithms, where to run it, shared counters."
+  },
+  {
+   "chapter": "notification-system",
+   "note": "Limits how many notifications one user receives."
+  },
+  {
+   "chapter": "web-crawler",
+   "note": "Politeness: a cap on requests per host."
+  },
+  {
+   "chapter": "url-shortener",
+   "note": "Stops one client creating links in bulk."
+  }
+ ]
+}

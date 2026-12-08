@@ -53,10 +53,19 @@ export interface Diagram {
   visual: Visual
 }
 
+/** A book chapter ('concept' or 'design') or a building block ('block': a recurring component shared by many chapters). */
+export type ChapterKind = 'concept' | 'design' | 'block'
+
+/** Where a building block shows up, with one line on how. */
+export interface UsedIn {
+  chapter: string
+  note: string
+}
+
 export interface ChapterContent {
   slug: string
   title: string
-  kind: 'concept' | 'design'
+  kind: ChapterKind
   /** One line shown in the chapter list. */
   blurb: string
   readMinutes: number
@@ -64,14 +73,16 @@ export interface ChapterContent {
   cards: ConceptCard[]
   design?: DesignCard
   diagrams: Diagram[]
+  /** Building blocks only: the chapters that use it. */
+  usedIn?: UsedIn[]
 }
 
 export interface ChapterEntry {
   slug: string
   title: string
-  /** Position in the book (chapter number). */
+  /** Position in the book (chapter number); building blocks are numbered from 101. */
   number: number
-  kind: 'concept' | 'design'
+  kind: ChapterKind
 }
 
 /** A chapter as listed (from the build-time index); load the full text with loadChapter / useChapterContent. */
@@ -81,6 +92,7 @@ export type Chapter = ChapterEntry & {
   hasContent: boolean
   cardRefs: { id: string; q: string }[]
   hasDesign: boolean
+  usedIn: UsedIn[]
 }
 
 /** One reviewable card, known from the index (enough for scheduling, lists and stats). */
@@ -98,15 +110,26 @@ export type SdCard =
   | (SdCardRef & { kind: 'concept'; content: ChapterContent; card: ConceptCard })
   | (SdCardRef & { kind: 'design'; content: ChapterContent; design: DesignCard })
 
-export const chapters: Chapter[] = (catalogJson.chapters as ChapterEntry[])
+/** Book chapters and building blocks: everything readable and reviewable. */
+export const allChapters: Chapter[] = (catalogJson.chapters as ChapterEntry[])
   .slice()
   .sort((a, b) => a.number - b.number)
   .map((c) => {
     const i = index[c.slug]
-    return { ...c, blurb: i?.blurb ?? '', readMinutes: i?.readMinutes ?? 0, hasContent: !!i, cardRefs: i?.cards ?? [], hasDesign: !!i?.hasDesign }
+    return { ...c, blurb: i?.blurb ?? '', readMinutes: i?.readMinutes ?? 0, hasContent: !!i, cardRefs: i?.cards ?? [], hasDesign: !!i?.hasDesign, usedIn: i?.usedIn ?? [] }
   })
 
-export const chapterBySlug = new Map(chapters.map((c) => [c.slug, c]))
+/** The book's chapters, in order (no building blocks). */
+export const chapters: Chapter[] = allChapters.filter((c) => c.kind !== 'block')
+/** Building blocks, in order. */
+export const blocks: Chapter[] = allChapters.filter((c) => c.kind === 'block')
+
+export const chapterBySlug = new Map(allChapters.map((c) => [c.slug, c]))
+
+/** Blocks used by a chapter, with the block's note for it. */
+export function blocksUsedBy(chapter: string): { block: Chapter; note: string }[] {
+  return blocks.flatMap((b) => b.usedIn.filter((u) => u.chapter === chapter).map((u) => ({ block: b, note: u.note })))
+}
 
 export const DESIGN_ID = 'design'
 export const cardSlug = (chapter: string, id: string) => `${chapter}/${id}`
@@ -118,7 +141,7 @@ export function cardsOf(chapter: Chapter): SdCardRef[] {
   return out
 }
 
-export const sdCards: SdCardRef[] = chapters.flatMap(cardsOf)
+export const sdCards: SdCardRef[] = allChapters.flatMap(cardsOf)
 export const sdCardBySlug = new Map(sdCards.map((c) => [c.slug, c]))
 
 /** Attach the full text to a card reference. */
@@ -174,4 +197,23 @@ export function useChapterContent(slug: string | undefined): ChapterContent | nu
     }
   }, [slug])
   return state.slug === slug ? state.content : initial()
+}
+
+/** "Ch. 4" for book chapters, "Building block" for blocks. */
+export function chapterLabel(ch: Pick<ChapterEntry, 'kind' | 'number'>): string {
+  return ch.kind === 'block' ? 'Building block' : `Ch. ${ch.number}`
+}
+
+const SHORT: Record<string, string> = {
+  'scale-from-zero': 'Scaling up',
+  'unique-id-generator': 'Unique ID generator',
+  'search-autocomplete': 'Auto\u00adcomplete',
+  'notification-system': 'Notifi\u00adcations',
+  'news-feed': 'News feed',
+  'chat-system': 'Chat',
+}
+
+/** A short chapter name for tight spaces (grid headers): drops "Design a …". */
+export function shortTitle(ch: Pick<ChapterEntry, 'slug' | 'title'>): string {
+  return SHORT[ch.slug] ?? ch.title.replace(/^Design (a |an )?/, '')
 }

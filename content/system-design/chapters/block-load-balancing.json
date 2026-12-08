@@ -1,0 +1,300 @@
+{
+ "slug": "block-load-balancing",
+ "title": "Load balancing",
+ "kind": "block",
+ "blurb": "Spread requests over many servers and route around failed ones.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A component in front of a pool of servers that picks one server per request (or per connection)."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Algorithms: round robin, least connections, hashing on a key (sticky routing).",
+    "Health checks take failed servers out of rotation.",
+    "Works best with stateless servers: session data lives in a shared store."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "The balancer itself must be redundant (a pair, or DNS across several).",
+    "Sticky sessions make scaling and failover harder."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Why do web servers behind a load balancer need to be stateless?",
+   "a": "Any request can land on any server, so session data must live in a shared store (cache or database), not in one server's memory.",
+   "id": "c01"
+  },
+  {
+   "q": "Round robin vs least connections?",
+   "a": "Round robin takes turns; least connections sends work to the server with the fewest open requests, which handles uneven request costs better.",
+   "diagram": "round-robin",
+   "id": "c02"
+  },
+  {
+   "q": "How does a load balancer handle a dead server?",
+   "a": "Health checks fail, it stops routing to that server, and the remaining servers take its traffic.",
+   "diagram": "round-robin",
+   "id": "c03"
+  },
+  {
+   "q": "When do you route by a hash of a key instead?",
+   "a": "When the same key should always reach the same server, such as a cache shard or a chat server holding a user's connection.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "round-robin",
+   "title": "Round robin and a failed server",
+   "visual": {
+    "input": "3 web servers, 6 requests",
+    "steps": [
+     {
+      "caption": "A load balancer spreads requests across identical, stateless web servers. Here: round robin.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "0"
+         ],
+         [
+          "web-2",
+          "0"
+         ],
+         [
+          "web-3",
+          "0"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Request 1 → web-1 (next in turn).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "1"
+         ],
+         [
+          "web-2",
+          "0"
+         ],
+         [
+          "web-3",
+          "0"
+         ]
+        ],
+        "marks": {
+         "web-1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Request 2 → web-2 (next in turn).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "1"
+         ],
+         [
+          "web-2",
+          "1"
+         ],
+         [
+          "web-3",
+          "0"
+         ]
+        ],
+        "marks": {
+         "web-2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Request 3 → web-3 (next in turn).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "1"
+         ],
+         [
+          "web-2",
+          "1"
+         ],
+         [
+          "web-3",
+          "1"
+         ]
+        ],
+        "marks": {
+         "web-3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Request 4 → web-1 (next in turn).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "2"
+         ],
+         [
+          "web-2",
+          "1"
+         ],
+         [
+          "web-3",
+          "1"
+         ]
+        ],
+        "marks": {
+         "web-1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Request 5 → web-2 (next in turn).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "2"
+         ],
+         [
+          "web-2",
+          "2"
+         ],
+         [
+          "web-3",
+          "1"
+         ]
+        ],
+        "marks": {
+         "web-2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Request 6 → web-3 (next in turn).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "2"
+         ],
+         [
+          "web-2",
+          "2"
+         ],
+         [
+          "web-3",
+          "2"
+         ]
+        ],
+        "marks": {
+         "web-3": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "web-2 fails its health check: the balancer stops sending it traffic; the others take its share.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "requests per server",
+        "entries": [
+         [
+          "web-1",
+          "2"
+         ],
+         [
+          "web-2",
+          "down"
+         ],
+         [
+          "web-3",
+          "2"
+         ]
+        ],
+        "marks": {
+         "web-2": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "Lets you add web servers horizontally and survive one failing."
+  },
+  {
+   "chapter": "consistent-hashing",
+   "note": "Hashing a key to a server is load balancing that keeps keys where they are."
+  },
+  {
+   "chapter": "url-shortener",
+   "note": "Spreads create and redirect traffic over stateless web servers."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "Routes HTTP traffic; a discovery service picks a chat server per user."
+  },
+  {
+   "chapter": "notification-system",
+   "note": "Spreads API calls over notification servers."
+  },
+  {
+   "chapter": "youtube",
+   "note": "Spreads API and upload traffic over many servers."
+  },
+  {
+   "chapter": "google-drive",
+   "note": "Spreads API and block-upload traffic."
+  }
+ ]
+}

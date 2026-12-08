@@ -1,0 +1,496 @@
+{
+ "slug": "block-replication",
+ "title": "Replication",
+ "kind": "block",
+ "blurb": "Keep copies of data on several machines for availability and read scaling.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "Copies of the same data on multiple nodes, kept in sync by shipping changes from one to the others."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Leader–follower: writes to one leader, reads spread over followers.",
+    "Leaderless (quorum): write to W of N replicas, read from R.",
+    "Copies in other racks/regions survive hardware and site failures."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Asynchronous copies lag: a read right after a write may miss it.",
+    "Synchronous copies are safer but slower and stall when a replica is down.",
+    "Failover needs care: promote a follower without losing or duplicating writes."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Why replicate a database?",
+   "a": "Survive a machine or site failing, and serve more reads by spreading them over copies.",
+   "diagram": "leader-follower",
+   "id": "c01"
+  },
+  {
+   "q": "What is replication lag and when does it bite?",
+   "a": "Followers apply changes slightly after the leader, so reading your own write from a follower can show old data. Read your own writes from the leader, or wait for the replica to catch up.",
+   "diagram": "leader-follower",
+   "id": "c02"
+  },
+  {
+   "q": "Synchronous vs asynchronous replication?",
+   "a": "Synchronous waits for replicas before confirming (no loss, slower, blocked by a slow replica); asynchronous confirms first (fast, can lose the newest writes if the leader dies).",
+   "id": "c03"
+  },
+  {
+   "q": "What happens when the leader fails?",
+   "a": "A follower is promoted (manually or by election), clients are pointed to it, and the old leader rejoins as a follower.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "leader-follower",
+   "title": "Leader–follower write and read",
+   "visual": {
+    "input": "one write, one read",
+    "steps": [
+     {
+      "caption": "Replication keeps copies of the data on several machines. Writes go to the leader; followers copy them.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "App server",
+          "x": 170,
+          "y": 40,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "lead",
+          "label": "Leader",
+          "x": 80,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "f",
+          "label": "Follower",
+          "x": 260,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "lead"
+         },
+         {
+          "n": 2,
+          "from": "lead",
+          "to": "f"
+         },
+         {
+          "n": 3,
+          "from": "lead",
+          "to": "app",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "app",
+          "to": "f"
+         },
+         {
+          "n": 5,
+          "from": "f",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The app writes a new row to the leader.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "App server",
+          "x": 170,
+          "y": 40,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "lead",
+          "label": "Leader",
+          "x": 80,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "f",
+          "label": "Follower",
+          "x": 260,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "lead"
+         },
+         {
+          "n": 2,
+          "from": "lead",
+          "to": "f"
+         },
+         {
+          "n": 3,
+          "from": "lead",
+          "to": "app",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "app",
+          "to": "f"
+         },
+         {
+          "n": 5,
+          "from": "f",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · The leader streams the change to the follower.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "App server",
+          "x": 170,
+          "y": 40,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "lead",
+          "label": "Leader",
+          "x": 80,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "f",
+          "label": "Follower",
+          "x": 260,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "lead"
+         },
+         {
+          "n": 2,
+          "from": "lead",
+          "to": "f"
+         },
+         {
+          "n": 3,
+          "from": "lead",
+          "to": "app",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "app",
+          "to": "f"
+         },
+         {
+          "n": 5,
+          "from": "f",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · The leader confirms the write.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "App server",
+          "x": 170,
+          "y": 40,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "lead",
+          "label": "Leader",
+          "x": 80,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "f",
+          "label": "Follower",
+          "x": 260,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "lead"
+         },
+         {
+          "n": 2,
+          "from": "lead",
+          "to": "f"
+         },
+         {
+          "n": 3,
+          "from": "lead",
+          "to": "app",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "app",
+          "to": "f"
+         },
+         {
+          "n": 5,
+          "from": "f",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · A read goes to the follower, taking load off the leader.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "App server",
+          "x": 170,
+          "y": 40,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "lead",
+          "label": "Leader",
+          "x": 80,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "f",
+          "label": "Follower",
+          "x": 260,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "lead"
+         },
+         {
+          "n": 2,
+          "from": "lead",
+          "to": "f"
+         },
+         {
+          "n": 3,
+          "from": "lead",
+          "to": "app",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "app",
+          "to": "f"
+         },
+         {
+          "n": 5,
+          "from": "f",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · The follower answers (it may lag a moment behind the leader).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "App server",
+          "x": 170,
+          "y": 40,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "lead",
+          "label": "Leader",
+          "x": 80,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "f",
+          "label": "Follower",
+          "x": 260,
+          "y": 200,
+          "w": 96,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "lead"
+         },
+         {
+          "n": 2,
+          "from": "lead",
+          "to": "f"
+         },
+         {
+          "n": 3,
+          "from": "lead",
+          "to": "app",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "app",
+          "to": "f"
+         },
+         {
+          "n": 5,
+          "from": "f",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 5
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "A primary database with read replicas."
+  },
+  {
+   "chapter": "key-value-store",
+   "note": "Each key is stored on N nodes along the hash ring."
+  },
+  {
+   "chapter": "google-drive",
+   "note": "File blocks are stored in several places, including other regions."
+  },
+  {
+   "chapter": "youtube",
+   "note": "Videos are copied across data centers and CDN edges."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "Message storage keeps several copies of each partition."
+  }
+ ]
+}

@@ -4,7 +4,7 @@ import { IconBack, IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { CardList, DesignStages, Diagrams, Recap } from '../../components/sd'
 import { Page, Segmented, Sheet } from '../../components/ui'
-import { SD_DECK, cardsOf, chapterBySlug, useChapterContent } from '../../content/sd'
+import { SD_DECK, blocksUsedBy, cardsOf, chapterBySlug, chapterLabel, useChapterContent } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
 import { formatInterval } from '../../srs/scheduler'
@@ -69,7 +69,7 @@ export default function ChapterPage() {
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="text-[15px] leading-snug font-semibold">{ch.title}</span>
           <span className="text-xs text-muted">
-            Chapter {ch.number} · {ch.kind === 'design' ? 'Design a system' : 'Concept'}
+            {ch.kind === 'block' ? 'Building block' : `Chapter ${ch.number} · ${ch.kind === 'design' ? 'Design a system' : 'Concept'}`}
           </span>
         </div>
       </div>
@@ -102,6 +102,9 @@ export default function ChapterPage() {
         <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
           <div className={`${show('recap')} flex-col lg:flex`}>
             <Recap sections={c.recap} minutes={c.readMinutes} />
+          </div>
+          <div className={`${show('recap')} flex-col lg:flex`}>
+            <Related slug={slug} usedIn={ch.usedIn} />
           </div>
           <div className={`${show('diagrams')} flex-col lg:flex`}>
             <Diagrams diagrams={c.diagrams} selected={diagram} onSelect={setDiagram} />
@@ -165,5 +168,35 @@ export default function ChapterPage() {
         </div>
       </Sheet>
     </Page>
+  )
+}
+
+/** A block's "Used in" chapters, or a chapter's building blocks. Hidden when there are none. */
+function Related({ slug, usedIn }: { slug: string; usedIn: { chapter: string; note: string }[] }) {
+  const isBlock = usedIn.length > 0
+  const rows = isBlock
+    ? usedIn.flatMap((u) => {
+        const ch = chapterBySlug.get(u.chapter)
+        return ch ? [{ to: ch.slug, tag: chapterLabel(ch), title: ch.title, note: u.note }] : []
+      })
+    : blocksUsedBy(slug).map(({ block, note }) => ({ to: block.slug, tag: 'Block', title: block.title, note }))
+  if (!rows.length) return null
+  return (
+    <section className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-4">
+      <h2 className="m-0 text-[15px] font-semibold">{isBlock ? `Used in · ${rows.length} chapters` : `Building blocks · ${rows.length}`}</h2>
+      <ul className="m-0 flex list-none flex-col p-0">
+        {rows.map((r) => (
+          <li key={r.to} className="border-t border-line first:border-t-0">
+            <Link to={`/sd/${r.to}`} className="flex flex-col gap-0.5 py-2.5 hover:text-ink">
+              <span className="text-[14px] leading-snug font-semibold">
+                <span className="mr-1.5 font-mono text-xs font-normal text-muted">{r.tag}</span>
+                {r.title}
+              </span>
+              <span className="text-[13px] leading-snug text-ink-2">{r.note}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

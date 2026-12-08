@@ -1,0 +1,331 @@
+{
+ "slug": "block-sharding",
+ "title": "Sharding (partitioning)",
+ "kind": "block",
+ "blurb": "Split data across many databases by a key so each holds a slice.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "Each row goes to one of several databases (shards), chosen from a sharding key such as user_id."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Hash the key (mod N, or a hash ring) or split by ranges.",
+    "Pick a key that spreads load evenly and keeps related data together.",
+    "Queries that include the key hit one shard; others must ask all shards."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Hot keys (a celebrity) overload one shard.",
+    "Joins and transactions across shards are hard.",
+    "Resharding moves data: plan for it."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "How do you choose a sharding key?",
+   "a": "One that spreads reads and writes evenly and that most queries include, so they touch a single shard (often the user or tenant ID).",
+   "diagram": "mod-shards",
+   "id": "c01"
+  },
+  {
+   "q": "Why does hash % N cause pain when you add a shard?",
+   "a": "Changing N changes almost every key's shard, so most data has to move. Consistent hashing moves only about 1/N of it.",
+   "diagram": "mod-shards",
+   "id": "c02"
+  },
+  {
+   "q": "What is a hot shard and what can you do about it?",
+   "a": "One shard gets far more traffic (a celebrity, a popular product). Split that key further, add a cache in front, or give it its own shard.",
+   "id": "c03"
+  },
+  {
+   "q": "What gets harder once data is sharded?",
+   "a": "Cross-shard joins, transactions, unique constraints and queries without the sharding key.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "mod-shards",
+   "title": "Placing users with user_id % 4",
+   "visual": {
+    "input": "6 users, 4 shards",
+    "steps": [
+     {
+      "caption": "Sharding splits one big table across several databases. Here: shard = user_id % 4.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "—"
+         ],
+         [
+          "shard 2",
+          "—"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "user 17: 17 % 4 = 1 → shard 1.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "17"
+         ],
+         [
+          "shard 2",
+          "—"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "user 42: 42 % 4 = 2 → shard 2.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "17"
+         ],
+         [
+          "shard 2",
+          "42"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "user 1001: 1001 % 4 = 1 → shard 1.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "—"
+         ],
+         [
+          "shard 1",
+          "17, 1001"
+         ],
+         [
+          "shard 2",
+          "42"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "user 2024: 2024 % 4 = 0 → shard 0.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "2024"
+         ],
+         [
+          "shard 1",
+          "17, 1001"
+         ],
+         [
+          "shard 2",
+          "42"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 0": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "user 77: 77 % 4 = 1 → shard 1.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "2024"
+         ],
+         [
+          "shard 1",
+          "17, 1001, 77"
+         ],
+         [
+          "shard 2",
+          "42"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 1": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "user 350: 350 % 4 = 2 → shard 2.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "2024"
+         ],
+         [
+          "shard 1",
+          "17, 1001, 77"
+         ],
+         [
+          "shard 2",
+          "42, 350"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ],
+        "marks": {
+         "shard 2": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Adding a 5th shard changes % 4 to % 5, which moves most users. Consistent hashing avoids that.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "users per shard",
+        "entries": [
+         [
+          "shard 0",
+          "2024"
+         ],
+         [
+          "shard 1",
+          "17, 1001, 77"
+         ],
+         [
+          "shard 2",
+          "42, 350"
+         ],
+         [
+          "shard 3",
+          "—"
+         ]
+        ]
+       },
+       {
+        "kind": "text",
+        "label": "with % 5",
+        "text": "17→2, 42→2, 1001→1, 2024→4, 77→2, 350→0"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "The database is split by user ID once one machine can't keep up."
+  },
+  {
+   "chapter": "consistent-hashing",
+   "note": "The hash ring decides which server owns which keys."
+  },
+  {
+   "chapter": "key-value-store",
+   "note": "Keys are partitioned over nodes with consistent hashing."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "Messages are stored by channel or conversation ID."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Posts and feeds are spread across shards by user."
+  },
+  {
+   "chapter": "unique-id-generator",
+   "note": "Datacenter and machine bits split the ID space so machines never collide."
+  }
+ ]
+}

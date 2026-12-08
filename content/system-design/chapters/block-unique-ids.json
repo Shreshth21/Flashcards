@@ -1,0 +1,195 @@
+{
+ "slug": "block-unique-ids",
+ "title": "Unique IDs",
+ "kind": "block",
+ "blurb": "Generate IDs across many machines without a central counter.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Options",
+   "bullets": [
+    "Database auto-increment: simple, but one database and not shared across shards.",
+    "UUID: generated anywhere, but 128 bits and not time-ordered.",
+    "Ticket server: a central counter, a bottleneck and single point of failure.",
+    "Time-ordered (Snowflake-style): timestamp + machine + sequence, 64 bits, local."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Time-ordered IDs depend on reasonably synced clocks.",
+    "Sequential IDs are guessable: don't use them alone where secrecy matters."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Why not use UUIDs everywhere?",
+   "a": "They are 128 bits, not numeric-friendly in some systems, and random, so they don't sort by time and scatter index writes.",
+   "id": "c01"
+  },
+  {
+   "q": "What does each part of a Snowflake-style ID guarantee?",
+   "a": "Timestamp: ordering by time; datacenter + machine: no collisions between machines; sequence: many IDs per millisecond on one machine.",
+   "diagram": "id-layout",
+   "id": "c02"
+  },
+  {
+   "q": "Why are time-sortable IDs handy?",
+   "a": "Sorting by ID equals sorting by time (feeds, messages), and new rows append to the end of the index.",
+   "id": "c03"
+  },
+  {
+   "q": "What can a clock problem do to time-based IDs?",
+   "a": "A clock moving backwards could repeat timestamps and create duplicates; generators refuse to issue IDs until time passes the last one.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "id-layout",
+   "title": "Inside a time-ordered ID",
+   "visual": {
+    "input": "64 bits",
+    "steps": [
+     {
+      "caption": "A time-ordered ID packs where and when it was made into one 64-bit number, generated locally on each machine.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "one ID",
+        "entries": [
+         [
+          "timestamp",
+          "41 bits"
+         ],
+         [
+          "datacenter",
+          "5 bits"
+         ],
+         [
+          "machine",
+          "5 bits"
+         ],
+         [
+          "sequence",
+          "12 bits"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Timestamp first, so IDs sort by creation time.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "one ID",
+        "entries": [
+         [
+          "timestamp",
+          "41 bits"
+         ],
+         [
+          "datacenter",
+          "5 bits"
+         ],
+         [
+          "machine",
+          "5 bits"
+         ],
+         [
+          "sequence",
+          "12 bits"
+         ]
+        ],
+        "marks": {
+         "timestamp": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Datacenter and machine bits mean two machines can never produce the same ID.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "one ID",
+        "entries": [
+         [
+          "timestamp",
+          "41 bits"
+         ],
+         [
+          "datacenter",
+          "5 bits"
+         ],
+         [
+          "machine",
+          "5 bits"
+         ],
+         [
+          "sequence",
+          "12 bits"
+         ]
+        ],
+        "marks": {
+         "datacenter": "active",
+         "machine": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "The sequence counts IDs made in the same millisecond on this machine: 4,096 per ms.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "one ID",
+        "entries": [
+         [
+          "timestamp",
+          "41 bits"
+         ],
+         [
+          "datacenter",
+          "5 bits"
+         ],
+         [
+          "machine",
+          "5 bits"
+         ],
+         [
+          "sequence",
+          "12 bits"
+         ]
+        ],
+        "marks": {
+         "sequence": "active"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "unique-id-generator",
+   "note": "The whole chapter: options compared, Snowflake in detail."
+  },
+  {
+   "chapter": "url-shortener",
+   "note": "A unique numeric ID is encoded in base62 to make the short code."
+  },
+  {
+   "chapter": "chat-system",
+   "note": "Message IDs that sort by time keep conversation order."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Post IDs sort by time, so feeds can be merged and paged by ID."
+  }
+ ]
+}

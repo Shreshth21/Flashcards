@@ -1,0 +1,383 @@
+{
+ "slug": "block-cdn",
+ "title": "Content delivery network (CDN)",
+ "kind": "block",
+ "blurb": "Serve static and media files from servers near the user.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A network of edge servers around the world that cache static files: images, scripts, video segments."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Pull: the edge fetches from the origin on the first request, then caches.",
+    "Push: you upload files to the CDN ahead of time.",
+    "Versioned file names (app.v42.js) make updates instant despite caching."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Costs money per GB served: worth it for popular content, not for rarely watched files.",
+    "Cached copies can be stale until the TTL expires or you purge them."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Why put a CDN in front of static files?",
+   "a": "Files come from a server near the user (lower latency) and the origin carries far less traffic.",
+   "diagram": "cdn-pull",
+   "id": "c01"
+  },
+  {
+   "q": "Pull CDN vs push CDN?",
+   "a": "Pull fetches from the origin on first request and caches; push means you upload content to the CDN yourself before anyone asks.",
+   "id": "c02"
+  },
+  {
+   "q": "How do you ship a new version of a cached file immediately?",
+   "a": "Change its URL (version or hash in the file name), or purge the old object from the CDN.",
+   "id": "c03"
+  },
+  {
+   "q": "When might you not serve something from a CDN?",
+   "a": "Rarely requested files (cost with little benefit), personalised or private content, and anything that changes on every request.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "cdn-pull",
+   "title": "First request through a CDN",
+   "visual": {
+    "input": "logo.png",
+    "steps": [
+     {
+      "caption": "A CDN serves static files from a server close to the viewer.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 234.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "Viewer",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "edge",
+          "label": "CDN edge",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "origin",
+          "label": "Origin",
+          "x": 250,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "edge"
+         },
+         {
+          "n": 2,
+          "from": "edge",
+          "to": "origin"
+         },
+         {
+          "n": 3,
+          "from": "origin",
+          "to": "edge",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "edge",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The viewer asks the nearest edge for logo.png.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 234.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "Viewer",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "edge",
+          "label": "CDN edge",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "origin",
+          "label": "Origin",
+          "x": 250,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "edge"
+         },
+         {
+          "n": 2,
+          "from": "edge",
+          "to": "origin"
+         },
+         {
+          "n": 3,
+          "from": "origin",
+          "to": "edge",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "edge",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · The edge doesn't have it yet: it asks the origin.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 234.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "Viewer",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "edge",
+          "label": "CDN edge",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "origin",
+          "label": "Origin",
+          "x": 250,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "edge"
+         },
+         {
+          "n": 2,
+          "from": "edge",
+          "to": "origin"
+         },
+         {
+          "n": 3,
+          "from": "origin",
+          "to": "edge",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "edge",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · The origin sends the file; the edge keeps a copy until its TTL expires.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 234.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "Viewer",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "edge",
+          "label": "CDN edge",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "origin",
+          "label": "Origin",
+          "x": 250,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "edge"
+         },
+         {
+          "n": 2,
+          "from": "edge",
+          "to": "origin"
+         },
+         {
+          "n": 3,
+          "from": "origin",
+          "to": "edge",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "edge",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The viewer gets the file. Everyone nearby is now served straight from the edge.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 234.0,
+        "nodes": [
+         {
+          "id": "u",
+          "label": "Viewer",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "edge",
+          "label": "CDN edge",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "origin",
+          "label": "Origin",
+          "x": 250,
+          "y": 200,
+          "w": 104,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "u",
+          "to": "edge"
+         },
+         {
+          "n": 2,
+          "from": "edge",
+          "to": "origin"
+         },
+         {
+          "n": 3,
+          "from": "origin",
+          "to": "edge",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "edge",
+          "to": "u",
+          "reply": true
+         }
+        ],
+        "current": 4
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "scale-from-zero",
+   "note": "Static assets move to a CDN to cut latency and origin load."
+  },
+  {
+   "chapter": "youtube",
+   "note": "Popular videos stream from CDN edges; the long tail from origin servers."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Images and videos in posts are served by a CDN."
+  }
+ ]
+}

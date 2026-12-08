@@ -1,0 +1,218 @@
+{
+ "slug": "block-indexes",
+ "title": "Indexes and fast lookups",
+ "kind": "block",
+ "blurb": "Structures that answer \"where is it?\" without scanning: inverted indexes, tries, Bloom filters.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "Extra data kept alongside the main data so lookups are fast: a database index, an inverted index for search, a trie for prefixes, a Bloom filter for \"seen before?\"."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Inverted index: word → documents, for full-text search.",
+    "Trie: prefix → completions, for autocomplete.",
+    "Bloom filter: a small bit array that says \"definitely not seen\" or \"probably seen\"."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Every index costs memory and slows writes, since it must be updated too.",
+    "Bloom filters give false positives (never false negatives)."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "What is an inverted index?",
+   "a": "A map from each word to the list of documents containing it, so a search reads a few lists and intersects them.",
+   "diagram": "inverted-index",
+   "id": "c01"
+  },
+  {
+   "q": "Why does a trie suit autocomplete?",
+   "a": "All words sharing a prefix sit under one node, so you walk the prefix once and read cached top completions stored there.",
+   "id": "c02"
+  },
+  {
+   "q": "What does a Bloom filter answer, and what can go wrong?",
+   "a": "Whether an item is definitely new or probably seen before, in very little memory. It can say \"seen\" for something new (a false positive), never the reverse.",
+   "id": "c03"
+  },
+  {
+   "q": "What is the cost of adding an index?",
+   "a": "More storage, and every write must also update the index, so writes get slower.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "inverted-index",
+   "title": "Building an inverted index",
+   "visual": {
+    "input": "3 short documents",
+    "steps": [
+     {
+      "caption": "An inverted index maps each word to the documents containing it, so a search reads one list instead of scanning everything.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "documents",
+        "entries": [
+         [
+          "1",
+          "fast cars"
+         ],
+         [
+          "2",
+          "fast trains"
+         ],
+         [
+          "3",
+          "red cars"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Index document 1 (\"fast cars\").",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "word → documents",
+        "entries": [
+         [
+          "cars",
+          "1"
+         ],
+         [
+          "fast",
+          "1"
+         ]
+        ],
+        "marks": {
+         "fast": "active",
+         "cars": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Index document 2 (\"fast trains\").",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "word → documents",
+        "entries": [
+         [
+          "cars",
+          "1"
+         ],
+         [
+          "fast",
+          "1, 2"
+         ],
+         [
+          "trains",
+          "2"
+         ]
+        ],
+        "marks": {
+         "fast": "active",
+         "trains": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Index document 3 (\"red cars\").",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "word → documents",
+        "entries": [
+         [
+          "cars",
+          "1, 3"
+         ],
+         [
+          "fast",
+          "1, 2"
+         ],
+         [
+          "red",
+          "3"
+         ],
+         [
+          "trains",
+          "2"
+         ]
+        ],
+        "marks": {
+         "red": "active",
+         "cars": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Query \"fast cars\": intersect the lists for fast {1, 2} and cars {1, 3} → document 1.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "word → documents",
+        "entries": [
+         [
+          "cars",
+          "1, 3"
+         ],
+         [
+          "fast",
+          "1, 2"
+         ],
+         [
+          "red",
+          "3"
+         ],
+         [
+          "trains",
+          "2"
+         ]
+        ],
+        "marks": {
+         "fast": "active",
+         "cars": "active"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "result",
+        "text": "document 1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "search-autocomplete",
+   "note": "A trie with top completions cached at each node."
+  },
+  {
+   "chapter": "web-crawler",
+   "note": "A seen-URL set and content fingerprints (Bloom filters, hashes) skip duplicates."
+  },
+  {
+   "chapter": "key-value-store",
+   "note": "Bloom filters skip disk files that can't contain a key."
+  }
+ ]
+}

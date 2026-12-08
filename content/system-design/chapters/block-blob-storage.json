@@ -1,0 +1,433 @@
+{
+ "slug": "block-blob-storage",
+ "title": "Blob (object) storage",
+ "kind": "block",
+ "blurb": "Store large files cheaply and durably, separate from the database.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A store for big immutable objects (S3, GCS) addressed by key, with high durability through replication across machines and sites."
+   ]
+  },
+  {
+   "heading": "How it is used",
+   "bullets": [
+    "Keep only metadata in the database; the bytes live in the blob store.",
+    "Upload and download directly with signed URLs, so API servers don't carry the bytes.",
+    "Split huge files into chunks for resumable uploads and delta sync."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Higher latency than a database row; put a CDN in front for popular files.",
+    "Objects are usually replaced whole, not edited in place."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Why not store large files in the database?",
+   "a": "It bloats the database, slows backups and replication, and costs far more per GB than object storage.",
+   "id": "c01"
+  },
+  {
+   "q": "Why use signed URLs for uploads?",
+   "a": "The client sends bytes straight to the blob store, so API servers stay small and fast, while the signature limits who can upload what and for how long.",
+   "diagram": "direct-upload",
+   "id": "c02"
+  },
+  {
+   "q": "How do you make huge uploads resumable?",
+   "a": "Split the file into chunks, upload each separately and retry only failed chunks; the server assembles or tracks them.",
+   "id": "c03"
+  },
+  {
+   "q": "What goes in the metadata database for a file?",
+   "a": "Owner, name, size, content hash, blob location, status (uploading, ready) and timestamps.",
+   "diagram": "direct-upload",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "direct-upload",
+   "title": "Direct upload with a signed URL",
+   "visual": {
+    "input": "300 MB video",
+    "steps": [
+     {
+      "caption": "Big files go straight to an object store; the database only keeps small metadata.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "blob",
+          "label": "Blob store",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 250,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "c",
+          "to": "blob"
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "meta"
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The client asks the API to upload a 300 MB video.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "blob",
+          "label": "Blob store",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 250,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "c",
+          "to": "blob"
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "meta"
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · The API returns a short-lived signed upload URL.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "blob",
+          "label": "Blob store",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 250,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "c",
+          "to": "blob"
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "meta"
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · The client uploads the bytes directly to the blob store, never through the API servers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "blob",
+          "label": "Blob store",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 250,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "c",
+          "to": "blob"
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "meta"
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The API records the file's metadata (owner, size, location, status).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 236.0,
+        "nodes": [
+         {
+          "id": "c",
+          "label": "Client",
+          "x": 70,
+          "y": 60,
+          "w": 96,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API server",
+          "x": 250,
+          "y": 60,
+          "w": 104,
+          "shape": "box"
+         },
+         {
+          "id": "blob",
+          "label": "Blob store",
+          "x": 70,
+          "y": 200,
+          "w": 104,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 250,
+          "y": 200,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "c",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "c",
+          "reply": true
+         },
+         {
+          "n": 3,
+          "from": "c",
+          "to": "blob"
+         },
+         {
+          "n": 4,
+          "from": "api",
+          "to": "meta"
+         }
+        ],
+        "current": 4
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "youtube",
+   "note": "Raw uploads and every transcoded version live in blob storage."
+  },
+  {
+   "chapter": "google-drive",
+   "note": "Files are split into blocks stored in a blob store."
+  },
+  {
+   "chapter": "web-crawler",
+   "note": "Downloaded page content is kept in bulk storage."
+  },
+  {
+   "chapter": "news-feed",
+   "note": "Images and videos attached to posts."
+  }
+ ]
+}

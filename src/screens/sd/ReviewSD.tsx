@@ -4,7 +4,7 @@ import { IconClose, IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { ConceptAnswer, DesignStages } from '../../components/sd'
 import { Page, ProgressBar } from '../../components/ui'
-import { SD_DECK, diagramOf, preloadChapters, resolveCard, sdCardBySlug, useChapterContent } from '../../content/sd'
+import { SD_DECK, chapterLabel, diagramOf, preloadChapters, resolveCard, sdCardBySlug, useChapterContent } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
 import { clearSession, loadSession, saveSession } from '../../data/session'
@@ -212,7 +212,7 @@ export default function ReviewSD() {
               {item.kind === 'design' ? 'Design' : 'Concept'}
             </span>
             <Link to={`/sd/${ch.slug}`} className="min-w-0 text-xs text-muted hover:text-ink">
-              Ch. {ch.number} · {ch.title}
+              {chapterLabel(ch)} · {ch.title}
             </Link>
           </div>
           <h1 className="m-0 text-[22px] leading-snug font-bold tracking-tight">{item.kind === 'design' ? item.design.prompt : item.card.q}</h1>

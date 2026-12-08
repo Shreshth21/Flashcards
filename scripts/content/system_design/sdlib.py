@@ -26,6 +26,19 @@ CATALOG = [
     {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
     {'slug': 'interview-framework', 'title': 'A Framework for System Design Interviews', 'number': 3, 'kind': 'concept'},
     {'slug': 'scale-from-zero', 'title': 'Scale From Zero to Millions of Users', 'number': 1, 'kind': 'concept'},
+    # Building blocks (blocks.py): stored like chapters, numbered from 101.
+    {'slug': 'block-caching', 'title': 'Caching', 'number': 101, 'kind': 'block'},
+    {'slug': 'block-cdn', 'title': 'Content delivery network (CDN)', 'number': 102, 'kind': 'block'},
+    {'slug': 'block-load-balancing', 'title': 'Load balancing', 'number': 103, 'kind': 'block'},
+    {'slug': 'block-message-queues', 'title': 'Message queues', 'number': 104, 'kind': 'block'},
+    {'slug': 'block-replication', 'title': 'Replication', 'number': 105, 'kind': 'block'},
+    {'slug': 'block-sharding', 'title': 'Sharding (partitioning)', 'number': 106, 'kind': 'block'},
+    {'slug': 'block-consistency', 'title': 'Consistency and quorums', 'number': 107, 'kind': 'block'},
+    {'slug': 'block-rate-limiting', 'title': 'Rate limiting', 'number': 108, 'kind': 'block'},
+    {'slug': 'block-unique-ids', 'title': 'Unique IDs', 'number': 109, 'kind': 'block'},
+    {'slug': 'block-blob-storage', 'title': 'Blob (object) storage', 'number': 110, 'kind': 'block'},
+    {'slug': 'block-indexes', 'title': 'Indexes and fast lookups', 'number': 111, 'kind': 'block'},
+    {'slug': 'block-realtime', 'title': 'Real-time connections', 'number': 112, 'kind': 'block'},
 ]
 
 

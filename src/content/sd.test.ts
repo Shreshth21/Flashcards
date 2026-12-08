@@ -14,6 +14,12 @@ describe('system design catalog', () => {
     expect([...nums].sort((a, b) => a - b)).toEqual(nums)
     expect(new Set(catalog.chapters.map((c) => c.slug)).size).toBe(catalog.chapters.length)
   })
+  it('has the twelve building blocks after the book chapters', () => {
+    const blocks = catalog.chapters.filter((c) => c.kind === 'block')
+    expect(blocks.length).toBe(12)
+    const lastBook = Math.max(...catalog.chapters.filter((c) => c.kind !== 'block').map((c) => c.number))
+    for (const b of blocks) expect(b.number).toBeGreaterThan(lastBook)
+  })
   it('has a content file for every chapter', () => {
     for (const c of catalog.chapters) expect(files).toContain(`${c.slug}.json`)
   })
@@ -28,15 +34,34 @@ describe.each(files)('%s', (file) => {
     expect(c.kind).toBe(entry.kind)
   })
   it('has a recap and cards', () => {
-    expect(c.recap.length).toBeGreaterThanOrEqual(3)
+    const block = c.kind === 'block'
+    expect(c.recap.length).toBeGreaterThanOrEqual(block ? 2 : 3)
     for (const s of c.recap) expect((s.body?.length ?? 0) + (s.bullets?.length ?? 0)).toBeGreaterThan(0)
-    expect(c.cards.length).toBeGreaterThanOrEqual(5)
+    if (block) {
+      expect(c.cards.length).toBeGreaterThanOrEqual(3)
+      expect(c.cards.length).toBeLessThanOrEqual(6)
+    } else expect(c.cards.length).toBeGreaterThanOrEqual(5)
     const ids = c.cards.map((k) => k.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const k of c.cards) {
       expect(k.id).toMatch(/^c\d\d$/)
       expect(k.q.length).toBeGreaterThan(10)
       expect(k.a.length).toBeGreaterThan(10)
+    }
+  })
+  it('building blocks (and only they) list the book chapters that use them', () => {
+    if (c.kind !== 'block') return expect(c.usedIn).toBeUndefined()
+    expect(c.slug).toMatch(/^block-/)
+    expect(entry.number).toBeGreaterThan(100)
+    expect(c.usedIn!.length).toBeGreaterThanOrEqual(3)
+    const seen = new Set<string>()
+    for (const u of c.usedIn!) {
+      const target = catalog.chapters.find((e) => e.slug === u.chapter)
+      expect(target, u.chapter).toBeTruthy()
+      expect(target!.kind).not.toBe('block')
+      expect(seen.has(u.chapter)).toBe(false)
+      seen.add(u.chapter)
+      expect(u.note.length).toBeGreaterThan(10)
     }
   })
   it('only design chapters have a design card, with stages', () => {
