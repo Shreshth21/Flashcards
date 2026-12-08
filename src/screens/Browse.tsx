@@ -269,8 +269,8 @@ function BrowseDSA() {
                       </span>
                     </button>
                     <Link to={`/p/${p.slug}`} className="flex min-w-0 flex-1 flex-col gap-1 py-3">
-                      <span className="truncate text-[15px] font-semibold text-ink">{p.title}</span>
-                      <span className="truncate text-xs text-muted">
+                      <span className="text-[15px] leading-snug font-semibold text-ink">{p.title}</span>
+                      <span className="text-xs text-muted">
                         <span className={`font-semibold ${diffText[p.difficulty]}`}>{p.difficulty}</span>
                         {p.content ? ` · ${p.content.tags.join(', ')}` : ' · write-up coming'}
                       </span>

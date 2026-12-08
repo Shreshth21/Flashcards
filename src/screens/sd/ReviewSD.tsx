@@ -188,7 +188,7 @@ export default function ReviewSD() {
             <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${item.kind === 'design' ? 'bg-[#3A2E14] text-medium' : 'bg-accent-soft text-[#B7C5FF]'}`}>
               {item.kind === 'design' ? 'Design' : 'Concept'}
             </span>
-            <Link to={`/sd/${ch.slug}`} className="truncate text-xs text-muted hover:text-ink">
+            <Link to={`/sd/${ch.slug}`} className="min-w-0 text-xs text-muted hover:text-ink">
               Ch. {ch.number} · {ch.title}
             </Link>
           </div>

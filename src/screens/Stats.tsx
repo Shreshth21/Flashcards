@@ -168,7 +168,7 @@ export default function Stats() {
               to={sd ? `/sd/${sdCardBySlug.get(slug)?.chapter.slug}?tab=cards` : `/p/${slug}?tab=algorithm`}
               className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2"
             >
-              <span className="truncate">{sd ? sdTitle(slug) : problemBySlug.get(slug)?.title}</span>
+              <span className="min-w-0">{sd ? sdTitle(slug) : problemBySlug.get(slug)?.title}</span>
               <span className="flex-none text-xs text-muted">missed {n}×</span>
             </Link>
           ))}

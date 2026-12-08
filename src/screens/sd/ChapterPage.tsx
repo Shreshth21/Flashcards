@@ -65,7 +65,7 @@ export default function ChapterPage() {
           <IconBack size={20} />
         </button>
         <div className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-[15px] font-semibold">{ch.title}</span>
+          <span className="text-[15px] leading-snug font-semibold">{ch.title}</span>
           <span className="text-xs text-muted">
             Chapter {ch.number} · {ch.kind === 'design' ? 'Design a system' : 'Concept'}
           </span>

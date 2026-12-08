@@ -115,7 +115,7 @@ export default function TodaySD() {
               }).length
               return (
                 <Link key={ch.slug} to={`/sd/${ch.slug}`} className="-mx-2 flex min-h-10 items-center gap-3 rounded-lg px-2 text-sm transition-colors hover:bg-surface-2">
-                  <span className="flex-1 truncate text-ink-2">{ch.title}</span>
+                  <span className="min-w-0 flex-1 text-ink-2">{ch.title}</span>
                   <ProgressBar value={own.length ? learned / own.length : 0} color={learned === own.length ? 'bg-easy' : 'bg-accent'} className="h-1.5 w-[90px]" />
                   <span className="w-11 text-right font-mono text-xs text-muted">
                     {learned}/{own.length}

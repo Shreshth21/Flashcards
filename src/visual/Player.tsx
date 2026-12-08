@@ -61,11 +61,11 @@ function ArrayView({ p }: { p: ArrayPanel }) {
                 </div>
               ) : null}
               <div
-                className={`flex h-9 w-full items-center justify-center rounded-lg border font-mono text-[13px] transition-colors ${mark ? MARK[mark] : NEUTRAL} ${
+                className={`flex min-h-9 w-full items-center justify-center rounded-lg border py-0.5 text-center font-mono text-[13px] leading-tight transition-colors ${mark ? MARK[mark] : NEUTRAL} ${
                   inRange(i) && p.marks?.[i] ? 'ring-1 ring-[#4E66C2]' : ''
                 }`}
               >
-                <span className="truncate px-0.5">{String(v)}</span>
+                <span className="px-0.5 [overflow-wrap:anywhere]">{String(v)}</span>
               </div>
               {p.indices !== false && <span className="font-mono text-[10px] text-[#5a6070]">{i}</span>}
               <div className="flex min-h-4 flex-col items-center">
@@ -623,9 +623,9 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
       }}
       aria-label="Visual walkthrough. Use the left and right arrow keys to step."
     >
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="flex-none text-xs font-semibold tracking-[0.06em] text-muted uppercase">{title}</span>
-        <span className="min-w-0 truncate font-mono text-xs text-muted" title={visual.input}>{visual.input}</span>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{title}</span>
+        <span className="min-w-0 font-mono text-xs text-muted [overflow-wrap:anywhere]">{visual.input}</span>
       </div>
       {picker}
 
