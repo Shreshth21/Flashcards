@@ -69,7 +69,7 @@ Follows the deck pill. Nothing here changes the review schedule.
 
 - **DSA, pattern drill:** 10 problem statements (no titles); pick the pattern from four.
   - Optional timer, **Show title** (answers with the title shown aren't counted), and a peek sheet for the problem or pattern.
-- **HLD, estimation drill:** 5 back-of-the-envelope questions with randomised assumptions.
+- **HLD, estimation drill:** 5 back-of-the-envelope questions with randomised assumptions, from 28 question types (5 general, plus one for each of 23 chapters).
   - Graded within 2× (green) or within 10× (amber), with a worked solution and a hint for the likely slip.
   - Chapter-specific questions unlock once you've read the chapter.
 - **LLD, patterns and principles drill:** 10 questions from a pool of 30. Either pick the pattern a requirement calls for, or the principle a Java snippet breaks.
