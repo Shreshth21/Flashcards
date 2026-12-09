@@ -1774,5 +1774,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "What is it for: search indexing, archiving, data mining?",
+   "why": "Decides what to store and how fresh pages must be."
+  },
+  {
+   "q": "How many pages a month?",
+   "why": "Sets the fetch rate and the storage, often petabytes."
+  },
+  {
+   "q": "HTML only, or images and PDFs too?",
+   "why": "Changes parsers and storage size."
+  },
+  {
+   "q": "Should it re-crawl pages that change?",
+   "why": "Adds per-site freshness rules and priorities to the URL frontier."
+  },
+  {
+   "q": "How long do we keep pages, and what about duplicates?",
+   "why": "Adds content hashing to skip pages already seen."
+  }
  ]
 }

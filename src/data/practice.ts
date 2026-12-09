@@ -18,6 +18,7 @@ import type { RatingName, ReviewLog } from './types'
 export const practiceDeck = (deck: string) => `practice:${deck}`
 export const DRILL_DECK = 'drill:patterns'
 export const ESTIMATE_DECK = 'drill:estimation'
+export const LLD_DRILL_DECK = 'drill:lld'
 
 export type ReviseMode = 'weak' | 'random' | 'interview'
 export const REVISE_MODES: { id: ReviseMode; label: string }[] = [
@@ -32,7 +33,7 @@ export function practiceUrl(deck: string, mode: ReviseMode, n: number, filter: {
   const q = new URLSearchParams({ mode, n: String(n) })
   if (filter.pattern) q.set('pattern', filter.pattern)
   if (filter.chapter) q.set('chapter', filter.chapter)
-  return `${deck === 'system-design' ? '/review/sd' : '/review'}?${q}`
+  return `${deck === 'system-design' ? '/review/sd' : deck === 'lld' ? '/review/lld' : '/review'}?${q}`
 }
 
 export const isReviseMode = (m: string | null): m is ReviseMode => m === 'weak' || m === 'random' || m === 'interview'
@@ -61,6 +62,21 @@ export function recordDrillAnswer(a: { slug: string; answer: string; expected: s
     answer: a.answer,
     expected: a.expected,
     ...(a.titleShown ? { titleShown: true } : {}),
+  })
+}
+
+/** One LLD-drill answer: `answer` and `expected` are pattern or principle slugs. */
+export function recordLldAnswer(a: { id: string; answer: string; expected: string; durationMs: number; sessionId: string; now?: number }) {
+  return addLog({
+    deck: LLD_DRILL_DECK,
+    slug: a.id,
+    rating: a.answer === a.expected ? 'good' : 'again',
+    reviewedAt: a.now ?? Date.now(),
+    durationMs: a.durationMs,
+    sessionId: a.sessionId,
+    mode: 'lld-drill',
+    answer: a.answer,
+    expected: a.expected,
   })
 }
 

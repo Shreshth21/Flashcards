@@ -3394,5 +3394,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "How many new URLs a day, and how many redirects?",
+   "why": "Sets storage and cache size; redirects outnumber writes about 10 to 1."
+  },
+  {
+   "q": "How short must the short URL be?",
+   "why": "Decides the code length: 7 base-62 characters give about 3.5 trillion codes."
+  },
+  {
+   "q": "Can a short URL be edited or deleted?",
+   "why": "If not, redirects can be cached forever."
+  },
+  {
+   "q": "Do we need click counts?",
+   "why": "Picks the redirect: 302 sends every click through us so we can count it; 301 lets browsers cache it."
+  },
+  {
+   "q": "Can users choose a custom alias?",
+   "why": "Adds a uniqueness check on every write."
+  }
  ]
 }

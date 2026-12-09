@@ -2,16 +2,19 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
-import { CardList, DesignStages, Diagrams, Recap } from '../../components/sd'
+import { AskFirstCard, CardList, CodeFiles, DesignStages, Diagrams, Recap } from '../../components/sd'
 import { Button, ButtonLink, Card, CardHeader, CheckMark, ConfirmSheet, EmptyState, ListRow, Page, PageHeader, RowGroup, Segmented } from '../../components/ui'
-import { SD_DECK, blocksUsedBy, cardsOf, chapterBySlug, chapterLabel, useChapterContent } from '../../content/sd'
+import { sd, type ChapterDeck } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
 import { formatInterval } from '../../srs/scheduler'
 
-type Tab = 'recap' | 'cards' | 'diagrams' | 'design' | 'notes'
+type Tab = 'recap' | 'cards' | 'diagrams' | 'code' | 'design' | 'notes'
 
-export default function ChapterPage() {
+/** A chapter-deck page: an HLD chapter or building block, or an LLD problem or pattern. */
+export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
+  const { id: SD_DECK, cardsOf, chapterBySlug, useChapterContent } = deck
+  const lld = deck.route === 'lld'
   const { slug = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -22,6 +25,7 @@ export default function ChapterPage() {
   const [diagram, setDiagram] = useState<string>()
   const [stages, setStages] = useState(0)
   const content = useChapterContent(ch ? slug : undefined)
+  const isProblem = lld && ch?.kind !== 'block'
 
   if (ch && content === undefined)
     return (
@@ -29,14 +33,16 @@ export default function ChapterPage() {
         <p className="text-body text-text-muted">Loading…</p>
       </Page>
     )
+  if (ch && content === null && lld)
+    return <NoWriteUp deck={deck} slug={slug} isProblem={isProblem} />
   if (!ch || !content)
     return (
       <Page>
         <EmptyState
-          title="Chapter not found"
+          title={lld ? 'Not found' : 'Chapter not found'}
           action={
             <ButtonLink to="/browse" variant="secondary" className="self-start">
-              Back to chapters
+              {lld ? 'Back to the list' : 'Back to chapters'}
             </ButtonLink>
           }
         />
@@ -45,9 +51,12 @@ export default function ChapterPage() {
 
   const c = content
   const tabs: { value: Tab; label: string }[] = [
-    { value: 'recap', label: 'Recap' },
-    { value: 'cards', label: `Cards · ${c.cards.length}` },
-    { value: 'diagrams', label: 'Diagrams' },
+    { value: 'recap', label: lld ? 'Overview' : 'Recap' },
+    // HLD: Recap, Cards, Diagrams, Design, Notes. LLD: Overview, Diagrams, Code, Cards, Notes.
+    ...(lld ? [] : [{ value: 'cards' as const, label: `Cards · ${cardsOf(ch).length}` }]),
+    ...(c.diagrams.length || !lld ? [{ value: 'diagrams' as const, label: 'Diagrams' }] : []),
+    ...(c.code ? [{ value: 'code' as const, label: 'Code' }] : []),
+    ...(lld ? [{ value: 'cards' as const, label: `Cards · ${cardsOf(ch).length}` }] : []),
     ...(c.design ? [{ value: 'design' as const, label: 'Design' }] : []),
     { value: 'notes', label: 'Notes' },
   ]
@@ -76,14 +85,22 @@ export default function ChapterPage() {
         mode="detail"
         onBack={back}
         title={ch.title}
-        subtitle={ch.kind === 'block' ? 'Building block' : `Chapter ${ch.number} · ${ch.kind === 'design' ? 'Design a system' : 'Concept'}`}
+        subtitle={
+          lld
+            ? isProblem
+              ? `${deck.chapterLabel(ch)} · Machine coding`
+              : deck.chapterLabel(ch)
+            : ch.kind === 'block'
+              ? 'Building block'
+              : `Chapter ${ch.number} · ${ch.kind === 'design' ? 'Design a system' : 'Concept'}`
+        }
       />
 
       {read ? (
         <RowGroup>
           <ListRow
             leading={<CheckMark done />}
-            title={`Read · ${learned}/${own.length} cards learned`}
+            title={`${isProblem ? 'Solved' : 'Read'} · ${learned}/${own.length} cards learned`}
             subtitle={dueIn !== null ? (dueIn <= 0 ? 'Cards due now' : `Next card in ${formatInterval(dueIn)}`) : undefined}
             trailing={
               <Button variant="ghost" muted size="sm" onClick={() => setUnmarkOpen(true)} className="-mr-3">
@@ -93,8 +110,8 @@ export default function ChapterPage() {
           />
         </RowGroup>
       ) : (
-        <Button block onClick={() => markChapterRead(slug)}>
-          <IconCheck size={18} /> Mark as read · adds {own.length} cards to review
+        <Button block onClick={() => markChapterRead(slug, deck)}>
+          <IconCheck size={18} /> {isProblem ? 'Mark solved' : 'Mark as read'} · adds {own.length} cards to review
         </Button>
       )}
 
@@ -105,11 +122,16 @@ export default function ChapterPage() {
       {/* Narrow (phone, tablet, beside the Browse list): one tab at a time. Wide page: recap, diagrams and notes on the left; cards and the design walkthrough on the right. */}
       <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-6">
         <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 @4xl:flex`}>
+          {c.askFirst && c.askFirst.length > 0 && (
+            <div className={`${show('recap')} flex-col @4xl:flex`}>
+              <AskFirstCard items={c.askFirst} />
+            </div>
+          )}
           <div className={`${show('recap')} flex-col @4xl:flex`}>
-            <Recap sections={c.recap} minutes={c.readMinutes} />
+            <Recap sections={c.recap} minutes={c.readMinutes} title={lld ? 'Overview' : 'Recap'} />
           </div>
           <div className={`${show('recap')} flex-col @4xl:flex`}>
-            <Related slug={slug} usedIn={ch.usedIn} />
+            <Related deck={deck} slug={slug} usedIn={ch.usedIn} />
           </div>
           {c.credit && (
             <p className={`${show('recap')} px-1 text-small text-text-muted @4xl:flex`}>
@@ -130,12 +152,18 @@ export default function ChapterPage() {
               deck={SD_DECK}
               label="My note"
               placeholder="Anything worth remembering from the book or your own reading"
-              empty="Add a note: something worth remembering from this chapter"
+              empty={lld ? 'Add a note: what you would do differently next time' : 'Add a note: something worth remembering from this chapter'}
             />
           </Card>
         </div>
 
         <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 @4xl:flex`}>
+          {c.code && (
+            <section className={`${show('code')} flex-col gap-3 @4xl:order-2 @4xl:flex`}>
+              <h2 className="hidden text-heading text-text @4xl:block">Code</h2>
+              <CodeFiles code={c.code} />
+            </section>
+          )}
           {c.design && (
             <section className={`${show('design')} flex-col gap-3 @4xl:order-3 @4xl:flex`}>
               <div className="flex flex-col gap-1">
@@ -164,10 +192,10 @@ export default function ChapterPage() {
       <ConfirmSheet
         open={unmarkOpen}
         onClose={() => setUnmarkOpen(false)}
-        title="Unmark as read?"
+        title={isProblem ? 'Unmark as solved?' : 'Unmark as read?'}
         confirmLabel="Unmark"
         onConfirm={async () => {
-          await unmarkChapterRead(slug)
+          await unmarkChapterRead(slug, deck)
           setUnmarkOpen(false)
         }}
       >
@@ -177,26 +205,54 @@ export default function ChapterPage() {
   )
 }
 
-/** A block's "Used in" chapters, or a chapter's building blocks. Hidden when there are none. */
-function Related({ slug, usedIn }: { slug: string; usedIn: { chapter: string; note: string }[] }) {
+/** A problem or chapter page with no write-up yet (LLD): the title, the solved mark, and a note. */
+function NoWriteUp({ deck, slug, isProblem }: { deck: ChapterDeck; slug: string; isProblem: boolean }) {
+  const ch = deck.chapterBySlug.get(slug)!
+  const navigate = useNavigate()
+  const location = useLocation()
+  const cards = useCards(deck.id)
+  const solved = !!cards?.get(slug)?.solved
+  return (
+    <Page>
+      <PageHeader mode="detail" onBack={() => (location.key !== 'default' ? navigate(-1) : navigate('/browse'))} title={ch.title} subtitle={deck.chapterLabel(ch)} />
+      <EmptyState
+        title="Write-up coming"
+        action={
+          isProblem && (
+            <Button variant={solved ? 'secondary' : 'primary'} onClick={() => (solved ? unmarkChapterRead(slug, deck) : markChapterRead(slug, deck))} className="self-start">
+              {solved ? 'Solved · tap to unmark' : 'Mark solved'}
+            </Button>
+          )
+        }
+      >
+        {isProblem ? 'Solve it on your laptop. Once you share your solution, its page and cards appear here.' : 'The explanation and cards for this one are on the way.'}
+      </EmptyState>
+    </Page>
+  )
+}
+
+/** A block's "Used in" chapters, or a chapter's building blocks (LLD: a pattern's problems, a problem's patterns). Hidden when there are none. */
+function Related({ deck, slug, usedIn }: { deck: ChapterDeck; slug: string; usedIn: { chapter: string; note: string }[] }) {
+  const lld = deck.route === 'lld'
   const isBlock = usedIn.length > 0
   const rows = isBlock
     ? usedIn.flatMap((u) => {
-        const ch = chapterBySlug.get(u.chapter)
-        return ch ? [{ to: ch.slug, tag: chapterLabel(ch), title: ch.title, note: u.note }] : []
+        const ch = deck.chapterBySlug.get(u.chapter)
+        return ch ? [{ to: ch.slug, tag: deck.chapterLabel(ch), title: ch.title, note: u.note }] : []
       })
-    : blocksUsedBy(slug).map(({ block, note }) => ({ to: block.slug, tag: 'Block', title: block.title, note }))
+    : deck.blocksUsedBy(slug).map(({ block, note }) => ({ to: block.slug, tag: lld ? deck.chapterLabel(block) : 'Block', title: block.title, note }))
   if (!rows.length) return null
+  const noun = lld ? (isBlock ? 'problem' : 'Patterns used') : isBlock ? 'chapter' : 'Building blocks'
   return (
     <Card className="flex flex-col gap-1">
-      <CardHeader title={isBlock ? `Used in · ${rows.length} chapter${rows.length === 1 ? '' : 's'}` : `Building blocks · ${rows.length}`} />
+      <CardHeader title={isBlock ? `Used in · ${rows.length} ${noun}${rows.length === 1 ? '' : 's'}` : `${noun} · ${rows.length}`} />
       <div className="flex flex-col">
         {rows.map((r) => (
           <ListRow
             key={r.to}
             flush
             chevron={false}
-            to={`/sd/${r.to}`}
+            to={deck.chapterPath(r.to)}
             title={
               <>
                 <span className="mr-2 text-small text-text-muted">{r.tag}</span>

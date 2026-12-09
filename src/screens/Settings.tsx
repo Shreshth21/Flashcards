@@ -115,7 +115,7 @@ export default function SettingsScreen() {
       <PageHeader title="Settings" />
       <div className="grid w-full max-w-2xl gap-6 lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-8">
         <div className="flex flex-col gap-6">
-          <Group label="Daily load" footer="Totals include new cards. A System Design design card takes about 5 min.">
+          <Group label="Daily load" footer="Totals include new cards. An HLD design card takes about 5 min.">
             <ValueRow {...row('dsa-total')} label="DSA cards" value={perDay(s.cardsPerDay)}>
               <StepperBody
                 note="Total per day, new cards included (1–50)."
@@ -160,24 +160,44 @@ export default function SettingsScreen() {
                 />
               </ValueRow>
             )}
-            <ValueRow {...row('sd-total')} label="System Design cards" value={perDay(s.sdCardsPerDay)}>
+            <ValueRow {...row('sd-total')} label="HLD cards" value={perDay(s.sdCardsPerDay)}>
               <StepperBody
                 note="Total per day, new cards included (1–30)."
-                label="system design cards per day"
+                label="HLD cards per day"
                 value={s.sdCardsPerDay}
                 min={1}
                 max={30}
                 onChange={(v) => saveSettings({ sdCardsPerDay: v, sdNewPerDay: Math.min(s.sdNewPerDay, v) })}
               />
             </ValueRow>
-            <ValueRow {...row('sd-new')} label="System Design new cards" value={perDay(s.sdNewPerDay)}>
+            <ValueRow {...row('sd-new')} label="HLD new cards" value={perDay(s.sdNewPerDay)}>
               <StepperBody
                 note="Cards from chapters marked read, within the total."
-                label="new system design cards per day"
+                label="new HLD cards per day"
                 value={s.sdNewPerDay}
                 min={0}
                 max={s.sdCardsPerDay}
                 onChange={(v) => saveSettings({ sdNewPerDay: v })}
+              />
+            </ValueRow>
+            <ValueRow {...row('lld-total')} label="LLD cards" value={perDay(s.lldCardsPerDay)}>
+              <StepperBody
+                note="Total per day, new cards included (1–30)."
+                label="LLD cards per day"
+                value={s.lldCardsPerDay}
+                min={1}
+                max={30}
+                onChange={(v) => saveSettings({ lldCardsPerDay: v, lldNewPerDay: Math.min(s.lldNewPerDay, v) })}
+              />
+            </ValueRow>
+            <ValueRow {...row('lld-new')} label="LLD new cards" value={perDay(s.lldNewPerDay)}>
+              <StepperBody
+                note="Cards from problems marked solved and patterns marked read, within the total."
+                label="new LLD cards per day"
+                value={s.lldNewPerDay}
+                min={0}
+                max={s.lldCardsPerDay}
+                onChange={(v) => saveSettings({ lldNewPerDay: v })}
               />
             </ValueRow>
           </Group>
@@ -215,8 +235,11 @@ export default function SettingsScreen() {
             <ValueRow {...row('goal-dsa')} label="DSA goal date" value={goalLabel(s.goalDate)}>
               <GoalPicker label="DSA goal date" value={s.goalDate} onChange={(goalDate) => saveSettings({ goalDate })} />
             </ValueRow>
-            <ValueRow {...row('goal-sd')} label="System Design goal date" value={goalLabel(s.sdGoalDate)}>
-              <GoalPicker label="System Design goal date" value={s.sdGoalDate} onChange={(sdGoalDate) => saveSettings({ sdGoalDate })} />
+            <ValueRow {...row('goal-sd')} label="HLD goal date" value={goalLabel(s.sdGoalDate)}>
+              <GoalPicker label="HLD goal date" value={s.sdGoalDate} onChange={(sdGoalDate) => saveSettings({ sdGoalDate })} />
+            </ValueRow>
+            <ValueRow {...row('goal-lld')} label="LLD goal date" value={goalLabel(s.lldGoalDate)}>
+              <GoalPicker label="LLD goal date" value={s.lldGoalDate} onChange={(lldGoalDate) => saveSettings({ lldGoalDate })} />
             </ValueRow>
           </Group>
         </div>

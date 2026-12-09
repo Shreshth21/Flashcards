@@ -3,7 +3,7 @@
 The rules for how the app looks. Read this before any UI work. The tokens live in the `@theme` block of
 [`src/index.css`](../src/index.css), the components in [`src/components/ui/`](../src/components/ui/), and the
 colour rules in [`src/lib/tone.ts`](../src/lib/tone.ts). `npm run lint:design` enforces the rules below
-(see [Enforcement](#enforcement)). The reasoning behind them is in [DESIGN-AUDIT.md](DESIGN-AUDIT.md).
+(see [Enforcement](#enforcement)).
 
 **The short version**
 
@@ -85,7 +85,9 @@ Each status has a base (text, icons, dots, bar fills), a `-soft` tinted fill, an
 The walkthrough player (`src/visual/Player.tsx`) draws with the tokens above through `var(--color-*)`, plus a few
 drawing-only colours: `text-faint` (`#5a6070`, indices and "empty" placeholders), `viz-edge` / `viz-edge-strong`
 (tree, graph and flow lines), `viz-done` / `viz-future` (hops walked and not yet reached) and `viz-violet` (fifth
-hash-ring series). Use them for diagrams only.
+hash-ring series). Use them for diagrams only. Class diagrams (LLD, the `classes` panel) use the same colours:
+boxes like flow boxes, `viz-edge-strong` lines, a hollow triangle for "is a", a filled diamond for "has a" and a
+dashed arrow for "uses". A single-step picture shows no player controls.
 
 ### Removed names
 
@@ -283,10 +285,20 @@ only things on the card back are the count and the next card's difficulty `Badge
 ### TextTabs, Segmented
 
 - `<TextTabs>`: page-level view switch with an underline (Problems / Patterns, Chapters / Building blocks).
+- The deck switcher (**DSA / HLD / LLD**) sits beside the title on Revise, Practice, Browse and Stats (in the sidebar on laptops).
 - `<Segmented>`: one of 2–4 equal options inside a page (problem sections, code language, drill length).
   `size="sm"` is the compact full-radius pill used as the deck switcher (`block` fills the width: the sidebar's switcher). `wrap` (and `columns={2}`) for pickers
   with long names: the walkthrough approach picker and the chapter diagram picker.
 - Don't build a third kind of switch.
+
+### Chapter-deck pieces (HLD and LLD)
+
+In `src/components/sd.tsx`, shared by chapter and problem pages and their reviews:
+
+- `AskFirstCard`: the questions to ask first, one per row, each with its question in semibold and a muted
+  **Why:** line (the label in `on-accent-soft`).
+- `CodeFiles`: an LLD solution's files. The key files are a `RowGroup` (name in mono plus what each is for), the
+  open file is a `CodeBlock`, and the other files are grouped by folder.
 
 ### TextField, Select, Switch
 
@@ -375,13 +387,11 @@ The baseline is empty: every screen is migrated, so every rule is absolute in ev
 old colour aliases are deleted; `legacy-ui` and `old-token` stop them from coming back. Nothing is allowlisted: the
 walkthrough player draws with `var(--color-*)` and the diagram type scale.
 
-## Migration
+## Changing a screen
 
-Done: every screen is on the system and the legacy primitives and colour aliases are deleted. The audit that
-started it is [DESIGN-AUDIT.md](DESIGN-AUDIT.md) (a snapshot; its class names predate the migration). When changing
-a screen, screenshot it at 390×844 and 1280×800 before and after (mobile only changes where intended) and update
-FEATURES.md where it describes visuals.
+Every screen is on the system. When changing one, screenshot it at 390×844 and 1280×800 before and after (mobile
+only changes where intended) and update FEATURES.md where it describes visuals.
 
-Things that must keep working: `DeckPanes` (both decks mounted, title at the same y), `useCachedLiveQuery` keys,
-scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet scroll lock,
-`ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys. See DESIGN-AUDIT.md §8.
+Things that must keep working: `DeckPanes` (all three decks mounted, title at the same y), `useCachedLiveQuery`
+keys, scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet scroll lock,
+`ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys.

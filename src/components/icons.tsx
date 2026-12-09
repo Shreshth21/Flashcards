@@ -137,3 +137,8 @@ export const IconShuffle = (p: P) => (
     <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
   </Svg>
 )
+export const IconCode = (p: P) => (
+  <Svg {...p}>
+    <path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16" />
+  </Svg>
+)

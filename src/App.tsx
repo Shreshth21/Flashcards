@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react'
-import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { IconCards, IconList, IconSettings, IconStats, IconTarget } from './components/icons'
 import { ResetPassword } from './screens/Account'
@@ -28,6 +28,8 @@ const loadPractice = () => import('./screens/Practice')
 const Practice = lazy(loadPractice)
 const loadPatternDrill = () => import('./screens/PatternDrill')
 const PatternDrill = lazy(loadPatternDrill)
+const loadLldDrill = () => import('./screens/lld/LldDrill')
+const LldDrill = lazy(loadLldDrill)
 const loadEstimationDrill = () => import('./screens/EstimationDrill')
 const EstimationDrill = lazy(loadEstimationDrill)
 const loadPatternPage = () => import('./screens/PatternPage')
@@ -35,6 +37,7 @@ const PatternPage = lazy(loadPatternPage)
 import { DECKS, useDeck } from './data/deck'
 import { prefetchCommon, prefetchPace } from './data/hooks'
 import { SD_DECK } from './content/sd'
+import { LLD_DECK, lld } from './content/lld'
 import { useScrollRestoration } from './lib/scroll'
 import { Button, buttonClass, KeyHints, Toast } from './components/ui'
 import { DeckSwitcher } from './components/DeckSwitcher'
@@ -77,7 +80,7 @@ function SideNav() {
   const plan = usePlan(deck)
   const { pathname } = useLocation()
   // Problem, chapter and pattern pages belong to Browse.
-  const inBrowse = /^\/(p|sd|pattern)\//.test(pathname)
+  const inBrowse = /^\/(p|sd|lld|pattern)\//.test(pathname)
   const left = plan?.remaining.length
   const today =
     plan === undefined ? '\u00a0' : left ? (
@@ -91,10 +94,11 @@ function SideNav() {
     )
   return (
     <nav aria-label="Main" className="fixed inset-y-0 left-0 z-nav hidden w-60 flex-col border-r border-border bg-surface px-3 py-6 lg:flex">
-      <div className="mb-5 flex items-center gap-3 px-3">
+      {/* The app name goes home (Revise), like a site logo. */}
+      <Link to="/" aria-label="Flashcards: go to Revise" className="mb-5 flex items-center gap-3 rounded-control px-3 py-1 transition-colors hover:bg-surface-2">
         <img src="/favicon.svg" alt="" className="h-8 w-8" />
         <span className="text-heading text-text">Flashcards</span>
-      </div>
+      </Link>
       <div className="mb-5 px-1">
         <DeckSwitcher block />
       </div>
@@ -116,7 +120,7 @@ function SideNav() {
         ))}
       </div>
       <div className="mt-5 flex flex-col gap-2">
-        <NavLink to={deck === SD_DECK ? '/review/sd' : '/review'} end className={buttonClass({ block: true })}>
+        <NavLink to={deck === SD_DECK ? '/review/sd' : deck === LLD_DECK ? '/review/lld' : '/review'} end className={buttonClass({ block: true })}>
           Start review
         </NavLink>
         <p className="px-3 text-small text-text-muted">{today}</p>
@@ -179,7 +183,7 @@ function UpdateBar() {
 }
 
 // Fetch every screen's code shortly after start-up, so opening a tab never shows a blank frame.
-const ALL_SCREENS = [loadBrowse, loadImport, loadProblemPage, loadReview, loadSettingsScreen, loadStats, loadChapterPage, loadReviewSD, loadPractice, loadPatternDrill, loadEstimationDrill, loadPatternPage]
+const ALL_SCREENS = [loadBrowse, loadImport, loadProblemPage, loadReview, loadSettingsScreen, loadStats, loadChapterPage, loadReviewSD, loadPractice, loadPatternDrill, loadEstimationDrill, loadLldDrill, loadPatternPage]
 
 function Shell() {
   const { pathname } = useLocation()
@@ -193,7 +197,7 @@ function Shell() {
   }, [])
   // Reviews and drills take the whole screen.
   const inReview = pathname.startsWith('/review') || pathname.startsWith('/practice/')
-  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
+  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/lld/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
   return (
     <div className={`${showTabs ? 'pb-24 lg:pb-0' : ''} ${inReview ? '' : 'lg:pl-60'}`}>
       <UpdateBar />
@@ -204,6 +208,7 @@ function Shell() {
           <Route path="/browse" element={<Browse />} />
           <Route path="/pattern/:id" element={<PatternPage />} />
           <Route path="/sd/:slug" element={<ChapterPage />} />
+          <Route path="/lld/:slug" element={<ChapterPage key="lld" deck={lld} />} />
           <Route path="/p/:slug" element={<ProblemPage />} />
         </Route>
         <Route path="/stats" element={<Stats />} />
@@ -211,6 +216,8 @@ function Shell() {
         <Route path="/import" element={<Import />} />
         <Route path="/review" element={<Review />} />
         <Route path="/review/sd" element={<ReviewSD />} />
+        <Route path="/review/lld" element={<ReviewSD key="lld" deck={lld} />} />
+        <Route path="/practice/lld" element={<LldDrill />} />
         <Route path="/revise" element={<Navigate to="/" replace />} />
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/patterns" element={<PatternDrill />} />

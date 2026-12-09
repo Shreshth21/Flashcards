@@ -1,0 +1,60 @@
+{
+ "slug": "observer",
+ "title": "Observer",
+ "kind": "block",
+ "blurb": "Let many objects hear about a change without the source knowing who they are.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A subject keeps a list of listeners and calls them when something changes. Listeners register themselves; the subject only knows the interface."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "Several parts react to one event (a display, a log, notifications).",
+    "You want to add a new reaction without touching the source."
+   ]
+  },
+  {
+   "heading": "Traps",
+   "bullets": [
+    "Calling listeners while holding a lock: a slow one blocks everyone.",
+    "Listeners never removed: memory leaks.",
+    "Order of listeners is not guaranteed; don't depend on it."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Observer: what does the subject know about its listeners?",
+   "a": "Only the listener interface. It never knows their concrete classes, so adding a new listener changes nothing in the subject."
+  },
+  {
+   "id": "c02",
+   "q": "Why notify listeners outside a lock?",
+   "a": "A listener can be slow or call back into the subject. Inside the lock that blocks every other thread, or deadlocks."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "The display board listens to every floor."
+  }
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "FloorListener.java",
+    "code": "interface FloorListener {\n    void onChange(int floor, Map<SpotType, Integer> free);\n}\n\nclass ParkingFloor {\n    private final List<FloorListener> listeners = new CopyOnWriteArrayList<>();\n    void addListener(FloorListener l) { listeners.add(l); }\n    private void notifyListeners() {\n        for (FloorListener l : listeners) l.onChange(number, freeCounts());\n    }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
+}

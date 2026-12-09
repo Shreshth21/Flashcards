@@ -74,6 +74,10 @@ export interface Settings {
   /** Optional goal dates (YYYY-MM-DD), per deck: Revise shows whether the daily limits get you there. */
   goalDate: string | null
   sdGoalDate: string | null
+  /** LLD deck: total cards per day, how many may be new, and its goal date. */
+  lldCardsPerDay: number
+  lldNewPerDay: number
+  lldGoalDate: string | null
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -90,6 +94,9 @@ export const DEFAULT_SETTINGS: Settings = {
   catchUpOffer: false,
   goalDate: null,
   sdGoalDate: null,
+  lldCardsPerDay: 6,
+  lldNewPerDay: 3,
+  lldGoalDate: null,
 }
 
 /** The fixed list of cards picked for one day. */

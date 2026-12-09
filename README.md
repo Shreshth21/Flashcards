@@ -1,10 +1,10 @@
 # Flashcards
 
-Mobile-first flashcards for revising LeetCode problems (NeetCode 150) with spaced repetition. Works offline, no account needed.
+Mobile-first flashcards for interview revision with spaced repetition: DSA (NeetCode 150), HLD (system design) and LLD (machine coding). Works offline, no account needed.
 
 - What it does today: [docs/FEATURES.md](docs/FEATURES.md)
 - How cards are scheduled and ordered (steady solvers vs big imports): [docs/SCHEDULING.md](docs/SCHEDULING.md)
-- Plan and roadmap: [docs/SPEC.md](docs/SPEC.md)
+- Design system rules: [docs/DESIGN.md](docs/DESIGN.md)
 
 ## Credits
 

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { DECK } from '../content'
-import { SD_DECK } from '../content/sd'
+import { SD_DECK, sd } from '../content/sd'
 import { getCard, markSolved, recordReview, resetAll, todaysPlan } from './actions'
 import { db } from './db'
 import { DRILL_DECK, practiceDeck, recordDrillAnswer, recordPractice } from './practice'
@@ -60,8 +60,8 @@ describe('practice queues', () => {
     const iv = await buildPracticeQueue(DECK, 'interview', 3, {}, 5, NOW)
     expect(iv).toHaveLength(3)
     expect(iv.slice(0, 2).every((s) => ['group-anagrams', '3sum', 'trapping-rain-water'].includes(s))).toBe(true)
-    await markChapterRead('url-shortener', NOW)
-    await markChapterRead('consistent-hashing', NOW)
+    await markChapterRead('url-shortener', sd, NOW)
+    await markChapterRead('consistent-hashing', sd, NOW)
     expect(await buildPracticeQueue(SD_DECK, 'interview', 5, {}, 1, NOW)).toEqual(['url-shortener/design'])
     expect((await buildPracticeQueue(SD_DECK, 'random', 50, { chapter: 'consistent-hashing' }, 1, NOW)).every((s) => s.startsWith('consistent-hashing/'))).toBe(true)
   })

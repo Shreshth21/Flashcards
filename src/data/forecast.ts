@@ -1,5 +1,5 @@
 import { DECK, problems } from '../content'
-import { SD_DECK, sdCards } from '../content/sd'
+import { chapterDeckOf } from '../content/chapterDecks'
 import { addDays, dayKey, hash, startOfDay } from '../srs/day'
 import { daysToCover, mixFrom, type ForecastInput } from '../srs/forecast'
 import { daysUntil, suggestLimits } from '../srs/pacing'
@@ -58,7 +58,7 @@ async function prepare(deck: string, now: number) {
       return { key: `${deck}:${slug}`, deck, slug, solved: true, solvedAt: now, solveQuality: 'solo', source: 'bulk', fsrs: initialState('solo', now, due), updatedAt: now }
     })
   } else {
-    extra = sdCards.filter((c) => !have.has(c.slug)).map((c) => ({ key: `${SD_DECK}:${c.slug}`, deck, slug: c.slug, solved: true, solvedAt: now, fsrs: newState(now), updatedAt: now }))
+    extra = (chapterDeckOf(deck)?.cards ?? []).filter((c) => !have.has(c.slug)).map((c) => ({ key: `${deck}:${c.slug}`, deck, slug: c.slug, solved: true, solvedAt: now, fsrs: newState(now), updatedAt: now }))
   }
   const everything = [...cards, ...extra]
   const stamp = JSON.stringify([deck, day, limits, settings.catchUp, settings.catchUpNewPerDay, settings.dayStartHour, cards.length, reviews.length, cards.reduce((m, c) => Math.max(m, c.updatedAt), 0)])
@@ -78,7 +78,7 @@ export async function computeForecast(deck: string, now = Date.now()): Promise<F
 }
 
 /** The highest daily total the settings allow, per deck (matches the Settings steppers). */
-export const MAX_CARDS = { dsa: 50, sd: 30 }
+export const MAX_CARDS = { dsa: 50, sd: 30, lld: 30 }
 
 export interface PaceTarget {
   count: number

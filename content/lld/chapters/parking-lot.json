@@ -1,0 +1,2590 @@
+{
+ "slug": "parking-lot",
+ "title": "Parking lot",
+ "kind": "design",
+ "blurb": "Floors of typed spots, tickets at entry, hourly fees at exit, and gates racing for the last spot.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Which vehicle types are there, and do they need different spots?",
+   "why": "Sets your Vehicle and Spot classes, and whether a bike may take a car spot."
+  },
+  {
+   "q": "How many gates work at the same time?",
+   "why": "More than one means two gates can race for a spot, so taking a spot must be atomic."
+  },
+  {
+   "q": "How is the fee charged: flat, hourly, by vehicle type?",
+   "why": "Tells you pricing will change, so it goes behind a PricingStrategy."
+  },
+  {
+   "q": "Should free spots show on a display board?",
+   "why": "Adds an Observer: floors tell the board about every change."
+  },
+  {
+   "q": "Are reservations, EV charging and lost tickets in scope?",
+   "why": "Agree what to skip, so the 90 minutes go to the core: park, exit, pay."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A lot with several floors. Bikes, cars and trucks each need a spot of their size. A ticket is issued at entry; at exit the stay is charged by the hour and the spot is freed. Several gates run at once."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Vehicle (abstract) with Car, Bike, Truck: each says which spot size it needs.",
+    "Spot: id, size, floor; occupy and free.",
+    "ParkingFloor: its free spots by size, and the lock that hands them out.",
+    "Ticket: vehicle, spot and entry time.",
+    "ParkingLot: park() and exit(); keeps the active tickets.",
+    "Gate: calls the lot; many run at once."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Spot choice is a SpotAllocationStrategy, so \"nearest\" can become \"by floor\" or \"EV first\" without touching ParkingLot.",
+    "Taking a spot is one atomic step under a per-floor lock: two gates never get the same spot.",
+    "Fees are a PricingStrategy per vehicle type; a new rule is a new class.",
+    "The display board is an Observer of each floor, called outside the lock.",
+    "ParkingLot gets its strategies and payment service through the constructor (dependency inversion), so tests can pass fakes."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Add EV spots with a charging fee.",
+    "Reserve a spot in advance.",
+    "A lost ticket at the exit.",
+    "Show the cheapest floor first."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Parking lot: which classes do you start with, and why those?",
+   "a": "Vehicle (with Car, Bike, Truck), Spot, ParkingFloor, Ticket, ParkingLot and Gate. Each is a noun from the requirements with its own data and job.",
+   "bullets": [
+    "Vehicle and Spot carry the size rule.",
+    "ParkingFloor owns which spots are free.",
+    "Ticket is the record that links entry to exit.",
+    "ParkingLot coordinates; Gate is the caller."
+   ],
+   "diagram": "classes-lot"
+  },
+  {
+   "id": "c02",
+   "q": "Where does the rule for which spot a car gets live, and why there?",
+   "a": "In a SpotAllocationStrategy that ParkingLot is given. Changing the rule (nearest, by floor, EV first) means a new class, not an edit to ParkingLot.",
+   "bullets": [
+    "That is the Strategy pattern and the open/closed principle."
+   ],
+   "diagram": "classes-strategies"
+  },
+  {
+   "id": "c03",
+   "q": "Two gates try to take the last spot at the same moment. How do you stop a double booking?",
+   "a": "Make \"find a free spot and occupy it\" one atomic step: poll it from the floor's free queue and mark it taken inside the floor's lock.",
+   "bullets": [
+    "Never check isFree() and occupy() as two separate calls outside a lock.",
+    "One lock per floor, not one for the whole lot, so gates on different floors don't wait for each other.",
+    "An alternative is compare-and-set on the spot's status (optimistic)."
+   ],
+   "followUp": {
+    "q": "Why call the display board outside the lock?",
+    "a": "A slow listener would hold the lock and block every gate on that floor."
+   }
+  },
+  {
+   "id": "c04",
+   "q": "How is the fee worked out, and how would you add weekend pricing?",
+   "a": "A PricingStrategy computes the fee from the ticket and the exit time. Weekend pricing is a new WeekendPricing class (or one that wraps HourlyPricing), picked when the lot is built.",
+   "bullets": [
+    "HourlyPricing: rate per started hour by vehicle type, first hour always charged."
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How does the display board stay current without the floors knowing about it?",
+   "a": "Observer: the board implements FloorListener and registers with each floor. A floor calls onChange with its free counts after every assign and release.",
+   "diagram": "flow-park"
+  },
+  {
+   "id": "c06",
+   "q": "Should ParkingLot be a Singleton?",
+   "a": "There is one lot, so interviewers often expect it. Better: create one instance and pass it to every gate. You still get one lot, and tests can build their own.",
+   "bullets": [
+    "A static getInstance() hides the dependency and makes tests share state.",
+    "If you do use one, make it thread-safe (holder class or enum)."
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Why is Vehicle abstract, and who creates Car, Bike and Truck?",
+   "a": "Each subclass only states its type; the size rule lives in VehicleType. A VehicleFactory turns what the gate reads (type and plate) into the right object.",
+   "bullets": [
+    "Adding a new vehicle is a new enum value and a subclass; nothing else changes."
+   ],
+   "diagram": "classes-vehicles"
+  },
+  {
+   "id": "c08",
+   "q": "What stops two exit gates from freeing the same spot twice?",
+   "a": "Exit removes the ticket from a ConcurrentHashMap and frees the spot only if remove() returned it. remove() succeeds once."
+  },
+  {
+   "id": "c09",
+   "q": "How would you add EV charging spots?",
+   "a": "A new spot size (or an EV flag) plus an allocation strategy that tries EV spots first for electric cars, and a pricing rule that adds the charge.",
+   "bullets": [
+    "Existing classes barely change: that is what the strategies are for."
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes-lot",
+   "title": "The lot, floors, spots and tickets",
+   "visual": {
+    "input": "Parking lot classes",
+    "steps": [
+     {
+      "caption": "ParkingLot has floors and the active tickets; each floor has spots. Gates call the lot.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 400,
+        "label": "the lot, its floors and tickets",
+        "classes": [
+         {
+          "id": "gate",
+          "name": "Gate",
+          "methods": [
+           "enter(v, now)",
+           "exit(t, now)"
+          ],
+          "x": 6,
+          "y": 8,
+          "w": 112
+         },
+         {
+          "id": "lot",
+          "name": "ParkingLot",
+          "fields": [
+           "floors",
+           "active tickets"
+          ],
+          "methods": [
+           "park(v, now)",
+           "exit(id, now)"
+          ],
+          "x": 150,
+          "y": 8,
+          "w": 184
+         },
+         {
+          "id": "ticket",
+          "name": "Ticket",
+          "fields": [
+           "id, entryTime",
+           "vehicle",
+           "spot"
+          ],
+          "x": 6,
+          "y": 150,
+          "w": 120
+         },
+         {
+          "id": "floor",
+          "name": "ParkingFloor",
+          "fields": [
+           "free spots by type",
+           "lock"
+          ],
+          "methods": [
+           "assign(v)",
+           "release(spot)"
+          ],
+          "x": 150,
+          "y": 150,
+          "w": 184
+         },
+         {
+          "id": "spot",
+          "name": "Spot",
+          "fields": [
+           "id, type, floor"
+          ],
+          "methods": [
+           "occupy(v)",
+           "free()"
+          ],
+          "x": 190,
+          "y": 300,
+          "w": 144
+         }
+        ],
+        "relations": [
+         {
+          "from": "gate",
+          "to": "lot",
+          "kind": "uses",
+          "points": [
+           [
+            118,
+            40
+           ],
+           [
+            150,
+            40
+           ]
+          ]
+         },
+         {
+          "from": "lot",
+          "to": "floor",
+          "kind": "has",
+          "label": "1..*",
+          "points": [
+           [
+            262,
+            102
+           ],
+           [
+            262,
+            150
+           ]
+          ]
+         },
+         {
+          "from": "lot",
+          "to": "ticket",
+          "kind": "has",
+          "points": [
+           [
+            175,
+            102
+           ],
+           [
+            175,
+            124
+           ],
+           [
+            66,
+            124
+           ],
+           [
+            66,
+            150
+           ]
+          ]
+         },
+         {
+          "from": "floor",
+          "to": "spot",
+          "kind": "has",
+          "label": "1..*",
+          "points": [
+           [
+            262,
+            244
+           ],
+           [
+            262,
+            300
+           ]
+          ]
+         },
+         {
+          "from": "ticket",
+          "to": "spot",
+          "kind": "uses",
+          "points": [
+           [
+            66,
+            222
+           ],
+           [
+            66,
+            330
+           ],
+           [
+            190,
+            330
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "classes-vehicles",
+   "title": "Vehicles",
+   "visual": {
+    "input": "Vehicle classes",
+    "steps": [
+     {
+      "caption": "Car, Bike and Truck are Vehicles. VehicleFactory builds the right one from a type and a plate.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 310,
+        "label": "vehicles",
+        "classes": [
+         {
+          "id": "vehicle",
+          "name": "Vehicle",
+          "stereo": "abstract",
+          "fields": [
+           "plate"
+          ],
+          "methods": [
+           "type()",
+           "spotType()"
+          ],
+          "x": 90,
+          "y": 8,
+          "w": 130
+         },
+         {
+          "id": "vtype",
+          "name": "VehicleType",
+          "stereo": "enum",
+          "fields": [
+           "BIKE",
+           "CAR",
+           "TRUCK"
+          ],
+          "x": 244,
+          "y": 8,
+          "w": 92
+         },
+         {
+          "id": "car",
+          "name": "Car",
+          "methods": [
+           "type(): CAR"
+          ],
+          "x": 6,
+          "y": 150,
+          "w": 100
+         },
+         {
+          "id": "bike",
+          "name": "Bike",
+          "methods": [
+           "type(): BIKE"
+          ],
+          "x": 120,
+          "y": 150,
+          "w": 100
+         },
+         {
+          "id": "truck",
+          "name": "Truck",
+          "methods": [
+           "type(): TRUCK"
+          ],
+          "x": 234,
+          "y": 150,
+          "w": 102
+         },
+         {
+          "id": "factory",
+          "name": "VehicleFactory",
+          "methods": [
+           "create(type, plate)"
+          ],
+          "x": 95,
+          "y": 250,
+          "w": 150
+         }
+        ],
+        "relations": [
+         {
+          "from": "car",
+          "to": "vehicle",
+          "kind": "extends",
+          "points": [
+           [
+            56,
+            150
+           ],
+           [
+            56,
+            126
+           ],
+           [
+            155,
+            126
+           ],
+           [
+            155,
+            102
+           ]
+          ]
+         },
+         {
+          "from": "bike",
+          "to": "vehicle",
+          "kind": "extends",
+          "points": [
+           [
+            170,
+            150
+           ],
+           [
+            170,
+            126
+           ],
+           [
+            155,
+            126
+           ],
+           [
+            155,
+            102
+           ]
+          ]
+         },
+         {
+          "from": "truck",
+          "to": "vehicle",
+          "kind": "extends",
+          "points": [
+           [
+            285,
+            150
+           ],
+           [
+            285,
+            126
+           ],
+           [
+            155,
+            126
+           ],
+           [
+            155,
+            102
+           ]
+          ]
+         },
+         {
+          "from": "vehicle",
+          "to": "vtype",
+          "kind": "uses",
+          "points": [
+           [
+            220,
+            50
+           ],
+           [
+            244,
+            50
+           ]
+          ]
+         },
+         {
+          "from": "factory",
+          "to": "bike",
+          "kind": "uses",
+          "label": "creates",
+          "points": [
+           [
+            170,
+            250
+           ],
+           [
+            170,
+            196
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "classes-strategies",
+   "title": "What can be swapped",
+   "visual": {
+    "input": "Interfaces and their implementations",
+    "steps": [
+     {
+      "caption": "Every rule likely to change sits behind an interface: spot choice, pricing, the display, payment.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 320,
+        "label": "what can be swapped",
+        "classes": [
+         {
+          "id": "alloc",
+          "name": "SpotAllocationStrategy",
+          "stereo": "interface",
+          "methods": [
+           "allocate(floors, v)"
+          ],
+          "x": 6,
+          "y": 8,
+          "w": 200
+         },
+         {
+          "id": "nearest",
+          "name": "NearestSpotStrategy",
+          "methods": [
+           "allocate(floors, v)"
+          ],
+          "x": 6,
+          "y": 100,
+          "w": 200
+         },
+         {
+          "id": "pricing",
+          "name": "PricingStrategy",
+          "stereo": "interface",
+          "methods": [
+           "fee(ticket, exit)"
+          ],
+          "x": 6,
+          "y": 172,
+          "w": 200
+         },
+         {
+          "id": "hourly",
+          "name": "HourlyPricing",
+          "fields": [
+           "ratePerHour"
+          ],
+          "methods": [
+           "fee(ticket, exit)"
+          ],
+          "x": 6,
+          "y": 262,
+          "w": 200
+         },
+         {
+          "id": "listener",
+          "name": "FloorListener",
+          "stereo": "interface",
+          "methods": [
+           "onChange(…)"
+          ],
+          "x": 220,
+          "y": 8,
+          "w": 116
+         },
+         {
+          "id": "board",
+          "name": "DisplayBoard",
+          "methods": [
+           "onChange(…)"
+          ],
+          "x": 220,
+          "y": 100,
+          "w": 116
+         },
+         {
+          "id": "payment",
+          "name": "PaymentService",
+          "stereo": "interface",
+          "methods": [
+           "pay(id, amount)"
+          ],
+          "x": 220,
+          "y": 172,
+          "w": 116
+         },
+         {
+          "id": "cash",
+          "name": "CashPayment",
+          "methods": [
+           "pay(id, amount)"
+          ],
+          "x": 220,
+          "y": 262,
+          "w": 116
+         }
+        ],
+        "relations": [
+         {
+          "from": "nearest",
+          "to": "alloc",
+          "kind": "implements",
+          "points": [
+           [
+            106,
+            100
+           ],
+           [
+            106,
+            66
+           ]
+          ]
+         },
+         {
+          "from": "hourly",
+          "to": "pricing",
+          "kind": "implements",
+          "points": [
+           [
+            106,
+            262
+           ],
+           [
+            106,
+            230
+           ]
+          ]
+         },
+         {
+          "from": "board",
+          "to": "listener",
+          "kind": "implements",
+          "points": [
+           [
+            278,
+            100
+           ],
+           [
+            278,
+            66
+           ]
+          ]
+         },
+         {
+          "from": "cash",
+          "to": "payment",
+          "kind": "implements",
+          "points": [
+           [
+            278,
+            262
+           ],
+           [
+            278,
+            230
+           ]
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "flow-park",
+   "title": "Park a car",
+   "visual": {
+    "input": "A car at the North gate",
+    "steps": [
+     {
+      "caption": "Parking a car: the gate asks the lot, the lot asks its strategy, the floor hands out the spot.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The gate calls park(car, now) on the shared ParkingLot.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · The lot asks its SpotAllocationStrategy for a spot.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · Nearest-first: the strategy tries each floor in order with assign(car).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · Under the floor's lock: take a spot of the right size and occupy it. Two gates can't get the same one.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · After the lock, the floor tells the display board its new free counts (Observer).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 5
+       }
+      ]
+     },
+     {
+      "caption": "6 · The strategy returns the spot to the lot.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 6
+       }
+      ]
+     },
+     {
+      "caption": "7 · The lot creates a Ticket (vehicle, spot, entry time) and keeps it as active.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 7
+       }
+      ]
+     },
+     {
+      "caption": "8 · The gate gets the ticket.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "park a car",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "strat",
+          "label": "Allocation strategy",
+          "x": 250,
+          "y": 148,
+          "w": 150
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 250,
+          "y": 258,
+          "w": 130
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "strat"
+         },
+         {
+          "n": 3,
+          "from": "strat",
+          "to": "floor"
+         },
+         {
+          "n": 4,
+          "from": "floor",
+          "to": "floor",
+          "note": "lock"
+         },
+         {
+          "n": 5,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 6,
+          "from": "strat",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lot",
+          "to": "lot",
+          "note": "ticket"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 8
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "flow-exit",
+   "title": "Exit and pay",
+   "visual": {
+    "input": "The car leaves after 2 h 10 min",
+    "steps": [
+     {
+      "caption": "Leaving: price the stay, take payment, then free the spot exactly once.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 0
+       }
+      ]
+     },
+     {
+      "caption": "1 · The gate calls exit(ticketId, now).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 1
+       }
+      ]
+     },
+     {
+      "caption": "2 · The lot asks its PricingStrategy for the fee.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 2
+       }
+      ]
+     },
+     {
+      "caption": "3 · Hourly: 3 started hours × Rs 50 = Rs 150.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 3
+       }
+      ]
+     },
+     {
+      "caption": "4 · The lot asks the PaymentService to take it. If payment fails, the car stays.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 4
+       }
+      ]
+     },
+     {
+      "caption": "5 · The ticket is removed from the active map. remove() succeeds once, so a second gate can't free the spot again.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 5
+       }
+      ]
+     },
+     {
+      "caption": "6 · The floor takes the spot back under its lock.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 6
+       }
+      ]
+     },
+     {
+      "caption": "7 · The board hears about the free spot.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 7
+       }
+      ]
+     },
+     {
+      "caption": "8 · The gate gets the fee to show.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 300,
+        "label": "exit and pay",
+        "nodes": [
+         {
+          "id": "gate",
+          "label": "Gate",
+          "x": 70,
+          "y": 36,
+          "w": 110,
+          "shape": "client"
+         },
+         {
+          "id": "lot",
+          "label": "ParkingLot",
+          "x": 70,
+          "y": 148,
+          "w": 110
+         },
+         {
+          "id": "pricing",
+          "label": "PricingStrategy",
+          "x": 250,
+          "y": 60,
+          "w": 140
+         },
+         {
+          "id": "pay",
+          "label": "PaymentService",
+          "x": 250,
+          "y": 148,
+          "w": 140
+         },
+         {
+          "id": "floor",
+          "label": "ParkingFloor",
+          "x": 70,
+          "y": 258,
+          "w": 120
+         },
+         {
+          "id": "board",
+          "label": "DisplayBoard",
+          "x": 250,
+          "y": 258,
+          "w": 120
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "gate",
+          "to": "lot"
+         },
+         {
+          "n": 2,
+          "from": "lot",
+          "to": "pricing"
+         },
+         {
+          "n": 3,
+          "from": "pricing",
+          "to": "lot",
+          "reply": true
+         },
+         {
+          "n": 4,
+          "from": "lot",
+          "to": "pay"
+         },
+         {
+          "n": 5,
+          "from": "lot",
+          "to": "lot",
+          "note": "remove"
+         },
+         {
+          "n": 6,
+          "from": "lot",
+          "to": "floor"
+         },
+         {
+          "n": 7,
+          "from": "floor",
+          "to": "board"
+         },
+         {
+          "n": 8,
+          "from": "lot",
+          "to": "gate",
+          "reply": true
+         }
+        ],
+        "current": 8
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out parkinglot.Main",
+  "files": [
+   {
+    "path": "service/ParkingFloor.java",
+    "code": "package parkinglot.service;\n\nimport java.util.ArrayDeque;\nimport java.util.ArrayList;\nimport java.util.Deque;\nimport java.util.EnumMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Optional;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.util.concurrent.locks.ReentrantLock;\nimport parkinglot.model.Spot;\nimport parkinglot.model.SpotType;\nimport parkinglot.model.Vehicle;\n\n/** Two gates can't take the same spot: taking and freeing happen under one lock per floor. */\npublic class ParkingFloor {\n    private final int number;\n    private final Map<SpotType, Deque<Spot>> free = new EnumMap<>(SpotType.class);\n    private final ReentrantLock lock = new ReentrantLock();\n    private final List<FloorListener> listeners = new CopyOnWriteArrayList<>();\n\n    public ParkingFloor(int number, Map<SpotType, Integer> spots) {\n        this.number = number;\n        for (SpotType type : SpotType.values()) {\n            Deque<Spot> q = new ArrayDeque<>();\n            for (int i = 1; i <= spots.getOrDefault(type, 0); i++) {\n                q.add(new Spot(number + \"-\" + type.name().charAt(0) + i, type, number));\n            }\n            free.put(type, q);\n        }\n    }\n\n    public int number() {\n        return number;\n    }\n\n    public void addListener(FloorListener listener) {\n        listeners.add(listener);\n    }\n\n    public Optional<Spot> assign(Vehicle vehicle) {\n        Spot spot;\n        lock.lock();\n        try {\n            spot = free.get(vehicle.spotType()).poll();\n            if (spot == null) return Optional.empty();\n            spot.occupy(vehicle);\n        } finally {\n            lock.unlock();\n        }\n        notifyListeners();\n        return Optional.of(spot);\n    }\n\n    public void release(Spot spot) {\n        lock.lock();\n        try {\n            spot.free();\n            free.get(spot.type()).add(spot);\n        } finally {\n            lock.unlock();\n        }\n        notifyListeners();\n    }\n\n    public Map<SpotType, Integer> freeCounts() {\n        lock.lock();\n        try {\n            Map<SpotType, Integer> counts = new EnumMap<>(SpotType.class);\n            free.forEach((type, q) -> counts.put(type, q.size()));\n            return counts;\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    // Listeners are called outside the lock, so a slow display can't block the gates.\n    private void notifyListeners() {\n        Map<SpotType, Integer> counts = freeCounts();\n        for (FloorListener l : new ArrayList<>(listeners)) l.onChange(number, counts);\n    }\n}",
+    "about": "Thread-safe spot assignment: one lock per floor",
+    "key": true
+   },
+   {
+    "path": "strategy/NearestSpotStrategy.java",
+    "code": "package parkinglot.strategy;\n\nimport java.util.List;\nimport java.util.Optional;\nimport parkinglot.model.Spot;\nimport parkinglot.model.Vehicle;\nimport parkinglot.service.ParkingFloor;\n\n/** Lowest floor first. Each floor hands out its spots atomically, so no two gates get the same one. */\npublic class NearestSpotStrategy implements SpotAllocationStrategy {\n    @Override\n    public Optional<Spot> allocate(List<ParkingFloor> floors, Vehicle vehicle) {\n        for (ParkingFloor floor : floors) {\n            Optional<Spot> spot = floor.assign(vehicle);\n            if (spot.isPresent()) return spot;\n        }\n        return Optional.empty();\n    }\n}",
+    "about": "Which spot a vehicle gets (Strategy)",
+    "key": true
+   },
+   {
+    "path": "service/ParkingLot.java",
+    "code": "package parkinglot.service;\n\nimport java.time.Instant;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Optional;\nimport java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.atomic.AtomicLong;\nimport parkinglot.model.Spot;\nimport parkinglot.model.Ticket;\nimport parkinglot.model.Vehicle;\nimport parkinglot.strategy.PricingStrategy;\nimport parkinglot.strategy.SpotAllocationStrategy;\n\n/**\n * The lot: issues tickets at entry, charges and frees spots at exit. Gates share one instance.\n * Its collaborators are passed in (dependency inversion), so tests can use fakes.\n */\npublic class ParkingLot {\n    private final List<ParkingFloor> floors;\n    private final SpotAllocationStrategy allocation;\n    private final PricingStrategy pricing;\n    private final PaymentService payments;\n    private final Map<String, Ticket> active = new ConcurrentHashMap<>();\n    private final AtomicLong nextTicket = new AtomicLong(1);\n\n    public ParkingLot(List<ParkingFloor> floors, SpotAllocationStrategy allocation, PricingStrategy pricing, PaymentService payments) {\n        this.floors = List.copyOf(floors);\n        this.allocation = allocation;\n        this.pricing = pricing;\n        this.payments = payments;\n    }\n\n    /** Empty when every fitting spot is taken. */\n    public Optional<Ticket> park(Vehicle vehicle, Instant now) {\n        Optional<Spot> spot = allocation.allocate(floors, vehicle);\n        if (spot.isEmpty()) return Optional.empty();\n        Ticket ticket = new Ticket(\"T\" + nextTicket.getAndIncrement(), vehicle, spot.get(), now);\n        active.put(ticket.id(), ticket);\n        return Optional.of(ticket);\n    }\n\n    /** Charges the stay and frees the spot. Returns the fee, or -1 if payment failed (the car stays). */\n    public long exit(String ticketId, Instant now) {\n        Ticket ticket = active.get(ticketId);\n        if (ticket == null) throw new IllegalArgumentException(\"Unknown ticket \" + ticketId);\n        long fee = pricing.fee(ticket, now);\n        if (!payments.pay(ticketId, fee)) return -1;\n        // remove() succeeds once, so two exit gates can't both free the same spot.\n        if (active.remove(ticketId) != null) floorOf(ticket.spot()).release(ticket.spot());\n        return fee;\n    }\n\n    private ParkingFloor floorOf(Spot spot) {\n        return floors.stream().filter(f -> f.number() == spot.floor()).findFirst().orElseThrow();\n    }\n}",
+    "about": "Park and exit; exit frees a spot only once",
+    "key": true
+   },
+   {
+    "path": "model/Bike.java",
+    "code": "package parkinglot.model;\n\npublic class Bike extends Vehicle {\n    public Bike(String plate) {\n        super(plate);\n    }\n\n    @Override\n    public VehicleType type() {\n        return VehicleType.BIKE;\n    }\n}"
+   },
+   {
+    "path": "model/Car.java",
+    "code": "package parkinglot.model;\n\npublic class Car extends Vehicle {\n    public Car(String plate) {\n        super(plate);\n    }\n\n    @Override\n    public VehicleType type() {\n        return VehicleType.CAR;\n    }\n}"
+   },
+   {
+    "path": "model/Spot.java",
+    "code": "package parkinglot.model;\n\n/** One parking spot. Only ParkingFloor changes it, under the floor's lock. */\npublic class Spot {\n    private final String id;\n    private final SpotType type;\n    private final int floor;\n    private Vehicle vehicle;\n\n    public Spot(String id, SpotType type, int floor) {\n        this.id = id;\n        this.type = type;\n        this.floor = floor;\n    }\n\n    public String id() { return id; }\n    public SpotType type() { return type; }\n    public int floor() { return floor; }\n    public boolean isFree() { return vehicle == null; }\n\n    public void occupy(Vehicle v) {\n        if (!isFree()) throw new IllegalStateException(id + \" is taken\");\n        vehicle = v;\n    }\n\n    public void free() {\n        vehicle = null;\n    }\n}"
+   },
+   {
+    "path": "model/SpotType.java",
+    "code": "package parkinglot.model;\n\npublic enum SpotType {\n    SMALL, COMPACT, LARGE\n}"
+   },
+   {
+    "path": "model/Ticket.java",
+    "code": "package parkinglot.model;\n\nimport java.time.Instant;\n\n/** Issued at entry; everything the exit gate needs to charge and free the spot. */\npublic record Ticket(String id, Vehicle vehicle, Spot spot, Instant entryTime) {\n}"
+   },
+   {
+    "path": "model/Truck.java",
+    "code": "package parkinglot.model;\n\npublic class Truck extends Vehicle {\n    public Truck(String plate) {\n        super(plate);\n    }\n\n    @Override\n    public VehicleType type() {\n        return VehicleType.TRUCK;\n    }\n}"
+   },
+   {
+    "path": "model/Vehicle.java",
+    "code": "package parkinglot.model;\n\n/** A vehicle at the gate. Subclasses only say which type they are. */\npublic abstract class Vehicle {\n    private final String plate;\n\n    protected Vehicle(String plate) {\n        this.plate = plate;\n    }\n\n    public String plate() {\n        return plate;\n    }\n\n    public abstract VehicleType type();\n\n    public SpotType spotType() {\n        return type().spotType();\n    }\n}"
+   },
+   {
+    "path": "model/VehicleFactory.java",
+    "code": "package parkinglot.model;\n\n/** Factory: the gate reads a type from the camera or the attendant and gets the right Vehicle. */\npublic final class VehicleFactory {\n    private VehicleFactory() {\n    }\n\n    public static Vehicle create(VehicleType type, String plate) {\n        return switch (type) {\n            case BIKE -> new Bike(plate);\n            case CAR -> new Car(plate);\n            case TRUCK -> new Truck(plate);\n        };\n    }\n}"
+   },
+   {
+    "path": "model/VehicleType.java",
+    "code": "package parkinglot.model;\n\npublic enum VehicleType {\n    BIKE(SpotType.SMALL),\n    CAR(SpotType.COMPACT),\n    TRUCK(SpotType.LARGE);\n\n    private final SpotType spotType;\n\n    VehicleType(SpotType spotType) {\n        this.spotType = spotType;\n    }\n\n    /** The spot size this vehicle needs. */\n    public SpotType spotType() {\n        return spotType;\n    }\n}"
+   },
+   {
+    "path": "service/CashPayment.java",
+    "code": "package parkinglot.service;\n\npublic class CashPayment implements PaymentService {\n    @Override\n    public boolean pay(String ticketId, long amount) {\n        System.out.println(\"  paid Rs \" + amount + \" in cash for \" + ticketId);\n        return true;\n    }\n}"
+   },
+   {
+    "path": "service/DisplayBoard.java",
+    "code": "package parkinglot.service;\n\nimport java.util.Map;\nimport parkinglot.model.SpotType;\n\n/** The board at the entrance. An Observer of every floor. */\npublic class DisplayBoard implements FloorListener {\n    @Override\n    public void onChange(int floor, Map<SpotType, Integer> free) {\n        System.out.println(\"  [board] floor \" + floor + \" free: \" + free);\n    }\n}"
+   },
+   {
+    "path": "service/FloorListener.java",
+    "code": "package parkinglot.service;\n\nimport java.util.Map;\nimport parkinglot.model.SpotType;\n\n/** Observer: told whenever a floor's free spots change. */\npublic interface FloorListener {\n    void onChange(int floor, Map<SpotType, Integer> free);\n}"
+   },
+   {
+    "path": "service/Gate.java",
+    "code": "package parkinglot.service;\n\nimport java.time.Instant;\nimport java.util.Optional;\nimport parkinglot.model.Ticket;\nimport parkinglot.model.Vehicle;\n\n/** An entry or exit gate. Several run at once on their own threads. */\npublic class Gate {\n    private final String id;\n    private final ParkingLot lot;\n\n    public Gate(String id, ParkingLot lot) {\n        this.id = id;\n        this.lot = lot;\n    }\n\n    public Optional<Ticket> enter(Vehicle vehicle, Instant now) {\n        Optional<Ticket> ticket = lot.park(vehicle, now);\n        System.out.println(id + \": \" + vehicle.plate() + \" -> \" + ticket.map(t -> t.spot().id() + \" (\" + t.id() + \")\").orElse(\"lot full\"));\n        return ticket;\n    }\n\n    public long exit(Ticket ticket, Instant now) {\n        long fee = lot.exit(ticket.id(), now);\n        System.out.println(id + \": \" + ticket.vehicle().plate() + \" left \" + ticket.spot().id() + \", fee Rs \" + fee);\n        return fee;\n    }\n}"
+   },
+   {
+    "path": "service/PaymentService.java",
+    "code": "package parkinglot.service;\n\n/** How the exit gate takes money (cash, card, UPI). Kept behind an interface so it can be swapped or faked. */\npublic interface PaymentService {\n    boolean pay(String ticketId, long amount);\n}"
+   },
+   {
+    "path": "strategy/HourlyPricing.java",
+    "code": "package parkinglot.strategy;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.Map;\nimport parkinglot.model.Ticket;\nimport parkinglot.model.VehicleType;\n\n/** A rate per started hour, by vehicle type; the first hour is always charged. */\npublic class HourlyPricing implements PricingStrategy {\n    private final Map<VehicleType, Long> ratePerHour;\n\n    public HourlyPricing(Map<VehicleType, Long> ratePerHour) {\n        this.ratePerHour = Map.copyOf(ratePerHour);\n    }\n\n    @Override\n    public long fee(Ticket ticket, Instant exitTime) {\n        long minutes = Duration.between(ticket.entryTime(), exitTime).toMinutes();\n        long hours = Math.max(1, (minutes + 59) / 60);\n        return hours * ratePerHour.get(ticket.vehicle().type());\n    }\n}"
+   },
+   {
+    "path": "strategy/PricingStrategy.java",
+    "code": "package parkinglot.strategy;\n\nimport java.time.Instant;\nimport parkinglot.model.Ticket;\n\n/** Strategy: how a stay is charged. New pricing rules are new classes, not edits. */\npublic interface PricingStrategy {\n    /** Fee in rupees. */\n    long fee(Ticket ticket, Instant exitTime);\n}"
+   },
+   {
+    "path": "strategy/SpotAllocationStrategy.java",
+    "code": "package parkinglot.strategy;\n\nimport java.util.List;\nimport java.util.Optional;\nimport parkinglot.model.Spot;\nimport parkinglot.model.Vehicle;\nimport parkinglot.service.ParkingFloor;\n\n/** Strategy: which floor to try first. Swap it without touching ParkingLot. */\npublic interface SpotAllocationStrategy {\n    Optional<Spot> allocate(List<ParkingFloor> floors, Vehicle vehicle);\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package parkinglot;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Optional;\nimport java.util.concurrent.CountDownLatch;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\nimport parkinglot.model.SpotType;\nimport parkinglot.model.Ticket;\nimport parkinglot.model.VehicleFactory;\nimport parkinglot.model.VehicleType;\nimport parkinglot.service.CashPayment;\nimport parkinglot.service.DisplayBoard;\nimport parkinglot.service.Gate;\nimport parkinglot.service.ParkingFloor;\nimport parkinglot.service.ParkingLot;\nimport parkinglot.strategy.HourlyPricing;\nimport parkinglot.strategy.NearestSpotStrategy;\n\n/** Demo: park, a race between two gates for the last spot, then exit and pay. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        DisplayBoard board = new DisplayBoard();\n        ParkingFloor ground = new ParkingFloor(0, Map.of(SpotType.SMALL, 1, SpotType.COMPACT, 2, SpotType.LARGE, 1));\n        ParkingFloor first = new ParkingFloor(1, Map.of(SpotType.COMPACT, 1));\n        ground.addListener(board);\n        first.addListener(board);\n\n        ParkingLot lot = new ParkingLot(List.of(ground, first), new NearestSpotStrategy(),\n                new HourlyPricing(Map.of(VehicleType.BIKE, 20L, VehicleType.CAR, 50L, VehicleType.TRUCK, 100L)),\n                new CashPayment());\n        Gate north = new Gate(\"North\", lot);\n        Gate south = new Gate(\"South\", lot);\n        Instant nine = Instant.parse(\"2026-12-10T09:00:00Z\");\n\n        System.out.println(\"-- Morning arrivals\");\n        Ticket car = north.enter(VehicleFactory.create(VehicleType.CAR, \"KA01AB1234\"), nine).orElseThrow();\n        north.enter(VehicleFactory.create(VehicleType.BIKE, \"KA02CD5678\"), nine);\n        Ticket truck = south.enter(VehicleFactory.create(VehicleType.TRUCK, \"KA03EF9012\"), nine).orElseThrow();\n        north.enter(VehicleFactory.create(VehicleType.CAR, \"KA04GH3456\"), nine);\n\n        System.out.println(\"-- Two gates race for the last compact spot\");\n        CountDownLatch go = new CountDownLatch(1);\n        ExecutorService pool = Executors.newFixedThreadPool(2);\n        Future<Optional<Ticket>> a = pool.submit(() -> { go.await(); return north.enter(VehicleFactory.create(VehicleType.CAR, \"KA05IJ7890\"), nine); });\n        Future<Optional<Ticket>> b = pool.submit(() -> { go.await(); return south.enter(VehicleFactory.create(VehicleType.CAR, \"KA06KL1122\"), nine); });\n        go.countDown();\n        int parked = (a.get().isPresent() ? 1 : 0) + (b.get().isPresent() ? 1 : 0);\n        pool.shutdown();\n        System.out.println(\"Cars parked in the race: \" + parked + \" (never 2)\");\n\n        System.out.println(\"-- Evening exits\");\n        north.exit(car, nine.plus(Duration.ofMinutes(130)));\n        south.exit(truck, nine.plus(Duration.ofMinutes(40)));\n    }\n}"
+   }
+  ]
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "slug": "factory",
+ "title": "Factory",
+ "kind": "block",
+ "blurb": "One place that decides which concrete class to create.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A method (or class) that takes what you know (a type code, a config value) and returns the right object behind a common type. Callers never use new on the concrete classes."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "The class to build depends on input (vehicle type, payment method, file format).",
+    "Creating an object takes several steps you don't want repeated."
+   ]
+  },
+  {
+   "heading": "Look-alikes",
+   "bullets": [
+    "Builder: one class with many optional parts, built step by step.",
+    "Abstract factory: families of related objects that must match."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Factory: what does it buy you over calling new directly?",
+   "a": "The choice of concrete class lives in one place. Adding a type changes the factory, not every caller."
+  },
+  {
+   "id": "c02",
+   "q": "Factory vs Builder: when is each the right call?",
+   "a": "Factory picks which class to create. Builder assembles one class with many optional fields without a giant constructor."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "VehicleFactory builds Car, Bike or Truck from what the gate reads."
+  }
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "VehicleFactory.java",
+    "code": "final class VehicleFactory {\n    static Vehicle create(VehicleType type, String plate) {\n        return switch (type) {\n            case BIKE -> new Bike(plate);\n            case CAR -> new Car(plate);\n            case TRUCK -> new Truck(plate);\n        };\n    }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
+}

@@ -1050,5 +1050,23 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "Must IDs be numbers only, and how many bits?",
+   "why": "Rules out UUIDs (128 bits, letters) if they must fit in 64 bits."
+  },
+  {
+   "q": "Do IDs need to sort by time?",
+   "why": "Leads to a timestamp prefix, as in Twitter Snowflake."
+  },
+  {
+   "q": "How many IDs per second?",
+   "why": "Sets the sequence bits per millisecond (12 bits = 4,096 per ms per machine)."
+  },
+  {
+   "q": "How many machines generate IDs?",
+   "why": "Sets the machine-ID bits, and whether they need coordination."
+  }
  ]
 }

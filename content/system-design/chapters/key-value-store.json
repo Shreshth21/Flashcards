@@ -1778,5 +1778,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "How big are values, and how many keys?",
+   "why": "Small values mean one table; billions of keys mean partitioning across many nodes."
+  },
+  {
+   "q": "Do we need strong consistency, or is eventual fine?",
+   "why": "The main trade-off: quorums and conflict handling depend on it."
+  },
+  {
+   "q": "Must writes keep working during a network split?",
+   "why": "CAP: choosing availability means accepting stale reads and fixing conflicts later."
+  },
+  {
+   "q": "What latency is acceptable for reads and writes?",
+   "why": "Decides how many replicas a request waits for (R and W)."
+  },
+  {
+   "q": "Will nodes be added and removed often?",
+   "why": "Calls for consistent hashing so only a slice of keys moves."
+  }
  ]
 }

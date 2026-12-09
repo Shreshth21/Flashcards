@@ -24,7 +24,7 @@ function readSort(): BlockSort {
   }
 }
 
-/** System Design browse: the book's chapters and the building blocks they share. */
+/** HLD browse: the book's chapters and the building blocks they share. */
 export default function Chapters() {
   const cards = useCards(SD_DECK)
   const [params, setParams] = useListParams()

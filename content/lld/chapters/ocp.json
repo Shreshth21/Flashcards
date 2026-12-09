@@ -1,0 +1,47 @@
+{
+ "slug": "ocp",
+ "title": "Open/closed (O)",
+ "kind": "block",
+ "blurb": "Open for extension, closed for modification.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "Add behaviour by adding code (a new class), not by editing working code."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "A switch on a type that grows every time a type is added.",
+    "Editing a tested class to support a new case."
+   ]
+  },
+  {
+   "heading": "Usual fix",
+   "bullets": [
+    "An interface plus one class per case (Strategy, polymorphism)."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Open/closed: how do you add a new discount type without editing checkout?",
+   "a": "Checkout depends on a Discount interface. A new discount is a new class implementing it; checkout's code stays as it is."
+  },
+  {
+   "id": "c02",
+   "q": "What is the classic code smell that breaks open/closed?",
+   "a": "A switch or if-chain on a type code that must be edited for every new type."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "New pricing or allocation rules are new classes, not edits."
+  }
+ ]
+}

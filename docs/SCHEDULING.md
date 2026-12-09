@@ -5,20 +5,20 @@ This page explains how the daily flashcards are picked and ordered, and what tha
 - **The steady solver:** solves a few problems a day and marks each one in the app as it's done.
 - **The importer:** arrives with 100+ problems already solved and marks them all at once (LeetCode import, or **Mark all solved** on a category).
 
-Most of this applies to both decks. The parts that only apply to DSA are marked.
+Most of this applies to all three decks (DSA, HLD and LLD). The parts that only apply to DSA are marked.
 
 ---
 
 ## The building blocks
 
-**A card** is one problem (DSA) or one question from a chapter (System Design). Every card has its own memory state: when it's next **due**, its **stability** (roughly, how many days you'd still remember it) and its **difficulty**.
+**A card** is one problem (DSA) or one question from a chapter (HLD) or an LLD problem or pattern. Every card has its own memory state: when it's next **due**, its **stability** (roughly, how many days you'd still remember it) and its **difficulty**.
 
 **The scheduler** is [FSRS](https://github.com/open-spaced-repetition/fsrs4anki/wiki/The-Algorithm), a modern spaced-repetition model. After each rating it updates that card's stability and difficulty and picks the next due date. The goal is to show the card again when you're about **90% likely** to still remember it, the point where a review does the most good for the least time. Intervals are capped at 180 days, and a little randomness stops cards learned together from always returning together.
 
 **New cards and review cards.** A card you've never rated in the app is *new*. Once you rate it, it's a *review* card. The difference matters because each day has two limits:
 
-- **Cards per day** (default 5 for DSA, 8 for System Design): the total.
-- **New cards per day** (default 1 for DSA, 4 for System Design): how many of the total may be new.
+- **Cards per day** (default 5 for DSA, 8 for HLD, 6 for LLD): the total.
+- **New cards per day** (default 1 for DSA, 4 for HLD, 3 for LLD): how many of the total may be new.
 
 New cards are capped because every new card brings future reviews with it. Let 30 in at once and, a few days later, they all come due together.
 
@@ -90,7 +90,7 @@ The **Pace** card (on Stats) answers: *at my current settings, how long until I'
 
 - **Your N solved problems:** counted from today, how long until every problem you've marked comes up at least once, and the date that lands on.
 - **All 150 problems:** the same, as if you marked the rest today (the guesstimate for the whole list).
-- System Design shows the same two numbers for cards from read chapters and for all chapters.
+- HLD and LLD show the same two numbers for cards from read chapters (or solved problems) and for the whole deck.
 
 It doesn't just divide by your daily limit. That would be far too optimistic, because cards you've already seen keep coming back and take slots. Instead it **plays your real daily plan forward**, day by day, with FSRS and your own mix of Again / Hard / Good (a default of 10% / 20% / 70% until you have 30 reviews). It updates when you change your settings or review.
 
@@ -103,7 +103,7 @@ When you're behind, it works out the smallest change that would get you there, u
 1. If your current total per day can work, it keeps that total and finds the fewest **new** cards a day that finish in time (usually the bottleneck after a big import).
 2. Otherwise it finds the smallest total per day that can, then the fewest new cards within it.
 
-Both searches rely on one fact: more cards a day, or more new ones, never makes the simulation finish later, so a binary search needs about a dozen simulated runs (each cut short at the goal date) instead of trying every combination. A **Use X/day · Y new** button applies the suggestion after you confirm it; nothing changes until then. Results are recomputed each day and whenever cards, reviews or settings change. The highest totals it will suggest match the Settings limits (50 a day for DSA, 30 for System Design); if even that isn't enough, it says the date isn't reachable.
+Both searches rely on one fact: more cards a day, or more new ones, never makes the simulation finish later, so a binary search needs about a dozen simulated runs (each cut short at the goal date) instead of trying every combination. A **Use X/day · Y new** button applies the suggestion after you confirm it; nothing changes until then. Results are recomputed each day and whenever cards, reviews or settings change. The highest totals it will suggest match the Settings limits (50 a day for DSA, 30 for HLD and LLD); if even that isn't enough, it says the date isn't reachable.
 
 ---
 

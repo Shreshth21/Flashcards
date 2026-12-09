@@ -1431,5 +1431,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "Which features: upload, download, sync, sharing, versions?",
+   "why": "Each adds a service; agree what is in scope."
+  },
+  {
+   "q": "Which file types, and the largest file size?",
+   "why": "Big files need chunked, resumable uploads."
+  },
+  {
+   "q": "How many users, and how much storage each?",
+   "why": "Sizes block storage, often petabytes."
+  },
+  {
+   "q": "Do we keep old versions?",
+   "why": "Adds metadata per version and deduplicated blocks."
+  },
+  {
+   "q": "Must files be encrypted at rest?",
+   "why": "Adds key management to storage."
+  }
  ]
 }

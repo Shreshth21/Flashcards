@@ -3,7 +3,7 @@
  * before), most recent miss first. A card leaves the list 7 days after its latest Again.
  */
 import { problemBySlug } from '../content'
-import { sdCardBySlug } from '../content/sd'
+import { chapterDeckOf } from '../content/chapterDecks'
 import { addDays } from '../srs/day'
 import type { ReviewLog } from './types'
 
@@ -41,17 +41,20 @@ export function daysAgoLabel(day: string, today: string): string {
 }
 
 /** Whether a missed slug still names a card in the deck (content can be renamed or removed). */
-export function missedKnown(slug: string, sd: boolean): boolean {
-  return sd ? sdCardBySlug.has(slug) : problemBySlug.has(slug)
+export function missedKnown(slug: string, deck: string): boolean {
+  const cd = chapterDeckOf(deck)
+  return cd ? cd.cardBySlug.has(slug) : problemBySlug.has(slug)
 }
 
-/** Title of a missed card: the problem title (DSA) or the card's question (System Design). */
-export function missedTitle(slug: string, sd: boolean): string {
-  if (!sd) return problemBySlug.get(slug)?.title ?? slug
-  return sdCardBySlug.get(slug)?.q ?? slug
+/** Title of a missed card: the problem title (DSA) or the card's question (HLD, LLD). */
+export function missedTitle(slug: string, deck: string): string {
+  const cd = chapterDeckOf(deck)
+  if (!cd) return problemBySlug.get(slug)?.title ?? slug
+  return cd.cardBySlug.get(slug)?.q ?? slug
 }
 
 /** Where a missed card opens: its problem page, or its chapter's cards. */
-export function missedLink(slug: string, sd: boolean): string {
-  return sd ? `/sd/${sdCardBySlug.get(slug)?.chapter.slug}?tab=cards` : `/p/${slug}`
+export function missedLink(slug: string, deck: string): string {
+  const cd = chapterDeckOf(deck)
+  return cd ? cd.chapterPath(cd.cardBySlug.get(slug)?.chapter.slug ?? '', 'cards') : `/p/${slug}`
 }

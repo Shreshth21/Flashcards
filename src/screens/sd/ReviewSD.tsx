@@ -3,9 +3,9 @@ import { useReviewKeys, useRevealScroll } from '../../lib/reviewKeys'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
-import { ConceptAnswer, DesignStages } from '../../components/sd'
+import { AskFirstList, ConceptAnswer, DesignStages } from '../../components/sd'
 import { Badge, Button, ButtonLink, Card, Kbd, Page, SectionLabel, SessionHeader } from '../../components/ui'
-import { SD_DECK, chapterLabel, diagramOf, preloadChapters, resolveCard, sdCardBySlug, useChapterContent } from '../../content/sd'
+import { diagramOf, resolveCard, sd, type ChapterDeck } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
 import { clearSession, loadSession, saveSession } from '../../data/session'
@@ -20,10 +20,11 @@ import { isReviseMode, modeLabel, recordPractice, type ReviseMode } from '../../
 import { buildPracticeQueue, filterLabel } from '../../data/practiceSets'
 
 /**
- * System Design review. Concept cards: question → reveal answer → rate.
+ * Chapter-deck review (HLD and LLD). Concept and "ask first" cards: question → reveal answer → rate.
  * Design cards: the prompt, then each stage revealed in turn → rate.
  */
-export default function ReviewSD() {
+export default function ReviewSD({ deck = sd }: { deck?: ChapterDeck }) {
+  const { id: SD_DECK, cardBySlug: sdCardBySlug, chapterLabel, preloadChapters, useChapterContent } = deck
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const drill = params.get('slugs')
@@ -89,7 +90,7 @@ export default function ReviewSD() {
     if (!queue || !day) return
     if (index >= queue.length) clearSession(SD_DECK, day, slot)
     else saveSession(SD_DECK, day, slot, { queue, index, stage, results, offset, sessionId, ui: { showDiagram } })
-  }, [queue, index, stage, results, offset, sessionId, showDiagram, day, slot])
+  }, [queue, index, stage, results, offset, sessionId, showDiagram, day, slot, SD_DECK])
 
   const slug = queue?.[index]
   const card = useCard(slug, SD_DECK)
@@ -99,7 +100,7 @@ export default function ReviewSD() {
   // Fetch the session's chapters in the background so each card opens instantly.
   useEffect(() => {
     if (queue) preloadChapters(new Set(queue.map((s) => sdCardBySlug.get(s)?.chapter.slug).filter((c): c is string => !!c)))
-  }, [queue])
+  }, [queue, preloadChapters, sdCardBySlug])
   // Concept cards have one reveal; design cards one per stage.
   const steps = item?.kind === 'design' ? item.design.stages.length : 1
   const canRate = stage >= steps
@@ -135,7 +136,7 @@ export default function ReviewSD() {
           const it = sdCardBySlug.get(s)
           return it ? (it.kind === 'design' ? `${it.chapter.title}: design walkthrough` : it.q) : s
         }}
-        linkOf={(s) => `/sd/${sdCardBySlug.get(s)?.chapter.slug}?tab=${sdCardBySlug.get(s)?.kind === 'design' ? 'design' : 'cards'}`}
+        linkOf={(s) => deck.chapterPath(sdCardBySlug.get(s)?.chapter.slug ?? '', sdCardBySlug.get(s)?.kind === 'design' ? 'design' : sdCardBySlug.get(s)?.kind === 'ask' ? undefined : 'cards')}
         moreLabel="Keep going: 3 more"
         onMore={async () => {
           const more = await extendPlan(3, Date.now(), SD_DECK)
@@ -169,22 +170,23 @@ export default function ReviewSD() {
       <div className="grid grid-cols-1 gap-4">
         <Card as="article" className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <Badge tone={item.kind === 'design' ? 'warning' : 'accent'}>{item.kind === 'design' ? 'Design' : 'Concept'}</Badge>
-            <Link to={`/sd/${ch.slug}`} className="min-w-0 text-small text-text-muted hover:text-text">
+            <Badge tone={item.kind === 'design' ? 'warning' : item.kind === 'ask' ? 'success' : 'accent'}>{item.kind === 'design' ? 'Design' : item.kind === 'ask' ? 'Ask first' : 'Concept'}</Badge>
+            <Link to={deck.chapterPath(ch.slug)} className="min-w-0 text-small text-text-muted hover:text-text">
               {chapterLabel(ch)} · {ch.title}
             </Link>
           </div>
-          <h1 className="text-title text-text">{item.kind === 'design' ? item.design.prompt : item.card.q}</h1>
+          <h1 className="text-title text-text">{item.kind === 'design' ? item.design.prompt : item.kind === 'ask' ? `${ch.title}: what do you ask before designing?` : item.card.q}</h1>
           {item.kind === 'design' && (
             <p className="text-body text-text-muted">
               Talk through it like an interview: requirements, API and data, the boxes, then the hard parts. Reveal one stage at a time.
             </p>
           )}
           {item.kind === 'concept' && stage === 0 && <p className="text-body text-text-muted">Answer it in your head first.</p>}
+          {item.kind === 'ask' && stage === 0 && <p className="text-body text-text-muted">Name the questions, and why each one changes the design.</p>}
         </Card>
 
         <div className="flex min-w-0 flex-col gap-4">
-          {item.kind === 'concept' ? (
+          {item.kind !== 'design' ? (
             stage === 0 ? (
               <div className="flex flex-col lg:mx-auto lg:w-full lg:max-w-md">
                 <Button size="lg" block onClick={() => setStage(1)}>
@@ -195,8 +197,8 @@ export default function ReviewSD() {
             ) : (
               <div id="reveal-1" className="scroll-mt-8">
               <Card className="flex flex-col gap-4">
-                <SectionLabel as="p">Answer</SectionLabel>
-                <ConceptAnswer card={item.card} />
+                <SectionLabel as="p">{item.kind === 'ask' ? 'Ask first' : 'Answer'}</SectionLabel>
+                {item.kind === 'ask' ? <AskFirstList items={item.ask} /> : <ConceptAnswer card={item.card} />}
                 <NoteEditor key={slug} slug={slug!} note={card.note} deck={SD_DECK} label="My note" placeholder="What tripped you up?" empty="Add a note to this card" />
                 {diagram && (
                   <>
@@ -206,8 +208,8 @@ export default function ReviewSD() {
                     {showDiagram && <Player key={diagram.id} visual={diagram.visual} title={diagram.title} />}
                   </>
                 )}
-                <ButtonLink to={`/sd/${ch.slug}`} variant="ghost" size="sm" className="-ml-3 self-start">
-                  Open the chapter <IconExternal size={16} />
+                <ButtonLink to={deck.chapterPath(ch.slug)} variant="ghost" size="sm" className="-ml-3 self-start">
+                  {deck.route === 'lld' ? 'Open the problem' : 'Open the chapter'} <IconExternal size={16} />
                 </ButtonLink>
               </Card>
               </div>

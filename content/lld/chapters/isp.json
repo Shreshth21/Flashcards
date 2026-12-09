@@ -1,0 +1,35 @@
+{
+ "slug": "isp",
+ "title": "Interface segregation (I)",
+ "kind": "block",
+ "blurb": "Many small interfaces beat one big one.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "No class should be forced to implement methods it does not use."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "Implementations full of empty methods or throw new UnsupportedOperationException().",
+    "One Machine interface with print, scan and fax for a printer that only prints."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Interface segregation: what does a violation look like in code?",
+   "a": "A class implements an interface but leaves several methods empty or throwing, because it only needs some of them."
+  },
+  {
+   "id": "c02",
+   "q": "How do you fix a fat interface?",
+   "a": "Split it by what callers actually use (Printer, Scanner), and let a class implement the ones it supports."
+  }
+ ],
+ "diagrams": []
+}

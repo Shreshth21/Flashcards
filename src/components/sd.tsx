@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react'
-import type { ChapterContent, ConceptCard, DesignCard, Diagram, RecapSection } from '../content/sd'
+import type { AskFirst, ChapterContent, CodeFile, ConceptCard, DesignCard, Diagram, RecapSection } from '../content/sd'
 import { diagramOf } from '../content/sd'
 import Player from '../visual/Player'
 import { IconEye } from './icons'
-import { Button, Card, CardHeader, Inset, Kbd, SectionLabel, Segmented } from './ui'
+import { CodeBlock } from './code'
+import { Button, Card, CardHeader, Inset, Kbd, ListRow, RowGroup, SectionLabel, Segmented } from './ui'
 
 function Bullets({ items }: { items: string[] }) {
   return (
@@ -18,10 +19,10 @@ function Bullets({ items }: { items: string[] }) {
   )
 }
 
-export function Recap({ sections, minutes }: { sections: RecapSection[]; minutes: number }) {
+export function Recap({ sections, minutes, title = 'Recap' }: { sections: RecapSection[]; minutes: number; title?: string }) {
   return (
     <Card as="article" className="flex flex-col gap-5">
-      <CardHeader title="Recap" right={`${minutes} min read`} />
+      <CardHeader title={title} right={`${minutes} min read`} />
       {sections.map((s) => (
         <section key={s.heading} className="flex flex-col gap-2">
           <SectionLabel>{s.heading}</SectionLabel>
@@ -180,6 +181,84 @@ export function DesignStages({
         )
       })}
       {revealed >= design.stages.length && footer}
+    </div>
+  )
+}
+
+/** "Ask first" questions, each with why it changes the design. Used on the page and on the review card. */
+export function AskFirstList({ items }: { items: AskFirst[] }) {
+  return (
+    <ol className="flex list-none flex-col divide-y divide-border">
+      {items.map((a) => (
+        <li key={a.q} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0">
+          <p className="text-body font-semibold text-text">{a.q}</p>
+          <p className="text-small text-text-muted">
+            <span className="font-semibold text-on-accent-soft">Why: </span>
+            {a.why}
+          </p>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+/** The "Ask first" card at the top of a design chapter or an LLD problem. */
+export function AskFirstCard({ items }: { items: AskFirst[] }) {
+  return (
+    <Card as="section" className="flex flex-col gap-3">
+      <CardHeader title="Ask first" right={`${items.length} questions`} />
+      <AskFirstList items={items} />
+    </Card>
+  )
+}
+
+/**
+ * A worked solution's files: the key ones pinned as rows with what each is for, the open file in
+ * the code viewer, and the rest grouped by folder. Picking a file opens it in place.
+ */
+export function CodeFiles({ code }: { code: NonNullable<ChapterContent['code']> }) {
+  const key = code.files.filter((f) => f.key)
+  const [open, setOpen] = useState((key[0] ?? code.files[0])?.path)
+  const file = code.files.find((f) => f.path === open)
+  const folders = [...new Set(code.files.map((f) => (f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '')))]
+  const pick = (path: string) => {
+    setOpen(path)
+    document.getElementById('code-open')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
+  const row = (f: CodeFile, about?: string) => (
+    <ListRow
+      key={f.path}
+      onClick={() => pick(f.path)}
+      current={f.path === open}
+      title={<span className="font-mono text-small break-all">{f.path.split('/').pop()}</span>}
+      subtitle={about}
+    />
+  )
+  return (
+    <div className="flex flex-col gap-4">
+      {key.length > 0 && (
+        <RowGroup label="Key files">{key.map((f) => row(f, f.about))}</RowGroup>
+      )}
+      {file && (
+        <section id="code-open" className="flex scroll-mt-4 flex-col gap-2">
+          <div className="flex items-baseline justify-between gap-3">
+            <h3 className="min-w-0 font-mono text-small font-semibold break-all text-text">{file.path}</h3>
+            <span className="flex-none text-small text-text-muted">{code.language}</span>
+          </div>
+          <CodeBlock code={file.code} lang="java" />
+        </section>
+      )}
+      {folders.map((dir) => (
+        <RowGroup key={dir || 'root'} label={dir ? `${dir}/` : 'Top level'}>
+          {code.files.filter((f) => (f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '') === dir).map((f) => row(f))}
+        </RowGroup>
+      ))}
+      {code.run && (
+        <Inset className="flex flex-col gap-1">
+          <SectionLabel as="p">Run it</SectionLabel>
+          <p className="font-mono text-small break-all text-text-2">{code.run}</p>
+        </Inset>
+      )}
     </div>
   )
 }
