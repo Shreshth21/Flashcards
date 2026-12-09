@@ -130,6 +130,7 @@
   --text-numeral--font-weight: 700;
 
   /* ---- Radius: three steps plus rounded-full ---- */
+  --radius-chart: 3px; /* heatmap cells and chart bars: too small for the inner radius */
   --radius-inner: 8px; /* badges, segmented thumb, chart bars, things inside a control */
   --radius-control: 12px; /* buttons, inputs, inset blocks, tiles */
   --radius-card: 20px; /* cards, row groups, sheets, toast */

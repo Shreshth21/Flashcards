@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { PaceTarget } from '../data/forecast'
 import { useForecast, usePacing, type Limits } from '../data/usePace'
-import { Card } from './ui/legacy'
+import { Button, ButtonLink, Card, CardHeader, Inset } from './ui'
 import { LimitsConfirm } from './GoalCard'
 
 const fmtDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
@@ -46,55 +45,47 @@ export function PaceCard({ deck }: { deck: string }) {
     : []
 
   return (
-    <Card className="flex min-h-[236px] flex-col gap-4">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="m-0 text-[15px] font-semibold">Pace</h2>
-        {f && (
-          <span className="text-xs text-muted">
-            at {f.cardsPerDay}/day · {f.newPerDay} new{f.catchUp ? ' (catching up)' : ''}
-          </span>
-        )}
-      </div>
+    <Card className="flex min-h-59 flex-col gap-4">
+      <CardHeader title="Pace" right={f ? `at ${f.cardsPerDay}/day, ${f.newPerDay} new${f.catchUp ? ' (catching up)' : ''}` : undefined} />
 
       {goal && pacing && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-2 px-3 py-2 text-[13px]">
-          <span className="text-ink-2">Goal {goalDate(goal)}</span>
-          <span className="text-muted">·</span>
+        <Inset className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small">
+          <span className="text-text-2">Goal {goalDate(goal)}</span>
           {pacing.daysLeft >= 1 ? (
             <>
-              <span className="text-muted">
+              <span className="text-text-muted">
                 {pacing.daysLeft} day{pacing.daysLeft === 1 ? '' : 's'} left
               </span>
-              <span className={`ml-auto font-semibold ${status(pacing.mine.count > 0 ? pacing.mine : pacing.all) ? 'text-easy' : 'text-medium'}`}>
+              <span className={`ml-auto font-semibold ${status(pacing.mine.count > 0 ? pacing.mine : pacing.all) ? 'text-success' : 'text-warning'}`}>
                 {status(pacing.mine.count > 0 ? pacing.mine : pacing.all) ? 'On track' : 'Behind'}
               </span>
             </>
           ) : (
-            <span className="text-medium">date has passed</span>
+            <span className="text-warning">date has passed</span>
           )}
-        </div>
+        </Inset>
       )}
 
       {waiting ? (
-        <span className="text-sm text-muted">Working it out…</span>
+        <span className="text-body text-text-muted">Working it out…</span>
       ) : (
-        <div className="flex flex-col gap-3.5">
-          <div className="grid gap-3.5 md:grid-cols-2 md:gap-8">
+        <div className="flex flex-col gap-4">
+          <div className="grid gap-4 md:grid-cols-2 md:gap-8">
           {rows.map((r) => {
             const t = pacing && pacing.daysLeft >= 1 ? pacing[r.key] : null
             if (r.key === 'mine' && r.count === 0)
               return (
-                <p key={r.key} className="m-0 text-sm text-muted">
+                <p key={r.key} className="text-body text-text-muted">
                   {dsa ? 'Mark problems solved to see when you’ll have reviewed them all.' : 'Mark chapters read to see when you’ll have reviewed their cards.'}
                 </p>
               )
             return (
               <div key={r.key} className="flex flex-col gap-1">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="text-sm leading-snug text-ink-2">{r.label}</span>
-                  <span className={`flex-none font-mono text-[15px] font-semibold ${t ? (t.onTrack ? 'text-easy' : 'text-medium') : 'text-ink'}`}>{span(r.days)}</span>
+                  <span className="text-body text-text-2">{r.label}</span>
+                  <span className={`flex-none text-heading tabular-nums ${t ? (t.onTrack ? 'text-success' : 'text-warning') : 'text-text'}`}>{span(r.days)}</span>
                 </div>
-                <span className="text-xs leading-relaxed text-muted">
+                <span className="text-small text-text-muted">
                   {r.hint}
                   {r.days !== null && r.days > 1 && <> Done around {finishOn(r.days)}.</>}
                   {t && !t.onTrack && (t.needed ? ` Needs ${t.needed.cardsPerDay}/day · ${t.needed.newPerDay} new.` : ' Not reachable by then even at the highest daily limit.')}
@@ -104,13 +95,13 @@ export function PaceCard({ deck }: { deck: string }) {
             )
           })}
           </div>
-          <p className="m-0 text-[11px] leading-relaxed text-muted">
+          <p className="text-small text-text-muted">
             Plays your daily plan forward assuming you finish each day’s cards. Seen cards keep coming back, so it’s slower than simple division.{' '}
             {f.ownMix ? 'Uses your own mix of Again / Hard / Good.' : 'Assumes 10% Again, 20% Hard, 70% Good until you have 30 reviews.'}
           </p>
-          <Link to="/settings" className="self-start text-[13px] font-semibold text-accent">
+          <ButtonLink to="/settings" variant="ghost" size="sm" className="-ml-3 self-start">
             {goal ? 'Change goal' : 'Set a goal date'}
-          </Link>
+          </ButtonLink>
         </div>
       )}
     </Card>
@@ -126,13 +117,9 @@ function Suggest({ t, current, apply }: { t: PaceTarget; current: Limits; apply:
   if (t.onTrack || !n || (n.cardsPerDay === current.cardsPerDay && n.newPerDay === current.newPerDay)) return null
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setConfirming(true)}
-        className="mt-1 h-9 self-start rounded-xl border border-line-2 px-3 text-[13px] font-semibold text-accent hover:bg-surface-2"
-      >
+      <Button variant="secondary" size="sm" onClick={() => setConfirming(true)} className="mt-1 self-start">
         Use {n.cardsPerDay}/day · {n.newPerDay} new
-      </button>
+      </Button>
       <LimitsConfirm open={confirming} onClose={() => setConfirming(false)} current={current} next={n} apply={apply} />
     </>
   )

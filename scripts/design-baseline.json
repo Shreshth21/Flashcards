@@ -1,6 +1,6 @@
 {
   "_readme": "Design-lint ratchet (scripts/check-design.mjs). Violations per file and rule that existed before the design system. Counts may only go down. After migrating a screen run `npm run lint:design -- --update`; a file at zero drops out and then must stay clean.",
-  "total": 1250,
+  "total": 1095,
   "files": {
     "src/App.tsx": {
       "arbitrary": 6,
@@ -28,13 +28,6 @@
     "src/components/GoalCard.tsx": {
       "arbitrary": 1,
       "old-token": 4
-    },
-    "src/components/PaceCard.tsx": {
-      "arbitrary": 7,
-      "legacy-ui": 1,
-      "off-scale-radius": 2,
-      "off-scale-text": 5,
-      "old-token": 16
     },
     "src/components/ReviseHero.tsx": {
       "arbitrary": 7,
@@ -152,15 +145,6 @@
       "off-scale-radius": 4,
       "off-scale-text": 7,
       "old-token": 25
-    },
-    "src/screens/Stats.tsx": {
-      "arbitrary": 45,
-      "caps-label": 3,
-      "hex": 2,
-      "legacy-ui": 1,
-      "off-scale-radius": 6,
-      "off-scale-text": 17,
-      "old-token": 50
     },
     "src/screens/Today.tsx": {
       "arbitrary": 3,

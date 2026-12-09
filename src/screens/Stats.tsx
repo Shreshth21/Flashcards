@@ -1,15 +1,14 @@
 import { useCachedLiveQuery } from '../data/cache'
-import { Link } from 'react-router-dom'
 import { patternName } from '../content/patterns'
 import { db } from '../data/db'
 import { summariseDrill } from '../data/drill'
 import { DRILL_DECK, ESTIMATE_DECK, practiceDeck } from '../data/practice'
 import { summariseEstimates } from '../data/estimates'
-import { Page } from '../components/ui'
-import { Card, ProgressBar } from '../components/ui/legacy'
+import { ButtonLink, Card, CardHeader, ListRow, Page, ProgressBar, SectionLabel, StatLine, Button } from '../components/ui'
+import { accuracyTone, toneFill } from '../lib/tone'
 import { DeckHeader } from '../components/DeckSwitcher'
 import { PaceCard } from '../components/PaceCard'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { streakFrom } from '../data/streak'
 import { categories, problemBySlug, problems } from '../content'
 import { SD_DECK, allChapters, blocks, chapters, sdCardBySlug } from '../content/sd'
@@ -18,13 +17,8 @@ import { useCards, useReviews, useSettings } from '../data/hooks'
 import type { ReviewLog } from '../data/types'
 import { addDays, dayKey } from '../srs/day'
 
-function sdTitle(slug: string) {
-  const it = sdCardBySlug.get(slug)
-  return it ? it.q : slug
-}
-
 const recalled = (r: ReviewLog) => r.rating === 'good' || r.rating === 'easy'
-const SHADES = ['bg-surface-2', 'bg-[#2B3A6B]', 'bg-[#4E66C2]', 'bg-accent']
+const SHADES = ['bg-surface-2', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4']
 
 export default function Stats() {
   const deck = useDeck()
@@ -33,7 +27,7 @@ export default function Stats() {
   const settings = useSettings()
   const today = dayKey(Date.now(), settings.dayStartHour)
 
-  if (!reviews) return <Page><p className="text-muted">Loading…</p></Page>
+  if (!reviews) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
 
   const byDay = new Map<string, ReviewLog[]>()
   for (const r of reviews) byDay.set(r.day, [...(byDay.get(r.day) ?? []), r])
@@ -78,11 +72,6 @@ export default function Stats() {
     .sort((a, b) => a.rate - b.rate)
     .slice(0, 4)
 
-  const weekAgo = addDays(today, -6)
-  const missCounts = new Map<string, number>()
-  for (const r of reviews) if (r.day >= weekAgo && !recalled(r)) missCounts.set(r.slug, (missCounts.get(r.slug) ?? 0) + 1)
-  const missed = [...missCounts].sort((a, b) => b[1] - a[1])
-
   const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
 
   return (
@@ -90,103 +79,122 @@ export default function Stats() {
       <DeckHeader title="Stats" />
 
       <StatLine
-        className="rounded-2xl border border-line bg-surface px-4 py-3"
-        items={[
-          [String(streak), 'day streak'],
-          [recall30 === null ? '–' : `${recall30}%`, 'recall (30 days)', 'text-easy'],
-          [String(reviews.length), 'reviews'],
-        ]}
-      />
+          items={[
+            { value: String(streak), label: 'day streak' },
+            { value: recall30 === null ? '–' : `${recall30}%`, label: 'recall (30 days)', accuracy: recall30 === null ? undefined : recall30 / 100 },
+            { value: String(reviews.length), label: 'reviews' },
+          ]}
+        />
 
-      {reviews.length === 0 && (
-        <p className="m-0 text-sm text-muted">Your stats fill in as you review. Finish a session and come back.</p>
-      )}
+      {reviews.length === 0 && <p className="text-body text-text-muted">Your stats fill in as you review. Finish a session and come back.</p>}
 
       <PaceCard deck={deck} />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
-      <Card className="flex flex-col gap-2.5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="m-0 text-[15px] font-semibold">Days you showed up</h2>
-          <span className="text-xs text-muted">last {weeks} weeks</span>
-        </div>
-        <div className="grid grid-flow-col grid-rows-7 gap-1" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
-          {cells.map((c) => (
-            <span key={c.day} title={`${fmt(c.day)}: ${c.n}`} className={`aspect-square rounded-[3px] ${c.shade}`} />
-          ))}
-        </div>
-        <div className="flex items-center justify-end gap-1 text-[11px] text-muted">
-          Less {SHADES.map((s) => <span key={s} className={`h-2.5 w-2.5 rounded-sm ${s}`} />)} More
-        </div>
-      </Card>
-
-      <Card className="flex flex-col gap-2.5">
-        <div className="flex items-baseline justify-between">
-          <h2 className="m-0 text-[15px] font-semibold">Reviews per day</h2>
-          <div className="flex gap-2.5 text-[11px] text-muted">
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-easy" />Recalled</span>
-            <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-sm bg-hard" />Missed</span>
+        <Card className="flex flex-col gap-3">
+          <CardHeader title="Days you showed up" right={`last ${weeks} weeks`} />
+          <div className="grid grid-flow-col grid-rows-7 gap-1" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
+            {cells.map((c) => (
+              <span key={c.day} title={`${fmt(c.day)}: ${c.n}`} className={`aspect-square rounded-chart ${c.shade}`} />
+            ))}
           </div>
-        </div>
-        <div className="flex h-[110px] items-end gap-[5px]" role="img" aria-label="Reviews per day for the last 14 days">
-          {bars.map((b) => (
-            <div key={b.day} className="flex h-full flex-1 flex-col justify-end gap-[2px]">
-              {b.miss > 0 && <div className="rounded-t-[3px] bg-hard" style={{ height: `${(b.miss / maxBar) * 100}%` }} />}
-              {b.got > 0 && <div className={`bg-easy ${b.miss ? '' : 'rounded-t-[3px]'}`} style={{ height: `${(b.got / maxBar) * 100}%` }} />}
-              {b.got + b.miss === 0 && <div className="h-[2px] bg-line" />}
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-between text-[11px] text-muted">
-          <span>{fmt(last14[0])}</span>
-          <span>Today</span>
-        </div>
-      </Card>
+          <div className="flex items-center justify-end gap-1 text-micro text-text-muted">
+            Less {SHADES.map((s) => <span key={s} className={`h-2.5 w-2.5 rounded-chart ${s}`} />)} More
+          </div>
+        </Card>
+
+        <Card className="flex flex-col gap-3">
+          <CardHeader
+            title="Reviews per day"
+            right={
+              <span className="flex gap-3 text-micro">
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-chart bg-success" />
+                  Recalled
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-chart bg-danger" />
+                  Missed
+                </span>
+              </span>
+            }
+          />
+          <div className="flex h-28 items-end gap-1" role="img" aria-label="Reviews per day for the last 14 days">
+            {bars.map((b) => (
+              <div key={b.day} className="flex h-full flex-1 flex-col justify-end gap-0.5">
+                {b.miss > 0 && <div className="rounded-t-chart bg-danger" style={{ height: `${(b.miss / maxBar) * 100}%` }} />}
+                {b.got > 0 && <div className={`bg-success ${b.miss ? '' : 'rounded-t-chart'}`} style={{ height: `${(b.got / maxBar) * 100}%` }} />}
+                {b.got + b.miss === 0 && <div className="h-0.5 bg-border" />}
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-between text-micro text-text-muted">
+            <span>{fmt(last14[0])}</span>
+            <span>Today</span>
+          </div>
+        </Card>
       </div>
 
       <ProgressCard sd={sd} />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
-      {catStats.length > 0 && (
-        <Card className="flex flex-col gap-2.5">
-          <h2 className="m-0 text-[15px] font-semibold">{sd ? 'Weakest chapters' : 'Weakest categories'}</h2>
-          {catStats.map(({ c, rate }) => (
-            <div key={c.id} className="flex items-center gap-2.5 text-sm">
-              <span className="flex-1 text-ink-2">{c.name}</span>
-              <ProgressBar value={rate} color={rate < 0.65 ? 'bg-hard' : rate < 0.8 ? 'bg-medium' : 'bg-easy'} className="h-1.5 w-[100px]" />
-              <span className="w-9 text-right font-mono text-xs text-muted">{Math.round(rate * 100)}%</span>
+        {catStats.length > 0 && (
+          <Card className="flex flex-col gap-1">
+            <CardHeader title={sd ? 'Weakest chapters' : 'Weakest categories'} />
+            <div className="flex flex-col">
+              {catStats.map(({ c, rate }) => (
+                <ListRow
+                  key={c.id}
+                  compact
+                  flush
+                  wrap
+                  title={c.name}
+                  trailing={
+                    <>
+                      <span className="w-20">
+                        <ProgressBar value={rate} tone={accuracyTone(rate)} label={`${c.name} recall`} />
+                      </span>
+                      <span className="w-9 text-right">{Math.round(rate * 100)}%</span>
+                    </>
+                  }
+                />
+              ))}
             </div>
-          ))}
-        </Card>
-      )}
+          </Card>
+        )}
 
-      {missed.length > 0 && (
-        <Card className="flex flex-col gap-1">
-          <div className="flex items-baseline justify-between">
-            <h2 className="m-0 text-[15px] font-semibold">Couldn't recall this week</h2>
-            <span className="text-xs text-muted">{missed.length}</span>
-          </div>
-          {missed.map(([slug, n]) => (
-            <Link
-              key={slug}
-              to={sd ? `/sd/${sdCardBySlug.get(slug)?.chapter.slug}?tab=cards` : `/p/${slug}?tab=algorithm`}
-              className="-mx-2 flex min-h-10 items-center justify-between gap-2 rounded-lg px-2 text-sm text-ink hover:bg-surface-2"
-            >
-              <span className="min-w-0">{sd ? sdTitle(slug) : problemBySlug.get(slug)?.title}</span>
-              <span className="flex-none text-xs text-muted">missed {n}×</span>
-            </Link>
-          ))}
-          <Link
-            to={`${sd ? '/review/sd' : '/review'}?slugs=${missed.map(([s]) => s).join(',')}`}
-            className="mt-1 flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent"
-          >
-            Drill these {missed.length} now
-          </Link>
-        </Card>
-      )}
-      <PracticeStats deck={deck} sd={sd} since30={since30} />
+        <PracticeStats deck={deck} sd={sd} since30={since30} />
       </div>
     </Page>
+  )
+}
+
+/** A slim row of bars, one per recent drill, coloured by the shared accuracy rule. */
+function DrillBars({ label, items }: { label: string; items: { id: string; ok: number; total: number }[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <SectionLabel as="p">{label}</SectionLabel>
+      <div className="flex h-7 max-w-56 items-end gap-1" role="img" aria-label={label}>
+        {items.map((x) => {
+          const rate = x.ok / x.total
+          return (
+            <div key={x.id} title={`${x.ok}/${x.total}`} className="flex h-full max-w-4 flex-1 flex-col justify-end overflow-hidden rounded-chart bg-border">
+              <div className={`rounded-t-chart ${toneFill[accuracyTone(rate)]}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+/** A labelled short list of read-only rows inside a card ("Most missed", "Slowest to spot"). */
+function MiniList({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col">
+      <SectionLabel as="p">{label}</SectionLabel>
+      {children}
+    </div>
   )
 }
 
@@ -201,112 +209,78 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
   const p30 = practice.filter((r) => r.day >= since30)
   const s = summariseDrill(drill)
   const recent = s.sessions.slice(-10)
+  const drillNow = (to: string) => (
+    <ButtonLink to={to} variant="ghost" size="sm" className="-my-2 -mr-3">
+      Drill now
+    </ButtonLink>
+  )
   return (
     <>
       {!sd && s.answers > 0 && (
-        <Card className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="m-0 text-[15px] font-semibold">Pattern drill</h2>
-            <Link to="/practice/patterns" className="text-xs font-semibold text-accent">
-              Drill now
-            </Link>
-          </div>
+        <Card className="flex flex-col gap-4">
+          <CardHeader title="Pattern drill" right={drillNow('/practice/patterns')} />
           <StatLine
             items={[
-              [`${Math.round((s.correct / s.answers) * 100)}%`, 'accuracy'],
-              [`${(s.avgMs / 1000).toFixed(1)}s`, 'avg'],
-              [String(s.sessions.length), s.sessions.length === 1 ? 'drill' : 'drills'],
+              { value: `${Math.round((s.correct / s.answers) * 100)}%`, label: 'accuracy', accuracy: s.correct / s.answers },
+              { value: `${(s.avgMs / 1000).toFixed(1)} s`, label: 'avg' },
+              { value: String(s.sessions.length), label: s.sessions.length === 1 ? 'drill' : 'drills' },
             ]}
           />
           {s.titleShown > 0 && (
-            <p className="m-0 text-xs text-muted">
+            <p className="text-small text-text-muted">
               {s.titleShown} answer{s.titleShown === 1 ? '' : 's'} given with the title shown {s.titleShown === 1 ? 'is' : 'are'} not counted.
             </p>
           )}
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] text-muted">Recent drills</span>
-            <div className="flex h-7 max-w-[220px] items-end gap-[3px]" role="img" aria-label="Accuracy of recent drills">
-              {recent.map((x) => {
-                const rate = x.correct / x.total
-                return (
-                  <div key={x.id} title={`${x.correct}/${x.total}`} className="flex h-full max-w-4 flex-1 flex-col justify-end overflow-hidden rounded-[3px] bg-line">
-                    <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
-                  </div>
-                )
-              })}
-            </div>
-          </div>
+          <DrillBars label="Recent drills" items={recent.map((x) => ({ id: x.id, ok: x.correct, total: x.total }))} />
           {s.missed.length > 0 && (
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Most missed</span>
+            <MiniList label="Most missed">
               {s.missed.slice(0, 3).map((m) => (
-                <div key={m.id} className="flex min-h-8 items-center justify-between gap-2 text-[13px] text-ink-2">
-                  <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
-                  <span className="flex-none font-mono text-xs text-hard">
-                    {m.misses}/{m.attempts} missed
-                  </span>
-                </div>
+                <ListRow
+                  key={m.id}
+                  compact
+                  flush
+                  wrap
+                  title={patternName(m.id)}
+                  trailing={
+                    <span className="text-danger">
+                      {m.misses}/{m.attempts} missed
+                    </span>
+                  }
+                />
               ))}
-            </div>
+            </MiniList>
           )}
           {s.slowest.length > 1 && (
-            <div className="flex flex-col gap-1">
-              <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Slowest to spot</span>
+            <MiniList label="Slowest to spot">
               {s.slowest.slice(0, 3).map((m) => (
-                <div key={m.id} className="flex min-h-8 items-center justify-between gap-2 text-[13px] text-ink-2">
-                  <span className="min-w-0 leading-snug">{patternName(m.id)}</span>
-                  <span className="flex-none font-mono text-xs text-muted">{(m.avgMs / 1000).toFixed(1)}s</span>
-                </div>
+                <ListRow key={m.id} compact flush wrap title={patternName(m.id)} trailing={`${(m.avgMs / 1000).toFixed(1)} s`} />
               ))}
-            </div>
+            </MiniList>
           )}
         </Card>
       )}
       {sd && est.answers > 0 && (
-        <Card className="flex flex-col gap-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 className="m-0 text-[15px] font-semibold">Estimation drill</h2>
-            <Link to="/practice/estimation" className="text-xs font-semibold text-accent">
-              Drill now
-            </Link>
-          </div>
+        <Card className="flex flex-col gap-4">
+          <CardHeader title="Estimation drill" right={drillNow('/practice/estimation')} />
           <StatLine
             items={[
-              [`${Math.round((est.green / est.answers) * 100)}%`, 'within 2×', 'text-easy'],
-              [`${Math.round(((est.green + est.amber) / est.answers) * 100)}%`, 'within 10×'],
-              [String(est.sessions.length), est.sessions.length === 1 ? 'drill' : 'drills'],
+              { value: `${Math.round((est.green / est.answers) * 100)}%`, label: 'within 2×', accuracy: est.green / est.answers },
+              { value: `${Math.round(((est.green + est.amber) / est.answers) * 100)}%`, label: 'within 10×' },
+              { value: String(est.sessions.length), label: est.sessions.length === 1 ? 'drill' : 'drills' },
             ]}
           />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-[11px] text-muted">Recent drills (within 2×)</span>
-            <div className="flex h-7 max-w-[220px] items-end gap-[3px]" role="img" aria-label="Share of answers within 2× in recent drills">
-              {estRecent.map((x) => {
-                const rate = x.green / x.total
-                return (
-                  <div key={x.id} title={`${x.green}/${x.total}`} className="flex h-full max-w-4 flex-1 flex-col justify-end overflow-hidden rounded-[3px] bg-line">
-                    <div className={`rounded-t-[3px] ${rate >= 0.8 ? 'bg-easy' : rate >= 0.5 ? 'bg-medium' : 'bg-hard'}`} style={{ height: `${Math.max(4, rate * 100)}%` }} />
-                  </div>
-                )
-              })}
-            </div>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Weakest question types</span>
+          <DrillBars label="Recent drills (within 2×)" items={estRecent.map((x) => ({ id: x.id, ok: x.green, total: x.total }))} />
+          <MiniList label="Weakest question types">
             {est.types.slice(0, 4).map((t) => (
-              <div key={t.id} className="flex min-h-8 items-center justify-between gap-3 text-[13px]">
-                <span className="min-w-0 leading-snug text-ink-2">{t.title}</span>
-                <span className="flex-none font-mono text-xs text-muted">
-                  {t.green}/{t.answers} within 2×
-                </span>
-              </div>
+              <ListRow key={t.id} compact flush wrap title={t.title} trailing={`${t.green}/${t.answers} within 2×`} />
             ))}
-          </div>
+          </MiniList>
         </Card>
       )}
       {practice.length > 0 && (
-        <Card className="flex flex-col gap-1.5">
-          <h2 className="m-0 text-[15px] font-semibold">Extra practice</h2>
-          <p className="m-0 text-sm text-ink-2">
+        <Card className="flex flex-col gap-2">
+          <CardHeader title="Extra practice" />
+          <p className="text-body text-text-2">
             {p30.length} card{p30.length === 1 ? '' : 's'} in Weak spots, Random or Interview in the last 30 days
             {p30.length > 0 && <> ({Math.round((p30.filter(recalled).length / p30.length) * 100)}% recalled)</>}. These don't count towards
             your streak or recall above.
@@ -314,20 +288,6 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
         </Card>
       )}
     </>
-  )
-}
-
-/** One quiet row of numbers: "12 day streak · 84% recall · 230 reviews". */
-function StatLine({ items, className = '' }: { items: [string, string, string?][]; className?: string }) {
-  return (
-    <div className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 ${className}`}>
-      {items.map(([v, k, cls]) => (
-        <span key={k} className="flex items-baseline gap-1.5">
-          <span className={`text-[15px] font-semibold tabular-nums ${cls ?? 'text-ink'}`}>{v}</span>
-          <span className="text-xs text-muted">{k}</span>
-        </span>
-      ))}
-    </div>
   )
 }
 
@@ -349,30 +309,33 @@ function ProgressCard({ sd }: { sd: boolean }) {
   const TOP = 6
   const shown = all ? rows : rows.slice(0, TOP)
   return (
-    <Card className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between">
-        <h2 className="m-0 text-[15px] font-semibold">{sd ? 'Progress' : 'Progress by category'}</h2>
-        {total !== undefined && (
-          <span className="text-xs text-muted">
-            {total} / {problems.length} solved
-          </span>
-        )}
-      </div>
+    <Card className="flex flex-col gap-1">
+      <CardHeader title={sd ? 'Progress' : 'Progress by category'} right={total !== undefined ? `${total} / ${problems.length} solved` : undefined} />
       <div className="grid gap-x-6 md:grid-cols-2">
         {shown.map((r) => (
-          <div key={r.id} className="flex min-h-8 items-center gap-3 text-[13px]">
-            <span className="min-w-0 flex-1 text-ink-2">{r.name}</span>
-            <ProgressBar value={r.total ? r.done / r.total : 0} color={r.done === r.total ? 'bg-easy' : 'bg-accent'} className="h-1 w-[72px]" />
-            <span className="w-10 text-right font-mono text-[11px] text-muted">
-              {r.done}/{r.total}
-            </span>
+          <div key={r.id} className="flex flex-col">
+            <ListRow
+              compact
+              flush
+              title={r.name}
+              trailing={
+                <>
+                  <span className="w-18">
+                    <ProgressBar size="sm" value={r.total ? r.done / r.total : 0} tone={r.done === r.total ? 'success' : 'accent'} label={`${r.name} progress`} />
+                  </span>
+                  <span className="w-10 text-right">
+                    {r.done}/{r.total}
+                  </span>
+                </>
+              }
+            />
           </div>
         ))}
       </div>
       {rows.length > TOP && (
-        <button type="button" onClick={() => setAll(!all)} className="min-h-9 self-start text-[13px] font-semibold text-accent">
+        <Button variant="ghost" size="sm" onClick={() => setAll(!all)} className="-ml-3 self-start">
           {all ? 'Show less' : `Show all ${rows.length}`}
-        </button>
+        </Button>
       )}
     </Card>
   )

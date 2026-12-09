@@ -163,15 +163,14 @@ In NeetCode order the list is grouped by category under sticky headers: a chevro
 
 ## Stats
 
-Stats follow the deck switcher; for System Design, weakest groups are chapters and missed items link to the chapter's cards. Progress, chapter, drill and question-type rows are read-only. Top to bottom:
+Stats follow the deck switcher; for System Design, weakest groups are chapters. Progress, chapter, drill and question-type rows are read-only. Top to bottom:
 
-- A compact line: current streak (consecutive days with a review, counting today or yesterday), recall rate over the last 30 days (share of Good/Easy ratings), and total reviews.
+- A compact line: current streak (consecutive days with a review, counting today or yesterday), recall rate over the last 30 days (share of Good/Easy ratings, coloured by the app-wide accuracy rule: green from 80%, amber from 50%, red below), and total reviews.
 - **Pace:** one card per deck, headed with the current daily limits. For your cards (solved problems; System Design: cards from read chapters) and for the whole deck (as if everything were solved or read today) it shows how long until each has been reviewed at least once, a one-line explanation and the date that lands on, two columns on laptops. It plays the real daily plan forward with FSRS and your own Again / Hard / Good mix (10 / 20 / 70% until you have 30 reviews), takes catch-up into account, and updates when cards, reviews or settings change. Without a goal it ends with **Set a goal date** (to Settings). With a goal date it adds a strip with the date, days left and **On track** / **Behind** (for your cards, or the whole deck when nothing is marked yet), colours each target's time green or amber, and when a target is behind adds what it needs and a **Use X/day · Y new** button: the smallest change that finishes in time (keep today's total and raise new cards if that's enough, otherwise the smallest total with the fewest new cards). Tapping it opens the same confirmation sheet before changing the deck's daily limits. A **Change goal** link goes to Settings. See [SCHEDULING.md](SCHEDULING.md#goal-pacing).
 - **Days you showed up:** a 16-week calendar shaded by reviews per day, and **Reviews per day:** a 14-day stacked bar chart of recalled vs missed (side by side on laptops).
 - **Progress by category** (DSA): solved/total overall and a slim bar per category, showing the first six (two columns on laptops) with **Show all 18**. System Design shows chapters read and building blocks read.
-- **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews).
-- **Couldn't recall this week:** problems rated Again or Hard in the last 7 days with miss counts, each opening its problem, and a **Drill these N now** button that starts a session with exactly those cards, weakest first.
-- **Pattern drill** (DSA): one compact line with overall accuracy, average answer time and number of drills, a slim row of bars for the last ten drills' accuracy, and short lists (top three) of the most-missed patterns (at least two attempts) and the slowest to spot.
+- **Weakest categories:** the four categories with the lowest recall rate (only categories with at least 3 reviews), each bar coloured by the same accuracy rule.
+- **Pattern drill** (DSA): one compact line with overall accuracy, average answer time and number of drills, a slim row of bars for the last ten drills' accuracy (same accuracy colours), and short lists (top three) of the most-missed patterns (at least two attempts) and the slowest to spot.
 - **Extra practice:** how many cards were done in Weak spots, Random or Interview in the last 30 days and the share recalled; these never count towards the streak, recall or charts above.
 
 The deck's forecast and goal pace, and the drill and practice numbers, are worked out in the background shortly after start-up, so Stats opens at its full height without growing.

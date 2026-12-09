@@ -19,6 +19,7 @@ export function ListRow({
   chevron,
   tone = 'default',
   wrap = false,
+  flush = false,
 }: {
   title: ReactNode
   subtitle?: ReactNode
@@ -33,10 +34,12 @@ export function ListRow({
   tone?: 'default' | 'accent' | 'danger'
   /** Let a long title wrap instead of truncating (sheets, option lists). */
   wrap?: boolean
+  /** A row inside a padded Card (not a RowGroup): text lines up with the card's content and the hover fill bleeds 8px. The parent must be a flex column. */
+  flush?: boolean
 }) {
   const titleColor = tone === 'danger' ? 'text-danger' : tone === 'accent' ? 'text-accent' : 'text-text'
   const interactive = !!(to || onClick)
-  const cls = `flex w-full items-center gap-3 px-4 py-2 text-left ${compact ? 'min-h-10' : 'min-h-12'} ${interactive ? 'transition-colors hover:bg-surface-2' : ''}`
+  const cls = `flex items-center gap-3 py-2 text-left ${flush ? '-mx-2 rounded-inner px-2' : 'w-full px-4'} ${compact ? 'min-h-10' : 'min-h-12'} ${interactive ? 'transition-colors hover:bg-surface-2' : ''}`
   const body = (
     <>
       {leading && <span className="flex flex-none items-center">{leading}</span>}
