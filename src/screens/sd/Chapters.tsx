@@ -45,7 +45,7 @@ export default function Chapters() {
   const setView = (v: View) => setParams(v === 'chapters' ? {} : { view: v }, { replace: true })
 
   return (
-    <Page width="medium">
+    <Page>
       <DeckHeader title="Browse" />
       <TextTabs
         label="View"

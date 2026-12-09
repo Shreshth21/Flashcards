@@ -6,7 +6,7 @@ import { clearTab, loadTab } from '../data/tabSession'
 import { DECK } from '../content'
 import { SD_DECK } from '../content/sd'
 import { IconArrow, IconTarget, IconTimer } from '../components/icons'
-import { Page } from '../components/ui'
+import { Page, PageHeader } from '../components/ui'
 import { ModeChooser } from '../components/ModeChooser'
 import { db } from '../data/db'
 import { summariseDrill } from '../data/drill'
@@ -33,10 +33,7 @@ export default function Practice() {
   const lastE = e?.sessions.at(-1)
   return (
     <Page>
-      <header className="flex flex-col gap-1 pt-1">
-        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Practice</h1>
-        <p className="m-0 text-sm text-muted">Drills and extra revision. None of this changes your review schedule.</p>
-      </header>
+      <PageHeader title="Practice" subtitle="Drills and extra revision. None of this changes your review schedule." />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start">
         <section className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface p-5">

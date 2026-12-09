@@ -1,6 +1,6 @@
 {
   "_readme": "Design-lint ratchet (scripts/check-design.mjs). Violations per file and rule that existed before the design system. Counts may only go down. After migrating a screen run `npm run lint:design -- --update`; a file at zero drops out and then must stay clean.",
-  "total": 1339,
+  "total": 1322,
   "files": {
     "src/App.tsx": {
       "arbitrary": 6,
@@ -16,10 +16,6 @@
       "off-scale-radius": 2,
       "off-scale-text": 3,
       "old-token": 3
-    },
-    "src/components/DeckSwitcher.tsx": {
-      "arbitrary": 5,
-      "old-token": 6
     },
     "src/components/DrillPeek.tsx": {
       "arbitrary": 4,
@@ -144,11 +140,11 @@
       "old-token": 24
     },
     "src/screens/Practice.tsx": {
-      "arbitrary": 14,
+      "arbitrary": 12,
       "hex": 2,
       "off-scale-radius": 2,
-      "off-scale-text": 5,
-      "old-token": 10
+      "off-scale-text": 4,
+      "old-token": 9
     },
     "src/screens/ProblemPage.tsx": {
       "arbitrary": 12,
@@ -167,7 +163,7 @@
       "old-token": 28
     },
     "src/screens/Settings.tsx": {
-      "arbitrary": 9,
+      "arbitrary": 7,
       "legacy-ui": 2,
       "off-scale-radius": 4,
       "off-scale-text": 7,

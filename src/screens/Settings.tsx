@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ConfirmSheet, Page, PillChoice, Sheet } from '../components/ui'
+import { ConfirmSheet, Page, PageHeader, PillChoice, Sheet } from '../components/ui'
 import { Segmented } from '../components/ui/legacy'
 import { Group, InfoRow, NavRow, Stepper, ToggleRow, ValueRow } from '../components/settingsRows'
 import { problems } from '../content'
@@ -110,7 +110,7 @@ export default function SettingsScreen() {
 
   return (
     <Page>
-      <h1 className="m-0 pt-1 text-[26px] font-bold tracking-tight md:text-[32px]">Settings</h1>
+      <PageHeader title="Settings" />
       <div className="grid w-full max-w-[640px] gap-7 lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-8">
         <div className="flex flex-col gap-7">
           <Group label="Daily load" footer="Totals include new cards. A System Design design card takes about 5 min.">
