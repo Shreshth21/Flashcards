@@ -297,7 +297,10 @@ hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs
   (Browse's right pane on laptops): a dashed outline taking the free height, like the Revise stack's empty slot.
 - `<Kbd tone>` and `<KeyHints keys>`: keyboard keys and a line of "key + what it does" hints. Hidden on phones. `onAccent`
   / `onSecondary` for a key inside a primary / secondary button. JetBrains Mono here is fine: it is a key, not a label.
-- `<Toast actions>`: a floating message at the top (`z-toast`, `shadow-overlay`), actions as `sm` Buttons.
+- `<Toast actions>`: a floating message at the top (`z-toast`, `shadow-overlay`), actions as `sm` Buttons. The
+  update bar is the one toast; Settings → About's **Check for updates** row is a `ListRow tone="accent"` whose
+  state line is the subtitle (green when up to date, red on error) and which becomes a row with a `sm` primary
+  **Update now** when a version is waiting. Both use `src/lib/appUpdate.ts`.
 
 ### Session pieces
 

@@ -1,3 +1,4 @@
+import { VersionRows } from '../components/UpdateRows'
 import { useRef, useState } from 'react'
 import { Button, ChipGroup, ConfirmSheet, Page, PageHeader, Segmented, Sheet, TextField } from '../components/ui'
 import { IconChevron } from '../components/icons'
@@ -312,7 +313,7 @@ export default function SettingsScreen() {
                 </details>
               </div>
             </ValueRow>
-            <InfoRow label="Version" value={`v${__APP_VERSION__}`} />
+            <VersionRows />
             <InfoRow label="Write-ups" value={`${problems.filter((p) => p.hasContent).length}/${problems.length}`} />
           </Group>
         </div>

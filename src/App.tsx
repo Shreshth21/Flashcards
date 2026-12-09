@@ -39,6 +39,7 @@ import { useScrollRestoration } from './lib/scroll'
 import { Button, buttonClass, KeyHints, Toast } from './components/ui'
 import { DeckSwitcher } from './components/DeckSwitcher'
 import { usePlan } from './data/usePlan'
+import { autoCheckOnResume, connectServiceWorker } from './lib/appUpdate'
 
 const tabs = [
   { to: '/', label: 'Revise', Icon: IconCards },
@@ -143,7 +144,21 @@ function UpdateBar() {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW()
+  } = useRegisterSW({ onRegisteredSW: (_url, registration) => connectServiceWorker({ registration }) })
+  // Settings → About checks for updates and applies them through the same worker and Reload.
+  useEffect(() => connectServiceWorker({ needRefresh, apply: () => updateServiceWorker(true) }), [needRefresh, updateServiceWorker])
+  // iOS rarely looks for a new service worker on its own: look when the app comes back, at most once an hour.
+  useEffect(() => {
+    const onResume = () => {
+      if (document.visibilityState === 'visible') autoCheckOnResume()
+    }
+    document.addEventListener('visibilitychange', onResume)
+    window.addEventListener('pageshow', onResume)
+    return () => {
+      document.removeEventListener('visibilitychange', onResume)
+      window.removeEventListener('pageshow', onResume)
+    }
+  }, [])
   if (!needRefresh) return null
   return (
     <Toast
