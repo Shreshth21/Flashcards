@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { PaceTarget } from '../data/forecast'
 import { useForecast, usePacing, type Limits } from '../data/usePace'
-import { Card } from './ui'
+import { Card } from './ui/legacy'
 import { LimitsConfirm } from './GoalCard'
 
 const fmtDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })

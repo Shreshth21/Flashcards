@@ -4,7 +4,7 @@ import { useReviews, useSettings } from '../data/hooks'
 import { streakFrom } from '../data/streak'
 import { addDays, dayKey } from '../srs/day'
 import { IconArrow, IconCheck } from './icons'
-import { Card } from './ui'
+import { Card } from './ui/legacy'
 
 /** Today's progress as a ring. Fills as cards are rated; turns green with a tick when all are done. */
 function Ring({ done, total, children }: { done: number; total: number; children: ReactNode }) {

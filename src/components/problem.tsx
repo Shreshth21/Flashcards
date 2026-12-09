@@ -8,7 +8,8 @@ import ExampleDiagram from '../visual/ExampleDiagram'
 import Player from '../visual/Player'
 import { CodeBlock } from './code'
 import { IconDown, IconExternal, IconPencil, IconWarn } from './icons'
-import { PatternChip, SectionLabel, Segmented, Sheet } from './ui'
+import { PatternChip, Sheet } from './ui'
+import { SectionLabel, Segmented } from './ui/legacy'
 
 export function ProblemLinks({ p }: { p: Problem }) {
   return (

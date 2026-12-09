@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ConfirmSheet, Page, PillChoice, Segmented, Sheet } from '../components/ui'
+import { ConfirmSheet, Page, PillChoice, Sheet } from '../components/ui'
+import { Segmented } from '../components/ui/legacy'
 import { Group, InfoRow, NavRow, Stepper, ToggleRow, ValueRow } from '../components/settingsRows'
 import { problems } from '../content'
 import { exportData, importData, resetAll, saveSettings } from '../data/actions'

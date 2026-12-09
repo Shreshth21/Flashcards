@@ -1,0 +1,61 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { IconChevron } from '../icons'
+
+/**
+ * One row of a list. min-height 48 (compact: 40, for read-only stats), px-4.
+ * leading: a CheckMark, DifficultyDot or icon. title: body text. subtitle: small muted.
+ * trailing: small tabular-nums muted text, or a sm Button. Pass `to` for a link row (adds a chevron)
+ * or `onClick` for a button row. Put rows in a RowGroup, or in a flat list with `divide-y divide-border`.
+ */
+export function ListRow({
+  title,
+  subtitle,
+  leading,
+  trailing,
+  to,
+  onClick,
+  compact = false,
+  chevron,
+  tone = 'default',
+}: {
+  title: ReactNode
+  subtitle?: ReactNode
+  leading?: ReactNode
+  trailing?: ReactNode
+  to?: string
+  onClick?: () => void
+  compact?: boolean
+  /** Defaults to true for link rows. */
+  chevron?: boolean
+  /** `danger` for a destructive row (Reset progress); `accent` for an action row. */
+  tone?: 'default' | 'accent' | 'danger'
+}) {
+  const titleColor = tone === 'danger' ? 'text-danger' : tone === 'accent' ? 'text-accent' : 'text-text'
+  const interactive = !!(to || onClick)
+  const cls = `flex w-full items-center gap-3 px-4 py-2 text-left ${compact ? 'min-h-10' : 'min-h-12'} ${interactive ? 'transition-colors hover:bg-surface-2' : ''}`
+  const body = (
+    <>
+      {leading && <span className="flex flex-none items-center">{leading}</span>}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className={`truncate text-body ${titleColor}`}>{title}</span>
+        {subtitle && <span className="text-small text-text-muted">{subtitle}</span>}
+      </span>
+      {trailing && <span className="flex flex-none items-center gap-2 text-small text-text-muted tabular-nums">{trailing}</span>}
+      {(chevron ?? !!to) && <IconChevron size={16} className="flex-none text-text-muted" />}
+    </>
+  )
+  if (to)
+    return (
+      <Link to={to} className={cls}>
+        {body}
+      </Link>
+    )
+  if (onClick)
+    return (
+      <button type="button" onClick={onClick} className={cls}>
+        {body}
+      </button>
+    )
+  return <div className={cls}>{body}</div>
+}

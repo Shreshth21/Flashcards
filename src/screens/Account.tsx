@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Card, Page } from '../components/ui'
+import { Page } from '../components/ui'
+import { Card } from '../components/ui/legacy'
 import { auth, syncNow, useSyncStatus } from '../sync'
 import { useSyncLabel } from '../sync/useSyncLabel'
 

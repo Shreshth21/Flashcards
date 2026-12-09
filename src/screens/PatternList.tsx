@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ProgressBar } from '../components/ui'
+import { ProgressBar } from '../components/ui/legacy'
 import { patternGroups, patterns, slugsForPattern } from '../content/patterns'
 import { useCards } from '../data/hooks'
 

@@ -1,7 +1,7 @@
 import { saveSettings } from '../data/actions'
 import { useSettings } from '../data/hooks'
 import { useBacklog } from '../data/useBacklog'
-import { Card } from './ui'
+import { Card } from './ui/legacy'
 
 /** One-time offer on Revise after a big import. */
 export function CatchUpOffer() {
