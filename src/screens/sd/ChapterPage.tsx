@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { IconBack, IconCheck } from '../../components/icons'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { CardList, DesignStages, Diagrams, Recap } from '../../components/sd'
-import { ConfirmSheet, Page } from '../../components/ui'
-import { Segmented } from '../../components/ui/legacy'
+import { Button, ButtonLink, Card, CardHeader, CheckMark, ConfirmSheet, EmptyState, ListRow, Page, PageHeader, RowGroup, Segmented } from '../../components/ui'
 import { SD_DECK, blocksUsedBy, cardsOf, chapterBySlug, chapterLabel, useChapterContent } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
@@ -24,14 +23,23 @@ export default function ChapterPage() {
   const [stages, setStages] = useState(0)
   const content = useChapterContent(ch ? slug : undefined)
 
-  if (ch && content === undefined) return <Page><p className="text-muted">Loading…</p></Page>
+  if (ch && content === undefined)
+    return (
+      <Page>
+        <p className="text-body text-text-muted">Loading…</p>
+      </Page>
+    )
   if (!ch || !content)
     return (
       <Page>
-        <p className="text-muted">Chapter not found.</p>
-        <Link to="/browse" className="text-accent">
-          Back to chapters
-        </Link>
+        <EmptyState
+          title="Chapter not found"
+          action={
+            <ButtonLink to="/browse" variant="secondary" className="self-start">
+              Back to chapters
+            </ButtonLink>
+          }
+        />
       </Page>
     )
 
@@ -63,36 +71,31 @@ export default function ChapterPage() {
   const show = (t: Tab) => (tab === t ? 'flex' : 'hidden')
 
   return (
-    <Page className="gap-3.5">
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={back} aria-label="Back" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconBack size={20} />
-        </button>
-        <div className="flex min-w-0 flex-1 flex-col">
-          <span className="text-[15px] leading-snug font-semibold">{ch.title}</span>
-          <span className="text-xs text-muted">
-            {ch.kind === 'block' ? 'Building block' : `Chapter ${ch.number} · ${ch.kind === 'design' ? 'Design a system' : 'Concept'}`}
-          </span>
-        </div>
-      </div>
+    <Page>
+      <PageHeader
+        mode="detail"
+        onBack={back}
+        title={ch.title}
+        subtitle={ch.kind === 'block' ? 'Building block' : `Chapter ${ch.number} · ${ch.kind === 'design' ? 'Design a system' : 'Concept'}`}
+      />
 
       {read ? (
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3.5 py-2.5">
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-easy text-bg">
-            <IconCheck size={14} strokeWidth={3} />
-          </span>
-          <span className="flex-1 text-sm">
-            Read · {learned}/{own.length} cards learned
-            {dueIn !== null && <span className="text-muted"> · {dueIn <= 0 ? 'cards due now' : `next card in ${formatInterval(dueIn)}`}</span>}
-          </span>
-          <button type="button" onClick={() => setUnmarkOpen(true)} className="h-10 px-2 text-[13px] text-muted">
-            Unmark
-          </button>
-        </div>
+        <RowGroup>
+          <ListRow
+            leading={<CheckMark done />}
+            title={`Read · ${learned}/${own.length} cards learned`}
+            subtitle={dueIn !== null ? (dueIn <= 0 ? 'Cards due now' : `Next card in ${formatInterval(dueIn)}`) : undefined}
+            trailing={
+              <Button variant="ghost" muted size="sm" onClick={() => setUnmarkOpen(true)} className="-mr-3">
+                Unmark
+              </Button>
+            }
+          />
+        </RowGroup>
       ) : (
-        <button type="button" onClick={() => markChapterRead(slug)} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-accent font-semibold text-bg">
-          <IconCheck size={18} strokeWidth={2.6} /> Mark as read · adds {own.length} cards to review
-        </button>
+        <Button block onClick={() => markChapterRead(slug)}>
+          <IconCheck size={18} /> Mark as read · adds {own.length} cards to review
+        </Button>
       )}
 
       <div className="lg:hidden">
@@ -100,8 +103,8 @@ export default function ChapterPage() {
       </div>
 
       {/* Phone: one tab at a time. Laptop: recap, diagrams and notes on the left; cards and the design walkthrough on the right. */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
-        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 lg:flex`}>
           <div className={`${show('recap')} flex-col lg:flex`}>
             <Recap sections={c.recap} minutes={c.readMinutes} />
           </div>
@@ -109,8 +112,8 @@ export default function ChapterPage() {
             <Related slug={slug} usedIn={ch.usedIn} />
           </div>
           {c.credit && (
-            <p className={`${show('recap')} m-0 px-1 text-xs text-muted lg:flex`}>
-              <a href={c.credit.url} target="_blank" rel="noreferrer" className="underline decoration-line-2 underline-offset-2 hover:text-ink">
+            <p className={`${show('recap')} px-1 text-small text-text-muted lg:flex`}>
+              <a href={c.credit.url} target="_blank" rel="noreferrer" className="underline decoration-border-strong underline-offset-2 hover:text-text">
                 {c.credit.text}
               </a>
             </p>
@@ -118,8 +121,8 @@ export default function ChapterPage() {
           <div className={`${show('diagrams')} flex-col lg:flex`}>
             <Diagrams diagrams={c.diagrams} selected={diagram} onSelect={setDiagram} />
           </div>
-          <section className={`${show('notes')} flex-col gap-2 rounded-[18px] border border-line bg-surface p-4 lg:flex`}>
-            <h2 className="m-0 text-[15px] font-semibold">My notes</h2>
+          <Card className={`${show('notes')} flex-col gap-3 lg:flex`}>
+            <CardHeader title="My notes" />
             <NoteEditor
               key={row?.note ?? ''}
               slug={slug}
@@ -129,15 +132,15 @@ export default function ChapterPage() {
               placeholder="Anything worth remembering from the book or your own reading"
               empty="Add a note: something worth remembering from this chapter"
             />
-          </section>
+          </Card>
         </div>
 
-        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} flex-col gap-4 lg:flex`}>
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 lg:flex`}>
           {c.design && (
             <section className={`${show('design')} flex-col gap-3 lg:order-3 lg:flex`}>
               <div className="flex flex-col gap-1">
-                <h2 className="m-0 text-[17px] font-semibold">Design walkthrough</h2>
-                <p className="m-0 text-sm text-muted">"{c.design.prompt}" Talk through each stage before revealing it.</p>
+                <h2 className="text-heading text-text">Design walkthrough</h2>
+                <p className="text-body text-text-muted">"{c.design.prompt}" Talk through each stage before revealing it.</p>
               </div>
               <DesignStages
                 content={c}
@@ -145,9 +148,9 @@ export default function ChapterPage() {
                 revealed={stages}
                 onReveal={() => setStages((s) => s + 1)}
                 footer={
-                  <button type="button" onClick={() => setStages(0)} className="h-10 self-start text-[13px] font-semibold text-accent">
+                  <Button variant="ghost" size="sm" onClick={() => setStages(0)} className="-ml-3 self-start">
                     Start over
-                  </button>
+                  </Button>
                 }
               />
             </section>
@@ -168,7 +171,7 @@ export default function ChapterPage() {
           setUnmarkOpen(false)
         }}
       >
-        <p className="m-0">Its cards leave your reviews. Their history is kept, so marking it again picks up where you left off.</p>
+        <p>Its cards leave your reviews. Their history is kept, so marking it again picks up where you left off.</p>
       </ConfirmSheet>
     </Page>
   )
@@ -185,21 +188,26 @@ function Related({ slug, usedIn }: { slug: string; usedIn: { chapter: string; no
     : blocksUsedBy(slug).map(({ block, note }) => ({ to: block.slug, tag: 'Block', title: block.title, note }))
   if (!rows.length) return null
   return (
-    <section className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-4">
-      <h2 className="m-0 text-[15px] font-semibold">{isBlock ? `Used in · ${rows.length} chapter${rows.length === 1 ? '' : 's'}` : `Building blocks · ${rows.length}`}</h2>
-      <ul className="m-0 flex list-none flex-col p-0">
+    <Card className="flex flex-col gap-1">
+      <CardHeader title={isBlock ? `Used in · ${rows.length} chapter${rows.length === 1 ? '' : 's'}` : `Building blocks · ${rows.length}`} />
+      <div className="flex flex-col">
         {rows.map((r) => (
-          <li key={r.to} className="border-t border-line first:border-t-0">
-            <Link to={`/sd/${r.to}`} className="flex flex-col gap-0.5 py-2.5 hover:text-ink">
-              <span className="text-[14px] leading-snug font-semibold">
-                <span className="mr-1.5 font-mono text-xs font-normal text-muted">{r.tag}</span>
-                {r.title}
-              </span>
-              <span className="text-[13px] leading-snug text-ink-2">{r.note}</span>
-            </Link>
-          </li>
+          <ListRow
+            key={r.to}
+            flush
+            wrap
+            chevron={false}
+            to={`/sd/${r.to}`}
+            title={
+              <>
+                <span className="mr-2 text-small text-text-muted">{r.tag}</span>
+                <span className="font-semibold">{r.title}</span>
+              </>
+            }
+            subtitle={<span className="text-text-2">{r.note}</span>}
+          />
         ))}
-      </ul>
-    </section>
+      </div>
+    </Card>
   )
 }

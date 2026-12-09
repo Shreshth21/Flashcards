@@ -1,11 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { IconBack, IconCheck } from '../components/icons'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ApproachList, ApproachTable, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
-import { ConfirmSheet, Page } from '../components/ui'
-import { Segmented } from '../components/ui/legacy'
-import { diffText } from '../components/styles'
+import { Badge, Button, ButtonLink, Card, CardHeader, CheckMark, ConfirmSheet, EmptyState, ListRow, Page, PageHeader, Segmented } from '../components/ui'
+import { ratingText } from '../lib/tone'
+import type { RatingName } from '../data/types'
 import type { Difficulty } from '../content/types'
 import { categoryById, DECK, hasWalkthrough, problemBySlug, useProblemContent } from '../content'
 import { markSolved, unmarkSolved } from '../data/actions'
@@ -36,8 +35,14 @@ export default function ProblemPage() {
   if (!p)
     return (
       <Page>
-        <p className="text-muted">Problem not found.</p>
-        <Link to="/browse" className="text-accent">Back to Browse</Link>
+        <EmptyState
+          title="Problem not found"
+          action={
+            <ButtonLink to="/browse" variant="secondary" className="self-start">
+              Back to Browse
+            </ButtonLink>
+          }
+        />
       </Page>
     )
 
@@ -48,49 +53,41 @@ export default function ProblemPage() {
   const dueIn = card?.fsrs ? (card.fsrs.due - Date.now()) / 86_400_000 : null
 
   return (
-    <Page className="gap-3.5">
-      <div className="flex items-start gap-3">
-        <button type="button" onClick={back} aria-label="Back" className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconBack size={20} />
-        </button>
-        <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
-          <h1 className="m-0 text-[19px] leading-snug font-bold tracking-tight">{p.title}</h1>
-          <span className="text-xs text-muted">
+    <Page>
+      <PageHeader
+        mode="detail"
+        onBack={back}
+        title={p.title}
+        subtitle={
+          <>
             LC #{p.id} · {categoryById.get(p.category)?.name}
             {solved && c && dueIn !== null && <> · {dueIn <= 0 ? 'due now' : `next review in ${formatInterval(dueIn)}`}</>}
-          </span>
-        </div>
-        {solved ? (
-          <button
-            type="button"
-            onClick={() => setUnmarkOpen(true)}
-            aria-label="Solved. Tap to undo"
-            className="mt-1 flex h-9 flex-none items-center gap-1.5 rounded-full bg-easy/15 px-3 text-[13px] font-semibold text-easy"
-          >
-            Solved <IconCheck size={14} strokeWidth={3} />
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setSolveOpen(true)}
-            className="mt-1 flex h-9 flex-none items-center gap-1.5 rounded-full border border-line-2 px-3 text-[13px] font-semibold text-accent hover:bg-surface-2"
-          >
-            <IconCheck size={14} strokeWidth={2.6} /> Mark solved
-          </button>
-        )}
-      </div>
+          </>
+        }
+        aside={
+          solved ? (
+            <Button variant="secondary" size="sm" onClick={() => setUnmarkOpen(true)} aria-label="Solved. Tap to undo">
+              <CheckMark done /> Solved
+            </Button>
+          ) : (
+            <Button variant="secondary" size="sm" onClick={() => setSolveOpen(true)}>
+              Mark solved
+            </Button>
+          )
+        }
+      />
 
       {content === undefined ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <p className="text-body text-text-muted">Loading…</p>
       ) : !c ? (
-        <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+        <Card as="article" className="flex flex-col gap-4">
           <MetaChips d={p.difficulty} tags={[]} />
-          <p className="m-0 text-sm leading-relaxed text-ink-2">
+          <p className="text-body text-text-2">
             The write-up for this problem hasn't been added yet. You can still mark it solved to track progress; it joins your reviews once its
             write-up is in.
           </p>
           <ProblemLinks p={p} />
-        </article>
+        </Card>
       ) : (
         <>
           <div className="lg:hidden">
@@ -106,33 +103,31 @@ export default function ProblemPage() {
             />
           </div>
           {/* Phone: one tab at a time. Laptop: statement on the left, approaches on the right. */}
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
-            <div className={`${tab === 'algorithm' ? 'hidden' : 'flex'} flex-col gap-4 lg:flex`}>
-            <article
-              className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:flex lg:p-6`}
-            >
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+            <div className={`${tab === 'algorithm' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 lg:flex`}>
+            <Card as="article" className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
               <MetaChips d={p.difficulty} tags={c.tags} />
               <Statement c={c} />
               <ProblemLinks p={p} />
-            </article>
+            </Card>
             {hasWalkthrough(c) && (
               <div className={`${tab === 'visual' ? 'block' : 'hidden'} lg:block`}>
                 {hidden ? <HiddenSolution onShow={() => setPeek(true)} /> : <Walkthroughs key={slug} c={c} />}
               </div>
             )}
             </div>
-            <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
+            <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 lg:flex`}>
               {hidden ? (
                 <HiddenSolution onShow={() => setPeek(true)} />
               ) : (
               <>
               <ApproachTable c={c} />
               <ApproachList c={c} />
-              <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
+              <Card className="flex flex-col gap-4">
                 <Pattern c={c} />
                 <Pitfalls c={c} />
                 <NoteEditor key={card?.note ?? ''} slug={slug} note={card?.note} />
-              </section>
+              </Card>
               </>
               )}
             </div>
@@ -141,15 +136,20 @@ export default function ProblemPage() {
       )}
 
       {history && history.length > 0 && (
-        <section className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-4">
-          <h2 className="m-0 text-[15px] font-semibold">Review history</h2>
-          {history.slice(0, 12).map((h) => (
-            <div key={h.id} className="flex justify-between text-sm">
-              <span className="text-muted">{new Date(h.reviewedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</span>
-              <span className={h.rating === 'again' || h.rating === 'hard' ? 'text-hard' : 'text-easy'}>{h.rating}</span>
-            </div>
-          ))}
-        </section>
+        <Card className="flex flex-col gap-1">
+          <CardHeader title="Review history" />
+          <div className="flex flex-col">
+            {history.slice(0, 12).map((h) => (
+              <ListRow
+                key={h.id}
+                compact
+                flush
+                title={new Date(h.reviewedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                trailing={<span className={ratingText[h.rating]}>{RATING_LABEL[h.rating]}</span>}
+              />
+            ))}
+          </div>
+        </Card>
       )}
 
       <SolveSheet
@@ -171,37 +171,38 @@ export default function ProblemPage() {
           setUnmarkOpen(false)
         }}
       >
-        <p className="m-0">It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
+        <p>It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
       </ConfirmSheet>
     </Page>
   )
 }
 
+const RATING_LABEL: Record<RatingName, string> = { again: 'Again', hard: 'Hard', good: 'Good', easy: 'Easy' }
+
 /** Shown instead of solutions on unsolved problems while "Hide solutions until solved" is on. */
 function HiddenSolution({ onShow }: { onShow: () => void }) {
   return (
-    <section className="flex flex-col items-start gap-3 rounded-[22px] border border-dashed border-line-2 bg-surface p-5">
-      <h2 className="m-0 text-[17px] font-semibold">Solution hidden</h2>
-      <p className="m-0 text-sm leading-relaxed text-muted">
-        You haven't marked this one solved yet. Try it on LeetCode first; the approaches and walkthrough unlock once it's marked solved. You can
-        turn this off in Settings.
-      </p>
-      <button type="button" onClick={onShow} className="h-11 rounded-xl border border-line-2 px-4 text-sm font-semibold text-accent hover:bg-surface-2">
-        Show solution anyway
-      </button>
-    </section>
+    <EmptyState
+      title="Solution hidden"
+      action={
+        <Button variant="secondary" onClick={onShow} className="self-start">
+          Show solution anyway
+        </Button>
+      }
+    >
+      You haven't marked this one solved yet. Try it on LeetCode first; the approaches and walkthrough unlock once it's marked solved. You can turn
+      this off in Settings.
+    </EmptyState>
   )
 }
 
-/** Difficulty and tags as small muted chips; the difficulty keeps its colour. */
+/** Difficulty (the shared difficulty badge) and tags (neutral badges). */
 function MetaChips({ d, tags }: { d: Difficulty; tags: string[] }) {
   return (
-    <div className="flex flex-wrap gap-1.5 text-[11px]">
-      <span className={`rounded-md bg-surface-2 px-2 py-0.5 font-semibold ${diffText[d]}`}>{d}</span>
+    <div className="flex flex-wrap gap-2">
+      <Badge difficulty={d} />
       {tags.map((t) => (
-        <span key={t} className="rounded-md bg-surface-2 px-2 py-0.5 text-muted">
-          {t}
-        </span>
+        <Badge key={t}>{t}</Badge>
       ))}
     </div>
   )

@@ -37,11 +37,27 @@ export function TextTabs<T extends string>({ value, options, onChange, label, ri
 /**
  * Pick one of 2–4 equal options inside a page (sections of a problem, code language, drill length).
  * `md` 40px, full width, radius-control. `sm` is a compact full-radius pill that sizes to its
- * content: the deck switcher (DSA / System Design).
+ * content: the deck switcher (DSA / System Design). `wrap` and `columns` are for pickers with long
+ * names (walkthrough approaches, chapter diagrams).
  */
-export function Segmented<T extends string>({ value, options, onChange, label, size = 'md' }: Choice<T> & { size?: 'md' | 'sm' }) {
-  const box = size === 'md' ? 'flex w-full rounded-control' : 'inline-flex rounded-full'
-  const item = size === 'md' ? 'h-8 flex-1 rounded-inner' : 'h-8 rounded-full px-3.5 whitespace-nowrap'
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+  size = 'md',
+  wrap = false,
+  columns,
+}: Choice<T> & {
+  size?: 'md' | 'sm'
+  /** md only: long labels (approach or diagram names) wrap onto two lines instead of being cut. */
+  wrap?: boolean
+  /** md only: lay many options out in a 2-column grid (diagram picker). */
+  columns?: 2
+}) {
+  const box = size === 'sm' ? 'inline-flex rounded-full' : columns === 2 ? 'grid w-full grid-cols-2 gap-1 rounded-control' : 'flex w-full rounded-control'
+  const item =
+    size === 'sm' ? 'h-8 rounded-full px-3.5 whitespace-nowrap' : wrap ? 'min-h-8 flex-1 rounded-inner px-2 py-1' : 'h-8 flex-1 rounded-inner'
   return (
     <div role="radiogroup" aria-label={label} className={`${box} flex-none border border-border bg-surface p-1`}>
       {options.map((o) => (

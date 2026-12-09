@@ -3,14 +3,14 @@ import type { ChapterContent, ConceptCard, DesignCard, Diagram, RecapSection } f
 import { diagramOf } from '../content/sd'
 import Player from '../visual/Player'
 import { IconEye } from './icons'
-
+import { Button, Card, CardHeader, Inset, SectionLabel, Segmented } from './ui'
 
 function Bullets({ items }: { items: string[] }) {
   return (
-    <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+    <ul className="flex list-none flex-col gap-1">
       {items.map((b) => (
-        <li key={b} className="flex gap-2.5 text-[14px] leading-relaxed text-ink-2">
-          <span className="mt-[9px] h-1.5 w-1.5 flex-none rounded-full bg-accent" />
+        <li key={b} className="flex gap-3 text-body text-text-2">
+          <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-accent" />
           <span>{b}</span>
         </li>
       ))}
@@ -20,23 +20,20 @@ function Bullets({ items }: { items: string[] }) {
 
 export function Recap({ sections, minutes }: { sections: RecapSection[]; minutes: number }) {
   return (
-    <article className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-5 lg:p-6">
-      <div className="flex items-baseline justify-between">
-        <h2 className="m-0 text-[17px] font-semibold">Recap</h2>
-        <span className="text-xs text-muted">{minutes} min read</span>
-      </div>
+    <Card as="article" className="flex flex-col gap-5">
+      <CardHeader title="Recap" right={`${minutes} min read`} />
       {sections.map((s) => (
         <section key={s.heading} className="flex flex-col gap-2">
-          <h3 className="m-0 text-xs font-semibold tracking-[0.06em] text-muted uppercase">{s.heading}</h3>
+          <SectionLabel>{s.heading}</SectionLabel>
           {s.body?.map((p) => (
-            <p key={p} className="m-0 text-[15px] leading-relaxed text-ink">
+            <p key={p} className="text-body text-text">
               {p}
             </p>
           ))}
           {s.bullets && <Bullets items={s.bullets} />}
         </section>
       ))}
-    </article>
+    </Card>
   )
 }
 
@@ -44,8 +41,8 @@ export function Recap({ sections, minutes }: { sections: RecapSection[]; minutes
 /** Answer, bullets, and the optional follow-up (revealed on tap in review, shown open in the card list). */
 export function ConceptAnswer({ card, followUp = 'reveal' }: { card: ConceptCard; followUp?: 'reveal' | 'open' }) {
   return (
-    <div className="flex flex-col gap-2.5">
-      <p className="m-0 text-[15px] leading-relaxed text-ink">{card.a}</p>
+    <div className="flex flex-col gap-3">
+      <p className="text-body text-text">{card.a}</p>
       {card.bullets && <Bullets items={card.bullets} />}
       {card.followUp && <FollowUp key={card.id} q={card.followUp.q} a={card.followUp.a} open={followUp === 'open'} />}
     </div>
@@ -55,21 +52,17 @@ export function ConceptAnswer({ card, followUp = 'reveal' }: { card: ConceptCard
 function FollowUp({ q, a, open }: { q: string; a: string; open: boolean }) {
   const [shown, setShown] = useState(open)
   return (
-    <div className="mt-1 flex flex-col gap-1.5 rounded-xl border border-line bg-bg px-3.5 py-3">
-      <span className="text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">Follow-up</span>
-      <p className="m-0 text-[14px] leading-snug font-semibold text-ink">{q}</p>
+    <Inset className="mt-1 flex flex-col gap-1">
+      <SectionLabel as="p">Follow-up</SectionLabel>
+      <p className="text-body font-semibold text-text">{q}</p>
       {shown ? (
-        <p className="m-0 text-[14px] leading-relaxed text-ink-2">{a}</p>
+        <p className="text-body text-text-2">{a}</p>
       ) : (
-        <button
-          type="button"
-          onClick={() => setShown(true)}
-          className="flex h-10 items-center gap-1.5 self-start text-[13px] font-semibold text-accent"
-        >
-          <IconEye size={15} /> Show follow-up answer
-        </button>
+        <Button variant="ghost" size="sm" onClick={() => setShown(true)} className="-ml-3 self-start">
+          <IconEye size={16} /> Show follow-up answer
+        </Button>
       )}
-    </div>
+    </Inset>
   )
 }
 
@@ -79,41 +72,37 @@ export function CardList({ content, onDiagram }: { content: ChapterContent; onDi
   const [open, setOpen] = useState<Set<string>>(new Set())
   const all = open.size === cards.length
   return (
-    <section className="flex flex-col gap-2.5">
+    <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h2 className="m-0 text-[17px] font-semibold">Cards · {cards.length}</h2>
-        <button type="button" onClick={() => setOpen(all ? new Set() : new Set(cards.map((c) => c.id)))} className="h-10 px-1 text-[13px] font-semibold text-accent">
+        <h2 className="text-heading text-text">Cards · {cards.length}</h2>
+        <Button variant="ghost" size="sm" onClick={() => setOpen(all ? new Set() : new Set(cards.map((c) => c.id)))} className="-mr-3">
           {all ? 'Hide all answers' : 'Show all answers'}
-        </button>
+        </Button>
       </div>
       {cards.map((c, i) => {
         const shown = open.has(c.id)
         const d = diagramOf(content, c.diagram)
         return (
-          <div key={c.id} className="flex flex-col gap-3 rounded-[18px] border border-line bg-surface p-4">
+          <Card key={c.id} as="div" className="flex flex-col gap-3">
             <div className="flex gap-3">
-              <span className="mt-0.5 font-mono text-xs text-muted">{String(i + 1).padStart(2, '0')}</span>
-              <p className="m-0 flex-1 text-[15px] leading-snug font-semibold">{c.q}</p>
+              <span className="text-small text-text-muted tabular-nums">{i + 1}</span>
+              <p className="flex-1 text-body font-semibold text-text">{c.q}</p>
             </div>
             {shown ? (
-              <div className="flex flex-col gap-2 border-t border-line pt-3">
+              <div className="flex flex-col gap-2 border-t border-border pt-3">
                 <ConceptAnswer card={c} followUp="open" />
                 {d && onDiagram && (
-                  <button type="button" onClick={() => onDiagram(d.id)} className="self-start text-[13px] font-semibold text-accent">
-                    See diagram: {d.title} →
-                  </button>
+                  <Button variant="ghost" size="sm" onClick={() => onDiagram(d.id)} className="-ml-3 self-start">
+                    See diagram: {d.title}
+                  </Button>
                 )}
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setOpen(new Set([...open, c.id]))}
-                className="flex h-10 items-center justify-center gap-1.5 self-start rounded-lg border border-line-2 px-3 text-[13px] font-semibold text-accent"
-              >
-                <IconEye size={15} /> Show answer
-              </button>
+              <Button variant="secondary" size="sm" onClick={() => setOpen(new Set([...open, c.id]))} className="self-start">
+                <IconEye size={16} /> Show answer
+              </Button>
             )}
-          </div>
+          </Card>
         )
       })}
     </section>
@@ -129,20 +118,7 @@ export function Diagrams({ diagrams, selected, onSelect }: { diagrams: Diagram[]
   const pick = (v: string) => (onSelect ? onSelect(v) : setOwn(v))
   const picker =
     diagrams.length > 1 ? (
-      <div role="radiogroup" aria-label="Diagram" className="grid grid-cols-2 gap-1 rounded-[10px] border border-line bg-bg p-[3px]">
-        {diagrams.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            role="radio"
-            aria-checked={d.id === cur.id}
-            onClick={() => pick(d.id)}
-            className={`min-h-9 rounded-lg px-2 py-1.5 text-[12.5px] leading-tight font-semibold transition-colors ${d.id === cur.id ? 'bg-line-2 text-ink' : 'text-muted hover:text-ink'}`}
-          >
-            {d.title}
-          </button>
-        ))}
-      </div>
+      <Segmented label="Diagram" value={cur.id} onChange={pick} options={diagrams.map((d) => ({ value: d.id, label: d.title }))} wrap columns={2} />
     ) : null
   return <Player key={cur.id} visual={cur.visual} picker={picker} title={diagrams.length > 1 ? 'Diagrams' : cur.title} />
 }
@@ -171,23 +147,25 @@ export function DesignStages({
         const shown = i < revealed
         const d = diagramOf(content, s.diagram)
         return (
-          <section key={s.title} className={`flex flex-col gap-3 rounded-[18px] border p-4 ${shown ? 'border-line bg-surface' : 'border-dashed border-line-2 bg-surface'}`}>
-            <div className="flex items-baseline gap-2.5">
-              <span className="font-mono text-xs text-muted">{i + 1}/{design.stages.length}</span>
-              <h3 className="m-0 flex-1 text-[15px] font-semibold">{s.title}</h3>
+          <Card key={s.title} className="flex flex-col gap-3">
+            <div className="flex items-baseline gap-3">
+              <span className="text-small text-text-muted tabular-nums">
+                {i + 1}/{design.stages.length}
+              </span>
+              <h3 className="flex-1 text-heading text-text">{s.title}</h3>
             </div>
             {!shown ? (
               <>
-                <p className="m-0 text-sm text-muted">{s.prompt} Say it in your head, then reveal.</p>
-                <button type="button" onClick={onReveal} className="flex h-11 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-bg">
-                  <IconEye size={17} /> Reveal
-                  <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Space</kbd>
-                </button>
+                <p className="text-body text-text-muted">{s.prompt} Say it in your head, then reveal.</p>
+                <Button block onClick={onReveal}>
+                  <IconEye size={18} /> Reveal
+                  <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
+                </Button>
               </>
             ) : (
               <>
                 {s.body?.map((p) => (
-                  <p key={p} className="m-0 text-[15px] leading-relaxed">
+                  <p key={p} className="text-body text-text">
                     {p}
                   </p>
                 ))}
@@ -195,7 +173,7 @@ export function DesignStages({
                 {d && <Player key={d.id} visual={d.visual} title={d.title} />}
               </>
             )}
-          </section>
+          </Card>
         )
       })}
       {revealed >= design.stages.length && footer}

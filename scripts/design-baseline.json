@@ -1,6 +1,6 @@
 {
   "_readme": "Design-lint ratchet (scripts/check-design.mjs). Violations per file and rule that existed before the design system. Counts may only go down. After migrating a screen run `npm run lint:design -- --update`; a file at zero drops out and then must stay clean.",
-  "total": 989,
+  "total": 668,
   "files": {
     "src/App.tsx": {
       "arbitrary": 6,
@@ -36,25 +36,9 @@
       "off-scale-text": 7,
       "old-token": 12
     },
-    "src/components/problem.tsx": {
-      "arbitrary": 20,
-      "hex": 3,
-      "legacy-ui": 2,
-      "off-scale-radius": 16,
-      "off-scale-text": 17,
-      "off-scale-weight": 3,
-      "old-token": 41
-    },
     "src/components/ratings.ts": {
       "arbitrary": 7,
       "hex": 7
-    },
-    "src/components/sd.tsx": {
-      "arbitrary": 24,
-      "caps-label": 2,
-      "off-scale-radius": 5,
-      "off-scale-text": 7,
-      "old-token": 23
     },
     "src/components/settingsRows.tsx": {
       "arbitrary": 8,
@@ -62,9 +46,6 @@
       "off-scale-radius": 2,
       "off-scale-text": 6,
       "old-token": 17
-    },
-    "src/components/styles.ts": {
-      "old-token": 3
     },
     "src/screens/Account.tsx": {
       "arbitrary": 2,
@@ -99,21 +80,6 @@
       "off-scale-text": 30,
       "old-token": 45
     },
-    "src/screens/PatternPage.tsx": {
-      "arbitrary": 15,
-      "caps-label": 2,
-      "legacy-ui": 1,
-      "off-scale-radius": 5,
-      "off-scale-text": 13,
-      "old-token": 24
-    },
-    "src/screens/ProblemPage.tsx": {
-      "arbitrary": 12,
-      "legacy-ui": 1,
-      "off-scale-radius": 3,
-      "off-scale-text": 6,
-      "old-token": 19
-    },
     "src/screens/Review.tsx": {
       "arbitrary": 16,
       "caps-label": 2,
@@ -137,13 +103,6 @@
       "off-scale-text": 3,
       "old-token": 5
     },
-    "src/screens/sd/ChapterPage.tsx": {
-      "arbitrary": 11,
-      "legacy-ui": 1,
-      "off-scale-radius": 2,
-      "off-scale-text": 5,
-      "old-token": 18
-    },
     "src/screens/sd/ReviewSD.tsx": {
       "arbitrary": 13,
       "caps-label": 1,
@@ -158,18 +117,6 @@
       "legacy-ui": 1,
       "off-scale-text": 2,
       "old-token": 1
-    },
-    "src/visual/ExampleDiagram.tsx": {
-      "arbitrary": 2,
-      "caps-label": 1,
-      "off-scale-radius": 1,
-      "off-scale-text": 1,
-      "old-token": 3
-    },
-    "src/visual/Walkthroughs.tsx": {
-      "arbitrary": 3,
-      "off-scale-radius": 1,
-      "old-token": 5
     }
   }
 }
