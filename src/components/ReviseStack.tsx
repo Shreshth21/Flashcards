@@ -26,6 +26,8 @@ interface StackProps {
   tomorrow?: number
   keepGoing?: { label: string; busy: boolean; onClick: () => void }
   emptyHint: string
+  /** What the cards still waiting are, e.g. "1 new · 4 due" (see stackMix). Never which cards. */
+  mix?: string
 }
 
 /**
@@ -33,7 +35,7 @@ interface StackProps {
  * still waiting (at most three show). Tapping the top card starts or continues the review. It shows
  * how many and how long, and at most the next card's difficulty: never a pattern, title or chapter.
  */
-export function ReviseStack({ total, done, remaining, minutes, reviewTo, badge, tomorrow, keepGoing, emptyHint }: StackProps) {
+export function ReviseStack({ total, done, remaining, minutes, reviewTo, badge, tomorrow, keepGoing, emptyHint, mix }: StackProps) {
   if (remaining === 0) {
     const allDone = done > 0
     return (
@@ -76,13 +78,16 @@ export function ReviseStack({ total, done, remaining, minutes, reviewTo, badge, 
         className="group relative flex flex-1 flex-col gap-4 rounded-card border border-border-strong bg-surface p-4 transition-colors hover:border-accent md:p-5"
       >
         {/* The card's back: the face stays hidden until the review turns it over. */}
-        <div aria-hidden className="card-back relative flex-1 rounded-control border border-border-strong">
+        {/* The count is the card's face: how many, never which. */}
+        <div aria-hidden className="card-back relative flex flex-1 flex-col items-center justify-center gap-2 rounded-control border border-border-strong px-4 py-6 text-center">
           {badge && <div className="absolute top-3 right-3">{badge}</div>}
+          <span className="text-hero text-text tabular-nums">{remaining}</span>
+          <span className="text-body text-text-2">{started ? `left of ${total}` : remaining === 1 ? 'card today' : 'cards today'}</span>
         </div>
-        <div className="flex items-end justify-between gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
-            <p className="text-title text-text tabular-nums">{count}</p>
-            <p className="text-small text-text-muted">About {minutes} min</p>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-col">
+            <p className="text-heading text-text">About {minutes} min{started ? ' left' : ''}</p>
+            {mix && <p className="text-small text-text-muted">{mix}</p>}
           </div>
           <span className={buttonClass({ size: 'md', className: 'group-hover:brightness-110' })}>
             {started ? 'Continue' : 'Start'} <IconArrow size={18} />

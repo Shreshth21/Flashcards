@@ -6,7 +6,7 @@ import { DECK, preloadProblems, problemBySlug } from '../content'
 import { extendPlan } from '../data/actions'
 import { useCards, useSettings } from '../data/hooks'
 import { backlogCount, effectiveNewPerDay } from '../data/newOrder'
-import { nextCard, reviseDate, tomorrowCount } from '../data/revise'
+import { nextCard, reviseDate, tomorrowCount, stackMix } from '../data/revise'
 import { loadSession } from '../data/session'
 import { usePlan } from '../data/usePlan'
 import { CatchUpOffer } from '../components/CatchUp'
@@ -17,6 +17,7 @@ import { ReviseLayout, ReviseStack, StackSlot } from '../components/ReviseStack'
 import { dayKey } from '../srs/day'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
+import { isNew } from '../srs/queue'
 
 export default function Today() {
   return <DeckPanes dsa={() => <TodayDSA />} sd={() => <TodaySD />} />
@@ -95,6 +96,7 @@ function TodayDSA() {
               remaining={remaining.length}
               minutes={Math.max(1, remaining.length * 3)}
               reviewTo="/review"
+              mix={stackMix(remaining.filter((k) => { const c = cards?.get(k); return !c || isNew(c) }).length, remaining.length)}
               badge={difficulty && <Badge difficulty={difficulty} />}
               tomorrow={tomorrow}
               emptyHint="Your next reviews show up here when they are due."

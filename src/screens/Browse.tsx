@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { BROWSE_STATE, useListParams } from '../components/browseList'
-import { IconChevron, IconFilter, IconSearch } from '../components/icons'
+import { IconFilter, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
 import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
-import { Button, CheckMark, Chip, ChipGroup, ConfirmSheet, DifficultyDot, EmptyState, IconButton, Page, SectionLabel, Sheet, TextField, TextTabs } from '../components/ui'
+import { Badge, Button, CheckToggle, Chip, ChipGroup, ConfirmSheet, EmptyState, GroupHeader, IconButton, ListRow, Page, RowCard, SectionLabel, Sheet, TextField, TextTabs } from '../components/ui'
 import { allTags, categories, problems } from '../content'
-import { patternName, patternOf } from '../content/patterns'
 import type { Difficulty, Problem } from '../content/types'
 import { markSolved, markSolvedBulk, unmarkSolved } from '../data/actions'
 import { useCards } from '../data/hooks'
@@ -105,7 +104,6 @@ function BrowseDSA() {
         { value: 'problems', label: 'Problems' },
         { value: 'patterns', label: 'Patterns' },
       ]}
-      right={`${solvedCount} solved · ${problems.length - solvedCount} to go`}
     />
   )
 
@@ -285,79 +283,65 @@ function BrowseDSA() {
             </div>
           )}
 
-          <div className="-mx-4 flex flex-col md:mx-0">
+          <div className="flex flex-col gap-5">
             {groups.map(({ cat, items }) => {
               const unsolvedInGroup = items.filter((p) => !solved(p))
               const open = !cat || isOpen(cat.id)
               const bodyId = cat ? `browse-cat-${cat.id}` : undefined
+              const done = cat ? problems.filter((p) => p.category === cat.id && solved(p)).length : 0
               return (
-                <section key={cat?.id ?? 'all'}>
+                <section key={cat?.id ?? 'all'} className="flex flex-col gap-2">
                   {cat && (
-                    <div className="row-fit sticky top-0 z-sticky flex items-center gap-1 border-y border-border bg-bg/95 pr-1 backdrop-blur md:rounded-inner md:border md:bg-surface/95">
-                      <button
-                        type="button"
-                        onClick={(e) => toggleSection(cat.id, e)}
-                        disabled={forceOpen}
-                        aria-expanded={open}
-                        aria-controls={bodyId}
-                        className="flex min-h-11 min-w-1/3 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left focus-visible:-outline-offset-2 disabled:cursor-default"
-                      >
-                        <IconChevron
-                          size={16}
-                          className={`flex-none text-text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
-                        />
-                        <span className="min-w-0 flex-1 break-words text-heading text-text">{cat.name}</span>
-                        <span className="flex-none text-small text-text-muted tabular-nums">
-                          {problems.filter((p) => p.category === cat.id && solved(p)).length}/{cat.count}
-                        </span>
-                      </button>
-                      {unsolvedInGroup.length > 0 && (
-                        <Button variant="ghost" size="sm" onClick={() => setBulkFor({ name: cat.name, slugs: unsolvedInGroup.map((p) => p.slug) })}>
-                          Mark all solved
-                        </Button>
-                      )}
-                    </div>
+                    <GroupHeader
+                      className="sticky top-0 z-sticky bg-bg/95 pb-1 backdrop-blur"
+                      title={cat.name}
+                      meta={`${done}/${cat.count}`}
+                      progress={cat.count ? done / cat.count : 0}
+                      progressLabel={`${cat.name}: solved`}
+                      fold={{ open, onToggle: (e) => toggleSection(cat.id, e), disabled: forceOpen, controls: bodyId }}
+                      action={
+                        unsolvedInGroup.length > 0 && (
+                          <Button variant="ghost" muted size="sm" onClick={() => setBulkFor({ name: cat.name, slugs: unsolvedInGroup.map((p) => p.slug) })} className="-mr-3">
+                            Mark all solved
+                          </Button>
+                        )
+                      }
+                    />
                   )}
                   {/* Rows stay mounted and fold with a grid-rows transition, so toggling never re-lays the list. */}
                   <div id={bodyId} inert={!open} className={`fold ${open ? 'fold-open' : 'fold-closed'}`}>
                     <div className="min-h-0 overflow-hidden">
-                      {items.map((p) => {
-                        const isSolved = solved(p)
-                        const open = pathname === `/p/${p.slug}`
-                        return (
-                          <div key={p.slug} className={`flex items-center border-b border-border pr-3 pl-1 transition-colors ${open ? 'bg-surface-2' : 'hover:bg-surface/60'}`}>
-                            <button
-                              type="button"
-                              onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
-                              aria-label={isSolved ? `${p.title}: solved. Tap to unmark` : `Mark ${p.title} as solved`}
-                              className="flex h-11 w-10 flex-none items-center justify-center focus-visible:-outline-offset-2"
-                            >
-                              <CheckMark done={isSolved} />
-                            </button>
-                            <Link
+                      <RowCard>
+                        {items.map((p) => {
+                          const isSolved = solved(p)
+                          return (
+                            <ListRow
+                              key={p.slug}
                               to={`/p/${p.slug}`}
                               state={BROWSE_STATE}
-                              aria-current={open ? 'page' : undefined}
-                              className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 focus-visible:-outline-offset-2 @xl:flex-row @xl:items-center @xl:gap-4"
-                            >
-                              <span className="flex min-w-0 items-center gap-2 @xl:flex-1">
-                                <DifficultyDot d={p.difficulty} />
-                                <span className={`min-w-0 break-words text-body ${isSolved ? 'text-text-2' : 'text-text'}`}>{p.title}</span>
-                              </span>
-                              <span className="min-w-0 break-words pl-4 text-small text-text-muted @xl:flex-none @xl:pl-0 @xl:text-right">
-                                {patternName(patternOf(p.slug)?.primary) || (p.hasContent ? '' : 'write-up coming')}
-                              </span>
-                            </Link>
-                          </div>
-                        )
-                      })}
+                              current={pathname === `/p/${p.slug}`}
+                              chevron={false}
+                              before={
+                                <CheckToggle
+                                  done={isSolved}
+                                  onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
+                                  label={isSolved ? `${p.title}: solved. Tap to unmark` : `Mark ${p.title} as solved`}
+                                />
+                              }
+                              title={p.title}
+                              subtitle={p.hasContent ? undefined : 'Write-up coming'}
+                              trailing={<Badge difficulty={p.difficulty} />}
+                            />
+                          )
+                        })}
+                      </RowCard>
                     </div>
                   </div>
                 </section>
               )
             })}
             {list.length === 0 && (
-              <div className="px-4 md:px-0">
+              <div>
                 <EmptyState
                   title="No problems match"
                   action={

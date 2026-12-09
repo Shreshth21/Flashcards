@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { initialState } from '../srs/scheduler'
 import { daysAgoLabel, missedThisWeek } from './missed'
-import { nextCard, stackLayers, tomorrowCount } from './revise'
+import { nextCard, stackLayers, stackMix, tomorrowCount } from './revise'
 import { lastSevenDays } from './streak'
 import type { CardState, RatingName, ReviewLog } from './types'
 
@@ -75,5 +75,14 @@ describe('stack', () => {
     expect(nextCard(remaining, cards, 'weakest', NOW, { queue: ['q', 'y', 'x'], index: 1 })).toBe('y')
     expect(nextCard(remaining, cards, 'shuffle', NOW)).toBeNull()
     expect(nextCard([], cards, 'warmup', NOW)).toBeNull()
+  })
+})
+
+describe('stackMix', () => {
+  it('names new and due cards, leaving out a zero', () => {
+    expect(stackMix(1, 5)).toBe('1 new · 4 due')
+    expect(stackMix(0, 5)).toBe('5 due')
+    expect(stackMix(3, 3)).toBe('3 new')
+    expect(stackMix(0, 0)).toBe('')
   })
 })

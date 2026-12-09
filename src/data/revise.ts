@@ -11,6 +11,12 @@ export function stackLayers(remaining: number, max = 3): number {
   return Math.max(0, Math.min(max, remaining - 1))
 }
 
+/** The stack's mix line: how many of the cards still waiting are new and how many are reviews. */
+export function stackMix(newCount: number, total: number): string {
+  const due = total - newCount
+  return [newCount && `${newCount} new`, due && `${due} due`].filter(Boolean).join(' · ')
+}
+
 /** Size of tomorrow's stack if nothing else changes: the plan builder run for tomorrow's day. */
 export function tomorrowCount(cards: CardState[], today: string, dayStartHour: number, limits: { cardsPerDay: number; newPerDay: number }): number {
   const tomorrow = addDays(today, 1)

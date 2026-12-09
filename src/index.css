@@ -100,6 +100,10 @@
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
   /* Type scale: six steps, weights 400 / 600 / 700 only. Override weight with font-semibold / font-bold. */
+  --text-hero: 64px; /* one number only: the card count on the Revise stack */
+  --text-hero--line-height: 64px;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 700;
   --text-display: 28px; /* top-level page titles */
   --text-display--line-height: 34px;
   --text-display--letter-spacing: -0.025em;

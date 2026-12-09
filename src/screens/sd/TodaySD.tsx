@@ -7,9 +7,10 @@ import { ButtonLink, Page } from '../../components/ui'
 import { SD_DECK, chapters, preloadChapters, sdCardBySlug } from '../../content/sd'
 import { extendPlan } from '../../data/actions'
 import { useCards, useSettings } from '../../data/hooks'
-import { reviseDate, tomorrowCount } from '../../data/revise'
+import { reviseDate, tomorrowCount, stackMix } from '../../data/revise'
 import { usePlan } from '../../data/usePlan'
 import { dayKey } from '../../srs/day'
+import { isNew } from '../../srs/queue'
 
 export default function TodaySD() {
   const cards = useCards(SD_DECK)
@@ -64,6 +65,7 @@ export default function TodaySD() {
               remaining={remaining.length}
               minutes={Math.max(1, remaining.length - designs + designs * 5)}
               reviewTo="/review/sd"
+              mix={stackMix(remaining.filter((k) => { const c = cards?.get(k); return !c || isNew(c) }).length, remaining.length)}
               tomorrow={tomorrow}
               emptyHint="New cards from read chapters come in a few at a time."
               keepGoing={plan && read.length > 0 ? { label: 'Keep going: 3 more', busy: extending, onClick: keepGoing } : undefined}
