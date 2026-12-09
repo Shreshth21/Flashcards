@@ -31,6 +31,8 @@ const loadEstimationDrill = () => import('./screens/EstimationDrill')
 const EstimationDrill = lazy(loadEstimationDrill)
 const loadPatternPage = () => import('./screens/PatternPage')
 const PatternPage = lazy(loadPatternPage)
+// Design mockups: dev server only. import.meta.env.DEV is false in builds, so the route and its chunk are dropped.
+const ReviseMockups = import.meta.env.DEV ? lazy(() => import('./dev/ReviseMockups')) : null
 import { DECKS, useDeck } from './data/deck'
 import { prefetchCommon, prefetchPace } from './data/hooks'
 import { SD_DECK } from './content/sd'
@@ -167,6 +169,7 @@ function Shell() {
         <Route path="/sd/:slug" element={<ChapterPage />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/p/:slug" element={<ProblemPage />} />
+        {ReviseMockups && <Route path="/dev/revise" element={<ReviseMockups />} />}
         <Route path="*" element={<Today />} />
       </Routes>
       </Suspense>
