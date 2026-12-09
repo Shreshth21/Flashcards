@@ -300,7 +300,7 @@ function BrowseDSA() {
                         disabled={forceOpen}
                         aria-expanded={open}
                         aria-controls={bodyId}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left disabled:cursor-default"
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left focus-visible:-outline-offset-2 disabled:cursor-default"
                       >
                         <IconChevron
                           size={16}
@@ -330,7 +330,7 @@ function BrowseDSA() {
                               type="button"
                               onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
                               aria-label={isSolved ? `${p.title}: solved. Tap to unmark` : `Mark ${p.title} as solved`}
-                              className="flex h-11 w-10 flex-none items-center justify-center"
+                              className="flex h-11 w-10 flex-none items-center justify-center focus-visible:-outline-offset-2"
                             >
                               <CheckMark done={isSolved} />
                             </button>
@@ -338,7 +338,7 @@ function BrowseDSA() {
                               to={`/p/${p.slug}`}
                               state={BROWSE_STATE}
                               aria-current={open ? 'page' : undefined}
-                              className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 @xl:flex-row @xl:items-center @xl:gap-4"
+                              className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 focus-visible:-outline-offset-2 @xl:flex-row @xl:items-center @xl:gap-4"
                             >
                               <span className="flex min-w-0 items-center gap-2 @xl:flex-1">
                                 <DifficultyDot d={p.difficulty} />

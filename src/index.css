@@ -176,11 +176,6 @@
   background-image: repeating-linear-gradient(135deg, transparent 0 9px, var(--color-border-strong) 9px 10px);
 }
 
-/* A sticky side panel (Browse filters on laptops) that scrolls inside itself below the page's top padding. */
-@utility max-h-sticky-panel {
-  max-height: calc(100dvh - 4rem);
-}
-
 /* The scrolling body of a sheet that keeps its action pinned under it (Browse filters). */
 @utility max-h-sheet-body {
   max-height: 65dvh;

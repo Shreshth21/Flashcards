@@ -142,6 +142,15 @@ Numbers that line up use `tabular-nums`, not mono.
 - **Page:** `<Page>`: `px-4` (md: `px-8`), the phone column is `max-w-phone` (480 px). Every tab page uses the same
   `width` so the title never moves between tabs. A page that must fill the screen (Revise) adds `min-h-tab-page`
   and lets one child `flex-1` (the card stack).
+- **Breakpoints.** Phone below `md` (768 px): the mobile layout, which wider screens must never change. Tablet
+  `md`–`lg` (768–1023): bottom tab bar, wider single column, two columns only for short rows. Laptop `lg` (1024+):
+  sidebar (`w-60`) instead of the tab bar, real multi-column layouts. Wide `xl` (1280+) and up: the same layouts,
+  capped (`max-w-6xl` pages) and centred, never stretched. Change layout only through `md:` / `lg:` / `xl:` variants
+  or container queries; a class without a variant is a phone class.
+- **Container queries.** `Page` is a size container (`@container`), so a block can lay out by the page's own width:
+  `@xl:` (576 px) for two-column lists and row layouts, `@4xl:` (896 px) for two-column detail pages and side-by-side
+  code. The same problem page then shows tabs beside the Browse list and two columns as a full page. Use these for
+  anything that can appear both full width and in a pane; use `lg:` for page-level structure.
 - Between blocks on a page: `gap-4` to `gap-6`. Inside a card: `gap-3`.
 - **Card padding:** `p-4`, md `p-5` (built into `Card`).
 - **Rows:** `px-4`, min height 48 (`min-h-12`), compact 40 for read-only stats.
@@ -173,7 +182,8 @@ layout only (flex, gap, grid placement, margins). Never use it to change colour,
 
 ### Page and PageHeader
 
-- `<Page width="wide" | "medium" | "narrow">`: the page column. Every tab page uses `wide`, Revise included. `narrow` keeps the 480 px phone column on laptops: drill setup and session end screens.
+- `<Page width="wide" | "medium" | "narrow" | "session">`: the page column. Every tab page uses `wide`, Revise included. `narrow` keeps the 480 px phone column on laptops: drill setup and session end screens. `session` is the review column: wide on tablets, `max-w-5xl` and centred on laptops.
+- Inside the Browse split (`BrowseSplit`, laptops) `Page` reads `usePane()` (`PaneContext`): `list` fills the left pane, `detail` is the centred right pane. `PageHeader` in detail mode drops its back button there. Don't read the pane anywhere else.
 - `<PageHeader title subtitle aside>` (tab mode): `text-display` title and `aside` (the deck switcher) on one row,
   `subtitle` (date, one-line description) **under** it, so the title sits at the same y on every tab.
 - `<PageHeader mode="detail" title subtitle aside onBack>`: back button, `text-title` h1, meta line under it,
@@ -258,7 +268,7 @@ only thing on the card back is the next card's difficulty `Badge` (DSA).
 
 - `<TextTabs>`: page-level view switch with an underline (Problems / Patterns, Chapters / Building blocks).
 - `<Segmented>`: one of 2–4 equal options inside a page (problem sections, code language, drill length).
-  `size="sm"` is the compact full-radius pill used as the deck switcher. `wrap` (and `columns={2}`) for pickers
+  `size="sm"` is the compact full-radius pill used as the deck switcher (`block` fills the width: the sidebar's switcher). `wrap` (and `columns={2}`) for pickers
   with long names: the walkthrough approach picker and the chapter diagram picker.
 - Don't build a third kind of switch.
 
@@ -277,7 +287,10 @@ hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs
 ### EmptyState, Toast
 
 - `<EmptyState title action secondary center>`: say what is going on, one line of direction, at most one action.
-  Use for "nothing due", "no matches", and session end screens (`center`).
+  Use for "nothing due", "no matches", and session end screens (`center`). `slot` is an empty area waiting to be filled
+  (Browse's right pane on laptops): a dashed outline taking the free height, like the Revise stack's empty slot.
+- `<Kbd tone>` and `<KeyHints keys>`: keyboard keys and a line of "key + what it does" hints. Hidden on phones. `onAccent`
+  / `onSecondary` for a key inside a primary / secondary button. JetBrains Mono here is fine: it is a key, not a label.
 - `<Toast actions>`: a floating message at the top (`z-toast`, `shadow-overlay`), actions as `sm` Buttons.
 
 ### Session pieces
@@ -285,16 +298,26 @@ hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs
 - `<SessionHeader done total onClose closeLabel>`: the top of every review and drill: close button, progress bar, "3/10".
 - `<OptionButton index state>`: one answer of a multiple-choice question (pattern drill). `state` is `idle`, `right`
   (green with a tick), `wrong` (red) or `dim`.
-- `RatingButtons` (`src/components/ratings.tsx`): the four rating buttons in the `rate-*` colours, shared by both reviews.
+- `RatingButtons` and `RatingBar` (`src/components/ratings.tsx`): the four rating buttons in the `rate-*` colours, and the
+  bar around them (prompt, buttons, key hints): pinned on phones, in the flow on tablets, pinned and centred on laptops.
+  Shared by both reviews. Review keys come from `useReviewKeys` (`src/lib/reviewKeys.ts`): Space / Enter / → reveal,
+  ← back, 1–4 rate, Esc end. Use it for any new review-like screen so the keys stay the same.
 - `PracticeCard` (`src/components/PracticeCard.tsx`): icon tile, title and description for each Practice activity.
 
 ### Layout utilities
 
-- `min-h-tab-page`: a page root that fills the height between the top and the tab bar (phone) or the window (md+).
+- `min-h-tab-page`: a page root that fills the height between the top and the tab bar (phone, tablet) or the window (lg+).
 - `fold` + `fold-open` / `fold-closed`: a section body that folds by animating its one grid row (Browse categories).
-- `max-h-sticky-panel`: a sticky side panel that scrolls inside itself (Browse filters on laptops).
 - `max-h-sheet-body`: a sheet's scrolling body above a pinned action (filters sheet, DrillPeek).
 - `card-back`: the hatched back of a face-down card (the Revise stack). Drawing only.
+
+### Hover and focus
+
+Pointer hover states live in the shared pieces (Tailwind's `hover:` only applies on devices that can hover, so
+phones never show them): `ListRow` and Browse rows fill with `surface-2`, buttons brighten or fill, chips and tabs
+lift to full text. Focus is the global 2 px accent outline; rows inside clipped groups and panes use an inset ring
+(`focus-visible:-outline-offset-2`) so it isn't cut off. A selected row in a master list (the open problem) is
+`bg-surface-2` with `aria-current="page"`.
 
 ## Enforcement
 

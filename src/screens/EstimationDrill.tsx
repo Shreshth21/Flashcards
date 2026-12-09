@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { clearTab, loadTab, saveTab } from '../data/tabSession'
 import { useNavigate } from 'react-router-dom'
 import { IconArrow } from '../components/icons'
-import { Badge, Button, Card, Inset, Page, PageHeader, SectionLabel, Select, SessionHeader, StatLine, TextField } from '../components/ui'
+import { Badge, Button, Card, Inset, Page, PageHeader, SectionLabel, Select, SessionHeader, StatLine, TextField, Kbd } from '../components/ui'
 import { chapterBySlug, SD_DECK } from '../content/sd'
 import { availableTypes, buildSession, fmtValue, grade, parseNumber, SESSION_LENGTH, TYPES, UNITS, type Ask, type Grade, type Question, type Result } from '../estimation/engine'
 import { useCards } from '../data/hooks'
@@ -333,12 +333,12 @@ function QuestionView({
           {!results ? (
             <Button size="lg" block onClick={check}>
               Check
-              <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Enter</kbd>
+              <Kbd tone="onAccent">Enter</Kbd>
             </Button>
           ) : (
             <Button size="lg" block onClick={onNext}>
               {n + 1 < total ? 'Next' : 'See results'} <IconArrow size={18} />
-              <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Enter</kbd>
+              <Kbd tone="onAccent">Enter</Kbd>
             </Button>
           )}
         </div>

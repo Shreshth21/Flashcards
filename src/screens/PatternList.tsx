@@ -39,7 +39,7 @@ export default function PatternList() {
                     to={`/pattern/${p.id}`}
                     state={BROWSE_STATE}
                     aria-current={open ? 'page' : undefined}
-                    className={`flex min-h-12 items-center gap-3 border-b border-border transition-colors ${open ? 'bg-surface-2' : 'hover:bg-surface/60'}`}
+                    className={`flex min-h-12 items-center gap-3 border-b border-border transition-colors focus-visible:-outline-offset-2 ${open ? 'bg-surface-2' : 'hover:bg-surface/60'}`}
                   >
                     <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
                       <span className="min-w-0 truncate text-body text-text">{p.name}</span>

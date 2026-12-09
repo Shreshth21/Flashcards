@@ -4,7 +4,7 @@ import { DrillPeek, type Peek } from '../components/DrillPeek'
 import { clearTab, loadTab, saveTab } from '../data/tabSession'
 import { IconArrow } from '../components/icons'
 import { Statement } from '../components/problem'
-import { Badge, Button, Card, Chip, EmptyState, ListRow, OptionButton, Page, PageHeader, ProgressBar, SectionLabel, Segmented, SessionHeader, StatLine } from '../components/ui'
+import { Badge, Button, Card, Chip, EmptyState, ListRow, OptionButton, Page, PageHeader, ProgressBar, SectionLabel, Segmented, SessionHeader, StatLine, Kbd, KeyHints } from '../components/ui'
 import { categories, preloadProblems, problemBySlug, useProblemContent } from '../content'
 import { patternById, patternName } from '../content/patterns'
 import { useCards } from '../data/hooks'
@@ -323,10 +323,17 @@ function Question({
           {picked && (
             <Button size="lg" block onClick={onNext}>
               {n + 1 < total ? 'Next' : 'See results'} <IconArrow size={18} />
-              <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
+              <Kbd tone="onAccent">Space</Kbd>
             </Button>
           )}
-          {!picked && <p className="hidden text-center text-small text-text-muted md:block">Keys 1–4 pick an answer · T shows the title.</p>}
+          {!picked && (
+            <KeyHints
+              keys={[
+                ['1–4', 'pick an answer'],
+                ['T', 'show the title'],
+              ]}
+            />
+          )}
         </div>
       </div>
     </Page>
