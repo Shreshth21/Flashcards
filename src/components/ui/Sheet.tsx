@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { lockScroll, unlockScroll } from '../../lib/scroll'
+import { Button } from './Button'
 
 /**
  * The only modal primitive. Phone: a bottom sheet with a handle. md+: a centred dialog.
  * Locks page scroll (ref-counted, so sheets can stack: DrillPeek over a drill, ConfirmSheet over
  * Settings). Escape and a tap on the scrim close it.
- * TODO(design step 9): radius 24 -> rounded-card, title -> text-title. Kept as-is so screens don't change yet.
  */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   // Freeze the page behind the sheet (iOS-safe); layout effect so it is released before the next page scrolls.
@@ -29,11 +29,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="pb-safe max-h-[88dvh] w-full max-w-phone overflow-y-auto overscroll-contain rounded-t-3xl border-t border-border bg-surface px-5 pt-5 md:rounded-3xl md:border md:pb-5"
+        className="pb-safe max-h-[88dvh] w-full max-w-phone overflow-y-auto overscroll-contain rounded-t-card border-t border-border bg-surface px-5 pt-5 md:rounded-card md:border md:pb-5 md:shadow-overlay"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border-strong md:hidden" />
-        <h2 className="mb-4 text-lg font-semibold">{title}</h2>
+        <h2 className="mb-4 text-title text-text">{title}</h2>
         {children}
       </div>
     </div>
@@ -65,23 +65,16 @@ export function ConfirmSheet({
   disabled?: boolean
 }) {
   const [busy, setBusy] = useState(false)
-  const action =
-    tone === 'danger'
-      ? 'bg-danger-solid text-on-danger-solid enabled:hover:brightness-95 disabled:bg-danger-solid/35 disabled:text-on-danger-solid/60'
-      : 'bg-accent text-on-accent enabled:hover:brightness-110 disabled:opacity-40'
   return (
     <Sheet open={open} onClose={onClose} title={title}>
-      {children && <div className="flex flex-col gap-3 text-sm leading-relaxed text-text-2">{children}</div>}
-      <div className={`grid grid-cols-2 gap-2.5 ${children ? 'mt-5' : ''}`}>
-        <button
-          type="button"
-          onClick={onClose}
-          className="h-12 rounded-control border border-border-strong bg-surface-2 text-[15px] font-semibold text-text hover:bg-border-strong"
-        >
+      {children && <div className="flex flex-col gap-3 text-body text-text-2">{children}</div>}
+      <div className={`grid grid-cols-2 gap-2 pb-2 ${children ? 'mt-5' : ''}`}>
+        <Button variant="secondary" block onClick={onClose}>
           Cancel
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant={tone === 'danger' ? 'danger' : 'primary'}
+          block
           disabled={disabled || busy}
           onClick={async () => {
             setBusy(true)
@@ -91,10 +84,9 @@ export function ConfirmSheet({
               setBusy(false)
             }
           }}
-          className={`h-12 rounded-control text-[15px] font-semibold transition-colors disabled:cursor-not-allowed ${action}`}
         >
           {confirmLabel}
-        </button>
+        </Button>
       </div>
     </Sheet>
   )

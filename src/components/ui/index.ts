@@ -22,9 +22,3 @@ export { Toast } from './Toast'
 export { SessionHeader } from './SessionHeader'
 export { OptionButton, type OptionState } from './OptionButton'
 
-/**
- * Deprecated, re-exported so old imports keep compiling until their screens migrate.
- * Old names that clash with a canonical component (Card, SectionLabel, ProgressBar, Segmented,
- * TextTabs, Chip) are imported from './legacy' directly by the screens that still use them.
- */
-export { DifficultyBadge, PatternChip, PillChoice } from './legacy'

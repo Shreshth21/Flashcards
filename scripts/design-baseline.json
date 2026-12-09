@@ -1,29 +1,13 @@
 {
   "_readme": "Design-lint ratchet (scripts/check-design.mjs). Violations per file and rule that existed before the design system. Counts may only go down. After migrating a screen run `npm run lint:design -- --update`; a file at zero drops out and then must stay clean.",
-  "total": 127,
+  "total": 63,
   "files": {
-    "src/App.tsx": {
-      "arbitrary": 6,
-      "hex": 2,
-      "off-scale-radius": 4,
-      "off-scale-text": 7,
-      "off-scale-weight": 1,
-      "old-token": 11
-    },
     "src/components/CatchUp.tsx": {
       "arbitrary": 1,
       "legacy-ui": 1,
       "off-scale-radius": 2,
       "off-scale-text": 3,
       "old-token": 3
-    },
-    "src/components/DrillPeek.tsx": {
-      "arbitrary": 4,
-      "caps-label": 2,
-      "legacy-ui": 1,
-      "off-scale-radius": 2,
-      "off-scale-text": 12,
-      "old-token": 12
     },
     "src/components/GoalCard.tsx": {
       "arbitrary": 1,

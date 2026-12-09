@@ -2,7 +2,7 @@ import type { RatingName } from '../data/types'
 import { ratingSoft } from '../lib/tone'
 
 /** The four ratings, in order. Colours come from lib/tone (Again red, Hard violet, Good green, Easy blue). */
-export const RATINGS: { r: RatingName; label: string }[] = [
+const RATINGS: { r: RatingName; label: string }[] = [
   { r: 'again', label: 'Again' },
   { r: 'hard', label: 'Hard' },
   { r: 'good', label: 'Good' },
