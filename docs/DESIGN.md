@@ -134,6 +134,7 @@ Numbers that line up use `tabular-nums`, not mono.
 - Each `text-*` step sets its own line height, letter-spacing and default weight; add a weight class only to change it.
 - Sentence case everywhere: titles, buttons, labels, tabs. No `uppercase`, no `tracking-*` on labels.
 - Keep line length under about 75 characters in prose (`max-w-prose` or the page column).
+- Text is never cut off: no `truncate` / ellipsis and no `whitespace-nowrap` on labels that can be long. If it doesn't fit, it wraps. Only short fixed labels (badges, the small pill switcher, diagram labels) stay on one line.
 
 ## Spacing and layout
 
@@ -200,7 +201,7 @@ layout only (flex, gap, grid placement, margins). Never use it to change colour,
 | `danger` | danger-solid fill | Destructive confirmation only. |
 
 Sizes: `lg` 52 (one screen CTA), `md` 44 (default: sheets, cards, sidebar), `sm` 36 (inline row actions).
-`block` makes it full width; `wrap` lets a long label wrap (left-aligned, the height grows from the size's minimum).
+`block` makes it full width. Every button wraps a label that doesn't fit onto more lines, centred, the height growing from the size's minimum (never cut off, never past the edges); `wrap` left-aligns it for list-like buttons.
 `ButtonLink` is the same look for a router link; `buttonClass()` gives the look to an `<a>` or `NavLink`. `IconButton label="Back"` is a 44 px
 (or `sm` 36 px) round button; `label` is required. One disabled style: 40% opacity.
 Labels say what happens ("Start review", "Mark solved"), sentence case, no trailing arrows in the text (pass an
@@ -222,8 +223,7 @@ title, use `CardHeader` or a `text-heading` heading. Never uppercase.
 
 ### ListRow
 
-`<ListRow title subtitle leading trailing to|onClick compact tone wrap flush>`. 48 px (compact 40), `px-4`. `wrap` lets
-the title wrap instead of truncating; `flush` is for rows inside a padded `Card` (text lines up with the card's
+`<ListRow title subtitle leading trailing to|onClick compact tone wrap flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis; `wrap` is kept for old callers); `flush` is for rows inside a padded `Card` (text lines up with the card's
 content, the hover fill bleeds 8 px; the parent must be a flex column). `leading` is a
 `CheckMark`, `DifficultyDot` or icon; `trailing` is small muted tabular text or a `sm` Button. Link rows get a
 chevron. Rows live in a `RowGroup`, or in a flat list with `divide-y divide-border` (Browse).
