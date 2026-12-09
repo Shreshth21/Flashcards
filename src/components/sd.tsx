@@ -73,8 +73,8 @@ export function CardList({ content, onDiagram }: { content: ChapterContent; onDi
   const all = open.size === cards.length
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <h2 className="text-heading text-text">Cards · {cards.length}</h2>
+      <div className="row-fit flex items-center justify-between">
+        <h2 className="min-w-1/3 flex-1 text-heading text-text">Cards · {cards.length}</h2>
         <Button variant="ghost" size="sm" onClick={() => setOpen(all ? new Set() : new Set(cards.map((c) => c.id)))} className="-mr-3">
           {all ? 'Hide all answers' : 'Show all answers'}
         </Button>

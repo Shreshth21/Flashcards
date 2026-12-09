@@ -16,8 +16,11 @@ export interface ButtonLook {
 
 // whitespace-normal (no nowrap): a label that doesn't fit wraps onto the next line inside the button
 // (the height grows from the size's minimum) instead of running past its edges.
+// flex-none: a button never shrinks in an ordinary row. Inside a `row-fit` row (headers, ListRow
+// trailing, Toast, sheet footers) it may: min-w-0 + shrink with basis auto, so it keeps its natural
+// width while it fits and only a label too long for the row wraps (src/index.css, DESIGN.md).
 const base =
-  'inline-flex flex-none items-center gap-2 rounded-control transition select-none disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40'
+  'inline-flex flex-none in-row-fit:min-w-0 in-row-fit:shrink in-row-fit:break-words items-center gap-2 rounded-control transition select-none disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40'
 
 const sizes: Record<ButtonSize, string> = {
   lg: 'px-5 text-heading font-bold',

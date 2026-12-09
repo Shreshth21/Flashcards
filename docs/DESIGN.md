@@ -198,6 +198,16 @@ layout only (flex, gap, grid placement, margins). Never use it to change colour,
 
 Sizes: `lg` 52 (one screen CTA), `md` 44 (default: sheets, cards, sidebar), `sm` 36 (inline row actions).
 `block` makes it full width. Every button wraps a label that doesn't fit onto more lines, centred, the height growing from the size's minimum (never cut off, never past the edges); `wrap` left-aligns it for list-like buttons.
+
+**Buttons beside other things in a row.** A button never shrinks in an ordinary flex row (`flex-none`). In a
+`row-fit` row it may: a `Button`, `ButtonLink` or `Chip` that is a direct child of a `row-fit` element keeps its
+natural width while it fits (flex-basis auto, so nothing moves for today's labels) and only shrinks and wraps its
+label when it alone would run past the row. The text beside it is `min-w-1/3 flex-1`: it takes only the space
+left over, but never less than a third of the row, so a long label can't squeeze it away. `PageHeader` (both
+modes), `CardHeader`, `ListRow`'s `trailing` and `Toast` already work this way; for a title-plus-action row in a
+screen (Browse's category headers and status chips, the Cards header, filter groups, problem links) add
+`row-fit` to the row and `min-w-1/3 flex-1` to the text. `npm run check:overflow` puts a long label on every
+button in a row on the main screens at 320 px and fails on any overflow or overlap.
 `ButtonLink` is the same look for a router link; `buttonClass()` gives the look to an `<a>` or `NavLink`. `IconButton label="Back"` is a 44 px
 (or `sm` 36 px) round button; `label` is required. One disabled style: 40% opacity.
 Labels say what happens ("Start review", "Mark solved"), sentence case, no trailing arrows in the text (pass an
@@ -219,7 +229,7 @@ title, use `CardHeader` or a `text-heading` heading. Never uppercase.
 
 ### ListRow
 
-`<ListRow title subtitle leading trailing to|onClick compact tone flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis); `flush` is for rows inside a padded `Card` (text lines up with the card's
+`<ListRow title subtitle leading trailing to|onClick compact tone flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis), and `trailing` is a `row-fit` slot, so a long button label there wraps too; `flush` is for rows inside a padded `Card` (text lines up with the card's
 content, the hover fill bleeds 8 px; the parent must be a flex column). `leading` is a
 `CheckMark`, `DifficultyDot` or icon; `trailing` is small muted tabular text or a `sm` Button. Link rows get a
 chevron. Rows live in a `RowGroup`, or in a flat list with `divide-y divide-border` (Browse).
@@ -302,6 +312,8 @@ hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs
 
 ### Layout utilities
 
+- `row-fit`: a row whose buttons may shrink and wrap (see Button above). `in-row-fit:` is the variant the
+  shared buttons and chips use for it; screens only add `row-fit` to the row.
 - `min-h-tab-page`: a page root that fills the height between the top and the tab bar (phone, tablet) or the window (lg+).
 - `fold` + `fold-open` / `fold-closed`: a section body that folds by animating its one grid row (Browse categories).
 - `max-h-sheet-body`: a sheet's scrolling body above a pinned action (filters sheet, DrillPeek).

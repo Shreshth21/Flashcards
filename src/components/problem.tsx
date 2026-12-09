@@ -12,7 +12,7 @@ import { Badge, Button, buttonClass, Card, Inset, ListRow, RowGroup, SectionLabe
 
 export function ProblemLinks({ p }: { p: Problem }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="row-fit flex flex-wrap gap-2">
       <a href={p.leetcodeUrl} target="_blank" rel="noreferrer" className={buttonClass({ variant: 'secondary', size: 'sm' })}>
         <IconExternal size={16} /> Open in LeetCode
       </a>

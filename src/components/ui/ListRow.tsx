@@ -41,11 +41,11 @@ export function ListRow({
   const body = (
     <>
       {leading && <span className="flex flex-none items-center">{leading}</span>}
-      <span className="flex min-w-0 flex-1 flex-col">
+      <span className="flex min-w-1/3 flex-1 flex-col">
         <span className={`break-words text-body ${titleColor}`}>{title}</span>
         {subtitle && <span className="text-small text-text-muted">{subtitle}</span>}
       </span>
-      {trailing && <span className="flex flex-none items-center gap-2 text-small text-text-muted tabular-nums">{trailing}</span>}
+      {trailing && <span className="row-fit flex items-center gap-2 text-small text-text-muted tabular-nums">{trailing}</span>}
       {(chevron ?? !!to) && <IconChevron size={16} className="flex-none text-text-muted" />}
     </>
   )

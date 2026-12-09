@@ -244,7 +244,7 @@ function BrowseDSA() {
             </IconButton>
           </div>
 
-          <div className="flex items-center justify-between gap-1">
+          <div className="row-fit flex items-center justify-between gap-1">
             <ChipGroup
               label="Status"
               value={f.status}
@@ -293,14 +293,14 @@ function BrowseDSA() {
               return (
                 <section key={cat?.id ?? 'all'}>
                   {cat && (
-                    <div className="sticky top-0 z-sticky flex items-center gap-1 border-y border-border bg-bg/95 pr-1 backdrop-blur md:rounded-inner md:border md:bg-surface/95">
+                    <div className="row-fit sticky top-0 z-sticky flex items-center gap-1 border-y border-border bg-bg/95 pr-1 backdrop-blur md:rounded-inner md:border md:bg-surface/95">
                       <button
                         type="button"
                         onClick={(e) => toggleSection(cat.id, e)}
                         disabled={forceOpen}
                         aria-expanded={open}
                         aria-controls={bodyId}
-                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left focus-visible:-outline-offset-2 disabled:cursor-default"
+                        className="flex min-h-11 min-w-1/3 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left focus-visible:-outline-offset-2 disabled:cursor-default"
                       >
                         <IconChevron
                           size={16}
@@ -423,8 +423,8 @@ function BrowseDSA() {
 function FilterGroup({ title, extra, children }: { title: string; extra?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex min-h-5 items-center justify-between">
-        <SectionLabel as="p">{title}</SectionLabel>
+      <div className="row-fit flex min-h-5 items-center justify-between">
+        <SectionLabel as="p" className="min-w-1/3 flex-1">{title}</SectionLabel>
         {extra}
       </div>
       <div className="flex flex-wrap gap-2">{children}</div>

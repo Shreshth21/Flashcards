@@ -42,11 +42,11 @@ export function PageHeader({
             <IconBack size={20} />
           </IconButton>
         )}
-        <div className={`flex min-w-0 flex-1 flex-col gap-1 ${inPane ? 'pt-1' : 'pt-2'}`}>
+        <div className={`flex min-w-1/3 flex-1 flex-col gap-1 ${inPane ? 'pt-1' : 'pt-2'}`}>
           <h1 className="text-title text-text">{title}</h1>
           {subtitle && <p className="text-small text-text-muted">{subtitle}</p>}
         </div>
-        {aside && <div className="flex-none pt-1">{aside}</div>}
+        {aside && <div className="min-w-0 pt-1">{aside}</div>}
       </header>
     )
   }
@@ -54,7 +54,7 @@ export function PageHeader({
     <header className="flex flex-col gap-1">
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <h1 className="text-display text-text">{title}</h1>
-        {aside && <div className="flex items-center gap-3">{aside}</div>}
+        {aside && <div className="row-fit flex items-center gap-3">{aside}</div>}
       </div>
       {subtitle && <p className="text-small text-text-muted">{subtitle}</p>}
     </header>

@@ -14,9 +14,9 @@ export function Card({ children, as: Tag = 'section', flush = false, className =
 /** Title row of a card: heading on the left, optional meta or a ghost action on the right. */
 export function CardHeader({ title, right, as: H = 'h2' }: { title: ReactNode; right?: ReactNode; as?: 'h2' | 'h3' }) {
   return (
-    <div className="flex items-baseline justify-between gap-3">
-      <H className="text-heading text-text">{title}</H>
-      {right && <div className="flex-none text-small text-text-muted">{right}</div>}
+    <div className="row-fit flex items-baseline justify-between gap-3">
+      <H className="min-w-1/3 flex-1 text-heading text-text">{title}</H>
+      {right && <div className="min-w-0 text-small text-text-muted">{right}</div>}
     </div>
   )
 }
