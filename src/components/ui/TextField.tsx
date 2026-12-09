@@ -31,18 +31,37 @@ function Wrap({ id, label, hint, error, children }: { id: string; label?: ReactN
  * A text input with an optional label above and a hint or error below. `mono` only for answers
  * that are code-like or numeric (estimation answers, "RESET"); everything else is Inter.
  */
-export function TextField({ label, hint, error, mono = false, className = '', id, ...rest }: { label?: ReactNode; hint?: ReactNode; error?: ReactNode; mono?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({
+  label,
+  hint,
+  error,
+  mono = false,
+  leading,
+  className = '',
+  id,
+  ...rest
+}: { label?: ReactNode; hint?: ReactNode; error?: ReactNode; mono?: boolean; /** An icon inside the field on the left (search). */ leading?: ReactNode } & InputHTMLAttributes<HTMLInputElement>) {
   const auto = useId()
   const fid = id ?? auto
+  const input = (
+    <input
+      id={fid}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error || hint ? `${fid}-msg` : undefined}
+      className={`${field} ${mono ? 'font-mono' : ''} ${error ? 'border-danger' : ''} ${leading ? 'pl-10' : ''} ${className}`}
+      {...rest}
+    />
+  )
   return (
     <Wrap id={fid} label={label} hint={hint} error={error}>
-      <input
-        id={fid}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error || hint ? `${fid}-msg` : undefined}
-        className={`${field} ${mono ? 'font-mono' : ''} ${error ? 'border-danger' : ''} ${className}`}
-        {...rest}
-      />
+      {leading ? (
+        <div className="relative">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-text-muted">{leading}</span>
+          {input}
+        </div>
+      ) : (
+        input
+      )}
     </Wrap>
   )
 }

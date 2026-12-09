@@ -158,6 +158,32 @@
   }
 }
 
+/* A sticky side panel (Browse filters on laptops) that scrolls inside itself below the page's top padding. */
+@utility max-h-sticky-panel {
+  max-height: calc(100dvh - 4rem);
+}
+
+/* The scrolling body of a sheet that keeps its action pinned under it (Browse filters). */
+@utility max-h-sheet-body {
+  max-height: 65dvh;
+}
+
+/* A section body that folds open and closed by animating its one grid row (Browse categories).
+   The rows stay mounted, so folding never re-lays the list. Use with fold-open / fold-closed. */
+@utility fold {
+  display: grid;
+  transition: grid-template-rows 200ms ease-out;
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+@utility fold-open {
+  grid-template-rows: 1fr;
+}
+@utility fold-closed {
+  grid-template-rows: 0fr;
+}
+
 html {
   color-scheme: dark;
 }

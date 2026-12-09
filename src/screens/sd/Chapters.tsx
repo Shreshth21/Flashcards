@@ -1,9 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { IconCheck } from '../../components/icons'
 import { DeckHeader } from '../../components/DeckSwitcher'
-import { Page, PillChoice } from '../../components/ui'
-import { ProgressBar, TextTabs } from '../../components/ui/legacy'
+import { Button, CheckMark, ChipGroup, Page, ProgressBar, TextTabs } from '../../components/ui'
 import { SD_DECK, blocks, cardsOf, chapters, type Chapter } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead } from '../../data/sd'
@@ -57,23 +55,23 @@ export default function Chapters() {
 
       {view === 'chapters' && (
         <>
-          <p className="m-0 text-sm text-muted">Read the chapter in the book, skim the recap, then mark it as read. Its cards then join your daily reviews a few at a time.</p>
-          <div className="flex flex-col gap-2.5">
+          <p className="text-body text-text-muted">Read the chapter in the book, skim the recap, then mark it as read. Its cards then join your daily reviews a few at a time.</p>
+          <div className="flex flex-col border-t border-border">
             {chapters.map((ch) => (
               <Row key={ch.slug} ch={ch} cards={cards} tag={`Ch. ${ch.number} · ${ch.kind === 'design' ? 'Design' : 'Concept'}`} />
             ))}
           </div>
-          <p className="m-0 text-xs text-muted">More chapters are added as you work through the book.</p>
+          <p className="text-small text-text-muted">More chapters are added as you work through the book.</p>
         </>
       )}
 
       {view === 'blocks' && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="m-0 min-w-0 flex-1 basis-60 text-sm text-muted">The components that come back in chapter after chapter. Mark one read to add its cards to your reviews.</p>
-            <PillChoice label="Sort blocks" value={sort} onChange={setSort} options={[{ value: 'book', label: 'Book order' }, { value: 'used', label: 'Most used' }]} />
+            <p className="min-w-0 flex-1 basis-60 text-body text-text-muted">The components that come back in chapter after chapter. Mark one read to add its cards to your reviews.</p>
+            <ChipGroup label="Sort blocks" value={sort} onChange={setSort} options={[{ value: 'book', label: 'Book order' }, { value: 'used', label: 'Most used' }]} />
           </div>
-          <div className="flex flex-col gap-2.5 md:grid md:grid-cols-2 md:gap-3">
+          <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-10">
             {sortedBlocks.map((b) => (
               <Row key={b.slug} ch={b} cards={cards} tag={b.usedIn.length ? `Used in ${b.usedIn.length} chapter${b.usedIn.length === 1 ? '' : 's'}` : 'General'} />
             ))}
@@ -93,30 +91,28 @@ function Row({ ch, cards, tag }: { ch: Chapter; cards: Map<string, CardState> | 
     return r && r !== 'again'
   }).length
   return (
-    <div className="flex items-center gap-3 rounded-[18px] border border-line bg-surface p-4 transition-colors hover:border-line-2">
-      <Link to={`/sd/${ch.slug}`} className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="font-mono text-xs text-muted">{tag}</span>
-        <span className="text-[16px] leading-snug font-semibold">{ch.title}</span>
-        {ch.blurb && <span className="text-[13px] leading-snug text-ink-2">{ch.blurb}</span>}
-        <div className="mt-1 flex items-center gap-2.5">
-          <ProgressBar value={own.length ? learned / own.length : 0} color={learned === own.length && own.length ? 'bg-easy' : 'bg-accent'} className="h-1.5 flex-1" />
-          <span className="font-mono text-xs text-muted">
+    <div className="flex items-center gap-3 border-b border-border py-3">
+      <Link to={`/sd/${ch.slug}`} className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="text-small text-text-muted">{tag}</span>
+        <span className="text-body font-semibold text-text">{ch.title}</span>
+        {ch.blurb && <span className="text-small text-text-2">{ch.blurb}</span>}
+        <span className="mt-1 flex items-center gap-3">
+          <span className="max-w-48 flex-1">
+            <ProgressBar size="sm" value={own.length ? learned / own.length : 0} tone={learned === own.length && own.length ? 'success' : 'accent'} label={`${ch.title}: cards learned`} />
+          </span>
+          <span className="text-small text-text-muted tabular-nums">
             {learned}/{own.length} learned
           </span>
-        </div>
+        </span>
       </Link>
       {read ? (
-        <span aria-label="Read" className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-easy text-bg">
-          <IconCheck size={17} strokeWidth={3} />
+        <span className="flex w-24 flex-none justify-center">
+          <CheckMark done label="Read" />
         </span>
       ) : (
-        <button
-          type="button"
-          onClick={() => markChapterRead(ch.slug)}
-          className="h-9 flex-none rounded-full border border-line-2 px-3 text-[12.5px] font-semibold text-accent hover:bg-surface-2"
-        >
+        <Button variant="secondary" size="sm" onClick={() => markChapterRead(ch.slug)} className="w-24">
           Mark read
-        </button>
+        </Button>
       )}
     </div>
   )

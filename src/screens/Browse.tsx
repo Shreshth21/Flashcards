@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState, type MouseEvent } from 'react'
+import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { IconCheck, IconChevron, IconFilter, IconSearch } from '../components/icons'
+import { IconChevron, IconFilter, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
 import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
-import { ConfirmSheet, Page, PillChoice, Sheet } from '../components/ui'
-import { Chip, TextTabs } from '../components/ui/legacy'
+import { Button, Card, CardHeader, CheckMark, Chip, ChipGroup, ConfirmSheet, DifficultyDot, EmptyState, IconButton, Page, SectionLabel, Sheet, TextField, TextTabs } from '../components/ui'
 import { allTags, categories, problems } from '../content'
 import { patternName, patternOf } from '../content/patterns'
 import type { Difficulty, Problem } from '../content/types'
@@ -37,8 +36,6 @@ function loadFilters(): Filters {
     return DEFAULT
   }
 }
-
-const diffDot: Record<Difficulty, string> = { Easy: 'bg-easy', Medium: 'bg-medium', Hard: 'bg-hard' }
 
 const toggle = <T,>(arr: T[], v: T) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v])
 const DIFF_RANK: Record<Difficulty, number> = { Easy: 0, Medium: 1, Hard: 2 }
@@ -172,21 +169,21 @@ function BrowseDSA() {
             ['weakest', 'Weakest first'],
           ] as [Sort, string][]
         ).map(([v, l]) => (
-          <Chip key={v} active={f.sort === v} onClick={() => setF({ ...f, sort: v })}>
+          <Chip key={v} selected={f.sort === v} onClick={() => setF({ ...f, sort: v })}>
             {l}
           </Chip>
         ))}
       </FilterGroup>
       <FilterGroup title="Difficulty">
         {(['Easy', 'Medium', 'Hard'] as Difficulty[]).map((d) => (
-          <Chip key={d} active={f.diffs.includes(d)} onClick={() => setF({ ...f, diffs: toggle(f.diffs, d) })}>
+          <Chip key={d} selected={f.diffs.includes(d)} onClick={() => setF({ ...f, diffs: toggle(f.diffs, d) })}>
             {d}
           </Chip>
         ))}
       </FilterGroup>
       <FilterGroup title="Category">
         {categories.map((c) => (
-          <Chip key={c.id} active={f.cats.includes(c.id)} onClick={() => setF({ ...f, cats: toggle(f.cats, c.id) })}>
+          <Chip key={c.id} selected={f.cats.includes(c.id)} onClick={() => setF({ ...f, cats: toggle(f.cats, c.id) })}>
             {c.name}
           </Chip>
         ))}
@@ -194,14 +191,14 @@ function BrowseDSA() {
       <FilterGroup
         title="Tags"
         extra={
-          <button type="button" onClick={() => setF({ ...f, tagMode: f.tagMode === 'any' ? 'all' : 'any' })} className="text-xs font-semibold text-accent">
+          <Button variant="ghost" size="sm" onClick={() => setF({ ...f, tagMode: f.tagMode === 'any' ? 'all' : 'any' })} className="-my-2 -mr-3">
             Match {f.tagMode === 'any' ? 'any' : 'all'}
-          </button>
+          </Button>
         }
       >
-        {allTags.length === 0 && <span className="text-xs text-muted">Tags appear once write-ups are added.</span>}
+        {allTags.length === 0 && <span className="text-small text-text-muted">Tags appear once write-ups are added.</span>}
         {allTags.map((t) => (
-          <Chip key={t} active={f.tags.includes(t)} onClick={() => setF({ ...f, tags: toggle(f.tags, t) })}>
+          <Chip key={t} selected={f.tags.includes(t)} onClick={() => setF({ ...f, tags: toggle(f.tags, t) })}>
             {t}
           </Chip>
         ))}
@@ -211,7 +208,7 @@ function BrowseDSA() {
 
   if (view === 'patterns')
     return (
-      <Page className="gap-3">
+      <Page>
         <DeckHeader title="Browse" />
         {viewTabs}
         <PatternList />
@@ -219,183 +216,174 @@ function BrowseDSA() {
     )
 
   return (
-    <Page className="gap-3">
+    <Page>
       <DeckHeader title="Browse" />
       {viewTabs}
 
-      <div className="flex flex-col gap-3 lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-8">
-      <aside aria-label="Filters" className="hidden max-h-[calc(100dvh-4rem)] flex-col gap-5 overflow-y-auto rounded-[20px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:flex">
-        <div className="flex items-center justify-between">
-          <span className="text-[15px] font-semibold">Filters</span>
-          {filterCount > 0 && (
-            <button type="button" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="text-xs text-muted hover:text-ink">
-              Clear
-            </button>
-          )}
-        </div>
-        {filterGroups}
-      </aside>
-      <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex gap-2">
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-muted">
-          <IconSearch size={18} />
-          <input
-            value={f.q}
-            onChange={(e) => setF({ ...f, q: e.target.value })}
-            placeholder="Search title or number"
-            aria-label="Search problems"
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none"
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => setMoreOpen(true)}
-          aria-label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'}
-          className={`relative flex h-11 w-11 flex-none items-center justify-center rounded-xl border transition-colors lg:hidden ${filterCount > 0 ? 'border-accent text-accent' : 'border-line bg-surface text-muted hover:text-ink'}`}
-        >
-          <IconFilter size={19} />
-          {filterCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-bg">{filterCount}</span>
-          )}
-        </button>
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <PillChoice
-          label="Status"
-          value={f.status}
-          onChange={(status) => setF({ ...f, status })}
-          options={[
-            { value: 'all', label: `All ${problems.length}` },
-            { value: 'solved', label: `Solved ${solvedCount}` },
-            { value: 'todo', label: `To do ${problems.length - solvedCount}` },
-          ]}
-        />
-        {grouped && !forceOpen && (
-          <button
-            type="button"
-            onClick={() => setCollapsed(anyOpen ? categories.map((c) => c.id) : [])}
-            className="min-h-9 flex-none px-1 text-xs font-semibold text-muted transition-colors hover:text-ink"
-          >
-            {anyOpen ? 'Collapse all' : 'Expand all'}
-          </button>
-        )}
-      </div>
-
-      {filterCount > 0 && (
-      <div className="flex flex-wrap items-center gap-1.5">
-        {f.cats.map((id) => (
-          <Chip key={id} active onClick={() => setF({ ...f, cats: toggle(f.cats, id) })}>
-            {categories.find((c) => c.id === id)?.name} ×
-          </Chip>
-        ))}
-        {f.tags.map((t) => (
-          <Chip key={t} active onClick={() => setF({ ...f, tags: toggle(f.tags, t) })}>
-            {t} ×
-          </Chip>
-        ))}
-        {f.diffs.map((d) => (
-          <Chip key={d} active onClick={() => setF({ ...f, diffs: toggle(f.diffs, d) })}>
-            {d} ×
-          </Chip>
-        ))}
-        <button type="button" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="min-h-9 px-2 text-xs text-muted">
-          Clear
-        </button>
-      </div>
-      )}
-
-      <div className="-mx-4 flex flex-col md:mx-0">
-        {groups.map(({ cat, items }) => {
-          const unsolvedInGroup = items.filter((p) => !solved(p))
-          const open = !cat || isOpen(cat.id)
-          const bodyId = cat ? `browse-cat-${cat.id}` : undefined
-          return (
-            <section key={cat?.id ?? 'all'}>
-              {cat && (
-                <div className="sticky top-0 z-10 flex items-center border-y border-line bg-bg/95 backdrop-blur md:rounded-lg md:border md:bg-surface/95">
-                  <button
-                    type="button"
-                    onClick={(e) => toggleSection(cat.id, e)}
-                    disabled={forceOpen}
-                    aria-expanded={open}
-                    aria-controls={bodyId}
-                    className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left disabled:cursor-default"
-                  >
-                    <IconChevron
-                      size={15}
-                      strokeWidth={2.4}
-                      className={`flex-none text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
-                    />
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-2">{cat.name}</span>
-                    <span className="flex-none font-mono text-xs text-muted tabular-nums">
-                      {problems.filter((p) => p.category === cat.id && solved(p)).length}/{cat.count}
-                    </span>
-                  </button>
-                  {unsolvedInGroup.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setBulkFor({ name: cat.name, slugs: unsolvedInGroup.map((p) => p.slug) })}
-                      className="min-h-9 flex-none border-l border-line pr-4 pl-3 text-xs font-semibold text-accent hover:underline"
-                    >
-                      Mark all solved
-                    </button>
-                  )}
-                  {unsolvedInGroup.length === 0 && <span className="w-2 flex-none" />}
-                </div>
-              )}
-              {/* Rows stay mounted and fold with a grid-rows transition, so toggling never re-lays the list. */}
-              <div
-                id={bodyId}
-                inert={!open}
-                className={`grid transition-[grid-template-rows] duration-200 ease-out motion-reduce:transition-none ${open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-              >
-              <div className="min-h-0 overflow-hidden">
-              {items.map((p) => {
-                const isSolved = solved(p)
-                return (
-                  <div key={p.slug} className="flex items-center border-b border-[#1C2029] pr-3 pl-1.5 transition-colors hover:bg-surface/60">
-                    <button
-                      type="button"
-                      onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
-                      aria-label={isSolved ? `${p.title}: solved. Tap to unmark` : `Mark ${p.title} as solved`}
-                      className="flex h-11 w-10 flex-none items-center justify-center"
-                    >
-                      <span
-                        className={`flex h-[18px] w-[18px] items-center justify-center rounded-full ${isSolved ? 'bg-easy/20 text-easy' : 'border-[1.5px] border-[#3A404D]'}`}
-                      >
-                        {isSolved && <IconCheck size={11} strokeWidth={3.4} />}
-                      </span>
-                    </button>
-                    <Link to={`/p/${p.slug}`} className="flex min-w-0 flex-1 flex-col gap-0.5 py-2.5 md:flex-row md:items-center md:gap-4">
-                      <span className="flex min-w-0 items-center gap-2 md:flex-1">
-                        <span aria-label={p.difficulty} title={p.difficulty} className={`h-2 w-2 flex-none rounded-full ${diffDot[p.difficulty]}`} />
-                        <span className={`min-w-0 truncate text-[15px] leading-snug ${isSolved ? 'text-ink-2' : 'font-medium text-ink'}`}>{p.title}</span>
-                      </span>
-                      <span className="truncate pl-4 text-xs text-muted md:flex-none md:pl-0 md:text-right">
-                        {patternName(patternOf(p.slug)?.primary) || (p.hasContent ? '' : 'write-up coming')}
-                      </span>
-                    </Link>
-                  </div>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
+        <aside aria-label="Filters" className="hidden lg:sticky lg:top-8 lg:block lg:w-64 lg:flex-none">
+          <Card className="flex max-h-sticky-panel flex-col gap-5 overflow-y-auto">
+            <CardHeader
+              title="Filters"
+              right={
+                filterCount > 0 && (
+                  <Button variant="ghost" muted size="sm" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="-my-2 -mr-3">
+                    Clear
+                  </Button>
                 )
-              })}
+              }
+            />
+            {filterGroups}
+          </Card>
+        </aside>
+        <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1">
+              <TextField
+                leading={<IconSearch size={18} />}
+                value={f.q}
+                onChange={(e) => setF({ ...f, q: e.target.value })}
+                placeholder="Search title or number"
+                aria-label="Search problems"
+              />
+            </div>
+            <IconButton label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'} onClick={() => setMoreOpen(true)} className="relative lg:hidden">
+              <IconFilter size={19} />
+              {filterCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-micro text-on-accent">{filterCount}</span>
+              )}
+            </IconButton>
+          </div>
+
+          <div className="flex items-center justify-between gap-1">
+            <ChipGroup
+              label="Status"
+              value={f.status}
+              onChange={(status) => setF({ ...f, status })}
+              options={[
+                { value: 'all', label: `All ${problems.length}` },
+                { value: 'solved', label: `Solved ${solvedCount}` },
+                { value: 'todo', label: `To do ${problems.length - solvedCount}` },
+              ]}
+            />
+            {grouped && !forceOpen && (
+              <Button variant="ghost" muted size="sm" onClick={() => setCollapsed(anyOpen ? categories.map((c) => c.id) : [])} className="-mr-3">
+                {anyOpen ? 'Collapse all' : 'Expand all'}
+              </Button>
+            )}
+          </div>
+
+          {filterCount > 0 && (
+            <div className="flex flex-wrap items-center gap-2">
+              {f.cats.map((id) => (
+                <Chip key={id} selected onClick={() => setF({ ...f, cats: toggle(f.cats, id) })}>
+                  {categories.find((c) => c.id === id)?.name} ×
+                </Chip>
+              ))}
+              {f.tags.map((t) => (
+                <Chip key={t} selected onClick={() => setF({ ...f, tags: toggle(f.tags, t) })}>
+                  {t} ×
+                </Chip>
+              ))}
+              {f.diffs.map((d) => (
+                <Chip key={d} selected onClick={() => setF({ ...f, diffs: toggle(f.diffs, d) })}>
+                  {d} ×
+                </Chip>
+              ))}
+              <Button variant="ghost" muted size="sm" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })}>
+                Clear
+              </Button>
+            </div>
+          )}
+
+          <div className="-mx-4 flex flex-col md:mx-0">
+            {groups.map(({ cat, items }) => {
+              const unsolvedInGroup = items.filter((p) => !solved(p))
+              const open = !cat || isOpen(cat.id)
+              const bodyId = cat ? `browse-cat-${cat.id}` : undefined
+              return (
+                <section key={cat?.id ?? 'all'}>
+                  {cat && (
+                    <div className="sticky top-0 z-sticky flex items-center gap-1 border-y border-border bg-bg/95 pr-1 backdrop-blur md:rounded-inner md:border md:bg-surface/95">
+                      <button
+                        type="button"
+                        onClick={(e) => toggleSection(cat.id, e)}
+                        disabled={forceOpen}
+                        aria-expanded={open}
+                        aria-controls={bodyId}
+                        className="flex min-h-11 min-w-0 flex-1 items-center gap-2 py-2 pr-2 pl-3 text-left disabled:cursor-default"
+                      >
+                        <IconChevron
+                          size={16}
+                          className={`flex-none text-text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
+                        />
+                        <span className="min-w-0 flex-1 truncate text-heading text-text">{cat.name}</span>
+                        <span className="flex-none text-small text-text-muted tabular-nums">
+                          {problems.filter((p) => p.category === cat.id && solved(p)).length}/{cat.count}
+                        </span>
+                      </button>
+                      {unsolvedInGroup.length > 0 && (
+                        <Button variant="ghost" size="sm" onClick={() => setBulkFor({ name: cat.name, slugs: unsolvedInGroup.map((p) => p.slug) })}>
+                          Mark all solved
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                  {/* Rows stay mounted and fold with a grid-rows transition, so toggling never re-lays the list. */}
+                  <div id={bodyId} inert={!open} className={`fold ${open ? 'fold-open' : 'fold-closed'}`}>
+                    <div className="min-h-0 overflow-hidden">
+                      {items.map((p) => {
+                        const isSolved = solved(p)
+                        return (
+                          <div key={p.slug} className="flex items-center border-b border-border pr-3 pl-1 transition-colors hover:bg-surface/60">
+                            <button
+                              type="button"
+                              onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
+                              aria-label={isSolved ? `${p.title}: solved. Tap to unmark` : `Mark ${p.title} as solved`}
+                              className="flex h-11 w-10 flex-none items-center justify-center"
+                            >
+                              <CheckMark done={isSolved} />
+                            </button>
+                            <Link to={`/p/${p.slug}`} className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 md:flex-row md:items-center md:gap-4">
+                              <span className="flex min-w-0 items-center gap-2 md:flex-1">
+                                <DifficultyDot d={p.difficulty} />
+                                <span className={`min-w-0 truncate text-body ${isSolved ? 'text-text-2' : 'text-text'}`}>{p.title}</span>
+                              </span>
+                              <span className="truncate pl-4 text-small text-text-muted md:flex-none md:pl-0 md:text-right">
+                                {patternName(patternOf(p.slug)?.primary) || (p.hasContent ? '' : 'write-up coming')}
+                              </span>
+                            </Link>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                </section>
+              )
+            })}
+            {list.length === 0 && (
+              <div className="px-4 md:px-0">
+                <EmptyState
+                  title="No problems match"
+                  action={
+                    <Button variant="secondary" onClick={() => setF({ ...DEFAULT, status: f.status })} className="self-start">
+                      Clear search and filters
+                    </Button>
+                  }
+                >
+                  Try another search, or clear the filters.
+                </EmptyState>
               </div>
-              </div>
-            </section>
-          )
-        })}
-        {list.length === 0 && <p className="px-4 text-sm text-muted">No problems match these filters.</p>}
-      </div>
-      </div>
+            )}
+          </div>
+        </div>
       </div>
 
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Filters">
-        <div className="flex max-h-[65dvh] flex-col gap-5 overflow-y-auto pb-4">
-          {filterGroups}
-        </div>
-        <button type="button" onClick={() => setMoreOpen(false)} className="mb-2 h-12 w-full rounded-xl bg-accent font-semibold text-bg">
+        <div className="flex max-h-sheet-body flex-col gap-5 overflow-y-auto pb-4">{filterGroups}</div>
+        <Button block onClick={() => setMoreOpen(false)} className="mb-2">
           Show {list.length} problems
-        </button>
+        </Button>
       </Sheet>
 
       <SolveSheet
@@ -418,7 +406,7 @@ function BrowseDSA() {
           setUnmarkFor(null)
         }}
       >
-        <p className="m-0">It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
+        <p>It leaves your reviews. Its history is kept, so marking it again picks up where you left off.</p>
       </ConfirmSheet>
 
       <ConfirmSheet
@@ -431,20 +419,20 @@ function BrowseDSA() {
           setBulkFor(null)
         }}
       >
-        <p className="m-0">Their first reviews are spread over the coming days at your daily pace, so they don't all land today.</p>
+        <p>Their first reviews are spread over the coming days at your daily pace, so they don't all land today.</p>
       </ConfirmSheet>
     </Page>
   )
 }
 
-function FilterGroup({ title, extra, children }: { title: string; extra?: React.ReactNode; children: React.ReactNode }) {
+function FilterGroup({ title, extra, children }: { title: string; extra?: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{title}</span>
+      <div className="flex min-h-5 items-center justify-between">
+        <SectionLabel as="p">{title}</SectionLabel>
         {extra}
       </div>
-      <div className="flex flex-wrap gap-1.5">{children}</div>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   )
 }
