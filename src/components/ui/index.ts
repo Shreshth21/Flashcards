@@ -19,6 +19,8 @@ export { Sheet, ConfirmSheet } from './Sheet'
 export { Switch } from './Switch'
 export { EmptyState } from './EmptyState'
 export { Toast } from './Toast'
+export { SessionHeader } from './SessionHeader'
+export { OptionButton, type OptionState } from './OptionButton'
 
 /**
  * Deprecated, re-exported so old imports keep compiling until their screens migrate.

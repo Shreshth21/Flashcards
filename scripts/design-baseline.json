@@ -1,6 +1,6 @@
 {
   "_readme": "Design-lint ratchet (scripts/check-design.mjs). Violations per file and rule that existed before the design system. Counts may only go down. After migrating a screen run `npm run lint:design -- --update`; a file at zero drops out and then must stay clean.",
-  "total": 507,
+  "total": 127,
   "files": {
     "src/App.tsx": {
       "arbitrary": 6,
@@ -36,52 +36,12 @@
       "off-scale-text": 7,
       "old-token": 12
     },
-    "src/components/ratings.ts": {
-      "arbitrary": 7,
-      "hex": 7
-    },
-    "src/screens/EstimationDrill.tsx": {
-      "arbitrary": 28,
-      "caps-label": 3,
-      "hex": 4,
-      "legacy-ui": 1,
-      "off-scale-radius": 6,
-      "off-scale-text": 25,
-      "old-token": 55
-    },
-    "src/screens/PatternDrill.tsx": {
-      "arbitrary": 27,
-      "caps-label": 4,
-      "hex": 5,
-      "legacy-ui": 1,
-      "off-scale-radius": 7,
-      "off-scale-text": 30,
-      "old-token": 45
-    },
-    "src/screens/Review.tsx": {
-      "arbitrary": 16,
-      "caps-label": 2,
-      "hex": 1,
-      "legacy-ui": 2,
-      "off-scale-radius": 9,
-      "off-scale-text": 20,
-      "old-token": 28
-    },
     "src/screens/Today.tsx": {
       "arbitrary": 3,
       "legacy-ui": 1,
       "off-scale-radius": 2,
       "off-scale-text": 3,
       "old-token": 5
-    },
-    "src/screens/sd/ReviewSD.tsx": {
-      "arbitrary": 13,
-      "caps-label": 1,
-      "hex": 2,
-      "legacy-ui": 1,
-      "off-scale-radius": 3,
-      "off-scale-text": 11,
-      "old-token": 16
     },
     "src/screens/sd/TodaySD.tsx": {
       "arbitrary": 2,

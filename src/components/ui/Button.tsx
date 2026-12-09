@@ -5,18 +5,18 @@ import { buttonClass, type ButtonLook } from './buttonClass'
 type Common = ButtonLook & { children: ReactNode }
 
 /** A button. See docs/DESIGN.md: one `lg` primary per screen at most; destructive actions use `danger`. */
-export function Button({ variant, size, block, muted, className, children, type = 'button', ...rest }: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Button({ variant, size, block, muted, wrap, className, children, type = 'button', ...rest }: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type={type} className={buttonClass({ variant, size, block, muted, className })} {...rest}>
+    <button type={type} className={buttonClass({ variant, size, block, muted, wrap, className })} {...rest}>
       {children}
     </button>
   )
 }
 
 /** A router link that looks like a Button (e.g. "Start review"). */
-export function ButtonLink({ variant, size, block, muted, className, children, ...rest }: Common & LinkProps) {
+export function ButtonLink({ variant, size, block, muted, wrap, className, children, ...rest }: Common & LinkProps) {
   return (
-    <Link className={buttonClass({ variant, size, block, muted, className })} {...rest}>
+    <Link className={buttonClass({ variant, size, block, muted, wrap, className })} {...rest}>
       {children}
     </Link>
   )

@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { IconClose, IconExternal, IconEye } from '../../components/icons'
+import { IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { ConceptAnswer, DesignStages } from '../../components/sd'
-import { Page } from '../../components/ui'
-import { ProgressBar } from '../../components/ui/legacy'
+import { Badge, Button, ButtonLink, Card, Page, SectionLabel, SessionHeader } from '../../components/ui'
 import { SD_DECK, chapterLabel, diagramOf, preloadChapters, resolveCard, sdCardBySlug, useChapterContent } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
@@ -14,7 +13,7 @@ import type { RatingName } from '../../data/types'
 import { orderSession } from '../../srs/queue'
 import { formatInterval, previewIntervals } from '../../srs/scheduler'
 import Player from '../../visual/Player'
-import { RATINGS } from '../../components/ratings'
+import { RatingButtons } from '../../components/ratings'
 import { ModeBadge, Summary, type Result } from '../Review'
 import { isReviseMode, modeLabel, recordPractice, type ReviseMode } from '../../data/practice'
 import { buildPracticeQueue, filterLabel } from '../../data/practiceSets'
@@ -145,7 +144,7 @@ export default function ReviewSD() {
     rateRef.current = rate
   })
 
-  if (!queue) return <Page><p className="text-muted">Loading…</p></Page>
+  if (!queue) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
 
   if (index >= queue.length)
     return (
@@ -170,23 +169,19 @@ export default function ReviewSD() {
       />
     )
 
-  if (!item || !card?.fsrs) return <Page><p className="text-muted">Loading…</p></Page>
+  if (!item || !card?.fsrs) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
   const intervals = previewIntervals(card.fsrs, Date.now())
   const ch = item.chapter
   const diagram = item.kind === 'concept' ? diagramOf(item.content, item.card.diagram) : undefined
 
   const ratingRow = (
-    <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-line bg-bg/95 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2 md:backdrop-blur-none">
-      <p className="m-0 text-center text-[13px] text-muted">{item.kind === 'design' ? 'Could you have talked through all of it?' : 'How well did you remember it?'}</p>
-      <div className="grid grid-cols-4 gap-2">
-        {RATINGS.map(({ r, label, cls }) => (
-          <button key={r} type="button" onClick={() => rate(r)} className={`flex h-[60px] flex-col items-center justify-center gap-0.5 rounded-[14px] transition hover:brightness-125 ${cls}`}>
-            <span className="text-sm font-bold">{label}</span>
-            <span className="text-[11px] opacity-85">{practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r])}</span>
-          </button>
-        ))}
-      </div>
-      <p className="m-0 hidden text-center text-xs text-muted md:block">
+    <div className="pb-safe sticky bottom-0 z-sticky -mx-4 flex flex-col gap-2 border-t border-border bg-bg/95 px-4 pt-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2 md:backdrop-blur-none">
+      <p className="text-center text-small text-text-muted">{item.kind === 'design' ? 'Could you have talked through all of it?' : 'How well did you remember it?'}</p>
+      <RatingButtons
+        onRate={rate}
+        hint={(r) => (practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r]))}
+      />
+      <p className="hidden text-center text-small text-text-muted md:block">
         Keys: <kbd className="font-mono">1</kbd> Again · <kbd className="font-mono">2</kbd> Hard · <kbd className="font-mono">3</kbd> Good ·{' '}
         <kbd className="font-mono">4</kbd> Easy · <kbd className="font-mono">Esc</kbd> end
       </p>
@@ -194,70 +189,51 @@ export default function ReviewSD() {
   )
 
   return (
-    <Page className="min-h-dvh gap-3.5 md:max-w-6xl">
-      <div className="flex items-center gap-3">
-        <Link to="/" aria-label="End review" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconClose size={20} />
-        </Link>
-        <ProgressBar value={(offset + index) / (offset + queue.length)} className="h-1.5 flex-1" />
-        <span className="font-mono text-[13px] text-muted">
-          {offset + index + 1}/{offset + queue.length}
-        </span>
-      </div>
+    <Page className="min-h-dvh">
+      <SessionHeader done={offset + index} total={offset + queue.length} onClose={() => navigate('/')} closeLabel="End review" />
       {practiceText && <ModeBadge label={practiceText} />}
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
-        <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:sticky lg:top-8 lg:p-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <Card as="article" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-8">
           <div className="flex items-center justify-between gap-2">
-            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${item.kind === 'design' ? 'bg-[#3A2E14] text-medium' : 'bg-accent-soft text-[#B7C5FF]'}`}>
-              {item.kind === 'design' ? 'Design' : 'Concept'}
-            </span>
-            <Link to={`/sd/${ch.slug}`} className="min-w-0 text-xs text-muted hover:text-ink">
+            <Badge tone={item.kind === 'design' ? 'warning' : 'accent'}>{item.kind === 'design' ? 'Design' : 'Concept'}</Badge>
+            <Link to={`/sd/${ch.slug}`} className="min-w-0 text-small text-text-muted hover:text-text">
               {chapterLabel(ch)} · {ch.title}
             </Link>
           </div>
-          <h1 className="m-0 text-[22px] leading-snug font-bold tracking-tight">{item.kind === 'design' ? item.design.prompt : item.card.q}</h1>
+          <h1 className="text-title text-text">{item.kind === 'design' ? item.design.prompt : item.card.q}</h1>
           {item.kind === 'design' && (
-            <p className="m-0 text-sm text-muted">
+            <p className="text-body text-text-muted">
               Talk through it like an interview: requirements, API and data, the boxes, then the hard parts. Reveal one stage at a time.
             </p>
           )}
-          {item.kind === 'concept' && stage === 0 && <p className="m-0 text-sm text-muted">Answer it in your head first.</p>}
-        </article>
+          {item.kind === 'concept' && stage === 0 && <p className="text-body text-text-muted">Answer it in your head first.</p>}
+        </Card>
 
-        <div className="flex flex-col gap-3.5">
+        <div className="flex min-w-0 flex-col gap-4">
           {item.kind === 'concept' ? (
             stage === 0 ? (
-              <button
-                type="button"
-                onClick={() => setStage(1)}
-                className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-accent text-base font-bold text-bg transition hover:brightness-110"
-              >
+              <Button size="lg" block onClick={() => setStage(1)}>
                 <IconEye size={20} /> Reveal answer
-                <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Space</kbd>
-              </button>
+                <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
+              </Button>
             ) : (
-              <section className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5">
-                <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Answer</span>
+              <Card className="flex flex-col gap-4">
+                <SectionLabel as="p">Answer</SectionLabel>
                 <ConceptAnswer card={item.card} />
                 <NoteEditor key={slug} slug={slug!} note={card.note} deck={SD_DECK} label="My note" placeholder="What tripped you up?" empty="Add a note to this card" />
                 {diagram && (
                   <>
-                    <button
-                      type="button"
-                      onClick={() => setShowDiagram((v) => !v)}
-                      aria-expanded={showDiagram}
-                      className="flex h-11 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent transition-colors hover:bg-surface-2"
-                    >
+                    <Button variant="secondary" block onClick={() => setShowDiagram((v) => !v)} aria-expanded={showDiagram}>
                       {showDiagram ? 'Hide diagram' : `See it: ${diagram.title}`}
-                    </button>
+                    </Button>
                     {showDiagram && <Player key={diagram.id} visual={diagram.visual} title={diagram.title} />}
                   </>
                 )}
-                <Link to={`/sd/${ch.slug}`} className="flex items-center gap-1.5 text-sm font-semibold text-accent">
-                  Open the chapter <IconExternal size={14} />
-                </Link>
-              </section>
+                <ButtonLink to={`/sd/${ch.slug}`} variant="ghost" size="sm" className="-ml-3 self-start">
+                  Open the chapter <IconExternal size={16} />
+                </ButtonLink>
+              </Card>
             )
           ) : (
             <DesignStages content={item.content} design={item.design} revealed={stage} onReveal={() => setStage((s) => s + 1)} />

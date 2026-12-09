@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { DrillPeek, type Peek } from '../components/DrillPeek'
 import { clearTab, loadTab, saveTab } from '../data/tabSession'
-import { IconArrow, IconCheck, IconClose } from '../components/icons'
+import { IconArrow } from '../components/icons'
 import { Statement } from '../components/problem'
-import { Page } from '../components/ui'
-import { Chip, ProgressBar, Segmented } from '../components/ui/legacy'
+import { Badge, Button, Card, Chip, EmptyState, ListRow, OptionButton, Page, PageHeader, ProgressBar, SectionLabel, Segmented, SessionHeader, StatLine } from '../components/ui'
 import { categories, preloadProblems, problemBySlug, useProblemContent } from '../content'
 import { patternById, patternName } from '../content/patterns'
 import { useCards } from '../data/hooks'
@@ -75,14 +74,17 @@ export default function PatternDrill() {
 
   if (questions.length === 0)
     return (
-      <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
-        <div className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-6">
-          <h1 className="m-0 text-xl font-bold">No problems in this pool</h1>
-          <p className="m-0 text-sm text-ink-2">Pick a different pool, or mark some problems as solved first.</p>
-          <button type="button" onClick={() => setQuestions(null)} className="h-12 rounded-xl bg-accent font-bold text-bg">
-            Back
-          </button>
-        </div>
+      <Page width="narrow" className="min-h-dvh justify-center">
+        <EmptyState
+          title="No problems in this pool"
+          action={
+            <Button block onClick={() => setQuestions(null)}>
+              Back
+            </Button>
+          }
+        >
+          Pick a different pool, or mark some problems as solved first.
+        </EmptyState>
       </Page>
     )
 
@@ -125,29 +127,24 @@ function Setup({
   onClose: () => void
 }) {
   return (
-    <Page width="medium" className="min-h-dvh gap-5 md:max-w-xl">
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconClose size={20} />
-        </button>
-        <h1 className="m-0 text-xl font-bold">Pattern drill</h1>
-      </div>
-      <p className="m-0 text-sm leading-relaxed text-ink-2">
+    <Page width="narrow" className="min-h-dvh gap-6">
+      <PageHeader mode="detail" title="Pattern drill" onBack={onClose} />
+      <p className="text-body text-text-2">
         You'll see {DRILL_LENGTH} problem statements without their titles. Pick the pattern you'd reach for. You get the answer and the key
         insight straight after each one.
       </p>
       {focus && patternById.has(focus) && (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5">
-          <span className="text-sm text-ink-2">Focus:</span>
-          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-sm font-semibold text-[#B7C5FF]">{patternName(focus)}</span>
-          <span className="text-xs text-muted">mixed with look-alike patterns</span>
-          <button type="button" onClick={clearFocus} className="ml-auto text-xs font-semibold text-accent">
+        <Card className="flex flex-wrap items-center gap-2">
+          <span className="text-body text-text-2">Focus:</span>
+          <Badge tone="accent">{patternName(focus)}</Badge>
+          <span className="text-small text-text-muted">mixed with look-alike patterns</span>
+          <Button variant="ghost" size="sm" onClick={clearFocus} className="-my-2 -mr-3 ml-auto">
             Remove
-          </button>
-        </div>
+          </Button>
+        </Card>
       )}
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Problems from</span>
+        <SectionLabel as="p">Problems from</SectionLabel>
         <Segmented
           label="Problems from"
           value={settings.pool}
@@ -159,9 +156,9 @@ function Setup({
           ]}
         />
         {settings.pool === 'category' && (
-          <div className="flex flex-wrap gap-1.5 pt-1">
+          <div className="flex flex-wrap gap-2 pt-1">
             {categories.map((c) => (
-              <Chip key={c.id} active={settings.category === c.id} onClick={() => update({ category: c.id })}>
+              <Chip key={c.id} selected={settings.category === c.id} onClick={() => update({ category: c.id })}>
                 {c.name}
               </Chip>
             ))}
@@ -169,7 +166,7 @@ function Setup({
         )}
       </div>
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Time per question</span>
+        <SectionLabel as="p">Time per question</SectionLabel>
         <Segmented
           label="Time per question"
           value={String(settings.timer)}
@@ -177,9 +174,9 @@ function Setup({
           options={TIMERS.map((t) => ({ value: String(t), label: t ? `${t}s` : 'Off' }))}
         />
       </div>
-      <button type="button" onClick={onStart} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
+      <Button size="lg" block onClick={onStart}>
         Start <IconArrow size={18} />
-      </button>
+      </Button>
     </Page>
   )
 }
@@ -262,101 +259,74 @@ function Question({
 
   const right = picked === q.correct
   return (
-    <Page className="min-h-dvh gap-3.5 md:max-w-6xl">
+    <Page className="min-h-dvh">
       <DrillPeek peek={peek} onClose={() => setPeek(null)} />
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={onClose} aria-label="End drill" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconClose size={20} />
-        </button>
-        <ProgressBar value={n / total} className="h-1.5 flex-1" />
-        <span className="font-mono text-[13px] text-muted">
-          {n + 1}/{total}
-        </span>
-      </div>
+      <SessionHeader done={n} total={total} onClose={onClose} closeLabel="End drill" />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
-        <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Which pattern?</span>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <Card as="article" className="flex min-w-0 flex-col gap-4">
+          <div className="flex min-h-5 items-center justify-between gap-2">
+            <SectionLabel as="p">Which pattern?</SectionLabel>
             {picked ? (
-              <button type="button" onClick={() => setPeek({ kind: 'problem', slug: q.slug })} className="text-right text-xs font-semibold text-accent">
+              <Button variant="ghost" size="sm" wrap onClick={() => setPeek({ kind: 'problem', slug: q.slug })} className="-my-2 -mr-3">
                 {problem.title}
-              </button>
+              </Button>
             ) : titleShown ? (
-              <span className="text-right text-xs font-semibold text-ink-2">{problem.title}</span>
+              <span className="text-right text-small font-semibold text-text-2">{problem.title}</span>
             ) : (
-              <button
-                type="button"
-                onClick={() => setTitleShown(true)}
-                className="-my-2 flex min-h-10 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-surface-2 hover:text-ink-2"
-              >
+              <Button variant="ghost" muted size="sm" onClick={() => setTitleShown(true)} className="-my-2 -mr-3">
                 Show title
-                <kbd className="hidden rounded bg-bg px-1 font-mono text-[10px] md:inline">T</kbd>
-              </button>
+                <kbd className="hidden rounded-inner bg-inset px-1 font-mono text-micro md:inline">T</kbd>
+              </Button>
             )}
           </div>
-          {content ? <Statement c={content} /> : <p className="text-sm text-muted">Loading…</p>}
-        </article>
+          {content ? <Statement c={content} /> : <p className="text-body text-text-muted">Loading…</p>}
+        </Card>
 
-        <div className="flex flex-col gap-3 lg:sticky lg:top-8">
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-8">
           {timer > 0 && !picked && (
             <div className="flex items-center gap-3">
-              <ProgressBar value={left / timer} color={left < 6 ? 'bg-hard' : left < 12 ? 'bg-medium' : 'bg-accent'} className="h-1.5 flex-1" />
-              <span className="w-10 text-right font-mono text-[13px] text-muted">{Math.ceil(left)}s</span>
+              <div className="flex-1">
+                <ProgressBar value={left / timer} tone={left < 6 ? 'danger' : left < 12 ? 'warning' : 'accent'} label="Time left" />
+              </div>
+              <span className="w-10 text-right text-small text-text-muted tabular-nums">{Math.ceil(left)}s</span>
             </div>
           )}
           <div className="flex flex-col gap-2">
-            {q.options.map((id, i) => {
-              const isRight = picked && id === q.correct
-              const isWrongPick = picked && id === picked && !right
-              const cls = isRight
-                ? 'border-easy bg-[#143326] text-[#9FE6C6]'
-                : isWrongPick
-                  ? 'border-hard bg-[#3A1A1C] text-[#FFB3B5]'
-                  : picked
-                    ? 'border-line text-muted'
-                    : 'border-line-2 text-ink hover:border-muted hover:bg-surface'
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  disabled={!!picked || !content}
-                  onClick={() => answer(id)}
-                  className={`flex min-h-[56px] items-center gap-3 rounded-2xl border px-4 py-3 text-left text-[15px] font-semibold transition-colors ${cls}`}
-                >
-                  <span className="hidden w-5 flex-none font-mono text-xs text-muted md:inline">{i + 1}</span>
-                  <span className="min-w-0 flex-1 leading-snug">{patternName(id)}</span>
-                  {isRight && <IconCheck size={18} />}
-                </button>
-              )
-            })}
+            {q.options.map((id, i) => (
+              <OptionButton
+                key={id}
+                index={i + 1}
+                state={picked && id === q.correct ? 'right' : picked && id === picked && !right ? 'wrong' : picked ? 'dim' : 'idle'}
+                disabled={!!picked || !content}
+                onClick={() => answer(id)}
+              >
+                {patternName(id)}
+              </OptionButton>
+            ))}
           </div>
 
           {picked && content && (
-            <section className="flex flex-col gap-2.5 rounded-[18px] border border-line bg-surface p-4">
-              <span className={`text-[15px] font-bold ${right ? 'text-easy' : 'text-hard'}`}>
+            <Card className="flex flex-col gap-3">
+              <span className={`text-heading ${right ? 'text-success' : 'text-danger'}`}>
                 {right ? 'Correct' : picked === 'timeout' ? `Time's up: it's ${patternName(q.correct)}` : `Not quite: it's ${patternName(q.correct)}`}
               </span>
-              <p className="m-0 text-sm leading-relaxed text-ink-2">{content.pattern.insight}</p>
-              {q.secondary && <p className="m-0 text-xs text-muted">Also uses: {patternName(q.secondary)}</p>}
-              {titleShown && <p className="m-0 text-xs text-muted">Title shown: this answer isn't counted in your recognition accuracy.</p>}
-              <button type="button" onClick={() => setPeek({ kind: 'pattern', id: q.correct })} className="text-left text-[13px] font-semibold text-accent">
+              <p className="text-body text-text-2">{content.pattern.insight}</p>
+              {q.secondary && <p className="text-small text-text-muted">Also uses: {patternName(q.secondary)}</p>}
+              {titleShown && <p className="text-small text-text-muted">Title shown: this answer isn't counted in your recognition accuracy.</p>}
+              <Button variant="ghost" size="sm" wrap onClick={() => setPeek({ kind: 'pattern', id: q.correct })} className="-ml-3 self-start">
                 {patternName(q.correct)}: when to use it and traps
-              </button>
-            </section>
+              </Button>
+            </Card>
           )}
 
           {picked && (
-            <button
-              type="button"
-              onClick={onNext}
-              className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110"
-            >
+            <Button size="lg" block onClick={onNext}>
               {n + 1 < total ? 'Next' : 'See results'} <IconArrow size={18} />
-              <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Space</kbd>
-            </button>
+              <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
+            </Button>
           )}
-          {!picked && <p className="m-0 hidden text-center text-xs text-muted md:block">Keys 1–4 pick an answer · T shows the title.</p>}
+          {!picked && <p className="hidden text-center text-small text-text-muted md:block">Keys 1–4 pick an answer · T shows the title.</p>}
         </div>
       </div>
     </Page>
@@ -372,52 +342,54 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
   const blind = answers.filter((a) => !a.titleShown)
   const blindCorrect = blind.filter((a) => a.picked === a.q.correct).length
   return (
-    <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
+    <Page width="narrow" className="min-h-dvh justify-center">
       <DrillPeek peek={peek} onClose={() => setPeek(null)} />
-      <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
-        <h1 className="m-0 text-2xl font-bold">Drill done</h1>
-        <p className="m-0 -mt-2 text-sm text-muted">
-          <span className="font-semibold text-easy">
-            {correct}/{answers.length}
-          </span>{' '}
-          correct · {avg.toFixed(1)} s avg
-          {misses.length > 0 && (
-            <>
-              {' · '}
-              <span className="font-semibold text-hard">{misses.length}</span> missed
-            </>
-          )}
-        </p>
+      <Card className="flex flex-col gap-5">
+        <h1 className="text-title text-text">Drill done</h1>
+        <StatLine
+          items={[
+            { value: `${correct}/${answers.length}`, label: 'correct', accuracy: answers.length ? correct / answers.length : undefined },
+            { value: `${avg.toFixed(1)} s`, label: 'avg' },
+            ...(misses.length > 0 ? [{ value: misses.length, label: 'missed', tone: 'danger' as const }] : []),
+          ]}
+        />
         {hinted.length > 0 && (
-          <p className="m-0 text-xs leading-relaxed text-muted">
+          <p className="text-small text-text-muted">
             {hinted.length} answered with the title shown. Without the title: {blindCorrect}/{blind.length} correct. Only those count towards your
             accuracy on Stats.
           </p>
         )}
         {misses.length > 0 && (
-          <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Missed</span>
+          <div className="flex flex-col">
+            <SectionLabel as="p">Missed</SectionLabel>
             {misses.map((a) => (
-              <button type="button" key={a.q.slug} onClick={() => setPeek({ kind: 'pattern', id: a.q.correct })} className="-mx-2 flex flex-col gap-0.5 rounded-lg px-2 py-2 text-left hover:bg-surface-2">
-                <span className="text-sm text-ink">{problemBySlug.get(a.q.slug)?.title}</span>
-                <span className="text-xs leading-snug text-muted">
-                  {a.picked === 'timeout' ? 'Ran out of time' : `You picked ${patternName(a.picked)}`} · it's{' '}
-                  <span className="text-easy">{patternName(a.q.correct)}</span>
-                  {a.titleShown && ' · title shown'}
-                </span>
-              </button>
+              <ListRow
+                key={a.q.slug}
+                flush
+                wrap
+                chevron={false}
+                onClick={() => setPeek({ kind: 'pattern', id: a.q.correct })}
+                title={problemBySlug.get(a.q.slug)?.title}
+                subtitle={
+                  <>
+                    {a.picked === 'timeout' ? 'Ran out of time' : `You picked ${patternName(a.picked)}`} · it's{' '}
+                    <span className="text-success">{patternName(a.q.correct)}</span>
+                    {a.titleShown && ' · title shown'}
+                  </>
+                }
+              />
             ))}
           </div>
         )}
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={onAgain} className="h-12 rounded-xl border border-line-2 text-sm font-semibold text-accent">
+          <Button variant="secondary" block onClick={onAgain}>
             Another {DRILL_LENGTH}
-          </button>
-          <button type="button" onClick={onDone} className="h-[52px] rounded-[14px] bg-accent font-bold text-bg">
+          </Button>
+          <Button size="lg" block onClick={onDone}>
             Done
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
     </Page>
   )
 }

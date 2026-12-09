@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { clearTab, loadTab, saveTab } from '../data/tabSession'
 import { useNavigate } from 'react-router-dom'
-import { IconArrow, IconClose } from '../components/icons'
-import { Page } from '../components/ui'
-import { ProgressBar } from '../components/ui/legacy'
+import { IconArrow } from '../components/icons'
+import { Badge, Button, Card, Inset, Page, PageHeader, SectionLabel, Select, SessionHeader, StatLine, TextField } from '../components/ui'
 import { chapterBySlug, SD_DECK } from '../content/sd'
 import { availableTypes, buildSession, fmtValue, grade, parseNumber, SESSION_LENGTH, TYPES, UNITS, type Ask, type Grade, type Question, type Result } from '../estimation/engine'
 import { useCards } from '../data/hooks'
@@ -17,10 +16,10 @@ interface Answered {
   results: { ask: Ask; value: number; result: Result }[]
 }
 
-const GRADE_STYLE: Record<Grade, { text: string; box: string; label: string }> = {
-  green: { text: 'text-easy', box: 'border-easy/60 bg-[#143326]', label: 'Correct' },
-  amber: { text: 'text-medium', box: 'border-medium/60 bg-[#33290F]', label: 'Close' },
-  red: { text: 'text-hard', box: 'border-hard/60 bg-[#3A1A1C]', label: 'Off' },
+const GRADE_STYLE: Record<Grade, { text: string; fill: string; box: string; label: string; tone: 'success' | 'warning' | 'danger' }> = {
+  green: { text: 'text-success', fill: 'bg-success', box: 'border-success/60 bg-success-soft', label: 'Correct', tone: 'success' },
+  amber: { text: 'text-warning', fill: 'bg-warning', box: 'border-warning/60 bg-warning-soft', label: 'Close', tone: 'warning' },
+  red: { text: 'text-danger', fill: 'bg-danger', box: 'border-danger/60 bg-danger-soft', label: 'Off', tone: 'danger' },
 }
 
 const SESSION_KEY = 'drill:estimation:session'
@@ -85,67 +84,58 @@ function Setup({ read, onStart, onClose }: { read: Set<string>; onStart: () => v
   const general = TYPES.filter((t) => !t.chapter)
   const chapterTypes = TYPES.filter((t) => t.chapter)
   return (
-    <Page width="medium" className="min-h-dvh gap-5 md:max-w-xl">
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={onClose} aria-label="Close" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconClose size={20} />
-        </button>
-        <h1 className="m-0 text-xl font-bold">Estimation drill</h1>
-      </div>
-      <p className="m-0 text-sm leading-relaxed text-ink-2">
+    <Page width="narrow" className="min-h-dvh gap-6">
+      <PageHeader mode="detail" title="Estimation drill" onBack={onClose} />
+      <p className="text-body text-text-2">
         {SESSION_LENGTH} questions. Each one fixes the assumptions; you work out the numbers. Answers are graded on how far off you are:
       </p>
-      <div className="flex flex-col gap-1.5 text-sm">
+      <div className="flex flex-col gap-1 text-body">
         <span>
-          <span className="font-semibold text-easy">Within 2×</span> <span className="text-ink-2">correct: it leads to the same design.</span>
+          <span className="font-semibold text-success">Within 2×</span> <span className="text-text-2">correct: it leads to the same design.</span>
         </span>
         <span>
-          <span className="font-semibold text-medium">Within 10×</span> <span className="text-ink-2">close: you'd size something wrong.</span>
+          <span className="font-semibold text-warning">Within 10×</span> <span className="text-text-2">close: you'd size something wrong.</span>
         </span>
         <span>
-          <span className="font-semibold text-hard">Further</span> <span className="text-ink-2">a real slip, usually a unit or seconds-per-day mix-up.</span>
+          <span className="font-semibold text-danger">Further</span> <span className="text-text-2">a real slip, usually a unit or seconds-per-day mix-up.</span>
         </span>
       </div>
-      <p className="m-0 text-sm leading-relaxed text-ink-2">Rough maths is the point: ÷ 86,400 ≈ ÷ 10⁵ is fine. Paper helps.</p>
-      <div className="flex flex-col gap-2 rounded-[18px] border border-line bg-surface p-4">
-        <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">
+      <p className="text-body text-text-2">Rough maths is the point: ÷ 86,400 ≈ ÷ 10⁵ is fine. Paper helps.</p>
+      <Card className="flex flex-col gap-3">
+        <SectionLabel as="p">
           Question types · {avail.length} of {TYPES.length} unlocked
-        </span>
-        <div className="flex flex-wrap gap-1.5">
+        </SectionLabel>
+        <div className="flex flex-wrap gap-2">
           {general.map((t) => (
-            <span key={t.id} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-ink-2">
-              {t.title}
-            </span>
+            <Badge key={t.id}>{t.title}</Badge>
           ))}
           {chapterTypes.map((t) => {
             const open = read.has(t.chapter!)
             return (
-              <span
-                key={t.id}
-                title={open ? undefined : `Unlocks when you mark “${chapterBySlug.get(t.chapter!)?.title}” read`}
-                className={`rounded-full px-2.5 py-1 text-xs ${open ? 'bg-accent-soft text-[#B7C5FF]' : 'border border-dashed border-line-2 text-muted'}`}
-              >
-                {t.title}
+              <span key={t.id} title={open ? undefined : `Unlocks when you mark “${chapterBySlug.get(t.chapter!)?.title}” read`}>
+                <Badge tone="accent" dashed={!open}>
+                  {t.title}
+                </Badge>
               </span>
             )
           })}
         </div>
-        {/* Legend: what each chip style means. */}
-        <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs leading-relaxed text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-4 rounded-full bg-surface-2" aria-hidden /> Always on
+        {/* Legend: what each badge style means. */}
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-text-muted">
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-4 rounded-inner bg-surface-2" aria-hidden /> Always on
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-4 rounded-full bg-accent-soft" aria-hidden /> Unlocked by a chapter you've read
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-4 rounded-inner bg-accent-soft" aria-hidden /> Unlocked by a chapter you've read
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-2.5 w-4 rounded-full border border-dashed border-line-2" aria-hidden /> Unlocks with its chapter
+          <span className="inline-flex items-center gap-2">
+            <span className="h-2.5 w-4 rounded-inner border border-dashed border-border-strong" aria-hidden /> Unlocks with its chapter
           </span>
         </p>
-      </div>
-      <button type="button" onClick={onStart} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
+      </Card>
+      <Button size="lg" block onClick={onStart}>
         Start <IconArrow size={18} />
-      </button>
+      </Button>
     </Page>
   )
 }
@@ -172,59 +162,56 @@ function AskInput({
   const units = UNITS[ask.kind]
   const style = result ? GRADE_STYLE[result.result.grade] : undefined
   return (
-    <div className={`flex flex-col gap-2.5 rounded-[18px] border p-4 ${style ? style.box : 'border-line bg-surface'}`}>
+    <div className={`flex flex-col gap-3 rounded-card border p-4 ${style ? style.box : 'border-border bg-surface'}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <label htmlFor={`ask-${ask.key}`} className="text-[15px] font-semibold text-ink">
+        <label htmlFor={`ask-${ask.key}`} className="text-body font-semibold text-text">
           {ask.label}
         </label>
-        {style && <span className={`text-sm font-bold ${style.text}`}>{style.label}</span>}
+        {style && <span className={`text-body font-bold ${style.text}`}>{style.label}</span>}
       </div>
       {!result ? (
-        <>
-          <div className="flex items-stretch gap-2">
-            <input
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <TextField
               id={`ask-${ask.key}`}
+              mono
               inputMode="decimal"
               autoComplete="off"
               autoFocus={autoFocus}
               placeholder="Your estimate"
               value={value}
               onChange={(e) => onValue(e.target.value)}
-              aria-invalid={invalid}
-              className={`h-12 min-w-0 flex-1 rounded-xl border bg-bg px-3 font-mono text-[17px] text-ink placeholder:font-sans placeholder:text-[15px] placeholder:text-muted focus:border-accent focus:outline-none ${invalid ? 'border-hard' : 'border-line-2'}`}
+              error={invalid ? 'Enter a number (e.g. 1.5 or 1,500).' : undefined}
+              className="placeholder:font-sans"
             />
-            {units.length > 1 && units.some((u) => u.label) && (
-              <select
-                aria-label={`${ask.label}: unit`}
-                value={unit}
-                onChange={(e) => onUnit(Number(e.target.value))}
-                className="h-12 rounded-xl border border-line-2 bg-bg px-2 font-mono text-[15px] text-ink focus:border-accent focus:outline-none"
-              >
+          </div>
+          {units.length > 1 && units.some((u) => u.label) && (
+            <div className="flex-none">
+              <Select aria-label={`${ask.label}: unit`} value={unit} onChange={(e) => onUnit(Number(e.target.value))}>
                 {units.map((u, i) => (
                   <option key={u.label || 'plain'} value={i}>
                     {u.label || (ask.kind === 'count' ? 'count' : '–')}
                   </option>
                 ))}
-              </select>
-            )}
-          </div>
-          {invalid && <span className="text-xs text-hard">Enter a number (e.g. 1.5 or 1,500).</span>}
-        </>
+              </Select>
+            </div>
+          )}
+        </div>
       ) : (
-        <div className="flex flex-col gap-1 text-sm">
-          <span className="text-ink-2">
-            You: <span className="font-mono text-ink">{fmtValue(result.value, ask.kind)}</span>
+        <div className="flex flex-col gap-1 text-body">
+          <span className="text-text-2">
+            You: <span className="font-mono text-text">{fmtValue(result.value, ask.kind)}</span>
             {ask.kind !== 'exact' && result.result.ratio > 0 && result.result.grade !== 'green' && (
-              <span className="text-muted">
+              <span className="text-text-muted">
                 {' '}
                 ({result.result.ratio >= 1 ? `${fmtRatio(result.result.ratio)}× too high` : `${fmtRatio(1 / result.result.ratio)}× too low`})
               </span>
             )}
           </span>
-          <span className="text-ink-2">
-            Worked answer: <span className="font-mono font-semibold text-ink">{fmtValue(ask.answer, ask.kind)}</span>
+          <span className="text-text-2">
+            Worked answer: <span className="font-mono font-semibold text-text">{fmtValue(ask.answer, ask.kind)}</span>
           </span>
-          {result.result.hint && <span className="text-[13px] leading-snug text-medium">{result.result.hint}</span>}
+          {result.result.hint && <span className="text-small text-warning">{result.result.hint}</span>}
         </div>
       )}
     </div>
@@ -300,44 +287,36 @@ function QuestionView({
   }, [])
 
   return (
-    <Page className="min-h-dvh gap-3.5 md:max-w-5xl">
-      <div className="flex items-center gap-3">
-        <button type="button" onClick={onClose} aria-label="End drill" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2">
-          <IconClose size={20} />
-        </button>
-        <ProgressBar value={n / total} className="h-1.5 flex-1" />
-        <span className="font-mono text-[13px] text-muted">
-          {n + 1}/{total}
-        </span>
-      </div>
+    <Page className="min-h-dvh">
+      <SessionHeader done={n} total={total} onClose={onClose} closeLabel="End drill" />
 
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3.5 lg:grid-cols-2 lg:items-start lg:gap-6 [&>*]:min-w-0">
-        <article className="flex flex-col gap-4 rounded-[22px] border border-line bg-surface p-5 lg:p-6">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+        <Card as="article" className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{chapter ? `Ch. ${chapter.number} · ${chapter.title}` : 'General'}</span>
-            <h1 className="m-0 text-[19px] leading-snug font-bold">{q.title}</h1>
+            <SectionLabel as="p">{chapter ? `Ch. ${chapter.number} · ${chapter.title}` : 'General'}</SectionLabel>
+            <h1 className="text-title text-text">{q.title}</h1>
           </div>
-          <dl className="m-0 flex flex-col divide-y divide-line">
+          <dl className="flex flex-col divide-y divide-border">
             {q.facts.map((f) => (
-              <div key={f.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 py-2.5">
-                <dt className="text-sm text-ink-2">{f.label}</dt>
-                <dd className="m-0 font-mono text-[14px] font-semibold text-ink">{f.value}</dd>
+              <div key={f.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2">
+                <dt className="text-body text-text-2">{f.label}</dt>
+                <dd className="text-body font-semibold text-text tabular-nums">{f.value}</dd>
               </div>
             ))}
           </dl>
           {results && (
-            <section className="flex flex-col gap-2 rounded-xl border border-line bg-bg p-4">
-              <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">Worked solution</span>
-              <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5 text-sm leading-relaxed text-ink-2 marker:text-muted">
+            <Inset className="flex flex-col gap-2">
+              <SectionLabel as="p">Worked solution</SectionLabel>
+              <ol className="flex list-decimal flex-col gap-1 pl-5 text-body text-text-2 marker:text-text-muted">
                 {q.steps.map((s) => (
                   <li key={s}>{s}</li>
                 ))}
               </ol>
-            </section>
+            </Inset>
           )}
-        </article>
+        </Card>
 
-        <div className="flex flex-col gap-3 lg:sticky lg:top-8">
+        <div className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-8">
           {q.asks.map((ask, i) => (
             <AskInput
               key={ask.key}
@@ -352,15 +331,15 @@ function QuestionView({
             />
           ))}
           {!results ? (
-            <button type="button" onClick={check} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
+            <Button size="lg" block onClick={check}>
               Check
-              <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Enter</kbd>
-            </button>
+              <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Enter</kbd>
+            </Button>
           ) : (
-            <button type="button" onClick={onNext} className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent text-base font-bold text-bg transition hover:brightness-110">
+            <Button size="lg" block onClick={onNext}>
               {n + 1 < total ? 'Next' : 'See results'} <IconArrow size={18} />
-              <kbd className="ml-1 hidden rounded-md bg-bg/20 px-1.5 py-0.5 font-mono text-xs md:inline">Enter</kbd>
-            </button>
+              <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Enter</kbd>
+            </Button>
           )}
         </div>
       </div>
@@ -372,26 +351,25 @@ function End({ answered, onAgain, onDone }: { answered: Answered[]; onAgain: () 
   const all = answered.flatMap((a) => a.results)
   const count = (g: Grade) => all.filter((r) => r.result.grade === g).length
   return (
-    <Page width="medium" className="min-h-dvh justify-center md:max-w-lg">
-      <div className="flex flex-col gap-5 rounded-[22px] border border-line bg-surface p-6">
-        <h1 className="m-0 text-2xl font-bold">Drill done</h1>
-        <p className="m-0 -mt-2 text-sm text-muted">
-          {(['green', 'amber', 'red'] as Grade[]).map((g, i) => (
-            <span key={g}>
-              {i > 0 && ' · '}
-              <span className={`font-semibold ${GRADE_STYLE[g].text}`}>{count(g)}</span> {g === 'green' ? 'within 2×' : g === 'amber' ? 'within 10×' : 'further off'}
-            </span>
-          ))}
-        </p>
-        <div className="flex flex-col gap-2">
+    <Page width="narrow" className="min-h-dvh justify-center">
+      <Card className="flex flex-col gap-5">
+        <h1 className="text-title text-text">Drill done</h1>
+        <StatLine
+          items={(['green', 'amber', 'red'] as Grade[]).map((g) => ({
+            value: count(g),
+            label: g === 'green' ? 'within 2×' : g === 'amber' ? 'within 10×' : 'further off',
+            tone: GRADE_STYLE[g].tone,
+          }))}
+        />
+        <div className="flex flex-col divide-y divide-border">
           {answered.map((a, i) => (
-            <div key={i} className="flex flex-col gap-1 border-t border-line pt-2 first:border-t-0 first:pt-0">
-              <span className="text-sm font-semibold text-ink">{a.q.title}</span>
+            <div key={i} className="flex flex-col gap-1 py-2 first:pt-0">
+              <span className="text-body font-semibold text-text">{a.q.title}</span>
               {a.results.map((r) => (
-                <span key={r.ask.key} className="flex flex-wrap items-baseline gap-x-2 text-xs leading-snug">
-                  <span className={`font-semibold ${GRADE_STYLE[r.result.grade].text}`}>●</span>
-                  <span className="text-ink-2">{r.ask.label}:</span>
-                  <span className="font-mono text-muted">
+                <span key={r.ask.key} className="flex flex-wrap items-center gap-x-2 text-small">
+                  <span className={`h-2 w-2 flex-none rounded-full ${GRADE_STYLE[r.result.grade].fill}`} aria-label={GRADE_STYLE[r.result.grade].label} role="img" />
+                  <span className="text-text-2">{r.ask.label}:</span>
+                  <span className="font-mono text-text-muted">
                     {fmtValue(r.value, r.ask.kind)} vs {fmtValue(r.ask.answer, r.ask.kind)}
                   </span>
                 </span>
@@ -400,14 +378,14 @@ function End({ answered, onAgain, onDone }: { answered: Answered[]; onAgain: () 
           ))}
         </div>
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={onAgain} className="h-12 rounded-xl border border-line-2 text-sm font-semibold text-accent">
+          <Button variant="secondary" block onClick={onAgain}>
             Another {SESSION_LENGTH}
-          </button>
-          <button type="button" onClick={onDone} className="h-[52px] rounded-[14px] bg-accent font-bold text-bg">
+          </Button>
+          <Button size="lg" block onClick={onDone}>
             Done
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
     </Page>
   )
 }
