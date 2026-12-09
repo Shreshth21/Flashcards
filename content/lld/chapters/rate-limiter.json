@@ -207,5 +207,53 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out ratelimiter.Main",
+  "files": [
+   {
+    "path": "limiter/Bucket.java",
+    "code": "package ratelimiter.limiter;\n\n/** One client's tokens. Refill-and-take is synchronized on the bucket, so clients never wait on each other. */\nfinal class Bucket {\n    private final LimitConfig config;\n    private double tokens;\n    private long lastRefill;\n\n    Bucket(LimitConfig config, long now) {\n        this.config = config;\n        this.tokens = config.capacity();\n        this.lastRefill = now;\n    }\n\n    synchronized boolean tryTake(long now) {\n        // Lazy refill: no timer thread, just catch up on each call.\n        double elapsed = (now - lastRefill) / 1e9;\n        tokens = Math.min(config.capacity(), tokens + elapsed * config.refillPerSecond());\n        lastRefill = now;\n        if (tokens < 1) return false;\n        tokens -= 1;\n        return true;\n    }\n}",
+    "about": "Lazy refill and take, synchronized per client",
+    "key": true
+   },
+   {
+    "path": "limiter/TokenBucketLimiter.java",
+    "code": "package ratelimiter.limiter;\n\nimport java.util.concurrent.ConcurrentHashMap;\nimport java.util.function.Function;\nimport ratelimiter.clock.Clock;\n\n/** Allows bursts up to capacity, then a steady rate. One bucket per client. */\npublic class TokenBucketLimiter implements RateLimiter {\n    private final ConcurrentHashMap<String, Bucket> buckets = new ConcurrentHashMap<>();\n    private final Function<String, LimitConfig> configFor;\n    private final Clock clock;\n\n    public TokenBucketLimiter(Function<String, LimitConfig> configFor, Clock clock) {\n        this.configFor = configFor;\n        this.clock = clock;\n    }\n\n    public boolean allow(String clientId) {\n        long now = clock.nanos();\n        return buckets.computeIfAbsent(clientId, id -> new Bucket(configFor.apply(id), now)).tryTake(now);\n    }\n}",
+    "about": "A bucket per client in a ConcurrentHashMap",
+    "key": true
+   },
+   {
+    "path": "limiter/SlidingWindowLimiter.java",
+    "code": "package ratelimiter.limiter;\n\nimport java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.concurrent.ConcurrentHashMap;\nimport ratelimiter.clock.Clock;\n\n/** Sliding window log: at most `limit` requests in any window. Exact, but stores one timestamp per request. */\npublic class SlidingWindowLimiter implements RateLimiter {\n    private final ConcurrentHashMap<String, Deque<Long>> logs = new ConcurrentHashMap<>();\n    private final int limit;\n    private final long windowNanos;\n    private final Clock clock;\n\n    public SlidingWindowLimiter(int limit, long windowMillis, Clock clock) {\n        this.limit = limit;\n        this.windowNanos = windowMillis * 1_000_000;\n        this.clock = clock;\n    }\n\n    public boolean allow(String clientId) {\n        long now = clock.nanos();\n        Deque<Long> log = logs.computeIfAbsent(clientId, id -> new ArrayDeque<>());\n        synchronized (log) {\n            while (!log.isEmpty() && log.peekFirst() <= now - windowNanos) log.pollFirst();\n            if (log.size() >= limit) return false;\n            log.addLast(now);\n            return true;\n        }\n    }\n}",
+    "about": "The exact alternative, one timestamp per request",
+    "key": true
+   },
+   {
+    "path": "clock/Clock.java",
+    "code": "package ratelimiter.clock;\n\n/** Time is passed in, so tests move it by hand instead of sleeping. */\npublic interface Clock {\n    long nanos();\n}"
+   },
+   {
+    "path": "clock/FakeClock.java",
+    "code": "package ratelimiter.clock;\n\nimport java.util.concurrent.atomic.AtomicLong;\n\npublic class FakeClock implements Clock {\n    private final AtomicLong now = new AtomicLong();\n\n    public long nanos() {\n        return now.get();\n    }\n\n    public void advanceMillis(long ms) {\n        now.addAndGet(ms * 1_000_000);\n    }\n}"
+   },
+   {
+    "path": "clock/SystemClock.java",
+    "code": "package ratelimiter.clock;\n\npublic class SystemClock implements Clock {\n    public long nanos() {\n        return System.nanoTime();\n    }\n}"
+   },
+   {
+    "path": "limiter/LimitConfig.java",
+    "code": "package ratelimiter.limiter;\n\n/** capacity = burst size; refillPerSecond = steady rate. */\npublic record LimitConfig(int capacity, double refillPerSecond) {\n}"
+   },
+   {
+    "path": "limiter/RateLimiter.java",
+    "code": "package ratelimiter.limiter;\n\n/** One interface, several algorithms (Strategy). */\npublic interface RateLimiter {\n    boolean allow(String clientId);\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package ratelimiter;\n\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.TimeUnit;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport ratelimiter.clock.FakeClock;\nimport ratelimiter.limiter.LimitConfig;\nimport ratelimiter.limiter.RateLimiter;\nimport ratelimiter.limiter.SlidingWindowLimiter;\nimport ratelimiter.limiter.TokenBucketLimiter;\n\n/** Demo: a burst, refill over (fake) time, plans per client, and many threads on one bucket. */\npublic class Main {\n    public static void main(String[] args) throws InterruptedException {\n        FakeClock clock = new FakeClock();\n        RateLimiter tb = new TokenBucketLimiter(id -> id.startsWith(\"pro-\") ? new LimitConfig(10, 10) : new LimitConfig(3, 1), clock);\n\n        System.out.println(\"Free client bursts 5 requests (capacity 3, 1/s):\");\n        for (int i = 1; i <= 5; i++) System.out.println(\"  request \" + i + \": \" + (tb.allow(\"free-ana\") ? \"allowed\" : \"429\"));\n        clock.advanceMillis(1_000);\n        System.out.println(\"  after 1 s: \" + (tb.allow(\"free-ana\") ? \"allowed\" : \"429\") + \" (one token refilled)\");\n\n        int pro = 0;\n        for (int i = 0; i < 12; i++) if (tb.allow(\"pro-ben\")) pro++;\n        System.out.println(\"Pro client, 12 at once: \" + pro + \" allowed (capacity 10)\");\n\n        RateLimiter sw = new SlidingWindowLimiter(2, 1_000, clock);\n        System.out.print(\"Sliding window, 2 per second:\");\n        for (int i = 0; i < 3; i++) System.out.print(\" \" + sw.allow(\"che\"));\n        clock.advanceMillis(1_001);\n        System.out.println(\" | after 1 s: \" + sw.allow(\"che\"));\n\n        RateLimiter shared = new TokenBucketLimiter(id -> new LimitConfig(100, 0.0001), clock);\n        AtomicInteger ok = new AtomicInteger();\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        for (int i = 0; i < 1_000; i++) pool.submit(() -> {\n            if (shared.allow(\"dev\")) ok.incrementAndGet();\n        });\n        pool.shutdown();\n        pool.awaitTermination(10, TimeUnit.SECONDS);\n        System.out.println(\"8 threads, 1,000 requests at a capacity-100 bucket: exactly \" + ok.get() + \" allowed\");\n    }\n}"
+   }
+  ]
+ }
 }

@@ -213,5 +213,41 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out pubsub.Main",
+  "files": [
+   {
+    "path": "broker/Topic.java",
+    "code": "package pubsub.broker;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.concurrent.TimeUnit;\nimport java.util.concurrent.locks.Condition;\nimport java.util.concurrent.locks.ReentrantLock;\nimport pubsub.model.Message;\n\n/**\n * An append-only log. Reading never removes a message, so each subscriber can be at its own offset.\n * Readers wait on a condition instead of spinning.\n */\npublic class Topic {\n    private final String name;\n    private final List<Message> log = new ArrayList<>();\n    private final ReentrantLock lock = new ReentrantLock();\n    private final Condition newData = lock.newCondition();\n\n    public Topic(String name) {\n        this.name = name;\n    }\n\n    public String name() {\n        return name;\n    }\n\n    public long append(String key, String payload) {\n        lock.lock();\n        try {\n            long offset = log.size();\n            log.add(new Message(offset, key, payload));\n            newData.signalAll();\n            return offset;\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    /** The message at offset, waiting up to `timeoutMillis` for it to exist; null on timeout. */\n    public Message read(long offset, long timeoutMillis) throws InterruptedException {\n        lock.lock();\n        try {\n            long nanos = TimeUnit.MILLISECONDS.toNanos(timeoutMillis);\n            while (offset >= log.size()) {\n                if (nanos <= 0) return null;\n                nanos = newData.awaitNanos(nanos);\n            }\n            return log.get((int) offset);\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public long size() {\n        lock.lock();\n        try {\n            return log.size();\n        } finally {\n            lock.unlock();\n        }\n    }\n}",
+    "about": "Append-only log; readers wait on a condition",
+    "key": true
+   },
+   {
+    "path": "broker/Subscription.java",
+    "code": "package pubsub.broker;\n\nimport java.util.concurrent.atomic.AtomicLong;\n\n/** One subscriber on one topic, with its own offset and thread. Advancing after success = at least once. */\npublic class Subscription implements Runnable {\n    private final String name;\n    private final Topic topic;\n    private final Subscriber subscriber;\n    private final AtomicLong offset;\n    private volatile boolean running = true;\n\n    Subscription(String name, Topic topic, Subscriber subscriber, long startOffset) {\n        this.name = name;\n        this.topic = topic;\n        this.subscriber = subscriber;\n        this.offset = new AtomicLong(startOffset);\n    }\n\n    public void run() {\n        try {\n            while (running) {\n                var m = topic.read(offset.get(), 50);\n                if (m == null) continue;\n                try {\n                    subscriber.onMessage(m);\n                    offset.incrementAndGet();\n                } catch (InterruptedException e) {\n                    throw e;\n                } catch (Exception e) {\n                    Thread.sleep(10); // retry the same message\n                }\n            }\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n\n    /** Replay from an earlier point: the messages are still in the log. */\n    public void seek(long to) {\n        offset.set(to);\n    }\n\n    public long offset() {\n        return offset.get();\n    }\n\n    public String name() {\n        return name;\n    }\n\n    void stop() {\n        running = false;\n    }\n}",
+    "about": "Own offset and thread; advance after success",
+    "key": true
+   },
+   {
+    "path": "broker/Broker.java",
+    "code": "package pubsub.broker;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.concurrent.ConcurrentHashMap;\n\n/** Publishers append to topics; each subscription reads at its own pace on its own thread. */\npublic class Broker {\n    private final ConcurrentHashMap<String, Topic> topics = new ConcurrentHashMap<>();\n    private final List<Subscription> subscriptions = new ArrayList<>();\n    private final List<Thread> threads = new ArrayList<>();\n\n    public long publish(String topic, String key, String payload) {\n        return topics.computeIfAbsent(topic, Topic::new).append(key, payload);\n    }\n\n    public synchronized Subscription subscribe(String topic, String name, Subscriber s, boolean fromStart) {\n        Topic t = topics.computeIfAbsent(topic, Topic::new);\n        Subscription sub = new Subscription(name, t, s, fromStart ? 0 : t.size());\n        subscriptions.add(sub);\n        Thread th = new Thread(sub, \"sub-\" + name);\n        threads.add(th);\n        th.start();\n        return sub;\n    }\n\n    public synchronized void shutdown() throws InterruptedException {\n        for (Subscription s : subscriptions) s.stop();\n        for (Thread t : threads) t.join();\n    }\n}",
+    "about": "Publish and subscribe",
+    "key": true
+   },
+   {
+    "path": "broker/Subscriber.java",
+    "code": "package pubsub.broker;\n\nimport pubsub.model.Message;\n\n/** Throwing means \"not processed\": the offset doesn't move and the message is delivered again. */\npublic interface Subscriber {\n    void onMessage(Message m) throws Exception;\n}"
+   },
+   {
+    "path": "model/Message.java",
+    "code": "package pubsub.model;\n\npublic record Message(long offset, String key, String payload) {\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package pubsub;\n\nimport java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.util.concurrent.atomic.AtomicBoolean;\nimport pubsub.broker.Broker;\nimport pubsub.broker.Subscription;\n\n/** Demo: a fast and a slow subscriber, a handler that fails once (redelivered), and a replay. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Broker broker = new Broker();\n        List<String> billing = new CopyOnWriteArrayList<>();\n        List<String> analytics = new CopyOnWriteArrayList<>();\n        AtomicBoolean failOnce = new AtomicBoolean(true);\n\n        Subscription bill = broker.subscribe(\"orders\", \"billing\", m -> {\n            if (m.offset() == 2 && failOnce.getAndSet(false)) throw new IllegalStateException(\"db blip\");\n            billing.add(m.payload());\n        }, true);\n        Subscription slow = broker.subscribe(\"orders\", \"analytics\", m -> {\n            Thread.sleep(15);\n            analytics.add(m.payload());\n        }, true);\n\n        for (int i = 1; i <= 6; i++) broker.publish(\"orders\", \"order-\" + i, \"order \" + i + \" placed\");\n        Thread.sleep(60);\n        System.out.println(\"After 60 ms: billing at offset \" + bill.offset() + \", analytics at \" + slow.offset() + \" (slow, but not blocking billing)\");\n        Thread.sleep(200);\n        System.out.println(\"Billing got (order 3 failed once and was redelivered): \" + billing);\n        System.out.println(\"Analytics got: \" + analytics.size() + \" messages\");\n\n        bill.seek(4);\n        Thread.sleep(80);\n        System.out.println(\"Billing replayed from offset 4: \" + billing.subList(6, billing.size()));\n        broker.shutdown();\n    }\n}"
+   }
+  ]
+ }
 }

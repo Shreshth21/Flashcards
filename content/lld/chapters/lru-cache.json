@@ -182,5 +182,37 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out lrucache.Main",
+  "files": [
+   {
+    "path": "LRUCache.java",
+    "code": "package lrucache;\n\nimport java.util.HashMap;\nimport java.util.Map;\nimport java.util.Optional;\nimport java.util.concurrent.locks.ReentrantLock;\n\n/**\n * O(1) get and put: the map finds a node, the list keeps usage order.\n * get also reorders the list, so it takes the same lock as put (a read-write lock wouldn't help).\n */\npublic class LRUCache<K, V> implements Cache<K, V> {\n    private final int capacity;\n    private final Map<K, Node<K, V>> map = new HashMap<>();\n    private final DoublyLinkedList<K, V> list = new DoublyLinkedList<>();\n    private final ReentrantLock lock = new ReentrantLock();\n\n    public LRUCache(int capacity) {\n        if (capacity <= 0) throw new IllegalArgumentException(\"capacity must be positive\");\n        this.capacity = capacity;\n    }\n\n    public Optional<V> get(K key) {\n        lock.lock();\n        try {\n            Node<K, V> n = map.get(key);\n            if (n == null) return Optional.empty();\n            list.moveToFront(n);\n            return Optional.of(n.value);\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public void put(K key, V value) {\n        lock.lock();\n        try {\n            Node<K, V> n = map.get(key);\n            if (n != null) {\n                n.value = value;\n                list.moveToFront(n);\n                return;\n            }\n            if (map.size() == capacity) {\n                Node<K, V> evicted = list.removeLast();\n                map.remove(evicted.key);\n            }\n            n = new Node<>(key, value);\n            list.addFirst(n);\n            map.put(key, n);\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public int size() {\n        lock.lock();\n        try {\n            return map.size();\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    /** Keys from most to least recently used (for the demo). */\n    public String order() {\n        lock.lock();\n        try {\n            return list.keys();\n        } finally {\n            lock.unlock();\n        }\n    }\n}",
+    "about": "Map + list, O(1) get and put, one lock",
+    "key": true
+   },
+   {
+    "path": "DoublyLinkedList.java",
+    "code": "package lrucache;\n\n/** Most recent at the head. Dummy head and tail mean no null checks at the ends. */\nfinal class DoublyLinkedList<K, V> {\n    private final Node<K, V> head = new Node<>(null, null);\n    private final Node<K, V> tail = new Node<>(null, null);\n\n    DoublyLinkedList() {\n        head.next = tail;\n        tail.prev = head;\n    }\n\n    void addFirst(Node<K, V> n) {\n        n.next = head.next;\n        n.prev = head;\n        head.next.prev = n;\n        head.next = n;\n    }\n\n    void remove(Node<K, V> n) {\n        n.prev.next = n.next;\n        n.next.prev = n.prev;\n    }\n\n    void moveToFront(Node<K, V> n) {\n        remove(n);\n        addFirst(n);\n    }\n\n    Node<K, V> removeLast() {\n        if (tail.prev == head) return null;\n        Node<K, V> last = tail.prev;\n        remove(last);\n        return last;\n    }\n\n    String keys() {\n        StringBuilder sb = new StringBuilder(\"[\");\n        for (Node<K, V> n = head.next; n != tail; n = n.next) sb.append(n.key).append(n.next == tail ? \"\" : \", \");\n        return sb.append(\"]\").toString();\n    }\n}",
+    "about": "Usage order with dummy head and tail",
+    "key": true
+   },
+   {
+    "path": "Node.java",
+    "code": "package lrucache;\n\n/** A list node keeps its key, so evicting it can also remove it from the map. */\nfinal class Node<K, V> {\n    final K key;\n    V value;\n    Node<K, V> prev;\n    Node<K, V> next;\n\n    Node(K key, V value) {\n        this.key = key;\n        this.value = value;\n    }\n}",
+    "about": "Keeps its key so eviction can clean the map",
+    "key": true
+   },
+   {
+    "path": "Cache.java",
+    "code": "package lrucache;\n\nimport java.util.Optional;\n\npublic interface Cache<K, V> {\n    Optional<V> get(K key);\n\n    void put(K key, V value);\n\n    int size();\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package lrucache;\n\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.TimeUnit;\n\n/** Demo: evictions in LRU order, then many threads hammering the cache. */\npublic class Main {\n    public static void main(String[] args) throws InterruptedException {\n        LRUCache<String, Integer> cache = new LRUCache<>(3);\n        cache.put(\"a\", 1);\n        cache.put(\"b\", 2);\n        cache.put(\"c\", 3);\n        System.out.println(\"After a, b, c: \" + cache.order());\n        cache.get(\"a\");\n        System.out.println(\"After get(a): \" + cache.order());\n        cache.put(\"d\", 4);\n        System.out.println(\"After put(d), b was least recent and is evicted: \" + cache.order());\n        System.out.println(\"get(b) = \" + cache.get(\"b\").map(String::valueOf).orElse(\"miss\"));\n\n        LRUCache<Integer, Integer> shared = new LRUCache<>(100);\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        for (int t = 0; t < 8; t++) {\n            int seed = t;\n            pool.submit(() -> {\n                for (int i = 0; i < 10_000; i++) {\n                    int k = (i * 31 + seed) % 500;\n                    if (shared.get(k).isEmpty()) shared.put(k, k);\n                }\n            });\n        }\n        pool.shutdown();\n        pool.awaitTermination(30, TimeUnit.SECONDS);\n        System.out.println(\"8 threads, 80,000 operations: size stays at capacity = \" + shared.size());\n    }\n}"
+   }
+  ]
+ }
 }

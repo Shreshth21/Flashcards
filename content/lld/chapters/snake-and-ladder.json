@@ -220,5 +220,45 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out snakeladder.Main",
+  "files": [
+   {
+    "path": "model/Board.java",
+    "code": "package snakeladder.model;\n\nimport java.util.HashMap;\nimport java.util.HashSet;\nimport java.util.Map;\nimport java.util.Set;\n\n/** Snakes and ladders are one map of jumps: both move you from one square to another. */\npublic class Board {\n    private final int size;\n    private final Map<Integer, Integer> jumps;\n\n    public Board(int size, Map<Integer, Integer> jumps) {\n        this.size = size;\n        this.jumps = Map.copyOf(jumps);\n        validate();\n    }\n\n    public int size() {\n        return size;\n    }\n\n    /** Where a player lands: overshooting the last square means staying put. */\n    public int next(int from, int roll) {\n        int to = from + roll;\n        if (to > size) return from;\n        return jumps.getOrDefault(to, to);\n    }\n\n    public boolean isSnake(int square) {\n        return jumps.containsKey(square) && jumps.get(square) < square;\n    }\n\n    public boolean isLadder(int square) {\n        return jumps.containsKey(square) && jumps.get(square) > square;\n    }\n\n    // Built once, checked once: no jump off the board, none from the last square, no loops.\n    private void validate() {\n        for (Map.Entry<Integer, Integer> e : jumps.entrySet()) {\n            int from = e.getKey(), to = e.getValue();\n            if (from < 1 || from >= size || to < 1 || to > size || from == to)\n                throw new IllegalArgumentException(\"Bad jump \" + from + \" -> \" + to);\n        }\n        for (int start : jumps.keySet()) {\n            Set<Integer> seen = new HashSet<>();\n            int at = start;\n            while (jumps.containsKey(at)) {\n                if (!seen.add(at)) throw new IllegalArgumentException(\"Jumps loop from \" + start);\n                at = jumps.get(at);\n            }\n        }\n    }\n\n    public static Board standard() {\n        Map<Integer, Integer> j = new HashMap<>();\n        j.put(16, 6);\n        j.put(47, 26);\n        j.put(62, 19);\n        j.put(98, 78);\n        j.put(4, 14);\n        j.put(9, 31);\n        j.put(28, 84);\n        j.put(71, 91);\n        return new Board(100, j);\n    }\n}",
+    "about": "One map of jumps, validated when built",
+    "key": true
+   },
+   {
+    "path": "service/Game.java",
+    "code": "package snakeladder.service;\n\nimport java.util.ArrayDeque;\nimport java.util.ArrayList;\nimport java.util.Deque;\nimport java.util.List;\nimport snakeladder.dice.Dice;\nimport snakeladder.model.Board;\nimport snakeladder.model.Player;\n\n/** Players take turns from a queue; finished players leave it, so the game can rank everyone. */\npublic class Game {\n    private final Board board;\n    private final Dice dice;\n    private final Deque<Player> queue;\n    private final List<Player> rankings = new ArrayList<>();\n    private final List<String> log = new ArrayList<>();\n\n    public Game(Board board, Dice dice, List<Player> players) {\n        if (players.size() < 2) throw new IllegalArgumentException(\"Need at least two players\");\n        this.board = board;\n        this.dice = dice;\n        this.queue = new ArrayDeque<>(players);\n    }\n\n    /** Plays until only one player is left on the board. */\n    public List<Player> play() {\n        while (queue.size() > 1) turn();\n        rankings.addAll(queue);\n        return rankings;\n    }\n\n    private void turn() {\n        Player p = queue.poll();\n        int roll = dice.roll();\n        int from = p.position();\n        int landed = Math.min(from + roll, board.size());\n        int to = board.next(from, roll);\n        p.moveTo(to);\n        String how = from + roll > board.size() ? \" (overshoot, stays)\" : board.isSnake(landed) ? \" (snake at \" + landed + \")\" : board.isLadder(landed) ? \" (ladder at \" + landed + \")\" : \"\";\n        log.add(p.name() + \" rolls \" + roll + \": \" + from + \" -> \" + to + how);\n        if (to == board.size()) rankings.add(p);\n        else queue.offer(p);\n    }\n\n    public List<String> log() {\n        return log;\n    }\n}",
+    "about": "Turn queue; finished players leave it",
+    "key": true
+   },
+   {
+    "path": "dice/Dice.java",
+    "code": "package snakeladder.dice;\n\n/** Passed into Game (dependency inversion), so tests can use a fixed sequence. */\npublic interface Dice {\n    int roll();\n}",
+    "about": "Passed in, so tests use FixedDice",
+    "key": true
+   },
+   {
+    "path": "dice/FixedDice.java",
+    "code": "package snakeladder.dice;\n\nimport java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.List;\n\n/** Returns a scripted sequence: every move in a test is predictable. */\npublic class FixedDice implements Dice {\n    private final Deque<Integer> rolls;\n\n    public FixedDice(List<Integer> rolls) {\n        this.rolls = new ArrayDeque<>(rolls);\n    }\n\n    public int roll() {\n        Integer r = rolls.poll();\n        if (r == null) throw new IllegalStateException(\"No more scripted rolls\");\n        return r;\n    }\n}"
+   },
+   {
+    "path": "dice/RandomDice.java",
+    "code": "package snakeladder.dice;\n\nimport java.util.Random;\n\npublic class RandomDice implements Dice {\n    private final Random random;\n    private final int faces;\n\n    public RandomDice(int faces, long seed) {\n        this.faces = faces;\n        this.random = new Random(seed);\n    }\n\n    public int roll() {\n        return 1 + random.nextInt(faces);\n    }\n}"
+   },
+   {
+    "path": "model/Player.java",
+    "code": "package snakeladder.model;\n\npublic class Player {\n    private final String name;\n    private int position;\n\n    public Player(String name) {\n        this.name = name;\n    }\n\n    public String name() {\n        return name;\n    }\n\n    public int position() {\n        return position;\n    }\n\n    public void moveTo(int square) {\n        position = square;\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package snakeladder;\n\nimport java.util.List;\nimport java.util.Map;\nimport snakeladder.dice.FixedDice;\nimport snakeladder.dice.RandomDice;\nimport snakeladder.model.Board;\nimport snakeladder.model.Player;\nimport snakeladder.service.Game;\n\n/** Demo: a short scripted game on a 20-square board, then a full random game. */\npublic class Main {\n    public static void main(String[] args) {\n        Board small = new Board(20, Map.of(3, 11, 17, 4, 12, 19));\n        Game scripted = new Game(small, new FixedDice(List.of(3, 5, 1, 6, 6, 6, 1)),\n                List.of(new Player(\"Ana\"), new Player(\"Ben\")));\n        List<Player> order = scripted.play();\n        scripted.log().forEach(System.out::println);\n        System.out.println(\"Ranking: \" + order.stream().map(Player::name).toList());\n\n        Game full = new Game(Board.standard(), new RandomDice(6, 42), List.of(new Player(\"Ana\"), new Player(\"Ben\"), new Player(\"Che\")));\n        List<Player> ranking = full.play();\n        System.out.println(\"Full game took \" + full.log().size() + \" turns. Ranking: \" + ranking.stream().map(Player::name).toList());\n    }\n}"
+   }
+  ]
+ }
 }

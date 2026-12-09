@@ -34,7 +34,9 @@ What the app does today, one short section per area. How cards are scheduled is 
   - An overview: the problem, core classes, key decisions, likely follow-ups.
   - A class diagram (Parking lot also has step-through flows).
   - 5–9 cards, and the patterns it uses with a note on how.
-  - Code: only **Parking lot** has a complete, runnable Java solution (`content/lld/code/parking-lot/`), with its key files pinned.
+  - A complete, runnable Java 21 solution (`content/lld/code/<slug>/src`), always visible, with three key files pinned and the run command.
+    - To use your own solution instead, replace that folder's files, add your key files in `CODE` (`scripts/content/lld/lldlib.py`), and run `python3 scripts/content/lld/build.py`.
+    - `npm run check:lld` compiles (strict lint) and runs every solution.
 - 29 patterns and principles in six groups: Principles (SOLID as five entries, DRY, KISS, YAGNI…), OOP basics, Creational, Structural, Behavioural, Concurrency.
   - Each has what it is, when to reach for it, look-alikes or traps, 2–3 cards, and "Used in" listing every problem that uses it. The first nine (SOLID, Strategy, Observer, Factory, Singleton) also have a short Java sketch.
 - Content is split across `scripts/content/lld/`: `problems_easy.py`, `problems_medium.py`, `problems_hard.py`, `patterns_more.py`, helpers in `lldlib.py` (class diagrams are laid out automatically from rows of classes).
@@ -98,7 +100,7 @@ Follows the deck pill. Nothing here changes the review schedule.
 **Pages**
 - **DSA problem page** (`/p/…`): Problem / Visual / Algorithm tabs. Solutions stay hidden until you mark it solved (a setting).
 - **HLD chapter page** (`/sd/…`): Recap (with Ask first) / Cards / Diagrams / Design / Notes.
-- **LLD problem page** (`/lld/…`): Overview (with Ask first) / Diagrams / Code (Parking lot only) / Cards / Notes.
+- **LLD problem page** (`/lld/…`): Overview (with Ask first) / Diagrams / Code / Cards / Notes.
   - The Code tab: key files first, the open file in the code viewer, the rest grouped by folder, and the run command.
 - On wide screens these pages show two columns instead of tabs.
 
@@ -160,6 +162,6 @@ Follows the deck pill:
 - `npm run lint`: oxlint plus the design lint (no raw colours, arbitrary values or off-scale type).
 - `npm test`: scheduling, sync and content validation (every deck).
 - `npm run check:java`: compiles and tests every DSA approach and pattern skeleton.
-- LLD Java: `cd content/lld/code/parking-lot && javac -d out $(find src -name "*.java") && java -cp out parkinglot.Main`.
+- LLD Java: `npm run check:lld`, or for one problem `cd content/lld/code/<slug> && javac -d out $(find src -name "*.java") && java -cp out <package>.Main` (the Code tab shows the exact command).
 - `npm run check:overflow`: long labels at 320 px (needs a build, Playwright and Chrome).
 - CI runs lint, type check, tests and build on every push and pull request.

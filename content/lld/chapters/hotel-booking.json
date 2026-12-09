@@ -215,5 +215,57 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out hotel.Main",
+  "files": [
+   {
+    "path": "model/Room.java",
+    "code": "package hotel.model;\n\nimport java.time.LocalDate;\nimport java.util.Map;\nimport java.util.TreeMap;\nimport java.util.concurrent.locks.ReentrantLock;\n\n/**\n * Bookings sorted by check-in, so a clash check only looks at neighbours: O(log n).\n * Check-and-add happens under this room's lock, so two guests can't both get it.\n */\npublic class Room {\n    private final String number;\n    private final RoomType type;\n    private final TreeMap<LocalDate, Booking> bookings = new TreeMap<>();\n    private final ReentrantLock lock = new ReentrantLock();\n\n    public Room(String number, RoomType type) {\n        this.number = number;\n        this.type = type;\n    }\n\n    public String number() {\n        return number;\n    }\n\n    public RoomType type() {\n        return type;\n    }\n\n    public boolean isFree(Stay stay) {\n        lock.lock();\n        try {\n            return clash(stay) == null;\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public boolean tryBook(Booking b) {\n        lock.lock();\n        try {\n            if (clash(b.stay()) != null) return false;\n            bookings.put(b.stay().checkIn(), b);\n            return true;\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    public void remove(Booking b) {\n        lock.lock();\n        try {\n            bookings.remove(b.stay().checkIn(), b);\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    // Only the last booking starting before our check-out can overlap us.\n    private Booking clash(Stay stay) {\n        Map.Entry<LocalDate, Booking> before = bookings.lowerEntry(stay.checkOut());\n        return before != null && before.getValue().stay().overlaps(stay) ? before.getValue() : null;\n    }\n}",
+    "about": "Bookings by date; overlap check under the room's lock",
+    "key": true
+   },
+   {
+    "path": "service/BookingService.java",
+    "code": "package hotel.service;\n\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport hotel.model.Booking;\nimport hotel.model.BookingState;\nimport hotel.model.Room;\nimport hotel.model.RoomType;\nimport hotel.model.Stay;\nimport hotel.pricing.PricingStrategy;\n\npublic class BookingService {\n    private final List<Room> rooms;\n    private final PricingStrategy pricing;\n    private final ConcurrentHashMap<String, Booking> byRequestId = new ConcurrentHashMap<>();\n    private final AtomicInteger ids = new AtomicInteger();\n\n    public BookingService(List<Room> rooms, PricingStrategy pricing) {\n        this.rooms = rooms;\n        this.pricing = pricing;\n    }\n\n    public List<Room> search(RoomType type, Stay stay) {\n        return rooms.stream().filter(r -> r.type() == type && r.isFree(stay)).toList();\n    }\n\n    /**\n     * Idempotent: the client sends a requestId; a retry returns the same booking instead of a second one.\n     * Tries each free room of the type until one locks in.\n     */\n    public Optional<Booking> book(String requestId, String guest, RoomType type, Stay stay) {\n        Booking existing = byRequestId.get(requestId);\n        if (existing != null) return Optional.of(existing);\n        for (Room r : search(type, stay)) {\n            Booking b = new Booking(\"H\" + ids.incrementAndGet(), guest, r, stay, price(type, stay));\n            if (r.tryBook(b)) {\n                Booking winner = byRequestId.putIfAbsent(requestId, b);\n                if (winner != null) {\n                    r.remove(b); // the same request raced itself: keep the first\n                    return Optional.of(winner);\n                }\n                return Optional.of(b);\n            }\n        }\n        return Optional.empty();\n    }\n\n    public void cancel(Booking b) {\n        b.moveTo(BookingState.CANCELLED);\n        b.room().remove(b);\n    }\n\n    public long price(RoomType type, Stay stay) {\n        long total = 0;\n        for (var d = stay.checkIn(); d.isBefore(stay.checkOut()); d = d.plusDays(1)) total += pricing.nightly(type, d);\n        return total;\n    }\n}",
+    "about": "Search, idempotent book, cancel",
+    "key": true
+   },
+   {
+    "path": "model/Stay.java",
+    "code": "package hotel.model;\n\nimport java.time.LocalDate;\n\n/** Check-in inclusive, check-out exclusive: the check-out day is free for the next guest. */\npublic record Stay(LocalDate checkIn, LocalDate checkOut) {\n    public Stay {\n        if (!checkOut.isAfter(checkIn)) throw new IllegalArgumentException(\"Check-out must be after check-in\");\n    }\n\n    public boolean overlaps(Stay o) {\n        return checkIn.isBefore(o.checkOut) && o.checkIn.isBefore(checkOut);\n    }\n\n    public long nights() {\n        return checkIn.until(checkOut).getDays();\n    }\n}",
+    "about": "The overlap rule: check-out day is free",
+    "key": true
+   },
+   {
+    "path": "model/Booking.java",
+    "code": "package hotel.model;\n\npublic class Booking {\n    private final String id;\n    private final String guest;\n    private final Room room;\n    private final Stay stay;\n    private final long pricePaise;\n    private BookingState state = BookingState.RESERVED;\n\n    public Booking(String id, String guest, Room room, Stay stay, long pricePaise) {\n        this.id = id;\n        this.guest = guest;\n        this.room = room;\n        this.stay = stay;\n        this.pricePaise = pricePaise;\n    }\n\n    /** Only these moves are allowed: reserved → checked in → checked out, or reserved → cancelled. */\n    public void moveTo(BookingState next) {\n        boolean ok = switch (state) {\n            case RESERVED -> next == BookingState.CHECKED_IN || next == BookingState.CANCELLED;\n            case CHECKED_IN -> next == BookingState.CHECKED_OUT;\n            default -> false;\n        };\n        if (!ok) throw new IllegalStateException(state + \" → \" + next + \" is not allowed\");\n        state = next;\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public String guest() {\n        return guest;\n    }\n\n    public Room room() {\n        return room;\n    }\n\n    public Stay stay() {\n        return stay;\n    }\n\n    public long price() {\n        return pricePaise;\n    }\n\n    public BookingState state() {\n        return state;\n    }\n}"
+   },
+   {
+    "path": "model/BookingState.java",
+    "code": "package hotel.model;\n\npublic enum BookingState {\n    RESERVED, CHECKED_IN, CHECKED_OUT, CANCELLED\n}"
+   },
+   {
+    "path": "model/RoomType.java",
+    "code": "package hotel.model;\n\npublic enum RoomType {\n    SINGLE, DOUBLE, SUITE\n}"
+   },
+   {
+    "path": "pricing/BasePricing.java",
+    "code": "package hotel.pricing;\n\nimport java.time.LocalDate;\nimport java.util.Map;\nimport hotel.model.RoomType;\n\npublic class BasePricing implements PricingStrategy {\n    private final Map<RoomType, Long> rates;\n\n    public BasePricing(Map<RoomType, Long> rates) {\n        this.rates = rates;\n    }\n\n    public long nightly(RoomType type, LocalDate night) {\n        return rates.get(type);\n    }\n}"
+   },
+   {
+    "path": "pricing/PricingStrategy.java",
+    "code": "package hotel.pricing;\n\nimport java.time.LocalDate;\nimport hotel.model.RoomType;\n\n/** Price of one night (Strategy); the total sums the nights. */\npublic interface PricingStrategy {\n    long nightly(RoomType type, LocalDate night);\n}"
+   },
+   {
+    "path": "pricing/WeekendPricing.java",
+    "code": "package hotel.pricing;\n\nimport java.time.DayOfWeek;\nimport java.time.LocalDate;\nimport hotel.model.RoomType;\n\n/** Wraps another strategy and adds a weekend surcharge (a decorator over the base price). */\npublic class WeekendPricing implements PricingStrategy {\n    private final PricingStrategy inner;\n    private final int percentUp;\n\n    public WeekendPricing(PricingStrategy inner, int percentUp) {\n        this.inner = inner;\n        this.percentUp = percentUp;\n    }\n\n    public long nightly(RoomType type, LocalDate night) {\n        long base = inner.nightly(type, night);\n        DayOfWeek d = night.getDayOfWeek();\n        return d == DayOfWeek.FRIDAY || d == DayOfWeek.SATURDAY ? base * (100 + percentUp) / 100 : base;\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package hotel;\n\nimport java.time.LocalDate;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Optional;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\nimport hotel.model.Booking;\nimport hotel.model.Room;\nimport hotel.model.RoomType;\nimport hotel.model.Stay;\nimport hotel.pricing.BasePricing;\nimport hotel.pricing.WeekendPricing;\nimport hotel.service.BookingService;\n\n/** Demo: weekend pricing, a retried request, touching dates, and 20 guests racing for 2 suites. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        List<Room> rooms = List.of(new Room(\"101\", RoomType.DOUBLE), new Room(\"102\", RoomType.DOUBLE), new Room(\"301\", RoomType.SUITE), new Room(\"302\", RoomType.SUITE));\n        BookingService svc = new BookingService(rooms, new WeekendPricing(new BasePricing(Map.of(RoomType.SINGLE, 300_000L, RoomType.DOUBLE, 500_000L, RoomType.SUITE, 1_200_000L)), 25));\n        Stay thuToSun = new Stay(LocalDate.of(2026, 12, 10), LocalDate.of(2026, 12, 13));\n\n        Booking a = svc.book(\"req-ana\", \"Ana\", RoomType.DOUBLE, thuToSun).orElseThrow();\n        System.out.println(\"Ana: room \" + a.room().number() + \", 3 nights (Fri and Sat +25%) = ₹\" + a.price() / 100);\n        Booking retry = svc.book(\"req-ana\", \"Ana\", RoomType.DOUBLE, thuToSun).orElseThrow();\n        System.out.println(\"Ana's app retries the same request: same booking? \" + (retry == a));\n        Stay next = new Stay(LocalDate.of(2026, 12, 13), LocalDate.of(2026, 12, 14));\n        System.out.println(\"Room \" + a.room().number() + \" free from Ana's check-out day? \" + a.room().isFree(next));\n\n        Stay newYear = new Stay(LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 2));\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        List<Future<Optional<Booking>>> results = new ArrayList<>();\n        for (int g = 0; g < 20; g++) {\n            String guest = \"guest\" + g;\n            results.add(pool.submit(() -> svc.book(\"req-\" + guest, guest, RoomType.SUITE, newYear)));\n        }\n        int won = 0;\n        for (Future<Optional<Booking>> f : results) if (f.get().isPresent()) won++;\n        pool.shutdown();\n        System.out.println(\"20 guests race for 2 suites on New Year: \" + won + \" booked, \" + (20 - won) + \" told sold out\");\n    }\n}"
+   }
+  ]
+ }
 }

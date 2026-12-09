@@ -114,6 +114,7 @@ def problem(slug, blurb, ask, problem_text, core, decisions, followups, cards, d
         ],
         'cards': [card(i, k) for i, k in enumerate(cards, start=1)],
         'diagrams': diagrams,
+        **({'code': code_of(slug)} if code_of(slug) else {}),
     })
 
 
@@ -155,3 +156,89 @@ def sections(*pairs):
 
 def cards_of(*pairs):
     return [card(i, k) for i, k in enumerate(pairs, start=1)]
+
+
+# ---------------------------------------------------------------- code
+CODE_ROOT = os.path.join(ROOT, 'content/lld/code')
+# slug → (Java package, three key files with what each is for). Paths are relative to the package.
+CODE = {
+    'tic-tac-toe': ('tictactoe', [('service/WinChecker.java', 'O(1) win check: counters per row, column and diagonal'),
+                                  ('service/Game.java', 'Turns, status and undo; never prints'),
+                                  ('player/Player.java', 'Human or bot, interchangeable (Strategy)')]),
+    'snake-and-ladder': ('snakeladder', [('model/Board.java', 'One map of jumps, validated when built'),
+                                         ('service/Game.java', 'Turn queue; finished players leave it'),
+                                         ('dice/Dice.java', 'Passed in, so tests use FixedDice')]),
+    'lru-cache': ('lrucache', [('LRUCache.java', 'Map + list, O(1) get and put, one lock'),
+                               ('DoublyLinkedList.java', 'Usage order with dummy head and tail'),
+                               ('Node.java', 'Keeps its key so eviction can clean the map')]),
+    'vending-machine': ('vendingmachine', [('state/HasMoneyState.java', 'Checks price, stock and change before selling'),
+                                           ('VendingMachine.java', 'Forwards each button to the current state'),
+                                           ('model/CoinBox.java', 'Greedy change from the coins actually inside')]),
+    'logging-framework': ('logframework', [('core/Logger.java', 'Filters by level, then walks up to parent loggers'),
+                                           ('appender/AsyncAppender.java', 'Queue + writer thread; never drops errors'),
+                                           ('core/LoggerFactory.java', 'One logger per name, parents from the dots')]),
+    'rate-limiter': ('ratelimiter', [('limiter/Bucket.java', 'Lazy refill and take, synchronized per client'),
+                                     ('limiter/TokenBucketLimiter.java', 'A bucket per client in a ConcurrentHashMap'),
+                                     ('limiter/SlidingWindowLimiter.java', 'The exact alternative, one timestamp per request')]),
+    'elevator-system': ('elevator', [('model/Elevator.java', 'LOOK: serve stops ahead, then turn round'),
+                                     ('dispatch/NearestCarStrategy.java', 'Which car answers a hall call'),
+                                     ('ElevatorSystem.java', 'Hall calls via the dispatcher, car calls direct')]),
+    'splitwise': ('splitwise', [('service/BalanceSheet.java', 'Net balances and greedy debt simplification'),
+                                ('split/EqualSplit.java', 'Leftover paise go to the first people'),
+                                ('split/PercentSplit.java', 'Validates 100% and fixes rounding')]),
+    'bookmyshow': ('bookmyshow', [('model/Show.java', 'All-or-nothing seat holds under the show\'s lock'),
+                                  ('booking/BookingService.java', 'Hold, pay, confirm; release or refund'),
+                                  ('model/ShowSeat.java', 'Status per show; an expired hold counts as free')]),
+    'library-management': ('library', [('service/LibraryService.java', 'Checkout rules, returns, fines and holds'),
+                                       ('model/BookCopy.java', 'One physical copy and its status'),
+                                       ('policy/FinePolicy.java', 'Fine rules per membership type')]),
+    'atm': ('atm', [('state/AuthenticatedState.java', 'Check notes, debit, dispense, reverse on a jam'),
+                    ('cash/NoteHandler.java', 'Chain of note handlers: ₹2000 → ₹500 → …'),
+                    ('state/HasCardState.java', 'PIN check; the third wrong PIN keeps the card')]),
+    'hotel-booking': ('hotel', [('model/Room.java', 'Bookings by date; overlap check under the room\'s lock'),
+                                ('service/BookingService.java', 'Search, idempotent book, cancel'),
+                                ('model/Stay.java', 'The overlap rule: check-out day is free')]),
+    'notification-service': ('notification', [('service/NotificationService.java', 'Dedupe, priority queues, retries, dead letters'),
+                                               ('channel/ChannelFactory.java', 'Channel type → sender'),
+                                               ('channel/Channel.java', 'One interface for every channel')]),
+    'pub-sub-queue': ('pubsub', [('broker/Topic.java', 'Append-only log; readers wait on a condition'),
+                                 ('broker/Subscription.java', 'Own offset and thread; advance after success'),
+                                 ('broker/Broker.java', 'Publish and subscribe')]),
+    'chess': ('chess', [('model/Board.java', 'Legal moves: apply, test the king, undo'),
+                        ('piece/Pawn.java', 'All the pawn special cases in one place'),
+                        ('game/Game.java', 'Turns, undo, check, checkmate and stalemate')]),
+    'ride-sharing': ('ridesharing', [('service/RideService.java', 'Widen the search ring; assign with compare-and-set'),
+                                     ('geo/LocationIndex.java', 'Drivers bucketed by grid cell'),
+                                     ('model/Ride.java', 'Allowed state changes; observers')]),
+    'food-delivery': ('fooddelivery', [('order/OrderService.java', 'Builds the bill and assigns a partner'),
+                                       ('pricing/PriceDecorator.java', 'Each bill line wraps the one before'),
+                                       ('order/OrderState.java', 'Which state can follow which')]),
+    'task-scheduler': ('scheduler', [('core/Scheduler.java', 'Heap by next run, dispatcher thread, worker pool'),
+                                     ('trigger/Trigger.java', 'When a task runs next'),
+                                     ('trigger/FixedRate.java', 'Fixed rate vs fixed delay')]),
+    'stock-exchange': ('exchange', [('model/OrderBook.java', 'Price-time priority, partial fills, lazy cancel'),
+                                    ('engine/MatchingEngine.java', 'Sequencer and one thread per symbol'),
+                                    ('model/Order.java', 'Remaining quantity and status')]),
+}
+
+
+def code_of(slug):
+    """The problem's Java files (key files first), or None if it has no code yet."""
+    if slug not in CODE:
+        return None
+    pkg, keys = CODE[slug]
+    src = os.path.join(CODE_ROOT, slug, 'src')
+    about = dict(keys)
+    order = [k for k, _ in keys]
+    files = []
+    for dirpath, _, names in os.walk(os.path.join(src, pkg)):
+        for n in names:
+            if n.endswith('.java'):
+                full = os.path.join(dirpath, n)
+                rel = os.path.relpath(full, os.path.join(src, pkg))
+                with open(full) as f:
+                    code = f.read().rstrip('\n')
+                files.append({'path': rel, 'code': code, **({'about': about[rel], 'key': True} if rel in about else {})})
+    assert all(any(f['path'] == k for f in files) for k in order), slug
+    files.sort(key=lambda f: (order.index(f['path']) if f['path'] in order else 99, f['path'].count('/') == 0, f['path']))
+    return {'language': 'Java', 'run': f'javac -d out $(find src -name "*.java") && java -cp out {pkg}.Main', 'files': files}

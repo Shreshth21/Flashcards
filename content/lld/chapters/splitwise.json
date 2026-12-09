@@ -232,5 +232,53 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out splitwise.Main",
+  "files": [
+   {
+    "path": "service/BalanceSheet.java",
+    "code": "package splitwise.service;\n\nimport java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.PriorityQueue;\nimport splitwise.model.Expense;\nimport splitwise.model.User;\n\n/** Net balance per user (positive: is owed). Pairwise debts and simplification both come from here. */\npublic class BalanceSheet {\n    private final Map<User, Long> net = new HashMap<>();\n    private final Map<User, Map<User, Long>> owes = new HashMap<>();\n\n    public void apply(Expense e) {\n        for (Map.Entry<User, Long> s : e.shares().entrySet()) {\n            User u = s.getKey();\n            long amt = s.getValue();\n            if (u.equals(e.paidBy())) continue;\n            net.merge(u, -amt, Long::sum);\n            net.merge(e.paidBy(), amt, Long::sum);\n            owes.computeIfAbsent(u, k -> new HashMap<>()).merge(e.paidBy(), amt, Long::sum);\n            owes.computeIfAbsent(e.paidBy(), k -> new HashMap<>()).merge(u, -amt, Long::sum);\n        }\n    }\n\n    public long net(User u) {\n        return net.getOrDefault(u, 0L);\n    }\n\n    /** What u owes others (positive) after netting each pair. */\n    public Map<User, Long> owedBy(User u) {\n        Map<User, Long> out = new HashMap<>();\n        owes.getOrDefault(u, Map.of()).forEach((other, amt) -> {\n            if (amt > 0) out.put(other, amt);\n        });\n        return out;\n    }\n\n    /** Greedy: settle the biggest debtor with the biggest creditor until everyone is square. At most n − 1 payments. */\n    public List<String> simplify() {\n        PriorityQueue<long[]> creditors = new PriorityQueue<>(Comparator.comparingLong((long[] a) -> -a[1]));\n        PriorityQueue<long[]> debtors = new PriorityQueue<>(Comparator.comparingLong((long[] a) -> -a[1]));\n        List<User> users = new ArrayList<>(net.keySet());\n        for (int i = 0; i < users.size(); i++) {\n            long v = net.get(users.get(i));\n            if (v > 0) creditors.add(new long[] {i, v});\n            if (v < 0) debtors.add(new long[] {i, -v});\n        }\n        List<String> payments = new ArrayList<>();\n        while (!creditors.isEmpty() && !debtors.isEmpty()) {\n            long[] c = creditors.poll(), d = debtors.poll();\n            long pay = Math.min(c[1], d[1]);\n            payments.add(users.get((int) d[0]).name() + \" pays \" + users.get((int) c[0]).name() + \" \" + rupees(pay));\n            if (c[1] > pay) creditors.add(new long[] {c[0], c[1] - pay});\n            if (d[1] > pay) debtors.add(new long[] {d[0], d[1] - pay});\n        }\n        return payments;\n    }\n\n    public static String rupees(long paise) {\n        long a = Math.abs(paise);\n        return (paise < 0 ? \"−₹\" : \"₹\") + a / 100 + \".\" + String.format(\"%02d\", a % 100);\n    }\n}",
+    "about": "Net balances and greedy debt simplification",
+    "key": true
+   },
+   {
+    "path": "split/EqualSplit.java",
+    "code": "package splitwise.split;\n\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\nimport splitwise.model.User;\n\n/** Leftover paise go to the first people, so the parts always add up exactly. */\npublic class EqualSplit implements Split {\n    private final List<User> users;\n\n    public EqualSplit(List<User> users) {\n        if (users.isEmpty()) throw new IllegalArgumentException(\"Nobody to split with\");\n        this.users = users;\n    }\n\n    public Map<User, Long> shares(long total) {\n        Map<User, Long> out = new LinkedHashMap<>();\n        long base = total / users.size(), extra = total % users.size();\n        for (int i = 0; i < users.size(); i++) out.put(users.get(i), base + (i < extra ? 1 : 0));\n        return out;\n    }\n}",
+    "about": "Leftover paise go to the first people",
+    "key": true
+   },
+   {
+    "path": "split/PercentSplit.java",
+    "code": "package splitwise.split;\n\nimport java.util.LinkedHashMap;\nimport java.util.Map;\nimport splitwise.model.User;\n\npublic class PercentSplit implements Split {\n    private final Map<User, Double> percents;\n\n    public PercentSplit(Map<User, Double> percents) {\n        this.percents = new LinkedHashMap<>(percents);\n    }\n\n    public Map<User, Long> shares(long total) {\n        double sum = percents.values().stream().mapToDouble(Double::doubleValue).sum();\n        if (Math.abs(sum - 100) > 1e-9) throw new IllegalArgumentException(\"Percentages add up to \" + sum);\n        Map<User, Long> out = new LinkedHashMap<>();\n        long given = 0;\n        User last = null;\n        for (Map.Entry<User, Double> e : percents.entrySet()) {\n            long part = Math.round(total * e.getValue() / 100);\n            out.put(e.getKey(), part);\n            given += part;\n            last = e.getKey();\n        }\n        out.merge(last, total - given, Long::sum); // rounding remainder, so the total is exact\n        return out;\n    }\n}",
+    "about": "Validates 100% and fixes rounding",
+    "key": true
+   },
+   {
+    "path": "model/Expense.java",
+    "code": "package splitwise.model;\n\nimport java.util.Map;\nimport splitwise.split.Split;\n\n/** Stored as it happened, so balances can always be rebuilt (and an expense edited or deleted). */\npublic record Expense(String description, User paidBy, long amountPaise, Split split) {\n    public Map<User, Long> shares() {\n        return split.shares(amountPaise);\n    }\n}"
+   },
+   {
+    "path": "model/User.java",
+    "code": "package splitwise.model;\n\npublic record User(String id, String name) {\n}"
+   },
+   {
+    "path": "service/ExpenseService.java",
+    "code": "package splitwise.service;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport splitwise.model.Expense;\n\n/** Records expenses and keeps the balance sheet current. A new split type never changes this class. */\npublic class ExpenseService {\n    private final List<Expense> expenses = new ArrayList<>();\n    private final BalanceSheet sheet = new BalanceSheet();\n\n    public void add(Expense e) {\n        e.shares(); // validate before storing anything\n        expenses.add(e);\n        sheet.apply(e);\n    }\n\n    public BalanceSheet sheet() {\n        return sheet;\n    }\n\n    public List<Expense> expenses() {\n        return expenses;\n    }\n}"
+   },
+   {
+    "path": "split/ExactSplit.java",
+    "code": "package splitwise.split;\n\nimport java.util.LinkedHashMap;\nimport java.util.Map;\nimport splitwise.model.User;\n\npublic class ExactSplit implements Split {\n    private final Map<User, Long> amounts;\n\n    public ExactSplit(Map<User, Long> amounts) {\n        this.amounts = new LinkedHashMap<>(amounts);\n    }\n\n    public Map<User, Long> shares(long total) {\n        long sum = amounts.values().stream().mapToLong(Long::longValue).sum();\n        if (sum != total) throw new IllegalArgumentException(\"Exact amounts add up to \" + sum + \", not \" + total);\n        return amounts;\n    }\n}"
+   },
+   {
+    "path": "split/Split.java",
+    "code": "package splitwise.split;\n\nimport java.util.Map;\nimport splitwise.model.User;\n\n/** How an amount is shared. Each type validates itself and returns paise per user (Strategy). */\npublic interface Split {\n    Map<User, Long> shares(long totalPaise);\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package splitwise;\n\nimport java.util.List;\nimport java.util.Map;\nimport splitwise.model.Expense;\nimport splitwise.model.User;\nimport splitwise.service.BalanceSheet;\nimport splitwise.service.ExpenseService;\nimport splitwise.split.EqualSplit;\nimport splitwise.split.ExactSplit;\nimport splitwise.split.PercentSplit;\n\n/** Demo: three split types, pairwise balances, and simplified settle-up. */\npublic class Main {\n    public static void main(String[] args) {\n        User ana = new User(\"u1\", \"Ana\"), ben = new User(\"u2\", \"Ben\"), che = new User(\"u3\", \"Che\");\n        ExpenseService svc = new ExpenseService();\n        svc.add(new Expense(\"Dinner\", ana, 10_000, new EqualSplit(List.of(ana, ben, che))));\n        System.out.println(\"Dinner ₹100 three ways: \" + new EqualSplit(List.of(ana, ben, che)).shares(10_000).values() + \" paise\");\n        svc.add(new Expense(\"Cab\", ben, 60_000, new ExactSplit(Map.of(ana, 20_000L, ben, 10_000L, che, 30_000L))));\n        svc.add(new Expense(\"Hotel\", che, 300_000, new PercentSplit(Map.of(ana, 50.0, ben, 30.0, che, 20.0))));\n        try {\n            svc.add(new Expense(\"Typo\", ana, 5_000, new ExactSplit(Map.of(ben, 1_000L))));\n        } catch (IllegalArgumentException e) {\n            System.out.println(\"Rejected: \" + e.getMessage());\n        }\n        BalanceSheet s = svc.sheet();\n        for (User u : List.of(ana, ben, che)) {\n            StringBuilder sb = new StringBuilder();\n            s.owedBy(u).forEach((o, amt) -> sb.append(\" owes \").append(o.name()).append(' ').append(BalanceSheet.rupees(amt)).append(';'));\n            System.out.println(u.name() + \": net \" + BalanceSheet.rupees(s.net(u)) + sb);\n        }\n        System.out.println(\"Simplified: \" + s.simplify());\n    }\n}"
+   }
+  ]
+ }
 }

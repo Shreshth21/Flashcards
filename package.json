@@ -12,7 +12,8 @@
     "test": "vitest run",
     "check:java": "python3 scripts/java/run_tests.py && python3 scripts/java/check_templates.py",
     "check:templates": "python3 scripts/java/check_templates.py",
-    "check:overflow": "python3 scripts/dev/row_overflow.py"
+    "check:overflow": "python3 scripts/dev/row_overflow.py",
+    "check:lld": "python3 scripts/content/lld/check_code.py"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

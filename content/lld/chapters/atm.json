@@ -230,5 +230,61 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out atm.Main",
+  "files": [
+   {
+    "path": "state/AuthenticatedState.java",
+    "code": "package atm.state;\n\nimport java.util.Map;\nimport java.util.TreeMap;\nimport atm.ATM;\nimport atm.bank.Card;\n\n/** Check the cash box can make the amount, debit, then dispense; if the hardware fails, reverse. */\npublic class AuthenticatedState implements ATMState {\n    private final ATM atm;\n\n    public AuthenticatedState(ATM atm) {\n        this.atm = atm;\n    }\n\n    public void insertCard(Card card) {\n        atm.show(\"A card is already inserted\");\n    }\n\n    public void enterPin(String pin) {\n        atm.show(\"Already signed in\");\n    }\n\n    public void withdraw(int rupees) {\n        Map<Integer, Integer> notes = new TreeMap<>(java.util.Comparator.reverseOrder());\n        if (rupees <= 0 || atm.cash().plan(rupees, notes) != 0) {\n            atm.show(\"Can't dispense ₹\" + rupees + \" with the notes available\");\n            return;\n        }\n        String txn = atm.bank().debit(atm.card().account(), rupees * 100L);\n        if (txn == null) {\n            atm.show(\"Insufficient funds\");\n            return;\n        }\n        atm.setState(atm.dispensing());\n        if (atm.hardwareDispense(notes)) {\n            atm.cash().take(notes);\n            atm.show(\"Take ₹\" + rupees + \": \" + notes);\n        } else {\n            atm.bank().reverse(txn);\n            atm.show(\"Dispense failed: debit reversed\");\n        }\n        atm.ejectCard();\n    }\n\n    public void eject() {\n        atm.ejectCard();\n    }\n\n    public String name() {\n        return \"Authenticated\";\n    }\n}",
+    "about": "Check notes, debit, dispense, reverse on a jam",
+    "key": true
+   },
+   {
+    "path": "cash/NoteHandler.java",
+    "code": "package atm.cash;\n\nimport java.util.Map;\n\n/**\n * Chain of responsibility: each handler gives as many of its notes as fit and passes the rest on.\n * plan() only works out the notes; take() removes them once the bank has approved.\n */\npublic class NoteHandler {\n    private final int value;\n    private int count;\n    private NoteHandler next;\n\n    public NoteHandler(int value, int count) {\n        this.value = value;\n        this.count = count;\n    }\n\n    public NoteHandler then(NoteHandler next) {\n        this.next = next;\n        return next;\n    }\n\n    /** Fills `out` with notes per value; returns what could not be paid. */\n    public int plan(int amount, Map<Integer, Integer> out) {\n        int n = Math.min(amount / value, count);\n        if (n > 0) out.put(value, n);\n        int rest = amount - n * value;\n        return next == null || rest == 0 ? rest : next.plan(rest, out);\n    }\n\n    public void take(Map<Integer, Integer> notes) {\n        count -= notes.getOrDefault(value, 0);\n        if (next != null) next.take(notes);\n    }\n}",
+    "about": "Chain of note handlers: ₹2000 → ₹500 → …",
+    "key": true
+   },
+   {
+    "path": "state/HasCardState.java",
+    "code": "package atm.state;\n\nimport atm.ATM;\nimport atm.bank.Card;\n\n/** Counts wrong PINs; the third keeps the card. */\npublic class HasCardState implements ATMState {\n    private static final int MAX_TRIES = 3;\n    private final ATM atm;\n    private int tries;\n\n    public HasCardState(ATM atm) {\n        this.atm = atm;\n    }\n\n    public void insertCard(Card card) {\n        atm.show(\"A card is already inserted\");\n    }\n\n    public void enterPin(String pin) {\n        if (atm.bank().verifyPin(atm.card(), pin)) {\n            tries = 0;\n            atm.setState(atm.authenticated());\n            return;\n        }\n        if (++tries >= MAX_TRIES) {\n            tries = 0;\n            atm.show(\"Wrong PIN 3 times: card retained\");\n            atm.setCard(null);\n            atm.setState(atm.idle());\n        } else {\n            atm.show(\"Wrong PIN, \" + (MAX_TRIES - tries) + \" tries left\");\n        }\n    }\n\n    public void withdraw(int rupees) {\n        atm.show(\"Enter your PIN first\");\n    }\n\n    public void eject() {\n        atm.ejectCard();\n    }\n\n    public String name() {\n        return \"HasCard\";\n    }\n}",
+    "about": "PIN check; the third wrong PIN keeps the card",
+    "key": true
+   },
+   {
+    "path": "bank/BankService.java",
+    "code": "package atm.bank;\n\n/** The ATM depends on this interface, not on a network client: tests pass a fake bank. */\npublic interface BankService {\n    boolean verifyPin(Card card, String pin);\n\n    long balance(String account);\n\n    /** Returns a transaction id, or null if funds are short. */\n    String debit(String account, long paise);\n\n    void reverse(String transactionId);\n}"
+   },
+   {
+    "path": "bank/Card.java",
+    "code": "package atm.bank;\n\npublic record Card(String number, String account) {\n}"
+   },
+   {
+    "path": "bank/InMemoryBank.java",
+    "code": "package atm.bank;\n\nimport java.util.HashMap;\nimport java.util.Map;\n\npublic class InMemoryBank implements BankService {\n    private record Debit(String account, long paise) {\n    }\n\n    private final Map<String, Long> balances = new HashMap<>();\n    private final Map<String, String> pins = new HashMap<>();\n    private final Map<String, Debit> debits = new HashMap<>();\n    private int nextTxn;\n\n    public void open(Card card, String pin, long balancePaise) {\n        pins.put(card.number(), pin);\n        balances.put(card.account(), balancePaise);\n    }\n\n    public boolean verifyPin(Card card, String pin) {\n        return pin.equals(pins.get(card.number()));\n    }\n\n    public long balance(String account) {\n        return balances.get(account);\n    }\n\n    public String debit(String account, long paise) {\n        if (balances.get(account) < paise) return null;\n        balances.merge(account, -paise, Long::sum);\n        String id = \"T\" + ++nextTxn;\n        debits.put(id, new Debit(account, paise));\n        return id;\n    }\n\n    /** Puts the money back; safe to call twice (the debit is removed the first time). */\n    public void reverse(String txn) {\n        Debit d = debits.remove(txn);\n        if (d != null) balances.merge(d.account(), d.paise(), Long::sum);\n    }\n}"
+   },
+   {
+    "path": "state/ATMState.java",
+    "code": "package atm.state;\n\n/** Each state allows only its own step: card, then PIN, then a transaction. */\npublic interface ATMState {\n    void insertCard(atm.bank.Card card);\n\n    void enterPin(String pin);\n\n    void withdraw(int rupees);\n\n    void eject();\n\n    String name();\n}"
+   },
+   {
+    "path": "state/DispensingState.java",
+    "code": "package atm.state;\n\nimport atm.ATM;\nimport atm.bank.Card;\n\npublic class DispensingState implements ATMState {\n    private final ATM atm;\n\n    public DispensingState(ATM atm) {\n        this.atm = atm;\n    }\n\n    public void insertCard(Card card) {\n        atm.show(\"Busy\");\n    }\n\n    public void enterPin(String pin) {\n        atm.show(\"Busy\");\n    }\n\n    public void withdraw(int rupees) {\n        atm.show(\"Busy\");\n    }\n\n    public void eject() {\n        atm.show(\"Busy\");\n    }\n\n    public String name() {\n        return \"Dispensing\";\n    }\n}"
+   },
+   {
+    "path": "state/IdleState.java",
+    "code": "package atm.state;\n\nimport atm.ATM;\nimport atm.bank.Card;\n\npublic class IdleState implements ATMState {\n    private final ATM atm;\n\n    public IdleState(ATM atm) {\n        this.atm = atm;\n    }\n\n    public void insertCard(Card card) {\n        atm.setCard(card);\n        atm.setState(atm.hasCard());\n    }\n\n    public void enterPin(String pin) {\n        atm.show(\"Insert a card first\");\n    }\n\n    public void withdraw(int rupees) {\n        atm.show(\"Insert a card first\");\n    }\n\n    public void eject() {\n        atm.show(\"No card\");\n    }\n\n    public String name() {\n        return \"Idle\";\n    }\n}"
+   },
+   {
+    "path": "ATM.java",
+    "code": "package atm;\n\nimport java.util.Map;\nimport java.util.function.Predicate;\nimport atm.bank.BankService;\nimport atm.bank.Card;\nimport atm.cash.NoteHandler;\nimport atm.state.ATMState;\nimport atm.state.AuthenticatedState;\nimport atm.state.DispensingState;\nimport atm.state.HasCardState;\nimport atm.state.IdleState;\n\npublic final class ATM {\n    private final BankService bank;\n    private final NoteHandler cash;\n    private final Predicate<Map<Integer, Integer>> hardware;\n    private final ATMState idle = new IdleState(this);\n    private final ATMState hasCard = new HasCardState(this);\n    private final ATMState authenticated = new AuthenticatedState(this);\n    private final ATMState dispensing = new DispensingState(this);\n    private ATMState state = idle;\n    private Card card;\n\n    /** hardware: pretends to push notes out; returns false on a jam. */\n    public ATM(BankService bank, NoteHandler cash, Predicate<Map<Integer, Integer>> hardware) {\n        this.bank = bank;\n        this.cash = cash;\n        this.hardware = hardware;\n    }\n\n    public void insertCard(Card c) {\n        state.insertCard(c);\n    }\n\n    public void enterPin(String pin) {\n        state.enterPin(pin);\n    }\n\n    public void withdraw(int rupees) {\n        state.withdraw(rupees);\n    }\n\n    public void eject() {\n        state.eject();\n    }\n\n    // For the states\n    public void setState(ATMState s) {\n        state = s;\n    }\n\n    public ATMState idle() {\n        return idle;\n    }\n\n    public ATMState hasCard() {\n        return hasCard;\n    }\n\n    public ATMState authenticated() {\n        return authenticated;\n    }\n\n    public ATMState dispensing() {\n        return dispensing;\n    }\n\n    public BankService bank() {\n        return bank;\n    }\n\n    public NoteHandler cash() {\n        return cash;\n    }\n\n    public Card card() {\n        return card;\n    }\n\n    public void setCard(Card c) {\n        card = c;\n    }\n\n    public boolean hardwareDispense(Map<Integer, Integer> notes) {\n        return hardware.test(notes);\n    }\n\n    public void ejectCard() {\n        card = null;\n        state = idle;\n    }\n\n    public void show(String msg) {\n        System.out.println(\"  [\" + state.name() + \"] \" + msg);\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package atm;\n\nimport java.util.concurrent.atomic.AtomicBoolean;\nimport atm.bank.Card;\nimport atm.bank.InMemoryBank;\nimport atm.cash.NoteHandler;\n\n/** Demo: wrong PIN, a withdrawal broken into notes, an impossible amount, and a jam that reverses the debit. */\npublic class Main {\n    public static void main(String[] args) {\n        InMemoryBank bank = new InMemoryBank();\n        Card card = new Card(\"4111-0001\", \"ACC-1\");\n        bank.open(card, \"4321\", 1_000_000);\n        NoteHandler cash = new NoteHandler(2000, 5);\n        cash.then(new NoteHandler(500, 10)).then(new NoteHandler(200, 10)).then(new NoteHandler(100, 10));\n        AtomicBoolean jam = new AtomicBoolean(false);\n        ATM atm = new ATM(bank, cash, notes -> !jam.get());\n\n        System.out.println(\"PIN before card:\");\n        atm.enterPin(\"4321\");\n        System.out.println(\"Card, wrong PIN, right PIN, withdraw ₹3,700:\");\n        atm.insertCard(card);\n        atm.enterPin(\"0000\");\n        atm.enterPin(\"4321\");\n        atm.withdraw(3_700);\n        System.out.println(\"Balance now ₹\" + bank.balance(\"ACC-1\") / 100);\n\n        System.out.println(\"Withdraw ₹150 (no ₹50 notes):\");\n        atm.insertCard(card);\n        atm.enterPin(\"4321\");\n        atm.withdraw(150);\n\n        System.out.println(\"Withdraw ₹1,000 but the dispenser jams:\");\n        jam.set(true);\n        atm.withdraw(1_000);\n        System.out.println(\"Balance still ₹\" + bank.balance(\"ACC-1\") / 100);\n    }\n}"
+   }
+  ]
+ }
 }

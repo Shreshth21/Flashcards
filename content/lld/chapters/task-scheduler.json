@@ -214,5 +214,53 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out scheduler.Main",
+  "files": [
+   {
+    "path": "core/Scheduler.java",
+    "code": "package scheduler.core;\n\nimport java.util.Comparator;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.OptionalLong;\nimport java.util.PriorityQueue;\nimport java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.TimeUnit;\nimport java.util.concurrent.locks.Condition;\nimport java.util.concurrent.locks.ReentrantLock;\nimport scheduler.task.Task;\nimport scheduler.trigger.Trigger;\n\n/**\n * A min-heap by next run time; one dispatcher thread waits for the earliest task (no polling) and hands it to\n * a worker pool, so a slow task never delays the others. Cancel is lazy: the dispatcher skips cancelled tasks.\n */\npublic final class Scheduler {\n    private static final int MAX_ATTEMPTS = 3;\n    private final PriorityQueue<ScheduledTask> heap = new PriorityQueue<>(Comparator.comparingLong((ScheduledTask t) -> t.nextRun));\n    private final Map<String, ScheduledTask> byId = new ConcurrentHashMap<>();\n    private final ReentrantLock lock = new ReentrantLock();\n    private final Condition changed = lock.newCondition();\n    private final ExecutorService workers;\n    private final Thread dispatcher;\n    private final long start = System.currentTimeMillis();\n    private final List<String> log = new CopyOnWriteArrayList<>();\n    private volatile boolean running = true;\n\n    public Scheduler(int workerCount) {\n        workers = Executors.newFixedThreadPool(workerCount);\n        dispatcher = new Thread(this::dispatchLoop, \"dispatcher\");\n        dispatcher.start();\n    }\n\n    public long now() {\n        return System.currentTimeMillis() - start;\n    }\n\n    public ScheduledTask schedule(String id, Task task, Trigger trigger) {\n        OptionalLong first = trigger.first(now());\n        ScheduledTask st = new ScheduledTask(id, task, trigger, first.orElseThrow());\n        byId.put(id, st);\n        enqueue(st);\n        return st;\n    }\n\n    public boolean cancel(String id) {\n        ScheduledTask st = byId.get(id);\n        if (st == null || st.state == TaskState.DONE) return false;\n        st.state = TaskState.CANCELLED;\n        return true;\n    }\n\n    private void enqueue(ScheduledTask st) {\n        lock.lock();\n        try {\n            heap.add(st);\n            changed.signal(); // it may be earlier than what the dispatcher is waiting for\n        } finally {\n            lock.unlock();\n        }\n    }\n\n    private void dispatchLoop() {\n        while (running) {\n            ScheduledTask due;\n            lock.lock();\n            try {\n                while (running && (heap.isEmpty() || heap.peek().nextRun > now())) {\n                    long wait = heap.isEmpty() ? 100 : heap.peek().nextRun - now();\n                    changed.await(Math.max(wait, 1), TimeUnit.MILLISECONDS);\n                }\n                if (!running) return;\n                due = heap.poll();\n            } catch (InterruptedException e) {\n                return;\n            } finally {\n                lock.unlock();\n            }\n            if (due.state == TaskState.CANCELLED) continue;\n            due.state = TaskState.RUNNING;\n            workers.submit(() -> runOnce(due));\n        }\n    }\n\n    private void runOnce(ScheduledTask st) {\n        long planned = st.nextRun;\n        try {\n            st.task.run();\n            st.attempts = 0;\n            log.add(String.format(\"%4d ms  %s ran (planned %d ms)\", now(), st.id, planned));\n            OptionalLong next = st.trigger.next(planned, now());\n            if (next.isPresent() && st.state != TaskState.CANCELLED) {\n                st.nextRun = next.getAsLong();\n                st.state = TaskState.SCHEDULED;\n                enqueue(st);\n            } else if (st.state != TaskState.CANCELLED) {\n                st.state = TaskState.DONE;\n            }\n        } catch (Exception e) {\n            if (++st.attempts >= MAX_ATTEMPTS) {\n                st.state = TaskState.FAILED;\n                log.add(String.format(\"%4d ms  %s FAILED after %d tries: %s\", now(), st.id, st.attempts, e.getMessage()));\n            } else {\n                st.nextRun = now() + 20L * (1L << st.attempts); // backoff\n                st.state = TaskState.SCHEDULED;\n                log.add(String.format(\"%4d ms  %s failed (%s), retry %d\", now(), st.id, e.getMessage(), st.attempts));\n                enqueue(st);\n            }\n        }\n    }\n\n    public void shutdown() throws InterruptedException {\n        running = false;\n        lock.lock();\n        try {\n            changed.signalAll();\n        } finally {\n            lock.unlock();\n        }\n        dispatcher.join();\n        workers.shutdown();\n        workers.awaitTermination(5, TimeUnit.SECONDS);\n    }\n\n    public List<String> log() {\n        return log;\n    }\n}",
+    "about": "Heap by next run, dispatcher thread, worker pool",
+    "key": true
+   },
+   {
+    "path": "trigger/Trigger.java",
+    "code": "package scheduler.trigger;\n\nimport java.util.OptionalLong;\n\n/** When a task runs next (Strategy). Empty = never again. Times are millis on the scheduler's clock. */\npublic interface Trigger {\n    OptionalLong first(long now);\n\n    OptionalLong next(long scheduledAt, long finishedAt);\n}",
+    "about": "When a task runs next",
+    "key": true
+   },
+   {
+    "path": "trigger/FixedRate.java",
+    "code": "package scheduler.trigger;\n\nimport java.util.OptionalLong;\n\n/** Every period on the clock, from the planned start: an overrun doesn't shift the schedule. */\npublic class FixedRate implements Trigger {\n    private final long periodMillis;\n    private final int times;\n    private int runs;\n\n    public FixedRate(long periodMillis, int times) {\n        this.periodMillis = periodMillis;\n        this.times = times;\n    }\n\n    public OptionalLong first(long now) {\n        return OptionalLong.of(now + periodMillis);\n    }\n\n    public OptionalLong next(long scheduledAt, long finishedAt) {\n        return ++runs >= times ? OptionalLong.empty() : OptionalLong.of(scheduledAt + periodMillis);\n    }\n}",
+    "about": "Fixed rate vs fixed delay",
+    "key": true
+   },
+   {
+    "path": "core/ScheduledTask.java",
+    "code": "package scheduler.core;\n\nimport scheduler.task.Task;\nimport scheduler.trigger.Trigger;\n\npublic final class ScheduledTask {\n    final String id;\n    final Task task;\n    final Trigger trigger;\n    volatile long nextRun;\n    volatile TaskState state = TaskState.SCHEDULED;\n    int attempts;\n\n    ScheduledTask(String id, Task task, Trigger trigger, long nextRun) {\n        this.id = id;\n        this.task = task;\n        this.trigger = trigger;\n        this.nextRun = nextRun;\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public TaskState state() {\n        return state;\n    }\n}"
+   },
+   {
+    "path": "core/TaskState.java",
+    "code": "package scheduler.core;\n\npublic enum TaskState {\n    SCHEDULED, RUNNING, DONE, FAILED, CANCELLED\n}"
+   },
+   {
+    "path": "task/Task.java",
+    "code": "package scheduler.task;\n\n/** The work itself: an object with run() (Command). */\n@FunctionalInterface\npublic interface Task {\n    void run() throws Exception;\n}"
+   },
+   {
+    "path": "trigger/FixedDelay.java",
+    "code": "package scheduler.trigger;\n\nimport java.util.OptionalLong;\n\n/** A pause after each run finishes. */\npublic class FixedDelay implements Trigger {\n    private final long delayMillis;\n    private final int times;\n    private int runs;\n\n    public FixedDelay(long delayMillis, int times) {\n        this.delayMillis = delayMillis;\n        this.times = times;\n    }\n\n    public OptionalLong first(long now) {\n        return OptionalLong.of(now + delayMillis);\n    }\n\n    public OptionalLong next(long scheduledAt, long finishedAt) {\n        return ++runs >= times ? OptionalLong.empty() : OptionalLong.of(finishedAt + delayMillis);\n    }\n}"
+   },
+   {
+    "path": "trigger/OneOff.java",
+    "code": "package scheduler.trigger;\n\nimport java.util.OptionalLong;\n\npublic class OneOff implements Trigger {\n    private final long delayMillis;\n\n    public OneOff(long delayMillis) {\n        this.delayMillis = delayMillis;\n    }\n\n    public OptionalLong first(long now) {\n        return OptionalLong.of(now + delayMillis);\n    }\n\n    public OptionalLong next(long scheduledAt, long finishedAt) {\n        return OptionalLong.empty();\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package scheduler;\n\nimport java.util.concurrent.atomic.AtomicInteger;\nimport scheduler.core.Scheduler;\nimport scheduler.trigger.FixedDelay;\nimport scheduler.trigger.FixedRate;\nimport scheduler.trigger.OneOff;\n\n/** Demo: one-off, fixed rate and fixed delay tasks, a slow task that doesn't block others, a retry, a cancel. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Scheduler s = new Scheduler(3);\n        s.schedule(\"report\", () -> { }, new OneOff(150));\n        s.schedule(\"heartbeat\", () -> { }, new FixedRate(50, 4));\n        s.schedule(\"slow-export\", () -> Thread.sleep(120), new FixedDelay(40, 2));\n        AtomicInteger calls = new AtomicInteger();\n        s.schedule(\"flaky-sync\", () -> {\n            if (calls.incrementAndGet() < 3) throw new IllegalStateException(\"network blip\");\n        }, new OneOff(30));\n        s.schedule(\"cancel-me\", () -> System.out.println(\"should not run\"), new OneOff(100));\n        s.cancel(\"cancel-me\");\n\n        Thread.sleep(500);\n        s.shutdown();\n        s.log().forEach(System.out::println);\n    }\n}"
+   }
+  ]
+ }
 }

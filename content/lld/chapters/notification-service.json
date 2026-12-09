@@ -215,5 +215,73 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out notification.Main",
+  "files": [
+   {
+    "path": "service/NotificationService.java",
+    "code": "package notification.service;\n\nimport java.util.List;\nimport java.util.Set;\nimport java.util.concurrent.BlockingQueue;\nimport java.util.concurrent.ConcurrentHashMap;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.LinkedBlockingQueue;\nimport java.util.concurrent.TimeUnit;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport notification.channel.ChannelFactory;\nimport notification.channel.SendException;\nimport notification.model.ChannelType;\nimport notification.model.Message;\nimport notification.model.Notification;\nimport notification.model.Priority;\n\n/**\n * send() dedupes and queues, then returns (producer-consumer). Workers always drain HIGH before LOW,\n * retry with exponential backoff, and give up into a dead-letter list.\n */\npublic class NotificationService {\n    private static final int MAX_TRIES = 4;\n    private final BlockingQueue<Notification> high = new LinkedBlockingQueue<>();\n    private final BlockingQueue<Notification> low = new LinkedBlockingQueue<>();\n    private final Set<String> seenKeys = ConcurrentHashMap.newKeySet();\n    private final List<String> deadLetters = new CopyOnWriteArrayList<>();\n    private final List<String> log = new CopyOnWriteArrayList<>();\n    private final AtomicInteger inFlight = new AtomicInteger();\n    private final ChannelFactory channels;\n    private final PreferenceStore prefs;\n    private final Templates templates;\n    private final ExecutorService workers;\n    private final long baseBackoffMillis;\n    private final int workerCount;\n    private volatile boolean running = true;\n\n    public NotificationService(ChannelFactory channels, PreferenceStore prefs, Templates templates, int workerCount, long baseBackoffMillis) {\n        this.channels = channels;\n        this.prefs = prefs;\n        this.templates = templates;\n        this.baseBackoffMillis = baseBackoffMillis;\n        this.workerCount = workerCount;\n        this.workers = Executors.newFixedThreadPool(workerCount);\n    }\n\n    public void start() {\n        for (int i = 0; i < workerCount; i++) workers.submit(this::workLoop);\n    }\n\n    /** Returns false for a duplicate (same idempotency key). */\n    public boolean send(Notification n) {\n        if (!seenKeys.add(n.idempotencyKey())) return false;\n        inFlight.incrementAndGet();\n        (n.priority() == Priority.HIGH ? high : low).add(n);\n        return true;\n    }\n\n    private void workLoop() {\n        while (running) {\n            try {\n                Notification n = high.poll();\n                if (n == null) n = low.poll(20, TimeUnit.MILLISECONDS);\n                if (n == null) continue;\n                deliver(n);\n                inFlight.decrementAndGet();\n            } catch (InterruptedException e) {\n                return;\n            }\n        }\n    }\n\n    private void deliver(Notification n) throws InterruptedException {\n        String body = templates.render(n.template(), n.data());\n        for (ChannelType type : prefs.channels(n.userId(), n.template())) {\n            Message m = new Message(prefs.address(n.userId(), type), body);\n            for (int attempt = 1; ; attempt++) {\n                try {\n                    channels.of(type).send(m);\n                    log.add(n.priority() + \" \" + type + \" → \" + m.to() + (attempt > 1 ? \" (try \" + attempt + \")\" : \"\"));\n                    break;\n                } catch (SendException e) {\n                    if (attempt == MAX_TRIES) {\n                        deadLetters.add(n.idempotencyKey() + \" via \" + type + \": \" + e.getMessage());\n                        break;\n                    }\n                    long backoff = baseBackoffMillis * (1L << (attempt - 1));\n                    Thread.sleep(backoff + (long) (Math.random() * baseBackoffMillis)); // jitter\n                }\n            }\n        }\n    }\n\n    /** Waits for the queues to empty, then stops the workers. */\n    public void shutdown() throws InterruptedException {\n        while (inFlight.get() > 0) Thread.sleep(10);\n        running = false;\n        workers.shutdown();\n        workers.awaitTermination(5, TimeUnit.SECONDS);\n    }\n\n    public List<String> log() {\n        return log;\n    }\n\n    public List<String> deadLetters() {\n        return deadLetters;\n    }\n}",
+    "about": "Dedupe, priority queues, retries, dead letters",
+    "key": true
+   },
+   {
+    "path": "channel/ChannelFactory.java",
+    "code": "package notification.channel;\n\nimport java.util.EnumMap;\nimport java.util.Map;\nimport notification.model.ChannelType;\n\n/** One place that maps a channel type to its sender. */\npublic class ChannelFactory {\n    private final Map<ChannelType, Channel> channels = new EnumMap<>(ChannelType.class);\n\n    public ChannelFactory register(ChannelType type, Channel channel) {\n        channels.put(type, channel);\n        return this;\n    }\n\n    public Channel of(ChannelType type) {\n        Channel c = channels.get(type);\n        if (c == null) throw new IllegalArgumentException(\"No channel for \" + type);\n        return c;\n    }\n}",
+    "about": "Channel type → sender",
+    "key": true
+   },
+   {
+    "path": "channel/Channel.java",
+    "code": "package notification.channel;\n\nimport notification.model.Message;\n\n/** Every channel sends the same way (Strategy). A new channel is a new class plus a factory entry. */\npublic interface Channel {\n    void send(Message m) throws SendException;\n}",
+    "about": "One interface for every channel",
+    "key": true
+   },
+   {
+    "path": "channel/EmailChannel.java",
+    "code": "package notification.channel;\n\nimport java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport notification.model.Message;\n\npublic class EmailChannel implements Channel {\n    private final List<Message> sent = new CopyOnWriteArrayList<>();\n\n    public void send(Message m) {\n        sent.add(m);\n    }\n\n    public List<Message> sent() {\n        return sent;\n    }\n}"
+   },
+   {
+    "path": "channel/PushChannel.java",
+    "code": "package notification.channel;\n\nimport notification.model.Message;\n\n/** Always fails, to show retries ending in the dead-letter store. */\npublic class PushChannel implements Channel {\n    public void send(Message m) throws SendException {\n        throw new SendException(\"device token expired\");\n    }\n}"
+   },
+   {
+    "path": "channel/SendException.java",
+    "code": "package notification.channel;\n\npublic class SendException extends Exception {\n    private static final long serialVersionUID = 1L;\n\n    public SendException(String message) {\n        super(message);\n    }\n}"
+   },
+   {
+    "path": "channel/SmsChannel.java",
+    "code": "package notification.channel;\n\nimport java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport notification.model.Message;\n\n/** A flaky gateway for the demo: the first `failures` sends throw. */\npublic class SmsChannel implements Channel {\n    private final AtomicInteger failuresLeft;\n    private final List<Message> sent = new CopyOnWriteArrayList<>();\n\n    public SmsChannel(int failures) {\n        this.failuresLeft = new AtomicInteger(failures);\n    }\n\n    public void send(Message m) throws SendException {\n        if (failuresLeft.getAndDecrement() > 0) throw new SendException(\"gateway timeout\");\n        sent.add(m);\n    }\n\n    public List<Message> sent() {\n        return sent;\n    }\n}"
+   },
+   {
+    "path": "model/ChannelType.java",
+    "code": "package notification.model;\n\npublic enum ChannelType {\n    EMAIL, SMS, PUSH\n}"
+   },
+   {
+    "path": "model/Message.java",
+    "code": "package notification.model;\n\npublic record Message(String to, String body) {\n}"
+   },
+   {
+    "path": "model/Notification.java",
+    "code": "package notification.model;\n\nimport java.util.Map;\n\n/** idempotencyKey: the caller's id for this notification; a repeat is ignored. */\npublic record Notification(String idempotencyKey, String userId, String template, Map<String, String> data, Priority priority) {\n}"
+   },
+   {
+    "path": "model/Priority.java",
+    "code": "package notification.model;\n\n/** HIGH (OTPs) is always sent before LOW (marketing). */\npublic enum Priority {\n    HIGH, LOW\n}"
+   },
+   {
+    "path": "service/PreferenceStore.java",
+    "code": "package notification.service;\n\nimport java.util.List;\nimport notification.model.ChannelType;\n\npublic interface PreferenceStore {\n    List<ChannelType> channels(String userId, String template);\n\n    String address(String userId, ChannelType channel);\n}"
+   },
+   {
+    "path": "service/Templates.java",
+    "code": "package notification.service;\n\nimport java.util.Map;\n\n/** \"Hi {name}\" + data → text. */\npublic class Templates {\n    private final Map<String, String> templates;\n\n    public Templates(Map<String, String> templates) {\n        this.templates = templates;\n    }\n\n    public String render(String name, Map<String, String> data) {\n        String t = templates.get(name);\n        for (Map.Entry<String, String> e : data.entrySet()) t = t.replace(\"{\" + e.getKey() + \"}\", e.getValue());\n        return t;\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package notification;\n\nimport java.util.List;\nimport java.util.Map;\nimport notification.channel.ChannelFactory;\nimport notification.channel.EmailChannel;\nimport notification.channel.PushChannel;\nimport notification.channel.SmsChannel;\nimport notification.model.ChannelType;\nimport notification.model.Notification;\nimport notification.model.Priority;\nimport notification.service.NotificationService;\nimport notification.service.PreferenceStore;\nimport notification.service.Templates;\n\n/** Demo: an OTP jumps a marketing queue, a duplicate is dropped, SMS retries, push dead-letters. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        EmailChannel email = new EmailChannel();\n        SmsChannel sms = new SmsChannel(2);\n        ChannelFactory factory = new ChannelFactory().register(ChannelType.EMAIL, email).register(ChannelType.SMS, sms).register(ChannelType.PUSH, new PushChannel());\n        PreferenceStore prefs = new PreferenceStore() {\n            public List<ChannelType> channels(String user, String template) {\n                if (template.equals(\"otp\")) return List.of(ChannelType.SMS);\n                if (template.equals(\"order\")) return List.of(ChannelType.EMAIL, ChannelType.PUSH);\n                return List.of(ChannelType.EMAIL);\n            }\n\n            public String address(String user, ChannelType c) {\n                return c == ChannelType.EMAIL ? user + \"@example.com\" : c == ChannelType.SMS ? \"+91-98450-00\" + user.length() : \"device-\" + user;\n            }\n        };\n        Templates templates = new Templates(Map.of(\"otp\", \"Your code is {code}\", \"promo\", \"Hi {name}, 20% off today\", \"order\", \"Order {id} shipped\"));\n        NotificationService svc = new NotificationService(factory, prefs, templates, 1, 5);\n\n        for (int i = 0; i < 5; i++) svc.send(new Notification(\"promo-\" + i, \"u\" + i, \"promo\", Map.of(\"name\", \"user\" + i), Priority.LOW));\n        svc.send(new Notification(\"otp-ana-1\", \"ana\", \"otp\", Map.of(\"code\", \"482913\"), Priority.HIGH));\n        boolean dup = svc.send(new Notification(\"otp-ana-1\", \"ana\", \"otp\", Map.of(\"code\", \"482913\"), Priority.HIGH));\n        svc.send(new Notification(\"order-77\", \"ben\", \"order\", Map.of(\"id\", \"77\"), Priority.LOW));\n        svc.start(); // a burst is already queued: the HIGH-priority OTP still goes first\n        svc.shutdown();\n\n        System.out.println(\"Duplicate OTP accepted? \" + dup);\n        svc.log().forEach(l -> System.out.println(\"  \" + l));\n        System.out.println(\"Dead letters: \" + svc.deadLetters());\n    }\n}"
+   }
+  ]
+ }
 }

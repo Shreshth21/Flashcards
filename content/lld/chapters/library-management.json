@@ -207,5 +207,61 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out library.Main",
+  "files": [
+   {
+    "path": "service/LibraryService.java",
+    "code": "package library.service;\n\nimport java.time.LocalDate;\nimport java.util.ArrayList;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Optional;\nimport library.model.Book;\nimport library.model.BookCopy;\nimport library.model.CopyStatus;\nimport library.model.Loan;\nimport library.model.Member;\nimport library.model.MembershipType;\nimport library.notify.Notifier;\nimport library.policy.FinePolicy;\n\n/** The rules that span members, copies and reservations live here, not in the entities. */\npublic class LibraryService {\n    private final Map<String, Book> books = new HashMap<>();\n    private final Map<String, BookCopy> copies = new HashMap<>();\n    private final Map<String, Loan> openLoans = new HashMap<>();\n    private final Map<MembershipType, FinePolicy> finePolicies;\n    private final Notifier notifier;\n\n    public LibraryService(Map<MembershipType, FinePolicy> finePolicies, Notifier notifier) {\n        this.finePolicies = finePolicies;\n        this.notifier = notifier;\n    }\n\n    public void addCopy(Book book, String barcode) {\n        books.putIfAbsent(book.isbn(), book);\n        copies.put(barcode, new BookCopy(barcode, book));\n    }\n\n    public List<Book> search(String text) {\n        String t = text.toLowerCase();\n        return books.values().stream().filter(b -> b.title().toLowerCase().contains(t) || b.author().toLowerCase().contains(t)).toList();\n    }\n\n    public Optional<BookCopy> availableCopy(Book book, Member forMember) {\n        return copies.values().stream().filter(c -> c.book() == book)\n                .filter(c -> c.status() == CopyStatus.AVAILABLE || (c.status() == CopyStatus.ON_HOLD && c.heldFor() == forMember))\n                .findFirst();\n    }\n\n    public Loan checkout(Member m, BookCopy copy, LocalDate today) {\n        if (m.unpaidFines() > 0) throw new IllegalStateException(m.name() + \" has unpaid fines\");\n        if (m.activeLoans().size() >= m.type().maxLoans()) throw new IllegalStateException(m.name() + \" is at the loan limit\");\n        boolean heldForThem = copy.status() == CopyStatus.ON_HOLD && copy.heldFor() == m;\n        if (copy.status() != CopyStatus.AVAILABLE && !heldForThem) throw new IllegalStateException(copy.barcode() + \" is not available\");\n        Loan loan = new Loan(copy, m, today, today.plusDays(m.type().loanDays()));\n        copy.setStatus(CopyStatus.ON_LOAN, null);\n        m.activeLoans().add(loan);\n        openLoans.put(copy.barcode(), loan);\n        if (heldForThem) copy.book().reservations().remove(m);\n        return loan;\n    }\n\n    public long returnCopy(String barcode, LocalDate today) {\n        Loan loan = openLoans.remove(barcode);\n        if (loan == null) throw new IllegalStateException(barcode + \" is not on loan\");\n        loan.close(today);\n        Member m = loan.member();\n        m.activeLoans().remove(loan);\n        long fine = finePolicies.get(m.type()).finePaise(loan, today);\n        m.addFine(fine);\n        BookCopy copy = loan.copy();\n        Member next = copy.book().reservations().peek();\n        if (next != null) {\n            copy.setStatus(CopyStatus.ON_HOLD, next);\n            notifier.bookReady(next, copy.book());\n        } else {\n            copy.setStatus(CopyStatus.AVAILABLE, null);\n        }\n        return fine;\n    }\n\n    public void reserve(Member m, Book book) {\n        if (availableCopy(book, m).isPresent()) throw new IllegalStateException(\"A copy is on the shelf: borrow it\");\n        if (!book.reservations().contains(m)) book.reservations().add(m);\n    }\n\n    public List<Loan> openLoans() {\n        return new ArrayList<>(openLoans.values());\n    }\n}",
+    "about": "Checkout rules, returns, fines and holds",
+    "key": true
+   },
+   {
+    "path": "model/BookCopy.java",
+    "code": "package library.model;\n\n/** One physical item with a barcode. */\npublic class BookCopy {\n    private final String barcode;\n    private final Book book;\n    private CopyStatus status = CopyStatus.AVAILABLE;\n    private Member heldFor;\n\n    public BookCopy(String barcode, Book book) {\n        this.barcode = barcode;\n        this.book = book;\n    }\n\n    public String barcode() {\n        return barcode;\n    }\n\n    public Book book() {\n        return book;\n    }\n\n    public CopyStatus status() {\n        return status;\n    }\n\n    public Member heldFor() {\n        return heldFor;\n    }\n\n    public void setStatus(CopyStatus status, Member heldFor) {\n        this.status = status;\n        this.heldFor = heldFor;\n    }\n}",
+    "about": "One physical copy and its status",
+    "key": true
+   },
+   {
+    "path": "policy/FinePolicy.java",
+    "code": "package library.policy;\n\nimport java.time.LocalDate;\nimport library.model.Loan;\n\n/** Fine rules per membership type (Strategy). */\npublic interface FinePolicy {\n    long finePaise(Loan loan, LocalDate returnedOn);\n}",
+    "about": "Fine rules per membership type",
+    "key": true
+   },
+   {
+    "path": "model/Book.java",
+    "code": "package library.model;\n\nimport java.util.ArrayDeque;\nimport java.util.Deque;\n\n/** The title. Search works on books; lending works on copies. Holds the reservation queue. */\npublic class Book {\n    private final String isbn;\n    private final String title;\n    private final String author;\n    private final Deque<Member> reservations = new ArrayDeque<>();\n\n    public Book(String isbn, String title, String author) {\n        this.isbn = isbn;\n        this.title = title;\n        this.author = author;\n    }\n\n    public String isbn() {\n        return isbn;\n    }\n\n    public String title() {\n        return title;\n    }\n\n    public String author() {\n        return author;\n    }\n\n    public Deque<Member> reservations() {\n        return reservations;\n    }\n}"
+   },
+   {
+    "path": "model/CopyStatus.java",
+    "code": "package library.model;\n\npublic enum CopyStatus {\n    AVAILABLE, ON_LOAN, ON_HOLD, LOST\n}"
+   },
+   {
+    "path": "model/Loan.java",
+    "code": "package library.model;\n\nimport java.time.LocalDate;\n\npublic class Loan {\n    private final BookCopy copy;\n    private final Member member;\n    private final LocalDate issued;\n    private final LocalDate due;\n    private LocalDate returned;\n\n    public Loan(BookCopy copy, Member member, LocalDate issued, LocalDate due) {\n        this.copy = copy;\n        this.member = member;\n        this.issued = issued;\n        this.due = due;\n    }\n\n    public BookCopy copy() {\n        return copy;\n    }\n\n    public Member member() {\n        return member;\n    }\n\n    public LocalDate issued() {\n        return issued;\n    }\n\n    public LocalDate due() {\n        return due;\n    }\n\n    public LocalDate returned() {\n        return returned;\n    }\n\n    public void close(LocalDate on) {\n        returned = on;\n    }\n}"
+   },
+   {
+    "path": "model/Member.java",
+    "code": "package library.model;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\npublic class Member {\n    private final String id;\n    private final String name;\n    private final MembershipType type;\n    private final List<Loan> activeLoans = new ArrayList<>();\n    private long unpaidFinesPaise;\n\n    public Member(String id, String name, MembershipType type) {\n        this.id = id;\n        this.name = name;\n        this.type = type;\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public String name() {\n        return name;\n    }\n\n    public MembershipType type() {\n        return type;\n    }\n\n    public List<Loan> activeLoans() {\n        return activeLoans;\n    }\n\n    public long unpaidFines() {\n        return unpaidFinesPaise;\n    }\n\n    public void addFine(long paise) {\n        unpaidFinesPaise += paise;\n    }\n\n    public void payFines() {\n        unpaidFinesPaise = 0;\n    }\n}"
+   },
+   {
+    "path": "model/MembershipType.java",
+    "code": "package library.model;\n\npublic enum MembershipType {\n    STANDARD(3, 14), STUDENT(5, 21);\n\n    private final int maxLoans;\n    private final int loanDays;\n\n    MembershipType(int maxLoans, int loanDays) {\n        this.maxLoans = maxLoans;\n        this.loanDays = loanDays;\n    }\n\n    public int maxLoans() {\n        return maxLoans;\n    }\n\n    public int loanDays() {\n        return loanDays;\n    }\n}"
+   },
+   {
+    "path": "notify/Notifier.java",
+    "code": "package library.notify;\n\nimport library.model.Book;\nimport library.model.Member;\n\n/** Tells a member their reserved book is ready (email, SMS…). */\npublic interface Notifier {\n    void bookReady(Member member, Book book);\n}"
+   },
+   {
+    "path": "policy/PerDayFinePolicy.java",
+    "code": "package library.policy;\n\nimport java.time.LocalDate;\nimport java.time.temporal.ChronoUnit;\nimport library.model.Loan;\n\npublic class PerDayFinePolicy implements FinePolicy {\n    private final long perDayPaise;\n    private final long capPaise;\n\n    public PerDayFinePolicy(long perDayPaise, long capPaise) {\n        this.perDayPaise = perDayPaise;\n        this.capPaise = capPaise;\n    }\n\n    public long finePaise(Loan loan, LocalDate returnedOn) {\n        long late = Math.max(0, ChronoUnit.DAYS.between(loan.due(), returnedOn));\n        return Math.min(capPaise, late * perDayPaise);\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package library;\n\nimport java.time.LocalDate;\nimport java.util.Map;\nimport library.model.Book;\nimport library.model.Member;\nimport library.model.MembershipType;\nimport library.policy.PerDayFinePolicy;\nimport library.service.LibraryService;\n\n/** Demo: search, borrow the only copy, reserve it, a late return with a fine, then the reserver borrows. */\npublic class Main {\n    public static void main(String[] args) {\n        LibraryService lib = new LibraryService(\n                Map.of(MembershipType.STANDARD, new PerDayFinePolicy(1_000, 50_000), MembershipType.STUDENT, new PerDayFinePolicy(500, 20_000)),\n                (member, book) -> System.out.println(\"  notify \" + member.name() + \": '\" + book.title() + \"' is ready for you\"));\n        Book ddia = new Book(\"978-1449373320\", \"Designing Data-Intensive Applications\", \"Martin Kleppmann\");\n        lib.addCopy(ddia, \"C-001\");\n        Member ana = new Member(\"m1\", \"Ana\", MembershipType.STANDARD);\n        Member ben = new Member(\"m2\", \"Ben\", MembershipType.STUDENT);\n        LocalDate day0 = LocalDate.of(2026, 12, 1);\n\n        System.out.println(\"Search 'kleppmann': \" + lib.search(\"kleppmann\").stream().map(Book::title).toList());\n        var loan = lib.checkout(ana, lib.availableCopy(ddia, ana).orElseThrow(), day0);\n        System.out.println(\"Ana borrows C-001, due \" + loan.due());\n        lib.reserve(ben, ddia);\n        System.out.println(\"Ben reserves it\");\n        long fine = lib.returnCopy(\"C-001\", loan.due().plusDays(3));\n        System.out.println(\"Ana returns 3 days late: fine ₹\" + fine / 100);\n        try {\n            lib.checkout(ana, lib.availableCopy(ddia, ben).orElseThrow(), day0.plusDays(20));\n        } catch (IllegalStateException e) {\n            System.out.println(\"Ana tries again: \" + e.getMessage());\n        }\n        var benLoan = lib.checkout(ben, lib.availableCopy(ddia, ben).orElseThrow(), day0.plusDays(20));\n        System.out.println(\"Ben borrows the held copy, due \" + benLoan.due() + \" (students get 21 days)\");\n    }\n}"
+   }
+  ]
+ }
 }

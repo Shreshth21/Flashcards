@@ -208,5 +208,53 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out elevator.Main",
+  "files": [
+   {
+    "path": "model/Elevator.java",
+    "code": "package elevator.model;\n\nimport java.util.ArrayList;\nimport java.util.Collections;\nimport java.util.List;\nimport java.util.TreeSet;\n\n/**\n * LOOK scheduling: keep going while there are stops ahead, then turn round.\n * Up stops ascend, down stops descend, so the next stop is always first in its set.\n */\npublic class Elevator {\n    private final int id;\n    private final TreeSet<Integer> upStops = new TreeSet<>();\n    private final TreeSet<Integer> downStops = new TreeSet<>(Collections.reverseOrder());\n    private final List<ElevatorListener> listeners = new ArrayList<>();\n    private int floor;\n    private Direction direction = Direction.IDLE;\n    private ElevatorState state = ElevatorState.IDLE;\n\n    public Elevator(int id, int startFloor) {\n        this.id = id;\n        this.floor = startFloor;\n    }\n\n    public void addListener(ElevatorListener l) {\n        listeners.add(l);\n    }\n\n    public void addStop(int target) {\n        if (state == ElevatorState.MAINTENANCE) throw new IllegalStateException(\"Elevator \" + id + \" is in maintenance\");\n        if (target == floor && state != ElevatorState.MOVING) {\n            state = ElevatorState.DOORS_OPEN;\n            return;\n        }\n        if (target > floor) upStops.add(target);\n        else downStops.add(target);\n        if (direction == Direction.IDLE) direction = target > floor ? Direction.UP : Direction.DOWN;\n    }\n\n    /** One tick: close doors, or move one floor and open doors if this floor is a stop. */\n    public void step() {\n        if (state == ElevatorState.MAINTENANCE) return;\n        if (state == ElevatorState.DOORS_OPEN) state = upStops.isEmpty() && downStops.isEmpty() ? ElevatorState.IDLE : ElevatorState.MOVING;\n        if (direction == Direction.UP && upStops.isEmpty() && !downStops.isEmpty()) direction = Direction.DOWN;\n        if (direction == Direction.DOWN && downStops.isEmpty() && !upStops.isEmpty()) direction = Direction.UP;\n        if (upStops.isEmpty() && downStops.isEmpty()) {\n            direction = Direction.IDLE;\n            if (state != ElevatorState.DOORS_OPEN) state = ElevatorState.IDLE;\n            return;\n        }\n        state = ElevatorState.MOVING;\n        floor += direction == Direction.UP ? 1 : -1;\n        TreeSet<Integer> stops = direction == Direction.UP ? upStops : downStops;\n        if (stops.remove(floor)) state = ElevatorState.DOORS_OPEN;\n        // A stop on the other list at this floor (passed while going the other way) is served too.\n        if ((direction == Direction.UP ? downStops : upStops).remove(floor)) state = ElevatorState.DOORS_OPEN;\n        for (ElevatorListener l : listeners) l.onFloor(id, floor, direction);\n    }\n\n    public void setMaintenance(boolean on) {\n        state = on ? ElevatorState.MAINTENANCE : ElevatorState.IDLE;\n        if (on) {\n            upStops.clear();\n            downStops.clear();\n            direction = Direction.IDLE;\n        }\n    }\n\n    public int id() {\n        return id;\n    }\n\n    public int floor() {\n        return floor;\n    }\n\n    public Direction direction() {\n        return direction;\n    }\n\n    public ElevatorState state() {\n        return state;\n    }\n\n    public boolean hasStops() {\n        return !upStops.isEmpty() || !downStops.isEmpty();\n    }\n}",
+    "about": "LOOK: serve stops ahead, then turn round",
+    "key": true
+   },
+   {
+    "path": "dispatch/NearestCarStrategy.java",
+    "code": "package elevator.dispatch;\n\nimport java.util.Comparator;\nimport java.util.List;\nimport elevator.model.Direction;\nimport elevator.model.Elevator;\nimport elevator.model.ElevatorState;\nimport elevator.model.HallCall;\n\n/** Prefer a car already heading to the floor in the same direction, then an idle one, by distance. */\npublic class NearestCarStrategy implements DispatchStrategy {\n    private static final int MOVING_AWAY_PENALTY = 1_000;\n\n    public Elevator pick(HallCall call, List<Elevator> elevators) {\n        return elevators.stream()\n                .filter(e -> e.state() != ElevatorState.MAINTENANCE)\n                .min(Comparator.comparingInt(e -> cost(e, call)))\n                .orElseThrow(() -> new IllegalStateException(\"No elevator available\"));\n    }\n\n    private int cost(Elevator e, HallCall call) {\n        int distance = Math.abs(e.floor() - call.floor());\n        if (e.direction() == Direction.IDLE) return distance;\n        boolean onTheWay = e.direction() == Direction.UP ? call.floor() >= e.floor() : call.floor() <= e.floor();\n        if (onTheWay && e.direction() == call.direction()) return distance;\n        return distance + MOVING_AWAY_PENALTY;\n    }\n}",
+    "about": "Which car answers a hall call",
+    "key": true
+   },
+   {
+    "path": "ElevatorSystem.java",
+    "code": "package elevator;\n\nimport java.util.List;\nimport elevator.dispatch.DispatchStrategy;\nimport elevator.model.Elevator;\nimport elevator.model.HallCall;\n\n/** Hall calls go through the dispatcher; car calls go straight to that elevator. */\npublic class ElevatorSystem {\n    private final List<Elevator> elevators;\n    private final DispatchStrategy dispatcher;\n\n    public ElevatorSystem(List<Elevator> elevators, DispatchStrategy dispatcher) {\n        this.elevators = elevators;\n        this.dispatcher = dispatcher;\n    }\n\n    public Elevator hallCall(HallCall call) {\n        Elevator e = dispatcher.pick(call, elevators);\n        e.addStop(call.floor());\n        return e;\n    }\n\n    public void carCall(int elevatorId, int floor) {\n        elevators.get(elevatorId).addStop(floor);\n    }\n\n    /** Advance the simulation one tick: every car moves at most one floor. */\n    public void step() {\n        for (Elevator e : elevators) e.step();\n    }\n\n    public boolean busy() {\n        return elevators.stream().anyMatch(Elevator::hasStops);\n    }\n\n    public List<Elevator> elevators() {\n        return elevators;\n    }\n}",
+    "about": "Hall calls via the dispatcher, car calls direct",
+    "key": true
+   },
+   {
+    "path": "dispatch/DispatchStrategy.java",
+    "code": "package elevator.dispatch;\n\nimport java.util.List;\nimport elevator.model.Elevator;\nimport elevator.model.HallCall;\n\n/** Which car answers a hall call. Swappable (Strategy): nearest, zoning, energy saving… */\npublic interface DispatchStrategy {\n    Elevator pick(HallCall call, List<Elevator> elevators);\n}"
+   },
+   {
+    "path": "model/Direction.java",
+    "code": "package elevator.model;\n\npublic enum Direction {\n    UP, DOWN, IDLE\n}"
+   },
+   {
+    "path": "model/ElevatorListener.java",
+    "code": "package elevator.model;\n\n/** Floor displays observe elevators (Observer). */\npublic interface ElevatorListener {\n    void onFloor(int elevatorId, int floor, Direction direction);\n}"
+   },
+   {
+    "path": "model/ElevatorState.java",
+    "code": "package elevator.model;\n\n/** What the car is doing; each state allows different actions (doors open only when stopped). */\npublic enum ElevatorState {\n    IDLE, MOVING, DOORS_OPEN, MAINTENANCE\n}"
+   },
+   {
+    "path": "model/HallCall.java",
+    "code": "package elevator.model;\n\n/** Someone on a floor pressed up or down. */\npublic record HallCall(int floor, Direction direction) {\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package elevator;\n\nimport java.util.List;\nimport elevator.dispatch.NearestCarStrategy;\nimport elevator.model.Direction;\nimport elevator.model.Elevator;\nimport elevator.model.HallCall;\n\n/** Demo: two cars, hall calls dispatched by cost, and one car serving stops in LOOK order. */\npublic class Main {\n    public static void main(String[] args) {\n        Elevator a = new Elevator(0, 0);\n        Elevator b = new Elevator(1, 9);\n        StringBuilder trace = new StringBuilder();\n        a.addListener((id, floor, dir) -> {\n            if (id == 0) trace.append(floor).append(' ');\n        });\n        ElevatorSystem sys = new ElevatorSystem(List.of(a, b), new NearestCarStrategy());\n\n        System.out.println(\"Call at 2 going up → car \" + sys.hallCall(new HallCall(2, Direction.UP)).id());\n        System.out.println(\"Call at 8 going down → car \" + sys.hallCall(new HallCall(8, Direction.DOWN)).id());\n        sys.carCall(0, 6);\n        sys.carCall(0, 4);\n        sys.step();\n        sys.step();\n        sys.carCall(0, 1); // behind car 0: served after it turns round\n        System.out.println(\"Call at 5 going up → car \" + sys.hallCall(new HallCall(5, Direction.UP)).id() + \" (car 0 is on its way up)\");\n        while (sys.busy()) sys.step();\n        System.out.println(\"Car 0 floors visited: \" + trace.toString().trim());\n        b.setMaintenance(true);\n        System.out.println(\"Car 1 in maintenance; call at 9 → car \" + sys.hallCall(new HallCall(9, Direction.DOWN)).id());\n    }\n}"
+   }
+  ]
+ }
 }

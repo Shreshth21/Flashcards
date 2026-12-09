@@ -42,6 +42,15 @@ describe('LLD content', () => {
     expect(p.diagrams.some((d: { visual: { steps: { panels: { kind: string }[] }[] } }) => d.visual.steps[0].panels[0].kind === 'classes')).toBe(true)
   })
 
+  it('gives every problem a runnable Java solution with three key files', () => {
+    for (const c of chapters.filter((x) => x.kind === 'design')) {
+      expect(c.code?.language, c.slug).toBe('Java')
+      expect(c.code.run, c.slug).toMatch(/java -cp out \w+\.Main$/)
+      expect(c.code.files.some((f: { path: string }) => f.path === 'Main.java'), c.slug).toBe(true)
+      expect(c.code.files.filter((f: { key?: boolean; about?: string }) => f.key && f.about).length, c.slug).toBe(3)
+    }
+  })
+
   it('drill questions have one answer among their options, all naming catalog entries', () => {
     for (const q of drill.questions) {
       expect(q.options).toContain(q.answer)

@@ -205,5 +205,69 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out ridesharing.Main",
+  "files": [
+   {
+    "path": "service/RideService.java",
+    "code": "package ridesharing.service;\n\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport ridesharing.geo.LocationIndex;\nimport ridesharing.model.Driver;\nimport ridesharing.model.Location;\nimport ridesharing.model.Ride;\nimport ridesharing.model.RideState;\nimport ridesharing.strategy.MatchingStrategy;\nimport ridesharing.strategy.PricingStrategy;\n\npublic class RideService {\n    private static final int MAX_RINGS = 6;\n    private final LocationIndex index;\n    private final MatchingStrategy matching;\n    private final PricingStrategy pricing;\n    private final AtomicInteger ids = new AtomicInteger();\n\n    public RideService(LocationIndex index, MatchingStrategy matching, PricingStrategy pricing) {\n        this.index = index;\n        this.matching = matching;\n        this.pricing = pricing;\n    }\n\n    /**\n     * Search the nearest cells first and widen ring by ring. Within a ring, take the best-ranked driver we can\n     * atomically assign: others may be racing for the same drivers.\n     */\n    public Optional<Ride> request(String rider, Location pickup, Location drop) {\n        Ride ride = new Ride(\"R\" + ids.incrementAndGet(), rider, pickup, drop);\n        for (int ring = 1; ring <= MAX_RINGS; ring++) {\n            for (Driver d : matching.rank(ride, index.within(pickup, ring))) {\n                if (d.tryAssign()) {\n                    ride.setDriver(d);\n                    ride.moveTo(RideState.ACCEPTED);\n                    return Optional.of(ride);\n                }\n            }\n        }\n        ride.moveTo(RideState.CANCELLED);\n        return Optional.empty();\n    }\n\n    public void start(Ride ride) {\n        ride.moveTo(RideState.IN_PROGRESS);\n    }\n\n    public void complete(Ride ride, double minutes) {\n        ride.setFare(pricing.farePaise(ride, minutes));\n        ride.moveTo(RideState.COMPLETED);\n        ride.driver().release();\n        index.update(ride.driver(), ride.drop());\n    }\n}",
+    "about": "Widen the search ring; assign with compare-and-set",
+    "key": true
+   },
+   {
+    "path": "geo/LocationIndex.java",
+    "code": "package ridesharing.geo;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Set;\nimport java.util.concurrent.ConcurrentHashMap;\nimport ridesharing.model.Driver;\nimport ridesharing.model.Location;\n\n/** Drivers bucketed by grid cell (~1 km). A search looks at the rider's cell and its rings, widening until it finds some. */\npublic class LocationIndex {\n    private static final double CELL = 0.01;\n    private final ConcurrentHashMap<Long, Set<Driver>> cells = new ConcurrentHashMap<>();\n    private final ConcurrentHashMap<String, Long> cellOf = new ConcurrentHashMap<>();\n\n    private static long key(int x, int y) {\n        return ((long) x << 32) ^ (y & 0xffffffffL);\n    }\n\n    private static int cx(Location l) {\n        return (int) Math.floor(l.lon() / CELL);\n    }\n\n    private static int cy(Location l) {\n        return (int) Math.floor(l.lat() / CELL);\n    }\n\n    public void update(Driver d, Location l) {\n        long k = key(cx(l), cy(l));\n        Long old = cellOf.put(d.id(), k);\n        if (old != null && old != k) cells.getOrDefault(old, Set.of()).remove(d);\n        cells.computeIfAbsent(k, x -> ConcurrentHashMap.newKeySet()).add(d);\n        d.moveTo(l);\n    }\n\n    /** Drivers in the cells within `ring` cells of the point (ring 1 = the 3×3 block around it). */\n    public List<Driver> within(Location l, int ring) {\n        int x = cx(l), y = cy(l);\n        List<Driver> found = new ArrayList<>();\n        for (int dx = -ring; dx <= ring; dx++)\n            for (int dy = -ring; dy <= ring; dy++) found.addAll(cells.getOrDefault(key(x + dx, y + dy), Set.of()));\n        return found;\n    }\n}",
+    "about": "Drivers bucketed by grid cell",
+    "key": true
+   },
+   {
+    "path": "model/Ride.java",
+    "code": "package ridesharing.model;\n\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.CopyOnWriteArrayList;\n\npublic class Ride {\n    private static final Map<RideState, List<RideState>> NEXT = Map.of(\n            RideState.REQUESTED, List.of(RideState.ACCEPTED, RideState.CANCELLED),\n            RideState.ACCEPTED, List.of(RideState.IN_PROGRESS, RideState.CANCELLED),\n            RideState.IN_PROGRESS, List.of(RideState.COMPLETED));\n    private final String id;\n    private final String rider;\n    private final Location pickup;\n    private final Location drop;\n    private final List<RideListener> listeners = new CopyOnWriteArrayList<>();\n    private RideState state = RideState.REQUESTED;\n    private Driver driver;\n    private long farePaise;\n\n    public Ride(String id, String rider, Location pickup, Location drop) {\n        this.id = id;\n        this.rider = rider;\n        this.pickup = pickup;\n        this.drop = drop;\n    }\n\n    public synchronized void moveTo(RideState next) {\n        if (!NEXT.getOrDefault(state, List.of()).contains(next)) throw new IllegalStateException(state + \" → \" + next + \" is not allowed\");\n        state = next;\n        for (RideListener l : listeners) l.onChange(this);\n    }\n\n    public void addListener(RideListener l) {\n        listeners.add(l);\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public String rider() {\n        return rider;\n    }\n\n    public Location pickup() {\n        return pickup;\n    }\n\n    public Location drop() {\n        return drop;\n    }\n\n    public RideState state() {\n        return state;\n    }\n\n    public Driver driver() {\n        return driver;\n    }\n\n    public void setDriver(Driver d) {\n        driver = d;\n    }\n\n    public long fare() {\n        return farePaise;\n    }\n\n    public void setFare(long paise) {\n        farePaise = paise;\n    }\n}",
+    "about": "Allowed state changes; observers",
+    "key": true
+   },
+   {
+    "path": "model/Driver.java",
+    "code": "package ridesharing.model;\n\nimport java.util.concurrent.atomic.AtomicReference;\n\n/** Status is compare-and-set: two rides can't grab the same driver. */\npublic class Driver {\n    private final String id;\n    private final double rating;\n    private final AtomicReference<DriverStatus> status = new AtomicReference<>(DriverStatus.AVAILABLE);\n    private volatile Location location;\n\n    public Driver(String id, double rating, Location location) {\n        this.id = id;\n        this.rating = rating;\n        this.location = location;\n    }\n\n    public boolean tryAssign() {\n        return status.compareAndSet(DriverStatus.AVAILABLE, DriverStatus.ON_TRIP);\n    }\n\n    public void release() {\n        status.set(DriverStatus.AVAILABLE);\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public double rating() {\n        return rating;\n    }\n\n    public DriverStatus status() {\n        return status.get();\n    }\n\n    public Location location() {\n        return location;\n    }\n\n    public void moveTo(Location l) {\n        location = l;\n    }\n}"
+   },
+   {
+    "path": "model/DriverStatus.java",
+    "code": "package ridesharing.model;\n\npublic enum DriverStatus {\n    AVAILABLE, ON_TRIP, OFFLINE\n}"
+   },
+   {
+    "path": "model/Location.java",
+    "code": "package ridesharing.model;\n\npublic record Location(double lat, double lon) {\n    /** Haversine distance in km. */\n    public double km(Location o) {\n        double la1 = Math.toRadians(lat), la2 = Math.toRadians(o.lat), dla = la2 - la1, dlo = Math.toRadians(o.lon - lon);\n        double h = Math.sin(dla / 2) * Math.sin(dla / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dlo / 2) * Math.sin(dlo / 2);\n        return 2 * 6371 * Math.asin(Math.sqrt(h));\n    }\n}"
+   },
+   {
+    "path": "model/RideListener.java",
+    "code": "package ridesharing.model;\n\n/** Rider and driver apps follow the ride (Observer). */\npublic interface RideListener {\n    void onChange(Ride ride);\n}"
+   },
+   {
+    "path": "model/RideState.java",
+    "code": "package ridesharing.model;\n\npublic enum RideState {\n    REQUESTED, ACCEPTED, IN_PROGRESS, COMPLETED, CANCELLED\n}"
+   },
+   {
+    "path": "strategy/MatchingStrategy.java",
+    "code": "package ridesharing.strategy;\n\nimport java.util.List;\nimport ridesharing.model.Driver;\nimport ridesharing.model.Ride;\n\n/** Orders candidates best first (Strategy): nearest, best rated, quickest to arrive… */\npublic interface MatchingStrategy {\n    List<Driver> rank(Ride ride, List<Driver> candidates);\n}"
+   },
+   {
+    "path": "strategy/NearestMatching.java",
+    "code": "package ridesharing.strategy;\n\nimport java.util.Comparator;\nimport java.util.List;\nimport ridesharing.model.Driver;\nimport ridesharing.model.Ride;\n\npublic class NearestMatching implements MatchingStrategy {\n    public List<Driver> rank(Ride ride, List<Driver> candidates) {\n        return candidates.stream().sorted(Comparator.comparingDouble(d -> d.location().km(ride.pickup()))).toList();\n    }\n}"
+   },
+   {
+    "path": "strategy/PricingStrategy.java",
+    "code": "package ridesharing.strategy;\n\nimport ridesharing.model.Ride;\n\npublic interface PricingStrategy {\n    long farePaise(Ride ride, double minutes);\n}"
+   },
+   {
+    "path": "strategy/SurgePricing.java",
+    "code": "package ridesharing.strategy;\n\nimport java.util.function.DoubleSupplier;\nimport ridesharing.model.Ride;\n\n/** base + per km + per minute, × surge (demand vs free drivers near the pickup). */\npublic class SurgePricing implements PricingStrategy {\n    private final DoubleSupplier surge;\n\n    public SurgePricing(DoubleSupplier surge) {\n        this.surge = surge;\n    }\n\n    public long farePaise(Ride r, double minutes) {\n        double km = r.pickup().km(r.drop());\n        double rupees = (50 + 12 * km + 2 * minutes) * surge.getAsDouble();\n        return Math.round(rupees * 100);\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package ridesharing;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\nimport ridesharing.geo.LocationIndex;\nimport ridesharing.model.Driver;\nimport ridesharing.model.Location;\nimport ridesharing.model.Ride;\nimport ridesharing.service.RideService;\nimport ridesharing.strategy.NearestMatching;\nimport ridesharing.strategy.SurgePricing;\n\n/** Demo: nearest driver, a full trip with surge, then 10 riders racing for 3 drivers. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        LocationIndex index = new LocationIndex();\n        Location mgRoad = new Location(12.9756, 77.6066), airport = new Location(13.1986, 77.7066);\n        Driver d1 = new Driver(\"D1\", 4.9, new Location(12.9800, 77.6100));\n        Driver d2 = new Driver(\"D2\", 4.6, new Location(12.9760, 77.6070));\n        Driver d3 = new Driver(\"D3\", 4.8, new Location(12.9300, 77.6200));\n        for (Driver d : List.of(d1, d2, d3)) index.update(d, d.location());\n        RideService svc = new RideService(index, new NearestMatching(), new SurgePricing(() -> 1.5));\n\n        Ride ride = svc.request(\"ana\", mgRoad, airport).orElseThrow();\n        ride.addListener(r -> System.out.println(\"  Ana's app: ride \" + r.id() + \" is \" + r.state()));\n        System.out.println(\"Ana gets \" + ride.driver().id() + \" (nearest)\");\n        svc.start(ride);\n        svc.complete(ride, 55);\n        System.out.printf(\"Fare at 1.5× surge for %.0f km: ₹%d%n\", mgRoad.km(airport), ride.fare() / 100);\n        try {\n            svc.start(ride);\n        } catch (IllegalStateException e) {\n            System.out.println(\"Refused: \" + e.getMessage());\n        }\n\n        ExecutorService pool = Executors.newFixedThreadPool(10);\n        List<Future<Optional<Ride>>> tries = new ArrayList<>();\n        for (int i = 0; i < 10; i++) {\n            String rider = \"rider\" + i;\n            tries.add(pool.submit(() -> svc.request(rider, mgRoad, airport)));\n        }\n        List<String> assigned = new ArrayList<>();\n        for (Future<Optional<Ride>> f : tries) f.get().ifPresent(r -> assigned.add(r.driver().id()));\n        pool.shutdown();\n        System.out.println(\"10 riders at once, 3 drivers (one now at the airport): matched \" + assigned.size() + \" → \" + assigned.stream().sorted().toList());\n    }\n}"
+   }
+  ]
+ }
 }
