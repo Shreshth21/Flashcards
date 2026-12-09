@@ -19,7 +19,8 @@ function span(n: number | null) {
  * One card per deck answering "when will I have been through everything once?" at the current
  * daily limits, and, when a goal date is set, whether that is in time and what would be.
  */
-export function PaceCard({ deck }: { deck: string }) {
+/** `className` is for grid placement only (Stats spans it two columns on laptops). */
+export function PaceCard({ deck, className = '' }: { deck: string; className?: string }) {
   const f = useForecast(deck)
   const { dsa, goal, p, current, apply } = usePacing(deck)
   const pacing = goal ? p : null
@@ -45,7 +46,7 @@ export function PaceCard({ deck }: { deck: string }) {
     : []
 
   return (
-    <Card className="flex min-h-59 flex-col gap-4">
+    <Card className={`flex min-h-59 flex-col gap-4 ${className}`}>
       <CardHeader title="Pace" right={f ? `at ${f.cardsPerDay}/day, ${f.newPerDay} new${f.catchUp ? ' (catching up)' : ''}` : undefined} />
 
       {goal && pacing && (

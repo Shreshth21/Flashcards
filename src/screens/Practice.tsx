@@ -35,7 +35,9 @@ export default function Practice() {
     <Page>
       <PageHeader title="Practice" subtitle="Drills and extra revision. None of this changes your review schedule." />
 
-      <div className="grid gap-4 md:grid-cols-2 md:items-start">
+      <div className="grid gap-4 md:grid-cols-2 md:items-start lg:gap-6">
+        {/* Laptops: the two drills stacked on the left, Revise differently on the right. */}
+        <div className="contents lg:flex lg:flex-col lg:gap-6">
         <PracticeCard
           icon={<IconTarget size={22} />}
           title="Pattern drill"
@@ -78,6 +80,7 @@ export default function Practice() {
             Start a drill <IconArrow size={18} />
           </ButtonLink>
         </PracticeCard>
+        </div>
 
         <ModeChooser />
       </div>

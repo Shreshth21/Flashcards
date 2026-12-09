@@ -88,9 +88,11 @@ export default function Stats() {
 
       {reviews.length === 0 && <p className="text-body text-text-muted">Your stats fill in as you review. Finish a session and come back.</p>}
 
-      <PaceCard deck={deck} />
+      {/* Laptops: one three-column grid (Pace and Progress span two). The inner pairs dissolve into it. */}
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
+      <PaceCard deck={deck} className="lg:col-span-2" />
 
-      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6 lg:contents">
         <Card className="flex flex-col gap-3">
           <CardHeader title="Days you showed up" right={`last ${weeks} weeks`} />
           <div className="grid grid-flow-col grid-rows-7 gap-1" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
@@ -137,7 +139,7 @@ export default function Stats() {
 
       <ProgressCard sd={sd} />
 
-      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6">
+      <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6 lg:contents">
         {catStats.length > 0 && (
           <Card className="flex flex-col gap-1">
             <CardHeader title={sd ? 'Weakest chapters' : 'Weakest categories'} />
@@ -164,6 +166,7 @@ export default function Stats() {
         )}
 
         <PracticeStats deck={deck} sd={sd} since30={since30} />
+      </div>
       </div>
     </Page>
   )
@@ -309,7 +312,7 @@ function ProgressCard({ sd }: { sd: boolean }) {
   const TOP = 6
   const shown = all ? rows : rows.slice(0, TOP)
   return (
-    <Card className="flex flex-col gap-1">
+    <Card className="flex flex-col gap-1 lg:col-span-2">
       <CardHeader title={sd ? 'Progress' : 'Progress by category'} right={total !== undefined ? `${total} / ${problems.length} solved` : undefined} />
       <div className="grid gap-x-6 md:grid-cols-2">
         {shown.map((r) => (
