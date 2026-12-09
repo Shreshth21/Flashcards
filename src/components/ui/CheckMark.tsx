@@ -17,3 +17,15 @@ export function CheckMark({ done, label }: { done: boolean; label?: string }) {
     </span>
   )
 }
+
+/**
+ * The CheckMark as a 44px tap target at the edge of a list row (Browse problems, chapters, blocks).
+ * Sits beside the row's link, never inside it, through ListRow's `before` / `after`.
+ */
+export function CheckToggle({ done, label, onClick }: { done: boolean; label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="flex h-11 w-11 flex-none items-center justify-center rounded-full focus-visible:-outline-offset-2">
+      <CheckMark done={done} />
+    </button>
+  )
+}

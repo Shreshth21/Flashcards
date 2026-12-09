@@ -49,3 +49,15 @@ export function ChipGroup<T extends string>({ value, options, onChange, label }:
     </div>
   )
 }
+
+/**
+ * A 32px square holding a short number (a chapter's or block's place in the book) at the start of a row.
+ * `active` (read) gives it the accent tint; otherwise it is a quiet raised square.
+ */
+export function IndexTile({ n, active = false }: { n: number | string; active?: boolean }) {
+  return (
+    <span aria-hidden className={`flex h-8 w-8 flex-none items-center justify-center rounded-inner text-small font-semibold tabular-nums ${active ? 'bg-accent-soft text-on-accent-soft' : 'bg-surface-2 text-text-muted'}`}>
+      {n}
+    </span>
+  )
+}

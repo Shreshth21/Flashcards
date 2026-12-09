@@ -118,6 +118,7 @@ Numbers that line up use `tabular-nums`, not mono.
 
 | Class | Size / line | Weight | Use |
 |---|---|---|---|
+| `text-hero` | 64 / 64, tight | 700 | One number only: the card count on the Revise stack. |
 | `text-display` | 28 / 34, tight | 700 | Top-level page titles (the five tabs). |
 | `text-title` | 20 / 26, tight | 700 | Detail-page titles, sheet titles, review question, end-screen headings. |
 | `text-heading` | 16 / 22 | 600 | Card titles, group headings, large button labels, stat values. |
@@ -220,6 +221,10 @@ icon as a child if needed).
 - `<Inset>`: a block sunk inside a card (`inset` bg, `rounded-control`, `p-3`).
 - `<RowGroup label footer>`: SectionLabel, a card of `ListRow`s split by hairlines, footnote. Settings groups,
   option lists in sheets, short stat lists, the practice mode tiles.
+- `<RowCard>`: the card of a RowGroup on its own, for lists whose heading is a `GroupHeader`.
+- `<GroupHeader title meta progress action fold>`: the heading over one group of a long list (Browse categories,
+  pattern groups): `text-heading` name, muted count on the right, an optional ghost action, an optional `sm`
+  progress bar under it. `fold` turns the name into a chevron button that folds the group. Then a `RowCard`.
 - Don't: nest cards in cards (use Inset), give a card its own radius or padding, use a whole card per list row.
 
 ### SectionLabel
@@ -231,22 +236,27 @@ title, use `CardHeader` or a `text-heading` heading. Never uppercase.
 
 `<ListRow title subtitle leading trailing to|onClick compact tone flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis), and `trailing` is a `row-fit` slot, so a long button label there wraps too; `flush` is for rows inside a padded `Card` (text lines up with the card's
 content, the hover fill bleeds 8 px; the parent must be a flex column). `leading` is a
-`CheckMark`, `DifficultyDot` or icon; `trailing` is small muted tabular text or a `sm` Button. Link rows get a
-chevron. Rows live in a `RowGroup`, or in a flat list with `divide-y divide-border` (Browse).
+`CheckMark`, `DifficultyDot`, `IndexTile` or icon; `trailing` is small muted tabular text, a `Badge` or a `sm` Button. Link rows get a
+chevron. `before` / `after` hold a control of their own beside the link (a `CheckToggle`: Browse problems,
+chapters, blocks), `current` marks the row open beside a master list, `state` is the link's router state.
+Rows live in a `RowGroup` or `RowCard`.
 
 ### Badge, Chip, ChipGroup, DifficultyDot
 
 - `<Badge tone>`: non-interactive, `h-6`, `rounded-inner`, `text-micro`. Tones `neutral`, `accent`, `success`,
   `warning`, `danger`; `dashed` for locked; `difficulty="Hard"` for the difficulty badge.
 - `<DifficultyDot d>`: an 8 px dot for dense lists.
+- `<IndexTile n active>`: a 32 px square with a chapter's or block's number at the start of a row; `active`
+  (read) takes the accent-soft tint.
 - `<Chip selected onClick>`: a selectable pill (filters). Selected = raised fill and full-strength text, never an
   accent fill. `<ChipGroup>` picks one option from a few.
 
 ### CheckMark
 
 The one "done" marker for solved problems and read chapters: a 20 px circle, success tint with a tick when done,
-an empty ring when not. Use it in rows and next to titles. The action to mark something is a `Button` (`sm`
-secondary inline, `md`/`lg` primary when it is the page's main action).
+an empty ring when not. Use it in rows and next to titles. `<CheckToggle done label onClick>` is the same mark
+as a 44 px tap target at the edge of a list row (ListRow `before` / `after`); elsewhere the action to mark something
+is a `Button` (`sm` secondary inline, `md`/`lg` primary when it is the page's main action).
 
 ### StatLine
 
@@ -264,11 +274,11 @@ line, Pace figures).
 
 `ReviseStack`, `StackSlot`, `WeekStrip`, `MissedThisWeek` and `ReviseLayout` (`src/components/ReviseStack.tsx`) are
 the Revise screen's own pieces, built from the components above. The top card is a `surface` card with a
-`card-back` panel (the face-down hatch) and a `md` primary button look; up to three layers peek under it
+`card-back` panel (the face-down hatch) holding the count in `text-hero`, and a `md` primary button look; up to three layers peek under it
 (`border-strong`, fading), with their space always reserved so the page height doesn't change as the stack shrinks.
 When there is no stack (all done, nothing due, first run) `StackSlot` holds its place: a dashed `border-strong`
 outline with a heading, one line and at most two actions. The stack never shows a pattern, title or chapter; the
-only thing on the card back is the next card's difficulty `Badge` (DSA).
+only things on the card back are the count and the next card's difficulty `Badge` (DSA).
 
 ### TextTabs, Segmented
 
