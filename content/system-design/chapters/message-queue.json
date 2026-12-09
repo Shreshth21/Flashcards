@@ -1,0 +1,800 @@
+{
+ "slug": "message-queue",
+ "title": "Design a Distributed Message Queue",
+ "kind": "design",
+ "blurb": "A Kafka-like log: topics split into partitions, replicated across brokers, read by consumer groups at their own offsets.",
+ "readMinutes": 5,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Producers send messages to topics; consumers read them. Messages are kept for days so they can be replayed, order is kept within a partition, and losing a broker loses nothing acknowledged."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "100 MB/s in at ~1 KB each ≈ 100,000 messages/s.",
+    "Kept 14 days with 3 replicas ≈ 363 TB of disk."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "A topic is split into partitions; each partition is an append-only log of segment files on disk, written sequentially.",
+    "Each partition has a leader broker and followers; a coordination service (ZooKeeper or a Raft controller) tracks brokers and leaders.",
+    "Consumer groups pull from partitions and commit offsets; each partition is read by one consumer per group."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Sequential disk writes and batching are why a log on disk can be fast.",
+    "acks=0 / 1 / all trades latency for durability.",
+    "Pull (consumers set their pace) rather than push.",
+    "Key-based partitioning keeps related messages ordered."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Retention by time or size; log compaction keeps only the latest value per key.",
+    "Adding partitions changes key → partition mapping.",
+    "Delayed and scheduled messages; filtering by tag."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Message queue: what is a partition, and why have several per topic?",
+   "a": "An ordered, append-only log that is a slice of the topic. Partitions spread a topic over brokers and let several consumers in a group read in parallel.",
+   "diagram": "consume"
+  },
+  {
+   "id": "c02",
+   "q": "How do you keep all events for one order in sequence?",
+   "a": "Give them the same key (the order ID). The producer hashes the key to pick the partition, and order is guaranteed within a partition.",
+   "diagram": "produce"
+  },
+  {
+   "id": "c03",
+   "q": "What do acks=0, acks=1 and acks=all mean?",
+   "a": "acks=0: don't wait (fastest, may lose data). acks=1: the leader wrote it (lost if the leader dies before followers copy it). acks=all: every in-sync replica has it (slowest, safest).",
+   "diagram": "produce"
+  },
+  {
+   "id": "c04",
+   "q": "What is the ISR (in-sync replica set)?",
+   "a": "The replicas that have caught up with the leader. acks=all waits for them; if the leader fails, a new leader is chosen from the ISR so no acknowledged message is lost."
+  },
+  {
+   "id": "c05",
+   "q": "How does a consumer group track progress, and what happens when a consumer dies?",
+   "a": "It commits an offset per partition. When a consumer dies, a rebalance gives its partitions to others, which resume from the last committed offset.",
+   "diagram": "consume"
+  },
+  {
+   "id": "c06",
+   "q": "At-most-once, at-least-once, exactly-once: how do you get each?",
+   "a": "Commit before processing: at-most-once. Commit after: at-least-once (duplicates possible). Exactly-once in practice: at-least-once plus idempotent processing (or transactions)."
+  },
+  {
+   "id": "c07",
+   "q": "Why can a queue that writes everything to disk still be fast?",
+   "a": "It only appends, so disk writes are sequential; it batches messages; and reads of recent data come from the OS page cache."
+  },
+  {
+   "id": "c08",
+   "q": "Why do consumers pull rather than the broker pushing?",
+   "a": "Each consumer reads at its own pace and in batches; a slow consumer just falls behind instead of being overwhelmed. Cost: polling when idle (long polling helps)."
+  }
+ ],
+ "design": {
+  "prompt": "Design a distributed message queue like Kafka.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What guarantees, and how much data?",
+    "bullets": [
+     "Produce and consume; repeated consumption; keep messages ~2 weeks; order within a partition; configurable delivery guarantees.",
+     "≈ 100,000 messages/s, ≈ 363 TB stored with replicas."
+    ]
+   },
+   {
+    "title": "Data model",
+    "prompt": "How are messages laid out?",
+    "bullets": [
+     "Message: key, value, timestamp, offset. Topic → partitions → segment files on disk.",
+     "Offsets per (group, partition) stored by the queue itself."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Which components?",
+    "bullets": [
+     "Brokers hold partition replicas; a coordination service tracks brokers, leaders and group membership.",
+     "Producers route by key to the partition leader; consumers in groups pull and commit offsets."
+    ],
+    "diagram": "produce"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Replication, ISR and acks.",
+     "Rebalancing consumer groups.",
+     "Delivery semantics and idempotency.",
+     "Retention, compaction, adding partitions."
+    ],
+    "diagram": "consume"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "produce",
+   "title": "Producing a message",
+   "visual": {
+    "input": "key order-42, acks=all",
+    "steps": [
+     {
+      "caption": "Topic \"orders\" has 3 partitions, each replicated on 3 brokers. Only the partition's leader takes writes.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 184.0,
+        "nodes": [
+         {
+          "id": "prod",
+          "label": "Producer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lead",
+          "label": "Broker 1 (leader)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f1",
+          "label": "Broker 2 (follower)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f2",
+          "label": "Broker 3 (follower)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "prod",
+          "to": "prod",
+          "note": "key → partition"
+         },
+         {
+          "n": 2,
+          "from": "prod",
+          "to": "lead"
+         },
+         {
+          "n": 3,
+          "from": "f1",
+          "to": "lead"
+         },
+         {
+          "n": 4,
+          "from": "f2",
+          "to": "lead"
+         },
+         {
+          "n": 5,
+          "from": "lead",
+          "to": "prod",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "produce, acks=all"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The producer hashes the key \"order-42\" to partition 1, so every event for this order lands in the same partition, in order.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 184.0,
+        "nodes": [
+         {
+          "id": "prod",
+          "label": "Producer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lead",
+          "label": "Broker 1 (leader)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f1",
+          "label": "Broker 2 (follower)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f2",
+          "label": "Broker 3 (follower)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "prod",
+          "to": "prod",
+          "note": "key → partition"
+         },
+         {
+          "n": 2,
+          "from": "prod",
+          "to": "lead"
+         },
+         {
+          "n": 3,
+          "from": "f1",
+          "to": "lead"
+         },
+         {
+          "n": 4,
+          "from": "f2",
+          "to": "lead"
+         },
+         {
+          "n": 5,
+          "from": "lead",
+          "to": "prod",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "produce, acks=all"
+       },
+       {
+        "kind": "map",
+        "label": "hash(key) % 3",
+        "entries": [
+         [
+          "order-17",
+          "partition 2"
+         ],
+         [
+          "order-42",
+          "partition 1"
+         ],
+         [
+          "order-99",
+          "partition 0"
+         ]
+        ],
+        "marks": {
+         "order-42": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "2 · It sends a batch to the leader of partition 1, which appends it to the end of its log.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 184.0,
+        "nodes": [
+         {
+          "id": "prod",
+          "label": "Producer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lead",
+          "label": "Broker 1 (leader)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f1",
+          "label": "Broker 2 (follower)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f2",
+          "label": "Broker 3 (follower)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "prod",
+          "to": "prod",
+          "note": "key → partition"
+         },
+         {
+          "n": 2,
+          "from": "prod",
+          "to": "lead"
+         },
+         {
+          "n": 3,
+          "from": "f1",
+          "to": "lead"
+         },
+         {
+          "n": 4,
+          "from": "f2",
+          "to": "lead"
+         },
+         {
+          "n": 5,
+          "from": "lead",
+          "to": "prod",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "produce, acks=all"
+       },
+       {
+        "kind": "array",
+        "items": [
+         "m0",
+         "m1",
+         "m2",
+         "m3",
+         "m4 (new)"
+        ],
+        "marks": {
+         "4": "active"
+        },
+        "label": "partition 1 log (leader)"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Follower on broker 2 pulls the new messages and appends them.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 184.0,
+        "nodes": [
+         {
+          "id": "prod",
+          "label": "Producer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lead",
+          "label": "Broker 1 (leader)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f1",
+          "label": "Broker 2 (follower)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f2",
+          "label": "Broker 3 (follower)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "prod",
+          "to": "prod",
+          "note": "key → partition"
+         },
+         {
+          "n": 2,
+          "from": "prod",
+          "to": "lead"
+         },
+         {
+          "n": 3,
+          "from": "f1",
+          "to": "lead"
+         },
+         {
+          "n": 4,
+          "from": "f2",
+          "to": "lead"
+         },
+         {
+          "n": 5,
+          "from": "lead",
+          "to": "prod",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "produce, acks=all"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Follower on broker 3 does the same. Both are now in sync (in the ISR, the in-sync replica set).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 184.0,
+        "nodes": [
+         {
+          "id": "prod",
+          "label": "Producer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lead",
+          "label": "Broker 1 (leader)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f1",
+          "label": "Broker 2 (follower)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f2",
+          "label": "Broker 3 (follower)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "prod",
+          "to": "prod",
+          "note": "key → partition"
+         },
+         {
+          "n": 2,
+          "from": "prod",
+          "to": "lead"
+         },
+         {
+          "n": 3,
+          "from": "f1",
+          "to": "lead"
+         },
+         {
+          "n": 4,
+          "from": "f2",
+          "to": "lead"
+         },
+         {
+          "n": 5,
+          "from": "lead",
+          "to": "prod",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "produce, acks=all"
+       }
+      ]
+     },
+     {
+      "caption": "5 · With acks=all the leader answers only now, so an acknowledged message survives losing the leader.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 184.0,
+        "nodes": [
+         {
+          "id": "prod",
+          "label": "Producer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lead",
+          "label": "Broker 1 (leader)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f1",
+          "label": "Broker 2 (follower)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "f2",
+          "label": "Broker 3 (follower)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "prod",
+          "to": "prod",
+          "note": "key → partition"
+         },
+         {
+          "n": 2,
+          "from": "prod",
+          "to": "lead"
+         },
+         {
+          "n": 3,
+          "from": "f1",
+          "to": "lead"
+         },
+         {
+          "n": 4,
+          "from": "f2",
+          "to": "lead"
+         },
+         {
+          "n": 5,
+          "from": "lead",
+          "to": "prod",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "produce, acks=all"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "consume",
+   "title": "Consumer groups and offsets",
+   "visual": {
+    "input": "group billing",
+    "steps": [
+     {
+      "caption": "A partition is an append-only log. Messages are not deleted when read; each consumer group just remembers how far it got (its offset).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "m0",
+         "m1",
+         "m2",
+         "m3",
+         "m4",
+         "m5"
+        ],
+        "label": "partition 0",
+        "pointers": [
+         {
+          "name": "billing",
+          "index": 2
+         },
+         {
+          "name": "analytics",
+          "index": 5
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Group \"billing\" reads from its offset, processes m2 and m3, then commits offset 4.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "m0",
+         "m1",
+         "m2",
+         "m3",
+         "m4",
+         "m5"
+        ],
+        "marks": {
+         "2": "done",
+         "3": "done"
+        },
+        "label": "partition 0",
+        "pointers": [
+         {
+          "name": "billing",
+          "index": 4
+         },
+         {
+          "name": "analytics",
+          "index": 5
+         }
+        ]
+       },
+       {
+        "kind": "map",
+        "label": "committed offsets",
+        "entries": [
+         [
+          "billing / p0",
+          "4"
+         ],
+         [
+          "analytics / p0",
+          "5"
+         ]
+        ],
+        "marks": {
+         "billing / p0": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Within a group, each partition is read by exactly one consumer, so order is kept per partition. More partitions = more consumers in parallel.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "group billing",
+        "entries": [
+         [
+          "consumer A",
+          "partitions 0, 1"
+         ],
+         [
+          "consumer B",
+          "partition 2"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Consumer B crashes. A rebalance hands partition 2 to consumer A, which resumes from B's last committed offset.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "group billing (after rebalance)",
+        "entries": [
+         [
+          "consumer A",
+          "partitions 0, 1, 2"
+         ],
+         [
+          "consumer B",
+          "(gone)"
+         ]
+        ],
+        "marks": {
+         "consumer B": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Commit after processing → at-least-once (a crash replays a few messages). Commit before → at-most-once (a crash skips them).",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "delivery",
+        "entries": [
+         [
+          "at-most-once",
+          "commit, then process"
+         ],
+         [
+          "at-least-once",
+          "process, then commit"
+         ],
+         [
+          "exactly-once",
+          "at-least-once + idempotent writes"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Is it a simple queue, or must messages be kept and replayed?",
+   "why": "Replay and retention lead to a log on disk rather than delete-on-read."
+  },
+  {
+   "q": "Must messages stay in order?",
+   "why": "Order holds per partition, so related messages need the same key."
+  },
+  {
+   "q": "Which delivery guarantee: at most once, at least once, exactly once?",
+   "why": "Decides acks, offset commits and idempotency."
+  },
+  {
+   "q": "How long are messages kept, and how much data per second?",
+   "why": "Sizes the disks and the number of brokers."
+  },
+  {
+   "q": "Can losing a broker lose acknowledged messages?",
+   "why": "If not, replicate partitions and use acks=all."
+  }
+ ]
+}

@@ -26,6 +26,20 @@ CATALOG = [
     {'slug': 'estimation', 'title': 'Back-of-the-envelope Estimation', 'number': 2, 'kind': 'concept'},
     {'slug': 'interview-framework', 'title': 'A Framework for System Design Interviews', 'number': 3, 'kind': 'concept'},
     {'slug': 'scale-from-zero', 'title': 'Scale From Zero to Millions of Users', 'number': 1, 'kind': 'concept'},
+    # Volume 2 (ch16_… to ch28_…).
+    {'slug': 'proximity-service', 'title': 'Design a Proximity Service', 'number': 16, 'kind': 'design'},
+    {'slug': 'nearby-friends', 'title': 'Design Nearby Friends', 'number': 17, 'kind': 'design'},
+    {'slug': 'google-maps', 'title': 'Design Google Maps', 'number': 18, 'kind': 'design'},
+    {'slug': 'message-queue', 'title': 'Design a Distributed Message Queue', 'number': 19, 'kind': 'design'},
+    {'slug': 'metrics-monitoring', 'title': 'Design a Metrics Monitoring and Alerting System', 'number': 20, 'kind': 'design'},
+    {'slug': 'ad-click-aggregation', 'title': 'Design Ad Click Event Aggregation', 'number': 21, 'kind': 'design'},
+    {'slug': 'hotel-reservation', 'title': 'Design a Hotel Reservation System', 'number': 22, 'kind': 'design'},
+    {'slug': 'email-service', 'title': 'Design a Distributed Email Service', 'number': 23, 'kind': 'design'},
+    {'slug': 'object-storage', 'title': 'Design S3-like Object Storage', 'number': 24, 'kind': 'design'},
+    {'slug': 'leaderboard', 'title': 'Design a Real-time Gaming Leaderboard', 'number': 25, 'kind': 'design'},
+    {'slug': 'payment-system', 'title': 'Design a Payment System', 'number': 26, 'kind': 'design'},
+    {'slug': 'digital-wallet', 'title': 'Design a Digital Wallet', 'number': 27, 'kind': 'design'},
+    {'slug': 'stock-exchange', 'title': 'Design a Stock Exchange', 'number': 28, 'kind': 'design'},
     # Building blocks (blocks.py): stored like chapters, numbered from 101.
     {'slug': 'block-caching', 'title': 'Caching', 'number': 101, 'kind': 'block'},
     {'slug': 'block-cdn', 'title': 'Content delivery network (CDN)', 'number': 102, 'kind': 'block'},
@@ -48,7 +62,18 @@ CATALOG = [
     {'slug': 'block-search', 'title': 'Full-text search', 'number': 119, 'kind': 'block'},
     {'slug': 'block-tracing', 'title': 'Distributed tracing', 'number': 120, 'kind': 'block'},
     {'slug': 'block-authorization', 'title': 'Authorization', 'number': 121, 'kind': 'block'},
+    # Building blocks for Volume 2 (blocks_v2.py).
+    {'slug': 'block-geospatial', 'title': 'Geospatial indexes', 'number': 122, 'kind': 'block'},
+    {'slug': 'block-time-series', 'title': 'Time-series databases', 'number': 123, 'kind': 'block'},
+    {'slug': 'block-stream-processing', 'title': 'Stream processing', 'number': 124, 'kind': 'block'},
+    {'slug': 'block-idempotency', 'title': 'Idempotency', 'number': 125, 'kind': 'block'},
+    {'slug': 'block-ledger', 'title': 'Double-entry ledger', 'number': 126, 'kind': 'block'},
+    {'slug': 'block-event-sourcing', 'title': 'Event sourcing', 'number': 127, 'kind': 'block'},
 ]
+# Each book chapter is listed under its volume in Browse.
+for _c in CATALOG:
+    if _c['kind'] != 'block':
+        _c['group'] = 'Volume 2' if _c['number'] > 15 else 'Volume 1'
 
 
 def write_catalog():
@@ -64,6 +89,9 @@ def save_chapter(ch):
         ch['askFirst'] = as_json(ch['slug'])
     entry = next(c for c in CATALOG if c['slug'] == ch['slug'])
     assert ch['title'] == entry['title'] and ch['kind'] == entry['kind']
+    for c in ch['cards']:
+        if isinstance(c.get('followUp'), tuple):
+            c['followUp'] = {'q': c['followUp'][0], 'a': c['followUp'][1]}
     ids = [c['id'] for c in ch['cards']]
     assert len(ids) == len(set(ids)), 'duplicate card ids'
     diag = {d['id'] for d in ch['diagrams']}

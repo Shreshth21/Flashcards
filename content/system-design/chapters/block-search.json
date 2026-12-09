@@ -281,6 +281,10 @@
   {
    "chapter": "web-crawler",
    "note": "Crawled pages are what a search engine's index is built from."
+  },
+  {
+   "chapter": "email-service",
+   "note": "Mail is indexed per user for full-text search."
   }
  ],
  "credit": {

@@ -1,0 +1,140 @@
+{
+ "slug": "block-idempotency",
+ "title": "Idempotency",
+ "kind": "block",
+ "blurb": "Make retries safe: doing a request twice has the same effect as doing it once.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "An operation is idempotent if repeating it changes nothing further. For non-idempotent actions (charge, book), an idempotency key from the caller makes them safe to retry."
+   ]
+  },
+  {
+   "heading": "How it works",
+   "bullets": [
+    "The client generates a key per logical action and sends it on every retry.",
+    "The server records the key with the outcome, atomically with the work.",
+    "A repeated key returns the saved outcome."
+   ]
+  },
+  {
+   "heading": "Why it matters",
+   "bullets": [
+    "Retries are the only cure for timeouts.",
+    "At-least-once delivery + idempotency = exactly-once effect."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "What does \"idempotent\" mean for an API?",
+   "a": "Calling it several times with the same input has the same effect as calling it once.",
+   "diagram": "idem",
+   "id": "c01"
+  },
+  {
+   "q": "How does an idempotency key prevent a double charge?",
+   "a": "Every retry carries the same key; the server sees it was already processed and returns the stored result instead of charging again.",
+   "diagram": "idem",
+   "id": "c02"
+  },
+  {
+   "q": "Who generates the idempotency key, and when?",
+   "a": "The client, once per logical action (when the checkout page opens), and reuses it on every retry.",
+   "id": "c03"
+  },
+  {
+   "q": "How do you get exactly-once processing from a queue?",
+   "a": "Accept at-least-once delivery and make the consumer idempotent: dedupe by message or business ID.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "idem",
+   "title": "Retrying safely with an idempotency key",
+   "visual": {
+    "input": "a timed-out charge",
+    "steps": [
+     {
+      "caption": "Networks fail after the work is done but before the answer arrives. The caller can't tell, so it retries.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "charge ₹2,499",
+        "text": "sent … timeout"
+       }
+      ]
+     },
+     {
+      "caption": "An idempotency key, chosen by the caller, travels with every attempt.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "request",
+        "entries": [
+         [
+          "key",
+          "pay_8f2"
+         ],
+         [
+          "amount",
+          "₹2,499"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "The server stores the key with the result. A repeat with the same key returns the stored result instead of doing the work again.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "processed keys",
+        "entries": [
+         [
+          "pay_8f2",
+          "charged, result #771"
+         ]
+        ],
+        "marks": {
+         "pay_8f2": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Storing the key in the same transaction as the work (a unique column) makes it safe even under concurrent retries.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "reservation table",
+        "text": "reservation_id UNIQUE"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "payment-system",
+   "note": "Every call to the PSP carries the payment's idempotency key."
+  },
+  {
+   "chapter": "hotel-reservation",
+   "note": "The reservation_id from the client is the booking's unique key."
+  },
+  {
+   "chapter": "digital-wallet",
+   "note": "Transfer commands carry an ID so retries never move money twice."
+  },
+  {
+   "chapter": "ad-click-aggregation",
+   "note": "Clicks are deduplicated by event ID before counting."
+  }
+ ]
+}

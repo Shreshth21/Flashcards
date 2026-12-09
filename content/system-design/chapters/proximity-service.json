@@ -1,0 +1,1011 @@
+{
+ "slug": "proximity-service",
+ "title": "Design a Proximity Service",
+ "kind": "design",
+ "blurb": "Find businesses near a point fast: a read-heavy search over a geospatial index (geohash or quadtree).",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Given a location and a radius, return nearby businesses (like Yelp's \"near me\"). Owners add and edit businesses, but changes may take effect the next day."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "100M daily users × 5 searches ≈ 5,787 searches/s.",
+    "200M businesses × ~1 KB ≈ 200 GB of details; the geo index is only ≈ 6 GB, so it fits in memory."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "A stateless location service (LBS) for searches; a separate business service for edits.",
+    "A geospatial index maps cells to business IDs; details come from a cache backed by database replicas.",
+    "Search: the user's cell plus its 8 neighbours, then filter by exact distance and rank."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Index: geohash (simple prefix strings, easy to store in any table or cache) vs quadtree (adapts to density, built in memory) vs Google S2.",
+    "Read-heavy and small: cache the whole index, scale reads with replicas; no need to shard.",
+    "Edits are rare and not urgent: rebuild or update the index nightly."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Too few results: widen the search by dropping a geohash character.",
+    "Filters (open now, price) applied after the geo lookup.",
+    "Multi-region deployment close to users; respect local data laws."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Proximity service: why not just SELECT businesses WHERE lat BETWEEN … AND lon BETWEEN …?",
+   "a": "Two separate range conditions: an index on latitude finds a whole horizontal band of the world, an index on longitude a vertical one, and intersecting them is slow. You need an index that keeps nearby points together.",
+   "diagram": "geohash"
+  },
+  {
+   "id": "c02",
+   "q": "How does geohash encode a location?",
+   "a": "Repeatedly halve the world, alternating longitude and latitude, writing a bit for which half the point is in. Every 5 bits become one base-32 character. Longer strings mean smaller cells.",
+   "bullets": [
+    "Precision 6 ≈ 1.2 × 0.6 km; precision 5 ≈ 4.9 × 4.9 km."
+   ],
+   "diagram": "geohash"
+  },
+  {
+   "id": "c03",
+   "q": "Why search the 8 neighbouring geohash cells as well as the user's own?",
+   "a": "A user near a cell's edge can be metres from businesses in the next cell, which may share no prefix at all. Searching all 9 cells covers the radius.",
+   "diagram": "geohash"
+  },
+  {
+   "id": "c04",
+   "q": "Geohash vs quadtree: when would you pick each?",
+   "a": "Geohash: fixed grid, plain strings, easy to store in a table or cache and to update. Quadtree: splits a cell only where it is crowded (say, over 100 businesses), so dense cities get small cells; it is built in memory on each server and slower to update."
+  },
+  {
+   "id": "c05",
+   "q": "Walk through a nearby search end to end.",
+   "a": "Load balancer → location service → compute geohash and neighbours → business IDs from the geo index cache → details from the business cache → filter by exact distance, rank, return.",
+   "diagram": "search"
+  },
+  {
+   "id": "c06",
+   "q": "Does the proximity service need sharding?",
+   "a": "Usually not. The geo index is only ≈ 6 GB and the traffic is reads, so a primary for writes plus read replicas and caches is enough."
+  },
+  {
+   "id": "c07",
+   "q": "A search returns too few results. What do you do?",
+   "a": "Widen it: drop the last geohash character to search a cell about 32 times bigger, and repeat until there are enough."
+  },
+  {
+   "id": "c08",
+   "q": "Why separate the location service from the business service?",
+   "a": "Searches are huge, read-only and latency-sensitive; edits are rare writes. Separate services scale, deploy and cache independently.",
+   "followUp": {
+    "q": "How fast must an edit show up in search?",
+    "a": "Not immediately: agreeing that changes appear the next day lets you rebuild the index in a nightly job."
+   }
+  }
+ ],
+ "design": {
+  "prompt": "Design a service that finds restaurants near a user (like Yelp's nearby search).",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What does it do, and how big is it?",
+    "bullets": [
+     "Search by location and radius; view business details; owners add, edit and delete businesses.",
+     "Low latency for search; high availability; edits can be slow to appear.",
+     "≈ 5,787 searches/s at 100M daily users; 200M businesses."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Which endpoints and tables?",
+    "bullets": [
+     "GET /search/nearby?lat&lon&radius → businesses (paged).",
+     "GET/POST/PUT/DELETE /businesses/{id}.",
+     "business(id, name, address, lat, lon, …); geo_index(geohash, business_id), one row per business."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch the boxes.",
+    "bullets": [
+     "Load balancer → location service (search) and business service (edits).",
+     "Geo index and business details in caches; database primary plus read replicas."
+    ],
+    "diagram": "search"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get interesting?",
+    "bullets": [
+     "Geohash vs quadtree vs S2; pick precision from the radius; 9-cell search.",
+     "Widen when results are few.",
+     "Caching the geohash → IDs map; nightly index rebuilds.",
+     "Region-local deployments."
+    ],
+    "diagram": "geohash"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "search",
+   "title": "Searching nearby",
+   "visual": {
+    "input": "restaurants within 500 m",
+    "steps": [
+     {
+      "caption": "Someone near MG Road searches for restaurants within 500 m. The location service is read-only and stateless; the geo index and business details are cached.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "search nearby"
+       }
+      ]
+     },
+     {
+      "caption": "1 · GET /search/nearby?lat=12.9756&lon=77.6066&radius=500.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "search nearby"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The load balancer routes /search to the location service (LBS). Business edits go to a separate business service.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "search nearby"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The LBS picks a precision whose cells are about the radius (6 → 1.2 × 0.6 km), computes the user's geohash (tdr1vf) and its 8 neighbours, and reads the business IDs stored under those 9 cells.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "search nearby"
+       },
+       {
+        "kind": "text",
+        "label": "geohash",
+        "text": "tdr1vf"
+       },
+       {
+        "kind": "map",
+        "label": "geo index",
+        "entries": [
+         [
+          "tdr1vf",
+          "[b12, b87, b301]"
+         ],
+         [
+          "…8 neighbours",
+          "[b44, …]"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "4 · Fetch name, address and rating for those IDs from the business cache (database replicas on a miss).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "search nearby"
+       }
+      ]
+     },
+     {
+      "caption": "5 · Drop the ones farther than 500 m (exact distance), sort by distance and rating, and return a page.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "search nearby"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The app shows the pins.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 6,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "search nearby"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "geohash",
+   "title": "How geohash works",
+   "visual": {
+    "input": "12.9756, 77.6066",
+    "steps": [
+     {
+      "caption": "Geohash turns a point into a short string: split the world in half again and again, alternating longitude and latitude, writing 1 for the upper half and 0 for the lower.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "point",
+        "text": "MG Road: 12.9756, 77.6066"
+       }
+      ]
+     },
+     {
+      "caption": "The first 10 bits (5 for longitude, 5 for latitude, interleaved). Every 5 bits become one base-32 character.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "1",
+         "1",
+         "0",
+         "0",
+         "1",
+         "0",
+         "1",
+         "1",
+         "0",
+         "0"
+        ],
+        "marks": {
+         "0": "active",
+         "1": "compare",
+         "2": "active",
+         "3": "compare",
+         "4": "active",
+         "5": "compare",
+         "6": "active",
+         "7": "compare",
+         "8": "active",
+         "9": "compare"
+        },
+        "label": "bits (lon, lat, lon, …)",
+        "indices": false
+       },
+       {
+        "kind": "text",
+        "label": "first 2 characters",
+        "text": "td"
+       }
+      ]
+     },
+     {
+      "caption": "Keep going to the precision you need. Each extra character shrinks the cell about 32 times.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "precision → cell size",
+        "entries": [
+         [
+          "4 \"tdr1\"",
+          "39 × 20 km"
+         ],
+         [
+          "5 \"tdr1v\"",
+          "4.9 × 4.9 km"
+         ],
+         [
+          "6 \"tdr1vf\"",
+          "1.2 × 0.6 km"
+         ],
+         [
+          "7 \"tdr1vf…\"",
+          "153 × 153 m"
+         ]
+        ],
+        "marks": {
+         "6": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Shared prefix ≈ nearby: every business in cell tdr1v has a geohash starting with \"tdr1v\", so a search is a prefix lookup.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "geo index (prefix lookup)",
+        "entries": [
+         [
+          "tdr1vf",
+          "b12, b87, b301"
+         ],
+         [
+          "tdr1vx",
+          "b44"
+         ],
+         [
+          "tdr1vq",
+          "b9, b210"
+         ]
+        ],
+        "marks": {
+         "tdr1vf": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Edge problem: two places a few metres apart can sit in different cells with no common prefix. So always search the user's cell plus its 8 neighbours.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "NW",
+         "N",
+         "NE",
+         "W",
+         "tdr1vf",
+         "E",
+         "SW",
+         "S",
+         "SE"
+        ],
+        "marks": {
+         "4": "active"
+        },
+        "label": "9 cells searched",
+        "indices": false
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "What search radius, and can users change it?",
+   "why": "Sets the geohash precision (or quadtree depth) you search."
+  },
+  {
+   "q": "How many businesses, and how many searches a day?",
+   "why": "Shows it is read-heavy and that the index fits in memory, so no sharding."
+  },
+  {
+   "q": "Must new or edited businesses appear in search at once?",
+   "why": "If next day is fine, the index can be rebuilt in a nightly job."
+  },
+  {
+   "q": "Any filters beyond distance (open now, price, rating)?",
+   "why": "Filters run after the geo lookup, or need extra indexes."
+  },
+  {
+   "q": "Is it global?",
+   "why": "Leads to regional deployments near users, and data-residency rules."
+  }
+ ]
+}

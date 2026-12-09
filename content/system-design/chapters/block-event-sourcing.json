@@ -1,0 +1,153 @@
+{
+ "slug": "block-event-sourcing",
+ "title": "Event sourcing",
+ "kind": "block",
+ "blurb": "Store the events, derive the state: full history, replay, and read models.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "State is the result of applying an append-only list of events in order. The events are the source of truth."
+   ]
+  },
+  {
+   "heading": "Benefits",
+   "bullets": [
+    "Perfect audit history; rebuild any past state.",
+    "Deterministic replay fixes bugs and feeds new read models (CQRS)."
+   ]
+  },
+  {
+   "heading": "Costs",
+   "bullets": [
+    "Replay gets slow: take snapshots.",
+    "Changing event formats needs versioning.",
+    "Reads need separate models."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "What is event sourcing?",
+   "a": "Storing the sequence of events that changed state, and deriving the current state by applying them in order.",
+   "diagram": "es",
+   "id": "c01"
+  },
+  {
+   "q": "Command vs event?",
+   "a": "A command is a request that may be rejected (transfer ₹40). An event is a fact that already happened and was validated (A→B ₹30).",
+   "diagram": "es",
+   "id": "c02"
+  },
+  {
+   "q": "How do you avoid replaying millions of events at startup?",
+   "a": "Save snapshots of state periodically and replay only the events after the latest one.",
+   "id": "c03"
+  },
+  {
+   "q": "How does event sourcing relate to CQRS?",
+   "a": "Writes append events; separate read models are built from those events, each optimised for its queries.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "es",
+   "title": "Event sourcing",
+   "visual": {
+    "input": "transfers between A and B",
+    "steps": [
+     {
+      "caption": "Instead of storing only the current state, store the events that led to it, in order.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "A→B 30",
+         "A→B 50"
+        ],
+        "label": "event list",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "A command is validated against current state; if valid it becomes an event and is applied.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "command",
+        "entries": [
+         [
+          "A→B 40",
+          "rejected: A has ₹20"
+         ]
+        ],
+        "marks": {
+         "A→B 40": "bad"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Replaying events from the start (or from a snapshot) rebuilds the state at any moment.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "replayed state",
+        "entries": [
+         [
+          "A",
+          "20"
+         ],
+         [
+          "B",
+          "80"
+         ]
+        ],
+        "marks": {
+         "A": "good",
+         "B": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Read models (CQRS) are built from the events, each shaped for its queries: balances, statements, reports.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "read models",
+        "entries": [
+         [
+          "balances",
+          "current"
+         ],
+         [
+          "statement",
+          "per month"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "digital-wallet",
+   "note": "Balances are derived from validated transfer events."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "Sequenced events let a backup replay into an identical order book."
+  },
+  {
+   "chapter": "ad-click-aggregation",
+   "note": "Raw click events are kept so counts can be recomputed."
+  }
+ ]
+}

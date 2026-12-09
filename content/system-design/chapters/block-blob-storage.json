@@ -428,6 +428,18 @@
   {
    "chapter": "news-feed",
    "note": "Images and videos attached to posts."
+  },
+  {
+   "chapter": "object-storage",
+   "note": "The whole chapter: designing the object store itself."
+  },
+  {
+   "chapter": "email-service",
+   "note": "Message bodies and attachments are kept in object storage."
+  },
+  {
+   "chapter": "google-maps",
+   "note": "Map tiles and routing tiles are files in object storage."
   }
  ]
 }

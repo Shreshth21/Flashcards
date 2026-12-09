@@ -1,0 +1,1021 @@
+{
+ "slug": "hotel-reservation",
+ "title": "Design a Hotel Reservation System",
+ "kind": "design",
+ "blurb": "Inventory per hotel, room type and night; idempotent bookings; and no double booking under concurrency.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Guests view hotels and book a room type for a date range; hotels manage rooms and prices. Allow about 10% overbooking. The system must never sell more than that, and never charge twice."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "5,000 hotels, 1M rooms, 70% full, 3-night stays ≈ 233,333 bookings a day ≈ 3/s.",
+    "Views outnumber bookings ~100:1 ≈ 270 views/s: reads matter more than writes.",
+    "Inventory rows: hotel × room type × night for 2 years ≈ 73M; fits one database."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Services: hotel, rate (prices per date), reservation, payment, plus an API gateway.",
+    "room_type_inventory(hotel_id, room_type_id, date, total, reserved): book a type, assign a room at check-in.",
+    "A relational database: bookings need transactions and constraints."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Idempotency: the client sends a reservation_id that is the reservation's unique key, so double clicks and retries can't book twice.",
+    "Concurrency: optimistic locking (version) or a constraint reserved ≤ total; pessimistic locks are simpler but slower.",
+    "Cache inventory in Redis for searches, with the database as the source of truth."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Shard by hotel_id when traffic grows.",
+    "Keeping data consistent across services: a saga with compensating steps (refund, release).",
+    "Reservation states: pending, paid, refunded, cancelled."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Hotel reservation: why store inventory per room type and night rather than per room?",
+   "a": "Guests book a type (King) for a date range; the exact room is assigned at check-in. A row per (hotel, room type, date) with total and reserved makes \"is there a room?\" one range read.",
+   "diagram": "book"
+  },
+  {
+   "id": "c02",
+   "q": "How do you stop a guest being booked twice when they double-click or the network retries?",
+   "a": "Idempotency: the app gets a reservation_id when the page opens and sends it with the request. It is the reservation's unique key, so a repeat is rejected and the existing booking is returned.",
+   "diagram": "book"
+  },
+  {
+   "id": "c03",
+   "q": "Two guests book the last room at the same moment. How do you prevent double booking?",
+   "a": "Make the check and the increment atomic: optimistic locking (update only if the version is unchanged), a constraint reserved ≤ total, or a pessimistic row lock.",
+   "diagram": "double-booking"
+  },
+  {
+   "id": "c04",
+   "q": "Optimistic vs pessimistic locking for hotel inventory?",
+   "a": "Optimistic is fast and holds no locks; it suits a hotel system, where contention per room type and night is low. Pessimistic (SELECT … FOR UPDATE) is simple but makes others wait, and can deadlock."
+  },
+  {
+   "id": "c05",
+   "q": "How do you support 10% overbooking?",
+   "a": "Allow a booking while reserved < total × 1.1, checked in the same atomic update."
+  },
+  {
+   "id": "c06",
+   "q": "Where does a cache help, and what is the risk?",
+   "a": "Cache inventory in Redis for the many availability reads. The cache can be briefly stale, so the final check at booking time must hit the database."
+  },
+  {
+   "id": "c07",
+   "q": "Reservation and payment live in different services. How do you keep them consistent?",
+   "a": "A saga: reserve, then charge; if a step fails, run compensating steps (cancel the reservation, release the nights, refund). Two-phase commit across services is usually avoided."
+  }
+ ],
+ "design": {
+  "prompt": "Design a hotel reservation system for a hotel chain (like Marriott).",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What can guests and hotels do?",
+    "bullets": [
+     "View hotels and rooms; book and cancel; hotels manage rooms and rates; ~10% overbooking.",
+     "≈ 3 bookings/s, ≈ 270 views/s."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Which endpoints and tables?",
+    "bullets": [
+     "POST /reservations {reservation_id, hotel, room type, dates}; GET/DELETE /reservations/{id}.",
+     "hotel, room_type, rate(hotel, type, date, price), room_type_inventory(hotel, type, date, total, reserved), reservation(id PK, …, status)."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Which services?",
+    "bullets": [
+     "API gateway → hotel, rate, reservation, payment services; relational DB; Redis cache for inventory."
+    ],
+    "diagram": "book"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Idempotent booking.",
+     "Double booking: optimistic vs pessimistic locks, constraints.",
+     "Cache consistency.",
+     "Sagas across services; sharding by hotel."
+    ],
+    "diagram": "double-booking"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "book",
+   "title": "Making a reservation",
+   "visual": {
+    "input": "Hotel 211, King, 3–5 June",
+    "steps": [
+     {
+      "caption": "A guest books a King room at Hotel 211 for 3–5 June. Inventory is counted per hotel, room type and night; a specific room is assigned at check-in.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "book a room"
+       }
+      ]
+     },
+     {
+      "caption": "1 · When the booking page opens, the app gets a reservation_id (an idempotency key). Pressing \"Book\" twice sends the same ID.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "book a room"
+       }
+      ]
+     },
+     {
+      "caption": "2 · POST /reservations {reservation_id, hotel 211, King, 3–5 June}.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "book a room"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The gateway forwards it to the reservation service.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "book a room"
+       }
+      ]
+     },
+     {
+      "caption": "4 · In one transaction: check every night has a room left (reserved < total × 1.1 if overbooking is allowed), increment reserved for each night, and insert the reservation with the reservation_id as its unique key.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "book a room"
+       },
+       {
+        "kind": "map",
+        "label": "room_type_inventory (hotel 211, King)",
+        "entries": [
+         [
+          "3 June",
+          "reserved 99 → 100 / total 100"
+         ],
+         [
+          "4 June",
+          "reserved 87 → 88 / total 100"
+         ]
+        ],
+        "marks": {
+         "3 June": "compare"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "5 · Charge the guest. If payment fails, the reservation is cancelled and the nights released.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "book a room"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Mark the reservation PAID.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "book a room"
+       }
+      ]
+     },
+     {
+      "caption": "7 · The guest gets the confirmation. A retry with the same reservation_id hits the unique key and returns this same booking.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Guest",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "API gateway",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "res",
+          "label": "Reservation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "db",
+          "label": "Reservation DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "reservation_id"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "gw"
+         },
+         {
+          "n": 3,
+          "from": "gw",
+          "to": "res"
+         },
+         {
+          "n": 4,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 5,
+          "from": "res",
+          "to": "pay"
+         },
+         {
+          "n": 6,
+          "from": "res",
+          "to": "db"
+         },
+         {
+          "n": 7,
+          "from": "gw",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 7,
+        "label": "book a room"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "double-booking",
+   "title": "Stopping double booking",
+   "visual": {
+    "input": "last room, two guests",
+    "steps": [
+     {
+      "caption": "The last King room for 3 June. Two guests press Book at the same moment.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "3 June, King",
+        "entries": [
+         [
+          "total",
+          "100"
+         ],
+         [
+          "reserved",
+          "99"
+         ],
+         [
+          "version",
+          "7"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Both read \"reserved 99 < 100\", so both think a room is free. Without protection, both would write 100 and the hotel is double-booked.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "reads",
+        "entries": [
+         [
+          "guest A",
+          "reserved 99, version 7"
+         ],
+         [
+          "guest B",
+          "reserved 99, version 7"
+         ]
+        ],
+        "marks": {
+         "guest A": "compare",
+         "guest B": "compare"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Optimistic locking: UPDATE … SET reserved = 100, version = 8 WHERE version = 7. A's update matches and wins.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "3 June, King",
+        "entries": [
+         [
+          "reserved",
+          "100"
+         ],
+         [
+          "version",
+          "8"
+         ]
+        ],
+        "marks": {
+         "reserved": "good"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "guest A",
+        "text": "1 row updated ✓"
+       }
+      ]
+     },
+     {
+      "caption": "B's update finds version 8, not 7: 0 rows updated. B re-reads, sees no rooms, and is told it is sold out. (A CHECK constraint reserved ≤ total gives the same safety.)",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "guest B",
+        "text": "0 rows updated → sold out"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Does a guest book a room type or a specific room?",
+   "why": "Booking by type means inventory per type and night, with rooms assigned at check-in."
+  },
+  {
+   "q": "Is overbooking allowed, and by how much?",
+   "why": "Changes the availability check (reserved < total × 1.1)."
+  },
+  {
+   "q": "Can a guest be charged or booked twice by a retry?",
+   "why": "Needs an idempotency key on every reservation."
+  },
+  {
+   "q": "How many hotels and rooms?",
+   "why": "Shows it fits one database; shard by hotel only when traffic grows."
+  },
+  {
+   "q": "Do prices change by date?",
+   "why": "Adds a rate table per hotel, room type and date."
+  }
+ ]
+}

@@ -378,6 +378,10 @@
   {
    "chapter": "news-feed",
    "note": "Images and videos in posts are served by a CDN."
+  },
+  {
+   "chapter": "google-maps",
+   "note": "Pre-rendered map tiles are served from CDN edges."
   }
  ]
 }

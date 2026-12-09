@@ -780,6 +780,14 @@
   {
    "chapter": "chat-system",
    "note": "A coordination service (ZooKeeper) underpins service discovery for chat servers."
+  },
+  {
+   "chapter": "message-queue",
+   "note": "Each partition has one leader; a new one is chosen from the in-sync replicas."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "A hot backup takes over when the primary matching engine fails."
   }
  ],
  "credit": {

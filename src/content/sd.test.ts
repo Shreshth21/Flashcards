@@ -14,9 +14,9 @@ describe('system design catalog', () => {
     expect([...nums].sort((a, b) => a - b)).toEqual(nums)
     expect(new Set(catalog.chapters.map((c) => c.slug)).size).toBe(catalog.chapters.length)
   })
-  it('has the twenty-one building blocks after the book chapters', () => {
+  it('has the twenty-seven building blocks after the book chapters', () => {
     const blocks = catalog.chapters.filter((c) => c.kind === 'block')
-    expect(blocks.length).toBe(21)
+    expect(blocks.length).toBe(27)
     const lastBook = Math.max(...catalog.chapters.filter((c) => c.kind !== 'block').map((c) => c.number))
     for (const b of blocks) expect(b.number).toBeGreaterThan(lastBook)
   })

@@ -7,6 +7,7 @@ chapters that rely on it, with one line on how. All wording and diagrams are ori
 from sdlib import CATALOG, H, Steps, arr, diagram, graph, grid, intervals, mp, node, play_flow, save_chapter, text, write_catalog
 
 BLOCKS = []
+from blocks_v2 import EXTRA_USED  # noqa: E402  Volume 2 chapters that use the older blocks
 
 
 def block(id_, title, blurb, recap, cards, diagrams, used_in, credit=None):
@@ -18,7 +19,7 @@ def block(id_, title, blurb, recap, cards, diagrams, used_in, credit=None):
     return {
         'slug': slug, 'title': title, 'kind': 'block', 'blurb': blurb, 'readMinutes': 2,
         'recap': recap, 'cards': cards, 'diagrams': diagrams,
-        'usedIn': [{'chapter': ch, 'note': note} for ch, note in used_in],
+        'usedIn': [{'chapter': ch, 'note': note} for ch, note in [*used_in, *EXTRA_USED.get(id_, [])]],
         **({'credit': credit} if credit else {}),
     }
 
@@ -378,6 +379,8 @@ chapters.append(block(
 
 import blocks_sdm
 blocks_sdm.add_all(block, R, C, chapters)
+import blocks_v2
+blocks_v2.add_all(block, R, C, chapters)
 
 ids = {b['slug'] for b in BLOCKS}
 book = {c['slug'] for c in CATALOG if c['kind'] != 'block'}

@@ -602,6 +602,22 @@
   {
    "chapter": "chat-system",
    "note": "Offline messages and push notifications go through queues."
+  },
+  {
+   "chapter": "metrics-monitoring",
+   "note": "Kafka buffers metric points between collectors and the database."
+  },
+  {
+   "chapter": "ad-click-aggregation",
+   "note": "Kafka carries raw clicks in and aggregated counts out."
+  },
+  {
+   "chapter": "email-service",
+   "note": "Outgoing and incoming queues absorb slow servers and spam spikes."
+  },
+  {
+   "chapter": "payment-system",
+   "note": "Wallet, ledger and analytics updates are sent asynchronously."
   }
  ]
 }

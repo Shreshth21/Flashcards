@@ -496,6 +496,14 @@
   {
    "chapter": "chat-system",
    "note": "Message storage keeps several copies of each partition."
+  },
+  {
+   "chapter": "message-queue",
+   "note": "Each partition has a leader and in-sync followers."
+  },
+  {
+   "chapter": "object-storage",
+   "note": "Objects are copied across racks and zones, or erasure-coded."
   }
  ]
 }

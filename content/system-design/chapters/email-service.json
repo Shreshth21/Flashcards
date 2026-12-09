@@ -1,0 +1,1248 @@
+{
+ "slug": "email-service",
+ "title": "Design a Distributed Email Service",
+ "kind": "design",
+ "blurb": "Gmail-scale email: SMTP between servers, queues for sending and receiving, per-user metadata storage, search and deliverability.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Send and receive email, fetch and search messages, mark them read, filter spam, and push new mail live, for a billion users."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "1B users × 10 sent a day ≈ 115,741 sends/s.",
+    "40 received a day × ~50 KB metadata ≈ 730 PB a year.",
+    "20% with ~500 KB attachments ≈ 1,460 PB a year: object storage."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Clients use HTTPS (and WebSocket for live updates); servers exchange mail over SMTP.",
+    "Outgoing and incoming queues decouple users from slow or failing remote servers.",
+    "Metadata in a store partitioned by user_id (Bigtable or Cassandra-like); bodies and attachments in object storage; a search index."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Partition by user: almost every query is \"this user's folder\", so one partition answers it.",
+    "Search is per user: a custom index per mailbox, or Elasticsearch partitioned by user.",
+    "Deliverability: dedicated IPs warmed up slowly; SPF, DKIM and DMARC; feedback loops for spam complaints."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Threads (conversations) by Message-ID / In-Reply-To headers.",
+    "Read/unread as cheap separate updates.",
+    "Region replication for availability; legal retention."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Email service: which protocols are involved, and between whom?",
+   "a": "SMTP between mail servers (sending and receiving). Browsers and apps talk to our servers over HTTPS, plus WebSocket for live updates. IMAP/POP are for old-style desktop clients."
+  },
+  {
+   "id": "c02",
+   "q": "Walk through sending an email.",
+   "a": "Web servers validate it and save it in Sent → outgoing queue → SMTP workers check spam and viruses, look up the recipient's MX record, deliver over SMTP, and retry if the other side is down.",
+   "diagram": "send"
+  },
+  {
+   "id": "c03",
+   "q": "Walk through receiving an email.",
+   "a": "SMTP incoming checks sender authentication (SPF, DKIM, DMARC) → incoming queue → processing (spam, virus, rules) → store metadata, body and attachments, index for search → push to the user if online.",
+   "diagram": "receive"
+  },
+  {
+   "id": "c04",
+   "q": "Why queues on both the sending and receiving side?",
+   "a": "Remote servers are slow, down or rate-limit us; spam waves arrive in spikes. Queues let users get an instant answer and let workers retry and absorb bursts."
+  },
+  {
+   "id": "c05",
+   "q": "How do you store email metadata?",
+   "a": "Partitioned by user_id (and folder), sorted by time, in a wide-column store. Most reads are \"list this user's folder\", which hits one partition. Bodies and attachments go to object storage."
+  },
+  {
+   "id": "c06",
+   "q": "How do you make email search fast?",
+   "a": "Search is always within one mailbox, so index per user: a per-user inverted index, or a search cluster partitioned by user. Index on arrival, asynchronously."
+  },
+  {
+   "id": "c07",
+   "q": "How do you keep your outgoing mail out of other providers' spam folders?",
+   "a": "Publish SPF, sign with DKIM, set DMARC; send from dedicated IPs warmed up gradually; stop spammers on your own platform; watch bounce and complaint rates."
+  }
+ ],
+ "design": {
+  "prompt": "Design a large-scale email service like Gmail.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "Which features?",
+    "bullets": [
+     "Send, receive, fetch, search, read/unread, folders, spam filtering, live updates.",
+     "≈ 115,741 sends/s; petabytes a year of metadata and attachments."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "What is stored?",
+    "bullets": [
+     "POST /messages, GET /folders/{id}/messages, GET /messages/{id}, GET /search?q=.",
+     "Message metadata keyed by (user_id, folder, time); bodies and attachments in object storage; per-user search index."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch sending and receiving.",
+    "bullets": [
+     "Web servers + real-time servers; outgoing queue → SMTP out; SMTP in → incoming queue → processing → storage."
+    ],
+    "diagram": "send"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Metadata storage partitioned by user.",
+     "Search per mailbox.",
+     "Deliverability and spam.",
+     "Replication across regions."
+    ],
+    "diagram": "receive"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "send",
+   "title": "Sending an email",
+   "visual": {
+    "input": "Ana → ben@other.example",
+    "steps": [
+     {
+      "caption": "Ana sends a message to ben@other.example from the web app. Browsers speak HTTPS to us; mail servers speak SMTP to each other.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana (web)",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Outgoing queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP outgoing",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "gmail",
+          "label": "Recipient server",
+          "x": 70,
+          "y": 260,
+          "w": 136,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "web"
+         },
+         {
+          "n": 2,
+          "from": "web",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 5,
+          "from": "smtp",
+          "to": "gmail"
+         }
+        ],
+        "current": 0,
+        "label": "send an email"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The web app sends the email over HTTPS.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana (web)",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Outgoing queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP outgoing",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "gmail",
+          "label": "Recipient server",
+          "x": 70,
+          "y": 260,
+          "w": 136,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "web"
+         },
+         {
+          "n": 2,
+          "from": "web",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 5,
+          "from": "smtp",
+          "to": "gmail"
+         }
+        ],
+        "current": 1,
+        "label": "send an email"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The web servers check limits and size, and save it in Ana's Sent folder (attachments go to object storage).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana (web)",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Outgoing queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP outgoing",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "gmail",
+          "label": "Recipient server",
+          "x": 70,
+          "y": 260,
+          "w": 136,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "web"
+         },
+         {
+          "n": 2,
+          "from": "web",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 5,
+          "from": "smtp",
+          "to": "gmail"
+         }
+        ],
+        "current": 2,
+        "label": "send an email"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The email is put on the outgoing queue, so the user doesn't wait for the other server.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana (web)",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Outgoing queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP outgoing",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "gmail",
+          "label": "Recipient server",
+          "x": 70,
+          "y": 260,
+          "w": 136,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "web"
+         },
+         {
+          "n": 2,
+          "from": "web",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 5,
+          "from": "smtp",
+          "to": "gmail"
+         }
+        ],
+        "current": 3,
+        "label": "send an email"
+       }
+      ]
+     },
+     {
+      "caption": "4 · SMTP workers take it, check it for spam and viruses, and look up ben's domain's mail server (MX record).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana (web)",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Outgoing queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP outgoing",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "gmail",
+          "label": "Recipient server",
+          "x": 70,
+          "y": 260,
+          "w": 136,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "web"
+         },
+         {
+          "n": 2,
+          "from": "web",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 5,
+          "from": "smtp",
+          "to": "gmail"
+         }
+        ],
+        "current": 4,
+        "label": "send an email"
+       }
+      ]
+     },
+     {
+      "caption": "5 · They deliver it over SMTP. If the other side is down, the message stays queued and is retried with backoff.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "ana",
+          "label": "Ana (web)",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "web",
+          "label": "Web servers",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Outgoing queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP outgoing",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "gmail",
+          "label": "Recipient server",
+          "x": 70,
+          "y": 260,
+          "w": 136,
+          "shape": "client"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "ana",
+          "to": "web"
+         },
+         {
+          "n": 2,
+          "from": "web",
+          "to": "meta"
+         },
+         {
+          "n": 3,
+          "from": "web",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 5,
+          "from": "smtp",
+          "to": "gmail"
+         }
+        ],
+        "current": 5,
+        "label": "send an email"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "receive",
+   "title": "Receiving an email",
+   "visual": {
+    "input": "mail for Ana",
+    "steps": [
+     {
+      "caption": "An email arrives for Ana from another provider.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "other",
+          "label": "Sender's server",
+          "x": 70,
+          "y": 40,
+          "w": 136,
+          "shape": "client"
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP incoming",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Incoming queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "proc",
+          "label": "Mail processing",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rt",
+          "label": "Real-time servers",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "other",
+          "to": "smtp"
+         },
+         {
+          "n": 2,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 3,
+          "from": "proc",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "proc",
+          "to": "meta"
+         },
+         {
+          "n": 5,
+          "from": "proc",
+          "to": "rt"
+         }
+        ],
+        "current": 0,
+        "label": "receive an email"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The sender's server connects over SMTP. The incoming server checks the sending IP, SPF, DKIM and DMARC, and accepts or rejects.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "other",
+          "label": "Sender's server",
+          "x": 70,
+          "y": 40,
+          "w": 136,
+          "shape": "client"
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP incoming",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Incoming queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "proc",
+          "label": "Mail processing",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rt",
+          "label": "Real-time servers",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "other",
+          "to": "smtp"
+         },
+         {
+          "n": 2,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 3,
+          "from": "proc",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "proc",
+          "to": "meta"
+         },
+         {
+          "n": 5,
+          "from": "proc",
+          "to": "rt"
+         }
+        ],
+        "current": 1,
+        "label": "receive an email"
+       }
+      ]
+     },
+     {
+      "caption": "2 · Accepted mail goes on the incoming queue, which absorbs spikes.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "other",
+          "label": "Sender's server",
+          "x": 70,
+          "y": 40,
+          "w": 136,
+          "shape": "client"
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP incoming",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Incoming queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "proc",
+          "label": "Mail processing",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rt",
+          "label": "Real-time servers",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "other",
+          "to": "smtp"
+         },
+         {
+          "n": 2,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 3,
+          "from": "proc",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "proc",
+          "to": "meta"
+         },
+         {
+          "n": 5,
+          "from": "proc",
+          "to": "rt"
+         }
+        ],
+        "current": 2,
+        "label": "receive an email"
+       }
+      ]
+     },
+     {
+      "caption": "3 · Mail processing takes it: spam and virus filters, then rules (labels, forwarding).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "other",
+          "label": "Sender's server",
+          "x": 70,
+          "y": 40,
+          "w": 136,
+          "shape": "client"
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP incoming",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Incoming queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "proc",
+          "label": "Mail processing",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rt",
+          "label": "Real-time servers",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "other",
+          "to": "smtp"
+         },
+         {
+          "n": 2,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 3,
+          "from": "proc",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "proc",
+          "to": "meta"
+         },
+         {
+          "n": 5,
+          "from": "proc",
+          "to": "rt"
+         }
+        ],
+        "current": 3,
+        "label": "receive an email"
+       }
+      ]
+     },
+     {
+      "caption": "4 · It stores the message in Ana's inbox: metadata in a store partitioned by user_id; the body and attachments in object storage; it is indexed for search.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "other",
+          "label": "Sender's server",
+          "x": 70,
+          "y": 40,
+          "w": 136,
+          "shape": "client"
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP incoming",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Incoming queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "proc",
+          "label": "Mail processing",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rt",
+          "label": "Real-time servers",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "other",
+          "to": "smtp"
+         },
+         {
+          "n": 2,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 3,
+          "from": "proc",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "proc",
+          "to": "meta"
+         },
+         {
+          "n": 5,
+          "from": "proc",
+          "to": "rt"
+         }
+        ],
+        "current": 4,
+        "label": "receive an email"
+       }
+      ]
+     },
+     {
+      "caption": "5 · If Ana is online, her real-time (WebSocket) server pushes the new mail at once; otherwise she sees it on her next sync.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "other",
+          "label": "Sender's server",
+          "x": 70,
+          "y": 40,
+          "w": 136,
+          "shape": "client"
+         },
+         {
+          "id": "smtp",
+          "label": "SMTP incoming",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "q",
+          "label": "Incoming queue",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "proc",
+          "label": "Mail processing",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "rt",
+          "label": "Real-time servers",
+          "x": 262,
+          "y": 260,
+          "w": 136,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "other",
+          "to": "smtp"
+         },
+         {
+          "n": 2,
+          "from": "smtp",
+          "to": "q"
+         },
+         {
+          "n": 3,
+          "from": "proc",
+          "to": "q"
+         },
+         {
+          "n": 4,
+          "from": "proc",
+          "to": "meta"
+         },
+         {
+          "n": 5,
+          "from": "proc",
+          "to": "rt"
+         }
+        ],
+        "current": 5,
+        "label": "receive an email"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Which features: send, receive, search, folders, spam filtering?",
+   "why": "Each needs its own part of the pipeline."
+  },
+  {
+   "q": "How many users, and how much mail per user per day?",
+   "why": "Sizes storage (petabytes) and the SMTP pipelines."
+  },
+  {
+   "q": "Do we need real-time updates in the web app?",
+   "why": "Adds WebSocket servers alongside plain HTTPS."
+  },
+  {
+   "q": "How big can attachments be?",
+   "why": "Large attachments go to object storage, not the metadata store."
+  },
+  {
+   "q": "Must old IMAP/POP clients work?",
+   "why": "Adds protocol servers on top of the same storage."
+  }
+ ]
+}

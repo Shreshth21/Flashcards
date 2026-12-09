@@ -1,0 +1,156 @@
+{
+ "slug": "block-geospatial",
+ "title": "Geospatial indexes",
+ "kind": "block",
+ "blurb": "Find what is near a point fast: geohash, quadtrees and S2.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "An index over 2-D locations that keeps nearby points together, so \"within 500 m\" becomes a few lookups instead of a scan."
+   ]
+  },
+  {
+   "heading": "Options",
+   "bullets": [
+    "Geohash: recursive grid cells named by strings; prefix = area.",
+    "Quadtree: split a cell into 4 when it is crowded.",
+    "S2: cells on a sphere along a Hilbert curve, with 64-bit IDs."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Edges: neighbours can sit in a different cell, so search the 8 around it.",
+    "A fixed grid wastes cells on empty areas; a quadtree is harder to update."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Why can't two ordinary indexes on latitude and longitude answer \"nearby\" well?",
+   "a": "Each finds a whole band of the world; intersecting two huge bands is slow. You need nearby points stored together.",
+   "diagram": "geo",
+   "id": "c01"
+  },
+  {
+   "q": "How does geohash represent a location?",
+   "a": "Halve the world again and again, alternating longitude and latitude, and encode the choices as base-32 characters. Longer strings mean smaller cells.",
+   "diagram": "geo",
+   "id": "c02"
+  },
+  {
+   "q": "Why search neighbouring cells?",
+   "a": "A point near a cell edge can be metres from places in the next cell, which may share no prefix.",
+   "diagram": "geo",
+   "id": "c03"
+  },
+  {
+   "q": "Geohash vs quadtree?",
+   "a": "Geohash: fixed grid, plain strings, easy to store and update. Quadtree: adapts cell size to density, built in memory, slower to update.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "geo",
+   "title": "Geospatial index options",
+   "visual": {
+    "input": "a 500 m search",
+    "steps": [
+     {
+      "caption": "Points on a map need an index where nearby points sit close together. Plain indexes on latitude and longitude each find a huge band of the world.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "query",
+        "text": "restaurants within 500 m of 12.9756, 77.6066"
+       }
+      ]
+     },
+     {
+      "caption": "Geohash: split the world into a grid recursively and name each cell with a string; nearby points share a prefix. Search the cell plus its 8 neighbours.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "NW",
+         "N",
+         "NE",
+         "W",
+         "tdr1vf",
+         "E",
+         "SW",
+         "S",
+         "SE"
+        ],
+        "marks": {
+         "4": "active"
+        },
+        "label": "9 cells",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "Quadtree: split a square into 4 only where it holds too many points, so dense cities get small cells and empty areas stay big.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "quadtree leaves",
+        "entries": [
+         [
+          "city centre",
+          "4 levels deep, ~100 places each"
+         ],
+         [
+          "countryside",
+          "1 big cell"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Google S2 maps the sphere onto a curve (Hilbert) and gives cells 64-bit IDs; good for arbitrary regions such as geofences.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "choose",
+        "entries": [
+         [
+          "geohash",
+          "simple strings, easy to store and update"
+         ],
+         [
+          "quadtree",
+          "adapts to density, in memory"
+         ],
+         [
+          "S2",
+          "precise regions, geofencing"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "proximity-service",
+   "note": "The core of the chapter: geohash or quadtree for radius search."
+  },
+  {
+   "chapter": "nearby-friends",
+   "note": "Geohash channels let users see nearby strangers, not just friends."
+  },
+  {
+   "chapter": "google-maps",
+   "note": "Tiles and routing tiles are addressed by grid position and zoom."
+  }
+ ]
+}

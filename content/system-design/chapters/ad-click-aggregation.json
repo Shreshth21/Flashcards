@@ -1,0 +1,825 @@
+{
+ "slug": "ad-click-aggregation",
+ "title": "Design Ad Click Event Aggregation",
+ "kind": "design",
+ "blurb": "Count a billion ad clicks a day per ad per minute: Kafka, stream processing with windows, exactly-once, and reconciliation.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Aggregate click events into clicks per ad per minute and the top N ads, for billing and dashboards. Numbers decide money, so they must be correct, even with late or duplicate events."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "1B clicks a day ≈ 11,574 events/s, 5× at peak ≈ 57,870/s.",
+    "~100 bytes each ≈ 100 GB of raw events a day."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Clicks → Kafka → stream aggregation (tumbling one-minute windows) → Kafka → aggregated DB → query service.",
+    "Keep raw events too, for replays, debugging and reconciliation."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Event time with watermarks, not processing time.",
+    "Exactly-once: dedupe events by ID, and commit outputs and input offsets atomically.",
+    "Partition by ad_id so each ad's counts live on one aggregator; split hot ads across several."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Daily batch reconciliation against the raw data corrects late or lost events.",
+    "Lambda (stream + batch) vs Kappa (stream only, replay to fix).",
+    "Filtering (country, device) by pre-aggregating on those dimensions."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Ad click aggregation: sketch the pipeline.",
+   "a": "Clicks → Kafka → aggregation service counting per ad per minute → Kafka → aggregated DB → query service. Raw events are stored as well.",
+   "diagram": "pipeline"
+  },
+  {
+   "id": "c02",
+   "q": "Why keep the raw click events if you already store the counts?",
+   "a": "They are the source of truth: you can replay them after a bug, debug disputes with advertisers, and reconcile the counts with a daily batch job."
+  },
+  {
+   "id": "c03",
+   "q": "Event time vs processing time: which do you aggregate on?",
+   "a": "Event time (when the click happened). Processing time is simpler but puts delayed events in the wrong minute, which matters for billing.",
+   "diagram": "windows"
+  },
+  {
+   "id": "c04",
+   "q": "What is a watermark?",
+   "a": "How long a window waits for late events before closing (say 15 s past its end). Longer is more accurate but slower to report; anything later is fixed by reconciliation.",
+   "diagram": "windows"
+  },
+  {
+   "id": "c05",
+   "q": "Tumbling vs sliding windows?",
+   "a": "Tumbling: fixed, non-overlapping buckets (clicks per minute). Sliding: overlapping windows that move (top ads in the last 5 minutes, every minute)."
+  },
+  {
+   "id": "c06",
+   "q": "How do you avoid counting a click twice after a crash?",
+   "a": "Exactly-once processing: save the aggregation result and the Kafka offset together atomically (transactions), and dedupe events by their ID.",
+   "followUp": {
+    "q": "Why not just commit the offset first?",
+    "a": "Then a crash after committing but before saving the result loses those clicks: at-most-once."
+   }
+  },
+  {
+   "id": "c07",
+   "q": "One ad gets a huge share of clicks. How do you stop it overloading one aggregator?",
+   "a": "Split the hot ad's events across several aggregators (add a sub-key), count in parallel, then merge the partial counts."
+  }
+ ],
+ "design": {
+  "prompt": "Design a system that aggregates ad clicks per ad per minute for billing and dashboards.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What queries, how fresh, how correct?",
+    "bullets": [
+     "Clicks per ad in the last M minutes; top 100 ads per minute; filters by country and device.",
+     "Results within minutes; correct for billing.",
+     "≈ 11,574 events/s average, ≈ 57,870/s peak."
+    ]
+   },
+   {
+    "title": "Data model",
+    "prompt": "What is stored?",
+    "bullets": [
+     "Raw: (ad_id, click_time, user_id, ip, country).",
+     "Aggregated: (ad_id, minute, count, filter_id); top N per minute."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch the flow.",
+    "bullets": [
+     "Kafka → stream aggregation → Kafka → aggregated DB → query service; raw DB on the side."
+    ],
+    "diagram": "pipeline"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Event time, watermarks, late events.",
+     "Exactly-once and dedupe.",
+     "Hot ads.",
+     "Reconciliation; Lambda vs Kappa."
+    ],
+    "diagram": "windows"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "pipeline",
+   "title": "The aggregation pipeline",
+   "visual": {
+    "input": "1 billion clicks a day",
+    "steps": [
+     {
+      "caption": "Every click is an event (ad_id, click time, user, IP). Advertisers want clicks per ad per minute, and the top 100 ads, within a few minutes.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "log",
+          "label": "Log watcher",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q1",
+          "label": "Kafka (raw clicks)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "agg",
+          "label": "Aggregation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "raw",
+          "label": "Raw data DB",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q2",
+          "label": "Kafka (results)",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "aggdb",
+          "label": "Aggregated DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "log",
+          "to": "q1"
+         },
+         {
+          "n": 2,
+          "from": "raw",
+          "to": "q1"
+         },
+         {
+          "n": 3,
+          "from": "agg",
+          "to": "q1"
+         },
+         {
+          "n": 4,
+          "from": "agg",
+          "to": "q2"
+         },
+         {
+          "n": 5,
+          "from": "aggdb",
+          "to": "q2"
+         }
+        ],
+        "current": 0,
+        "label": "click to dashboard"
+       }
+      ]
+     },
+     {
+      "caption": "1 · Log watchers on the ad servers push click events into Kafka.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "log",
+          "label": "Log watcher",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q1",
+          "label": "Kafka (raw clicks)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "agg",
+          "label": "Aggregation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "raw",
+          "label": "Raw data DB",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q2",
+          "label": "Kafka (results)",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "aggdb",
+          "label": "Aggregated DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "log",
+          "to": "q1"
+         },
+         {
+          "n": 2,
+          "from": "raw",
+          "to": "q1"
+         },
+         {
+          "n": 3,
+          "from": "agg",
+          "to": "q1"
+         },
+         {
+          "n": 4,
+          "from": "agg",
+          "to": "q2"
+         },
+         {
+          "n": 5,
+          "from": "aggdb",
+          "to": "q2"
+         }
+        ],
+        "current": 1,
+        "label": "click to dashboard"
+       }
+      ]
+     },
+     {
+      "caption": "2 · All raw events are also stored as-is (Cassandra, or files in S3): the source of truth for replays and reconciliation.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "log",
+          "label": "Log watcher",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q1",
+          "label": "Kafka (raw clicks)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "agg",
+          "label": "Aggregation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "raw",
+          "label": "Raw data DB",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q2",
+          "label": "Kafka (results)",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "aggdb",
+          "label": "Aggregated DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "log",
+          "to": "q1"
+         },
+         {
+          "n": 2,
+          "from": "raw",
+          "to": "q1"
+         },
+         {
+          "n": 3,
+          "from": "agg",
+          "to": "q1"
+         },
+         {
+          "n": 4,
+          "from": "agg",
+          "to": "q2"
+         },
+         {
+          "n": 5,
+          "from": "aggdb",
+          "to": "q2"
+         }
+        ],
+        "current": 2,
+        "label": "click to dashboard"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The aggregation service (Flink-style stream processing) reads clicks and counts them per ad per one-minute window.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "log",
+          "label": "Log watcher",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q1",
+          "label": "Kafka (raw clicks)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "agg",
+          "label": "Aggregation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "raw",
+          "label": "Raw data DB",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q2",
+          "label": "Kafka (results)",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "aggdb",
+          "label": "Aggregated DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "log",
+          "to": "q1"
+         },
+         {
+          "n": 2,
+          "from": "raw",
+          "to": "q1"
+         },
+         {
+          "n": 3,
+          "from": "agg",
+          "to": "q1"
+         },
+         {
+          "n": 4,
+          "from": "agg",
+          "to": "q2"
+         },
+         {
+          "n": 5,
+          "from": "aggdb",
+          "to": "q2"
+         }
+        ],
+        "current": 3,
+        "label": "click to dashboard"
+       },
+       {
+        "kind": "map",
+        "label": "ad_id → clicks (10:00–10:01)",
+        "entries": [
+         [
+          "ad1",
+          "3"
+         ],
+         [
+          "ad2",
+          "2"
+         ],
+         [
+          "ad3",
+          "1"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "4 · Results go to a second Kafka topic, which makes the step exactly-once-friendly (commit the result and the input offset together).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "log",
+          "label": "Log watcher",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q1",
+          "label": "Kafka (raw clicks)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "agg",
+          "label": "Aggregation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "raw",
+          "label": "Raw data DB",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q2",
+          "label": "Kafka (results)",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "aggdb",
+          "label": "Aggregated DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "log",
+          "to": "q1"
+         },
+         {
+          "n": 2,
+          "from": "raw",
+          "to": "q1"
+         },
+         {
+          "n": 3,
+          "from": "agg",
+          "to": "q1"
+         },
+         {
+          "n": 4,
+          "from": "agg",
+          "to": "q2"
+         },
+         {
+          "n": 5,
+          "from": "aggdb",
+          "to": "q2"
+         }
+        ],
+        "current": 4,
+        "label": "click to dashboard"
+       }
+      ]
+     },
+     {
+      "caption": "5 · A writer stores the counts in the aggregated database, which the query service reads for dashboards.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "log",
+          "label": "Log watcher",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "q1",
+          "label": "Kafka (raw clicks)",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "agg",
+          "label": "Aggregation service",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "raw",
+          "label": "Raw data DB",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "q2",
+          "label": "Kafka (results)",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "aggdb",
+          "label": "Aggregated DB",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "log",
+          "to": "q1"
+         },
+         {
+          "n": 2,
+          "from": "raw",
+          "to": "q1"
+         },
+         {
+          "n": 3,
+          "from": "agg",
+          "to": "q1"
+         },
+         {
+          "n": 4,
+          "from": "agg",
+          "to": "q2"
+         },
+         {
+          "n": 5,
+          "from": "aggdb",
+          "to": "q2"
+         }
+        ],
+        "current": 5,
+        "label": "click to dashboard"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "windows",
+   "title": "Windows, event time and watermarks",
+   "visual": {
+    "input": "one minute of clicks",
+    "steps": [
+     {
+      "caption": "A tumbling window cuts time into fixed, non-overlapping one-minute buckets. Count each ad's clicks per bucket.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "ad1 00:05",
+         "ad2 00:12",
+         "ad1 00:31",
+         "ad3 00:40",
+         "ad1 00:58",
+         "ad2 00:59"
+        ],
+        "label": "clicks in 10:00–10:01",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "When the window closes, emit the counts and the top 2.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "10:00–10:01",
+        "entries": [
+         [
+          "ad1",
+          "3"
+         ],
+         [
+          "ad2",
+          "2"
+         ],
+         [
+          "ad3",
+          "1"
+         ]
+        ],
+        "marks": {
+         "ad1": "good"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "top 2",
+        "text": "ad1 (3), ad2 (2)"
+       }
+      ]
+     },
+     {
+      "caption": "Use event time (when the click happened), not processing time (when it arrived), or a delayed batch lands in the wrong minute.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "a click from a phone that was offline",
+        "entries": [
+         [
+          "event time",
+          "10:00:50"
+         ],
+         [
+          "arrives",
+          "10:01:20"
+         ],
+         [
+          "counted in",
+          "10:00 window"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "A watermark lets the window wait a little for stragglers (say 15 s) before closing. Events later than that are dropped here and fixed by the daily reconciliation.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "10:00 window",
+         "+15 s watermark",
+         "close & emit"
+        ],
+        "marks": {
+         "1": "compare"
+        },
+        "indices": false
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Which numbers are needed: clicks per ad per minute, top N?",
+   "why": "Defines the windows and the aggregated data model."
+  },
+  {
+   "q": "How fresh must they be, and are they used for billing?",
+   "why": "Billing means correctness matters more than latency: exactly-once and reconciliation."
+  },
+  {
+   "q": "What about late or duplicate events?",
+   "why": "Leads to event time, watermarks and dedupe by event ID."
+  },
+  {
+   "q": "Which filters: country, device, IP?",
+   "why": "Pre-aggregate on those dimensions."
+  },
+  {
+   "q": "How many clicks a day, and what peak?",
+   "why": "Sizes Kafka partitions and aggregation nodes."
+  }
+ ]
+}

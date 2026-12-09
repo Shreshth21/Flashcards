@@ -1,0 +1,1320 @@
+{
+ "slug": "google-maps",
+ "title": "Design Google Maps",
+ "kind": "design",
+ "blurb": "Pre-rendered map tiles from a CDN, a tiled road graph for routing, live location updates and ETA.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Show the map, give directions with an ETA, and reroute when traffic changes, for a billion users. Location updates from phones also feed traffic data."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "1B daily users navigating 35 min a week ≈ 3.5M navigating at once.",
+    "Phones batch GPS points and send every 15 s ≈ 0.2M location writes/s at peak.",
+    "Zoom 21 alone has 4^21 ≈ 4.4 trillion tiles; most are ocean or empty and compress to almost nothing."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Map rendering: tiles pre-rendered per zoom level, served as static files from object storage through a CDN.",
+    "Navigation: geocoding → route planner → shortest path on routing tiles → ETA from traffic → rank routes.",
+    "Location service: phones send batched GPS points; they go into a database and a stream (Kafka) for traffic, ETA and map updates."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Static tiles beat rendering on demand: cacheable by URL, nothing to compute per request.",
+    "Routing tiles at several levels (local roads, arterials, highways) keep the search small for long trips.",
+    "Batch location updates on the phone to cut write traffic."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Vector tiles instead of images: smaller, and the phone renders and rotates them smoothly.",
+    "Adaptive ETA and rerouting for users already on a route.",
+    "Offline maps: download the tiles of a region in advance."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Google Maps: how is the map image served to millions of phones cheaply?",
+   "a": "The world is pre-rendered into 256×256 tiles for each zoom level and stored in object storage. Phones compute the tile URLs (zoom/x/y) and fetch them through a CDN.",
+   "diagram": "tiles"
+  },
+  {
+   "id": "c02",
+   "q": "Why can the phone compute tile URLs itself?",
+   "a": "A tile's x/y come from a fixed formula on latitude, longitude and zoom, so no server call is needed to find which tiles to load. That keeps URLs stable and very cacheable."
+  },
+  {
+   "id": "c03",
+   "q": "Walk through a directions request.",
+   "a": "Geocode the destination → route planner → shortest-path search over routing tiles → ETA for each candidate from traffic → rank and filter → return routes.",
+   "diagram": "navigation"
+  },
+  {
+   "id": "c04",
+   "q": "Why split the road graph into routing tiles at several levels?",
+   "a": "The whole graph is far too big to search. Use detailed local tiles near the start and end, and highway-level tiles in between, loading only the tiles the search touches."
+  },
+  {
+   "id": "c05",
+   "q": "How do phones send location without overwhelming the servers?",
+   "a": "Record a point every second but send a batch every 15 s or so. Writes drop about 15× with little loss of freshness.",
+   "followUp": {
+    "q": "Where do those points go?",
+    "a": "A write-heavy database plus a stream (Kafka), consumed by traffic, ETA, map-update and analytics services."
+   }
+  },
+  {
+   "id": "c06",
+   "q": "How does the ETA stay accurate during a trip?",
+   "a": "Live traffic from location updates plus historical patterns feed a prediction model. For users already navigating, the server re-checks their route and pushes a new ETA or reroute."
+  },
+  {
+   "id": "c07",
+   "q": "Image tiles vs vector tiles?",
+   "a": "Image tiles are simple and ready to display. Vector tiles send geometry instead: smaller over the network, sharp at any zoom, and the phone can rotate and restyle them."
+  }
+ ],
+ "design": {
+  "prompt": "Design Google Maps: map display, directions with ETA, and rerouting.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "Which features, and how big?",
+    "bullets": [
+     "Show the map; directions with ETA; live location updates; reroute on traffic.",
+     "1B daily users; ≈ 0.2M location writes/s with batching; trillions of tiles."
+    ]
+   },
+   {
+    "title": "API and data",
+    "prompt": "What are the main calls and stores?",
+    "bullets": [
+     "GET /tiles/{z}/{x}/{y} (static, CDN).",
+     "GET /directions?from&to&mode → routes with ETA.",
+     "POST /locations (batch of GPS points).",
+     "Routing tiles (graph) in object storage; user locations in a write-heavy DB; geocoding table in a key-value store."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch the three paths.",
+    "bullets": [
+     "Tiles: phone → CDN → object storage.",
+     "Navigation: geocoding, route planner, shortest path, ETA, ranker.",
+     "Location: phones → location service → DB and Kafka."
+    ],
+    "diagram": "navigation"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Hierarchical routing tiles; precomputing shortcuts.",
+     "Traffic and ETA from streaming location data.",
+     "Pushing reroutes to drivers already navigating.",
+     "Vector tiles; offline maps."
+    ],
+    "diagram": "tiles"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "tiles",
+   "title": "Loading map tiles",
+   "visual": {
+    "input": "Bengaluru at zoom 15",
+    "steps": [
+     {
+      "caption": "The map is pre-rendered into 256 × 256 tiles for every zoom level. Showing a screen of map is just downloading static images.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Object storage",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "tile URLs"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "cdn"
+         },
+         {
+          "n": 3,
+          "from": "cdn",
+          "to": "store"
+         },
+         {
+          "n": 4,
+          "from": "cdn",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "load the map"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The phone works out which tiles cover the screen from the position and zoom. At zoom 15 Bengaluru is tile (23446, 15193).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Object storage",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "tile URLs"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "cdn"
+         },
+         {
+          "n": 3,
+          "from": "cdn",
+          "to": "store"
+         },
+         {
+          "n": 4,
+          "from": "cdn",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "load the map"
+       },
+       {
+        "kind": "map",
+        "label": "tile for this spot",
+        "entries": [
+         [
+          "zoom 5",
+          "x=22, y=14"
+         ],
+         [
+          "zoom 10",
+          "x=732, y=474"
+         ],
+         [
+          "zoom 15",
+          "x=23446, y=15193"
+         ]
+        ],
+        "marks": {
+         "zoom 15": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "2 · It requests /tiles/15/23446/15193.png from the nearest CDN edge.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Object storage",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "tile URLs"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "cdn"
+         },
+         {
+          "n": 3,
+          "from": "cdn",
+          "to": "store"
+         },
+         {
+          "n": 4,
+          "from": "cdn",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "load the map"
+       }
+      ]
+     },
+     {
+      "caption": "3 · On a miss, the CDN fetches the tile from object storage, where every tile was rendered in advance.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Object storage",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "tile URLs"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "cdn"
+         },
+         {
+          "n": 3,
+          "from": "cdn",
+          "to": "store"
+         },
+         {
+          "n": 4,
+          "from": "cdn",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "load the map"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The tile comes back and is cached on the phone too. Panning loads neighbouring x/y; zooming loads the next level.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "cdn",
+          "label": "CDN",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "store",
+          "label": "Object storage",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "app",
+          "note": "tile URLs"
+         },
+         {
+          "n": 2,
+          "from": "app",
+          "to": "cdn"
+         },
+         {
+          "n": 3,
+          "from": "cdn",
+          "to": "store"
+         },
+         {
+          "n": 4,
+          "from": "cdn",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "load the map"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "navigation",
+   "title": "Getting directions",
+   "visual": {
+    "input": "Cubbon Park → airport",
+    "steps": [
+     {
+      "caption": "Directions from Cubbon Park to the airport. The road network is a graph, split into routing tiles at several levels of detail.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The phone asks for directions from its position to \"Kempegowda Airport\".",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "2 · Geocoding turns the address into coordinates.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The route planner is asked for the best few routes.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "4 · Shortest-path search (A* or Dijkstra) runs over routing tiles: local streets near both ends, highway-level tiles in between, so it never loads the whole graph.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "5 · The ETA service predicts each route's time from live and historical traffic.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The planner ranks routes by ETA and filters by preferences (avoid tolls).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "get directions"
+       }
+      ]
+     },
+     {
+      "caption": "7 · The phone shows the routes. While driving, it keeps sending its location; if traffic or a wrong turn changes things, the server reroutes and pushes the update.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Phone",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "nav",
+          "label": "Navigation service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geocoding",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "plan",
+          "label": "Route planner",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "sp",
+          "label": "Shortest path",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "eta",
+          "label": "ETA service",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "nav"
+         },
+         {
+          "n": 2,
+          "from": "nav",
+          "to": "geo"
+         },
+         {
+          "n": 3,
+          "from": "nav",
+          "to": "plan"
+         },
+         {
+          "n": 4,
+          "from": "plan",
+          "to": "sp"
+         },
+         {
+          "n": 5,
+          "from": "plan",
+          "to": "eta"
+         },
+         {
+          "n": 6,
+          "from": "plan",
+          "to": "nav",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "nav",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 7,
+        "label": "get directions"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Which features: map display, directions, ETA, traffic, rerouting?",
+   "why": "Each is a separate subsystem: tiles, routing, location and traffic."
+  },
+  {
+   "q": "Driving only, or walking, cycling and transit too?",
+   "why": "Different graphs and speed models per mode."
+  },
+  {
+   "q": "How fresh must traffic and ETA be?",
+   "why": "Decides how often phones send locations and how often ETAs are recomputed."
+  },
+  {
+   "q": "Must the map work offline?",
+   "why": "Means downloadable tile packs per region."
+  },
+  {
+   "q": "How many users navigate at once?",
+   "why": "Sets the location write rate, and argues for batching on the phone."
+  }
+ ]
+}
