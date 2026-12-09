@@ -1,0 +1,66 @@
+{
+ "slug": "strategy",
+ "title": "Strategy",
+ "kind": "block",
+ "blurb": "Put each version of a rule behind one interface and pick one at runtime.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A family of interchangeable algorithms behind one interface. The class that uses them holds the interface and never asks which one it has."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "A rule has several versions (pricing, spot choice, discounts, routing).",
+    "You hear \"and later we may add…\" about a rule.",
+    "You are about to write a switch on a type to pick behaviour."
+   ]
+  },
+  {
+   "heading": "Look-alikes",
+   "bullets": [
+    "State: the object swaps its own behaviour as it changes state; Strategy is picked from outside.",
+    "Factory: decides which object to create; Strategy is about the behaviour once you have it.",
+    "Template method: varies steps through inheritance; Strategy through composition."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Strategy: what problem does it solve, in one sentence?",
+   "a": "It lets a rule vary without editing the class that uses it: each version is its own class behind one interface."
+  },
+  {
+   "id": "c02",
+   "q": "Strategy vs State: how do you tell them apart?",
+   "a": "Strategy is chosen by the caller and usually stays put. State objects replace each other as the object moves through its states (a vending machine going from Idle to HasCoin)."
+  },
+  {
+   "id": "c03",
+   "q": "What smell in code tells you a Strategy is missing?",
+   "a": "A switch or if-chain on a type that decides behaviour, repeated wherever the behaviour is needed."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "Spot choice (SpotAllocationStrategy) and fees (PricingStrategy)."
+  }
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "PricingStrategy.java",
+    "code": "interface PricingStrategy {\n    long fee(Ticket t, Instant exit);\n}\n\nclass HourlyPricing implements PricingStrategy {\n    public long fee(Ticket t, Instant exit) { /* rate × started hours */ }\n}\n\nclass ParkingLot {\n    private final PricingStrategy pricing;   // given, never switched on\n    ParkingLot(PricingStrategy pricing) { this.pricing = pricing; }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
+}

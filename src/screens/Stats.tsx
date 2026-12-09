@@ -11,7 +11,10 @@ import { PaceCard } from '../components/PaceCard'
 import { useState, type ReactNode } from 'react'
 import { streakFrom } from '../data/streak'
 import { categories, problemBySlug, problems } from '../content'
-import { SD_DECK, allChapters, blocks, chapters, sdCardBySlug } from '../content/sd'
+import { SD_DECK } from '../content/sd'
+import { chapterDeckOf } from '../content/chapterDecks'
+import { DIFFICULTIES, lld } from '../content/lld'
+import type { ChapterDeck } from '../content/chapterDeck'
 import { useDeck } from '../data/deck'
 import { useCards, useReviews, useSettings } from '../data/hooks'
 import type { ReviewLog } from '../data/types'
@@ -22,7 +25,8 @@ const SHADES = ['bg-surface-2', 'bg-heat-2', 'bg-heat-3', 'bg-heat-4']
 
 export default function Stats() {
   const deck = useDeck()
-  const sd = deck === SD_DECK
+  const cd = chapterDeckOf(deck)
+  const sd = !!cd
   const reviews = useReviews(deck)
   const settings = useSettings()
   const today = dayKey(Date.now(), settings.dayStartHour)
@@ -59,9 +63,9 @@ export default function Stats() {
   })
   const maxBar = Math.max(5, ...bars.map((b) => b.got + b.miss))
 
-  // Weakest groups: categories for DSA, chapters for System Design.
-  const groups = sd
-    ? allChapters.map((c) => ({ id: c.slug, name: c.title, has: (slug: string) => sdCardBySlug.get(slug)?.chapter.slug === c.slug }))
+  // Weakest groups: categories for DSA, chapters for HLD, problems and patterns for LLD.
+  const groups = cd
+    ? cd.allChapters.map((c) => ({ id: c.slug, name: c.title, has: (slug: string) => cd.cardBySlug.get(slug)?.chapter.slug === c.slug }))
     : categories.map((c) => ({ id: c.id, name: c.name, has: (slug: string) => problemBySlug.get(slug)?.category === c.id }))
   const catStats = groups
     .map((c) => {
@@ -137,12 +141,12 @@ export default function Stats() {
         </Card>
       </div>
 
-      <ProgressCard sd={sd} />
+      <ProgressCard deck={cd} />
 
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6 lg:contents">
         {catStats.length > 0 && (
           <Card className="flex flex-col gap-1">
-            <CardHeader title={sd ? 'Weakest chapters' : 'Weakest categories'} />
+            <CardHeader title={cd === lld ? 'Weakest problems and patterns' : sd ? 'Weakest chapters' : 'Weakest categories'} />
             <div className="flex flex-col">
               {catStats.map(({ c, rate }) => (
                 <ListRow
@@ -201,9 +205,11 @@ function MiniList({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Pattern drill history (DSA) and extra-practice counts (both decks). Kept apart from recall and streaks. */
-function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since30: string }) {
+function PracticeStats({ deck, sd: chapterDeck, since30 }: { deck: string; sd: boolean; since30: string }) {
+  // Pattern drill: DSA only. Estimation drill: HLD only. (The LLD drill's score is on Practice.)
+  const sd = deck === SD_DECK
   const practice = useCachedLiveQuery(`stats:practice:${deck}`, () => db.reviews.where('deck').equals(practiceDeck(deck)).toArray(), [deck])
-  const drill = useCachedLiveQuery(`stats:drill:${sd}`, async (): Promise<ReviewLog[]> => (sd ? [] : db.reviews.where('deck').equals(DRILL_DECK).toArray()), [sd])
+  const drill = useCachedLiveQuery(`stats:drill:${chapterDeck}`, async (): Promise<ReviewLog[]> => (chapterDeck ? [] : db.reviews.where('deck').equals(DRILL_DECK).toArray()), [chapterDeck])
   const estimates = useCachedLiveQuery(`stats:estimate:${sd}`, async (): Promise<ReviewLog[]> => (sd ? db.reviews.where('deck').equals(ESTIMATE_DECK).toArray() : []), [sd])
   if (!practice || !drill || !estimates) return null
   const est = summariseEstimates(estimates)
@@ -218,7 +224,7 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
   )
   return (
     <>
-      {!sd && s.answers > 0 && (
+      {!chapterDeck && s.answers > 0 && (
         <Card className="flex flex-col gap-4">
           <CardHeader title="Pattern drill" right={drillNow('/practice/patterns')} />
           <StatLine
@@ -292,14 +298,23 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
   )
 }
 
-/** Overall progress, compact: solved per category (DSA), or chapters and blocks read (System Design). */
-function ProgressCard({ sd }: { sd: boolean }) {
-  const cards = useCards(sd ? SD_DECK : undefined)
+/** Overall progress, compact: solved per category (DSA), chapters and blocks read (HLD), problems by difficulty and patterns (LLD). */
+function ProgressCard({ deck }: { deck?: ChapterDeck }) {
+  const sd = !!deck
+  const cards = useCards(deck?.id)
   const done = (slug: string) => !!cards?.get(slug)?.solved
-  const rows = sd
+  const rows = deck === lld
     ? [
-        { id: 'ch', name: 'Chapters read', done: chapters.filter((c) => done(c.slug)).length, total: chapters.length },
-        { id: 'bl', name: 'Building blocks read', done: blocks.filter((b) => done(b.slug)).length, total: blocks.length },
+        ...DIFFICULTIES.map((d) => {
+          const items = lld.chapters.filter((c) => c.difficulty === d.id)
+          return { id: d.id, name: `${d.label} problems`, done: items.filter((c) => done(c.slug)).length, total: items.length }
+        }),
+        { id: 'pt', name: 'Patterns read', done: lld.blocks.filter((b) => done(b.slug)).length, total: lld.blocks.length },
+      ]
+    : deck
+    ? [
+        { id: 'ch', name: 'Chapters read', done: deck.chapters.filter((c) => done(c.slug)).length, total: deck.chapters.length },
+        { id: 'bl', name: 'Building blocks read', done: deck.blocks.filter((b) => done(b.slug)).length, total: deck.blocks.length },
       ]
     : categories.map((c) => {
         const inCat = problems.filter((p) => p.category === c.id)

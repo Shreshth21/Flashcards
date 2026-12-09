@@ -135,7 +135,22 @@ export interface FlowPanel {
   links?: { from: string; to: string; dashed?: boolean; points?: [number, number][] }[]
 }
 
-export type Panel = ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel | RingPanel | FlowPanel
+/**
+ * Class diagram (LLD): boxes at hand-placed positions (x, y = top-left, in a `width` × `height`
+ * drawing) with UML-style relations. `has` puts a filled diamond on the owner (`from`);
+ * `extends` / `implements` put a hollow triangle on the parent (`to`); `uses` is a dashed arrow.
+ */
+export interface ClassPanel {
+  kind: 'classes'
+  label?: string
+  width: number
+  height: number
+  classes: { id: string; name: string; stereo?: 'abstract' | 'interface' | 'enum'; fields?: string[]; methods?: string[]; x: number; y: number; w: number }[]
+  relations: { from: string; to: string; kind: 'extends' | 'implements' | 'has' | 'uses'; label?: string; /** Hand-routed polyline (box edge to box edge). */ points?: [number, number][] }[]
+  marks?: Record<string, Mark>
+}
+
+export type Panel = ClassPanel | ArrayPanel | MapPanel | StackPanel | ListPanel | TreePanel | GridPanel | TextPanel | GraphPanel | IntervalsPanel | RingPanel | FlowPanel
 
 export interface VisualStep {
   caption: string

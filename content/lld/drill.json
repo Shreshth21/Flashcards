@@ -1,0 +1,220 @@
+{
+ "questions": [
+  {
+   "id": "p01",
+   "type": "pattern",
+   "prompt": "Restaurants switch between flat, percentage and buy-one-get-one discounts. Checkout must not change when a new discount type is added.",
+   "answer": "strategy",
+   "options": [
+    "strategy",
+    "decorator",
+    "observer",
+    "singleton"
+   ],
+   "why": "Each discount is an interchangeable rule behind one Discount interface; checkout only calls apply(). A Factory might pick which one, but swapping the rule itself is Strategy."
+  },
+  {
+   "id": "p02",
+   "type": "pattern",
+   "prompt": "When a seat is booked, the app must send an SMS, update the seat map on every open screen and write an audit log. More reactions will be added later.",
+   "answer": "observer",
+   "options": [
+    "observer",
+    "strategy",
+    "command",
+    "factory"
+   ],
+   "why": "One event, many independent reactions that register themselves: Observer. The booking code never needs to know who is listening."
+  },
+  {
+   "id": "p03",
+   "type": "pattern",
+   "prompt": "An app reads a payment method from a request (card, UPI, wallet) and needs the right payment handler, built in one place.",
+   "answer": "factory",
+   "options": [
+    "factory",
+    "strategy",
+    "adapter",
+    "singleton"
+   ],
+   "why": "Choosing which concrete class to create from an input is a Factory. The handlers themselves may well be strategies, but the question is how you create them."
+  },
+  {
+   "id": "p04",
+   "type": "pattern",
+   "prompt": "Ride sharing must support \"nearest driver\", \"highest rated\" and \"cheapest\" matching, chosen per city.",
+   "answer": "strategy",
+   "options": [
+    "strategy",
+    "observer",
+    "state",
+    "builder"
+   ],
+   "why": "Several versions of one rule, picked from outside: Strategy. State would be the ride itself moving from requested to on-trip."
+  },
+  {
+   "id": "p05",
+   "type": "pattern",
+   "prompt": "Every part of the app must read settings from the same in-memory registry, loaded once at startup.",
+   "answer": "singleton",
+   "options": [
+    "singleton",
+    "factory",
+    "observer",
+    "facade"
+   ],
+   "why": "One shared instance is the Singleton intent. In an interview, mention you could also create it once and pass it in."
+  },
+  {
+   "id": "p06",
+   "type": "pattern",
+   "prompt": "A stock app must update the price chart, the portfolio total and alert rules whenever a new price arrives.",
+   "answer": "observer",
+   "options": [
+    "observer",
+    "strategy",
+    "chain-of-responsibility",
+    "proxy"
+   ],
+   "why": "Many listeners react to one stream of changes: Observer."
+  },
+  {
+   "id": "p07",
+   "type": "pattern",
+   "prompt": "A logger must write to the console, a file or a remote server depending on config, and the code that logs must not care which.",
+   "answer": "strategy",
+   "options": [
+    "strategy",
+    "singleton",
+    "observer",
+    "template-method"
+   ],
+   "why": "The sink is a swappable rule behind one interface (LogWriter). The logger may be a Singleton, but where it writes is Strategy."
+  },
+  {
+   "id": "p08",
+   "type": "pattern",
+   "prompt": "A notification system builds Email, SMS or Push senders from a channel name in each message.",
+   "answer": "factory",
+   "options": [
+    "factory",
+    "observer",
+    "decorator",
+    "command"
+   ],
+   "why": "Turning a channel name into the right sender object is a Factory."
+  },
+  {
+   "id": "s01",
+   "type": "principle",
+   "prompt": "What does this class break?",
+   "answer": "srp",
+   "options": [
+    "srp",
+    "ocp",
+    "isp",
+    "dip"
+   ],
+   "why": "It calculates, formats a receipt and sends email: three reasons to change. Split it into Billing, ReceiptPrinter and Mailer.",
+   "code": "class OrderService {\n    long total(Order o) { /* sum lines, tax */ }\n    String receipt(Order o) { /* format text */ }\n    void emailReceipt(Order o) { /* SMTP */ }\n}"
+  },
+  {
+   "id": "s02",
+   "type": "principle",
+   "prompt": "Every new shape means editing this method. What does it break?",
+   "answer": "ocp",
+   "options": [
+    "ocp",
+    "srp",
+    "lsp",
+    "isp"
+   ],
+   "why": "Adding behaviour should mean adding a class (Shape.area()), not editing a switch that grows forever.",
+   "code": "double area(Shape s) {\n    switch (s.type) {\n        case CIRCLE: return Math.PI * s.r * s.r;\n        case SQUARE: return s.side * s.side;\n        // add a case for every new shape...\n    }\n}"
+  },
+  {
+   "id": "s03",
+   "type": "principle",
+   "prompt": "What does this subclass break?",
+   "answer": "lsp",
+   "options": [
+    "lsp",
+    "isp",
+    "ocp",
+    "srp"
+   ],
+   "why": "Code that works with any Bird breaks when handed an Ostrich. Only flying birds should have fly().",
+   "code": "class Bird { void fly() { /* ... */ } }\n\nclass Ostrich extends Bird {\n    @Override\n    void fly() { throw new UnsupportedOperationException(); }\n}"
+  },
+  {
+   "id": "s04",
+   "type": "principle",
+   "prompt": "A basic printer is forced to implement this. What does it break?",
+   "answer": "isp",
+   "options": [
+    "isp",
+    "lsp",
+    "srp",
+    "dip"
+   ],
+   "why": "One fat interface forces empty or throwing methods. Split it into Printer, Scanner and Fax.",
+   "code": "interface Machine {\n    void print(Doc d);\n    void scan(Doc d);\n    void fax(Doc d);\n}\n\nclass BasicPrinter implements Machine {\n    public void print(Doc d) { /* ... */ }\n    public void scan(Doc d) { }   // can't\n    public void fax(Doc d) { }    // can't\n}"
+  },
+  {
+   "id": "s05",
+   "type": "principle",
+   "prompt": "You can't test this without a real database. What does it break?",
+   "answer": "dip",
+   "options": [
+    "dip",
+    "srp",
+    "ocp",
+    "isp"
+   ],
+   "why": "The service creates its concrete dependency itself. Take a UserRepository interface in the constructor instead.",
+   "code": "class UserService {\n    private final MySqlUserRepository repo = new MySqlUserRepository();\n\n    User find(String id) { return repo.byId(id); }\n}"
+  },
+  {
+   "id": "s06",
+   "type": "principle",
+   "prompt": "What does this break?",
+   "answer": "ocp",
+   "options": [
+    "ocp",
+    "srp",
+    "dip",
+    "lsp"
+   ],
+   "why": "Each new payment type means editing pay(). Put each behind a PaymentMethod interface and add classes instead.",
+   "code": "void pay(String method, long amount) {\n    if (method.equals(\"CARD\")) { /* ... */ }\n    else if (method.equals(\"UPI\")) { /* ... */ }\n    else if (method.equals(\"WALLET\")) { /* ... */ }\n}"
+  },
+  {
+   "id": "s07",
+   "type": "principle",
+   "prompt": "This class reads a file, parses CSV, validates rows and writes to the database. What does it break?",
+   "answer": "srp",
+   "options": [
+    "srp",
+    "dip",
+    "isp",
+    "lsp"
+   ],
+   "why": "Four jobs, four reasons to change. Split into a reader, a parser, a validator and a repository.",
+   "code": "class Importer {\n    void run(Path file) {\n        // read the file, parse CSV, validate each row,\n        // then INSERT into the database\n    }\n}"
+  },
+  {
+   "id": "s08",
+   "type": "principle",
+   "prompt": "A report service builds its own email sender. What does it break?",
+   "answer": "dip",
+   "options": [
+    "dip",
+    "ocp",
+    "srp",
+    "isp"
+   ],
+   "why": "High-level code depends on a concrete class it creates. Depend on a Notifier interface and have it passed in.",
+   "code": "class ReportService {\n    void send(Report r) {\n        new SmtpEmailSender(\"smtp.corp\").send(r.toEmail());\n    }\n}"
+  }
+ ]
+}

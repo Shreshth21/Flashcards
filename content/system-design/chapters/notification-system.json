@@ -1488,5 +1488,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "Which channels: push, SMS, email?",
+   "why": "Each needs its own third-party service and worker."
+  },
+  {
+   "q": "Real-time, or is a short delay fine?",
+   "why": "Lets you put a queue between services and senders."
+  },
+  {
+   "q": "How many notifications a day?",
+   "why": "Sizes the queues and the worker pool."
+  },
+  {
+   "q": "Who triggers them: our services, scheduled jobs, or both?",
+   "why": "Shapes the API and whether you need a scheduler."
+  },
+  {
+   "q": "Can users opt out per channel?",
+   "why": "Adds a settings check before every send."
+  }
  ]
 }

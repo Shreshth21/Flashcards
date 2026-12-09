@@ -1,7 +1,9 @@
 /** Builds the card list for an extra-practice session (Weak spots, Random, Interview). */
 import { DECK, problemBySlug } from '../content'
 import { patternName, patternOf } from '../content/patterns'
-import { SD_DECK, chapterBySlug, DESIGN_ID, sdCardBySlug } from '../content/sd'
+import { chapterDeckOf } from '../content/chapterDecks'
+import { DESIGN_ID } from '../content/chapterDeck'
+import { LLD_DECK } from '../content/lld'
 import { pickInterview, pickRandom, rng, weakCards } from '../srs/modes'
 import { reviewableCards } from './actions'
 import { db } from './db'
@@ -10,22 +12,24 @@ import { practiceDeck, type ReviseMode } from './practice'
 export interface PracticeFilter {
   /** DSA: only problems filed under this pattern (primary or secondary). */
   pattern?: string
-  /** System Design: only cards of this chapter. */
+  /** HLD / LLD: only cards of this chapter (or problem, or pattern). */
   chapter?: string
 }
 
-/** Pattern (DSA) or chapter (System Design) a card belongs to, for grouping weak spots. */
+/** Pattern (DSA) or chapter (HLD; LLD: problem or pattern) a card belongs to, for grouping weak spots. */
 export function groupOf(deck: string, slug: string): { id: string; name: string } {
-  if (deck === SD_DECK) {
-    const ch = sdCardBySlug.get(slug)?.chapter
-    return { id: ch?.slug ?? '?', name: ch ? `${ch.number}. ${ch.title}` : '?' }
+  const cd = chapterDeckOf(deck)
+  if (cd) {
+    const ch = cd.cardBySlug.get(slug)?.chapter
+    return { id: ch?.slug ?? '?', name: ch ? (deck === LLD_DECK ? ch.title : `${ch.number}. ${ch.title}`) : '?' }
   }
   const p = patternOf(slug)?.primary ?? '?'
   return { id: p, name: patternName(p) }
 }
 
 function matches(deck: string, slug: string, f: PracticeFilter) {
-  if (deck === SD_DECK) return !f.chapter || sdCardBySlug.get(slug)?.chapter.slug === f.chapter
+  const cd = chapterDeckOf(deck)
+  if (cd) return !f.chapter || cd.cardBySlug.get(slug)?.chapter.slug === f.chapter
   if (!f.pattern) return true
   const m = patternOf(slug)
   return m?.primary === f.pattern || m?.secondary === f.pattern
@@ -38,7 +42,7 @@ export async function weakSlugs(deck: string, now = Date.now()): Promise<string[
   return weakCards(cards, logs, now).map((e) => e.slug)
 }
 
-/** Weak cards grouped by pattern (DSA) or chapter (System Design), biggest group first. */
+/** Weak cards grouped by pattern (DSA) or chapter (HLD, LLD), biggest group first. */
 export async function weakGroups(deck: string, now = Date.now()): Promise<{ all: string[]; groups: { id: string; name: string; slugs: string[] }[] }> {
   const all = await weakSlugs(deck, now)
   const groups = new Map<string, { id: string; name: string; slugs: string[] }>()
@@ -59,13 +63,12 @@ export async function buildPracticeQueue(deck: string, mode: ReviseMode, n: numb
     return (await weakSlugs(deck, now)).filter((s) => inPool.has(s)).slice(0, n)
   }
   if (mode === 'random') return pickRandom(pool, n, rand)
-  // Interview
-  if (deck === SD_DECK) {
-    const designs = pool.filter((s) => s.endsWith(`/${DESIGN_ID}`))
-    return pickRandom(designs, n, rand)
-  }
+  // Interview. HLD: design walkthroughs. LLD: the problems' cards (ask first and key decisions), not pattern theory.
+  const cd = chapterDeckOf(deck)
+  if (cd && deck === LLD_DECK) return pickRandom(pool.filter((s) => cd.cardBySlug.get(s)?.chapter.kind !== 'block'), n, rand)
+  if (cd) return pickRandom(pool.filter((s) => s.endsWith(`/${DESIGN_ID}`)), n, rand)
   return pickInterview(pool, n, (s) => ({ hard: problemBySlug.get(s)?.difficulty !== 'Easy', pattern: patternOf(s)?.primary ?? '?' }), rand)
 }
 
 export const filterLabel = (deck: string, f: PracticeFilter) =>
-  deck === DECK ? (f.pattern ? patternName(f.pattern) : '') : f.chapter ? (chapterBySlug.get(f.chapter)?.title ?? '') : ''
+  deck === DECK ? (f.pattern ? patternName(f.pattern) : '') : f.chapter ? (chapterDeckOf(deck)?.chapterBySlug.get(f.chapter)?.title ?? '') : ''

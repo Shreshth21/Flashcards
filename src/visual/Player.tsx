@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { IconBack, IconChevron, IconPlay } from '../components/icons'
-import type { ArrayPanel, FlowPanel, GraphPanel, RingPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
+import type { ArrayPanel, ClassPanel, FlowPanel, GraphPanel, RingPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
 
 const MARK: Record<Mark, string> = {
   active: 'border-accent bg-heat-1 text-text',
@@ -655,8 +655,114 @@ function FlowView({ p }: { p: FlowPanel }) {
   )
 }
 
+const CLASS_HEAD = 22
+const CLASS_LINE = 14
+
+/** Height of a class box: the name row, then fields and methods (each a line), with padding. */
+function classHeight(c: ClassPanel['classes'][number]) {
+  const lines = (c.fields?.length ?? 0) + (c.methods?.length ?? 0)
+  return headOf(c) + (lines ? lines * CLASS_LINE + 10 : 0) + (c.fields?.length && c.methods?.length ? 4 : 0)
+}
+/** The name row; a stereotype («interface») sits on its own small line above the name. */
+const headOf = (c: ClassPanel['classes'][number]) => (c.stereo ? CLASS_HEAD + 12 : CLASS_HEAD)
+
+function ClassView({ p }: { p: ClassPanel }) {
+  const boxes = new Map(p.classes.map((c) => [c.id, { ...c, h: classHeight(c) }]))
+  // Where a straight line from a box's centre towards (dx, dy) leaves the box.
+  const exit = (b: { x: number; y: number; w: number; h: number }, dx: number, dy: number) => {
+    const cx = b.x + b.w / 2, cy = b.y + b.h / 2
+    const t = Math.min(b.w / 2 / Math.max(Math.abs(dx), 1e-6), b.h / 2 / Math.max(Math.abs(dy), 1e-6))
+    return [cx + dx * t, cy + dy * t] as [number, number]
+  }
+  const lines = p.relations.map((r, i) => {
+    let pts = r.points
+    if (!pts) {
+      const F = boxes.get(r.from)!, T = boxes.get(r.to)!
+      const dx = T.x + T.w / 2 - (F.x + F.w / 2), dy = T.y + T.h / 2 - (F.y + F.h / 2)
+      const L = Math.hypot(dx, dy) || 1
+      pts = [exit(F, dx / L, dy / L), exit(T, -dx / L, -dy / L)]
+    }
+    return { r, pts, key: i }
+  })
+  const stroke = 'var(--color-viz-edge-strong)'
+  return (
+    <div>
+      {p.label && <Label>{p.label}</Label>}
+      <svg viewBox={`0 0 ${p.width} ${p.height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: p.width * 1.3 }} role="img" aria-label="Class diagram">
+        <defs>
+          <marker id="uml-tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M1,1 L11,6 L1,11 z" fill="var(--color-surface)" stroke={stroke} strokeWidth="1.2" />
+          </marker>
+          <marker id="uml-dia" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="14" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M1,5 L7,1 L13,5 L7,9 z" fill={stroke} />
+          </marker>
+          <marker id="uml-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+            <path d="M1,1 L9,5 L1,9" fill="none" stroke={stroke} strokeWidth="1.4" />
+          </marker>
+        </defs>
+        {lines.map(({ r, pts, key }) => {
+          const tri = r.kind === 'extends' || r.kind === 'implements'
+          const mid = pts[Math.floor((pts.length - 1) / 2)], next = pts[Math.floor((pts.length - 1) / 2) + 1]
+          return (
+            <g key={key}>
+              <polyline
+                points={pts.map((q) => q.join(',')).join(' ')}
+                fill="none"
+                stroke={stroke}
+                strokeWidth={1.4}
+                strokeLinejoin="round"
+                strokeDasharray={r.kind === 'implements' || r.kind === 'uses' ? '5 4' : undefined}
+                markerEnd={tri ? 'url(#uml-tri)' : r.kind === 'uses' ? 'url(#uml-arrow)' : undefined}
+                markerStart={r.kind === 'has' ? 'url(#uml-dia)' : undefined}
+              />
+              {r.label && (
+                <text x={(mid[0] + next[0]) / 2 + 4} y={(mid[1] + next[1]) / 2 - 4} className="text-diagram" fontFamily={MONO} fill="var(--color-text-muted)">
+                  {r.label}
+                </text>
+              )}
+            </g>
+          )
+        })}
+        {[...boxes.values()].map((c) => {
+          const [fill, border, textColor] = SVG_FILL[p.marks?.[c.id] ?? 'none']
+          const body = [...(c.fields ?? []), ...(c.methods ?? [])]
+          return (
+            <g key={c.id}>
+              <rect x={c.x} y={c.y} width={c.w} height={c.h} rx={7} fill={fill} stroke={border} strokeWidth={1.4} />
+              {c.stereo && (
+                <text x={c.x + 8} y={c.y + 13} className="text-diagram" fontFamily="Inter Variable, sans-serif" fill="var(--color-text-muted)">
+                  «{c.stereo}»
+                </text>
+              )}
+              <text x={c.x + 8} y={c.y + headOf(c) - 7} className="text-diagram-lg" fontWeight={600} fontStyle={c.stereo === 'abstract' || c.stereo === 'interface' ? 'italic' : undefined} fontFamily="Inter Variable, sans-serif" fill={textColor}>
+                {c.name}
+              </text>
+              {body.length > 0 && <line x1={c.x} x2={c.x + c.w} y1={c.y + headOf(c)} y2={c.y + headOf(c)} stroke={border} strokeWidth={1} />}
+              {body.map((t, i) => {
+                const gap = c.fields?.length && i >= c.fields.length ? 4 : 0
+                return (
+                  <text key={i} x={c.x + 8} y={c.y + headOf(c) + 15 + i * CLASS_LINE + gap} className="text-diagram" fontFamily={MONO} fill="var(--color-text-2)">
+                    {t}
+                  </text>
+                )
+              })}
+            </g>
+          )
+        })}
+      </svg>
+      <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-diagram-md text-text-muted">
+        <span>△ is a</span>
+        <span>◆ has a</span>
+        <span>⇢ uses</span>
+      </div>
+    </div>
+  )
+}
+
 export function PanelView({ panel }: { panel: Panel }) {
   switch (panel.kind) {
+    case 'classes':
+      return <ClassView p={panel} />
     case 'array':
       return <ArrayView p={panel} />
     case 'map':
@@ -749,6 +855,9 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
         {step.caption}
       </p>
 
+      {/* A single-step picture (a class diagram) has nothing to play. */}
+      {n > 1 && (
+      <>
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -802,6 +911,8 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
         aria-label="Step"
         className="w-full accent-accent"
       />
+      </>
+      )}
     </div>
   )
 }

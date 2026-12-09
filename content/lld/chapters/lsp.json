@@ -1,0 +1,42 @@
+{
+ "slug": "lsp",
+ "title": "Liskov substitution (L)",
+ "kind": "block",
+ "blurb": "A subclass must work anywhere its parent does.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "If code works with the parent, it must keep working when handed any subclass: no surprise exceptions, no tighter rules."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "A subclass that throws UnsupportedOperationException for an inherited method.",
+    "Square extends Rectangle, where setting the width also changes the height.",
+    "Callers checking instanceof before calling."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Liskov substitution: why is Square extends Rectangle the classic violation?",
+   "a": "Code that sets width and height separately expects area = w × h. A Square changes both sides together, so that code breaks when given a Square."
+  },
+  {
+   "id": "c02",
+   "q": "A Penguin extends Bird and its fly() throws. What is wrong and how do you fix it?",
+   "a": "Callers of Bird.fly() break with a Penguin. Move fly() to a FlyingBird type that only flying birds extend."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "Car, Bike and Truck can stand in for Vehicle anywhere."
+  }
+ ]
+}

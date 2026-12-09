@@ -1,0 +1,41 @@
+{
+ "slug": "dip",
+ "title": "Dependency inversion (D)",
+ "kind": "block",
+ "blurb": "Depend on interfaces, and have them passed in.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "High-level code depends on abstractions, not on concrete classes; the concrete ones are passed in (usually through the constructor)."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "A service that does new MySqlRepository() inside itself.",
+    "Can't test a class without a real database or network."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Dependency inversion: what changes in the code when you apply it?",
+   "a": "The class takes an interface in its constructor instead of creating a concrete class itself. Production passes the real one; tests pass a fake."
+  },
+  {
+   "id": "c02",
+   "q": "Dependency inversion vs dependency injection?",
+   "a": "Inversion is the principle (depend on abstractions). Injection is the technique (pass them in from outside)."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "ParkingLot is given its strategies and PaymentService through the constructor."
+  }
+ ]
+}

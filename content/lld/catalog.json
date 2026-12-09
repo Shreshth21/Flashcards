@@ -1,0 +1,348 @@
+{
+ "deck": "lld",
+ "chapters": [
+  {
+   "slug": "tic-tac-toe",
+   "title": "Tic-tac-toe",
+   "number": 1,
+   "kind": "design",
+   "difficulty": "easy"
+  },
+  {
+   "slug": "snake-and-ladder",
+   "title": "Snake and ladder",
+   "number": 2,
+   "kind": "design",
+   "difficulty": "easy"
+  },
+  {
+   "slug": "lru-cache",
+   "title": "LRU cache",
+   "number": 3,
+   "kind": "design",
+   "difficulty": "easy"
+  },
+  {
+   "slug": "vending-machine",
+   "title": "Vending machine",
+   "number": 4,
+   "kind": "design",
+   "difficulty": "easy"
+  },
+  {
+   "slug": "logging-framework",
+   "title": "Logging framework",
+   "number": 5,
+   "kind": "design",
+   "difficulty": "easy"
+  },
+  {
+   "slug": "rate-limiter",
+   "title": "Rate limiter",
+   "number": 6,
+   "kind": "design",
+   "difficulty": "easy"
+  },
+  {
+   "slug": "parking-lot",
+   "title": "Parking lot",
+   "number": 7,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "elevator-system",
+   "title": "Elevator system",
+   "number": 8,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "splitwise",
+   "title": "Splitwise",
+   "number": 9,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "bookmyshow",
+   "title": "BookMyShow",
+   "number": 10,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "library-management",
+   "title": "Library management",
+   "number": 11,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "atm",
+   "title": "ATM",
+   "number": 12,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "hotel-booking",
+   "title": "Hotel booking",
+   "number": 13,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "notification-service",
+   "title": "Notification service",
+   "number": 14,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "pub-sub-queue",
+   "title": "Pub-sub message queue",
+   "number": 15,
+   "kind": "design",
+   "difficulty": "medium"
+  },
+  {
+   "slug": "chess",
+   "title": "Chess",
+   "number": 16,
+   "kind": "design",
+   "difficulty": "hard"
+  },
+  {
+   "slug": "ride-sharing",
+   "title": "Ride sharing (Uber)",
+   "number": 17,
+   "kind": "design",
+   "difficulty": "hard"
+  },
+  {
+   "slug": "food-delivery",
+   "title": "Food delivery (Swiggy)",
+   "number": 18,
+   "kind": "design",
+   "difficulty": "hard"
+  },
+  {
+   "slug": "task-scheduler",
+   "title": "Task scheduler",
+   "number": 19,
+   "kind": "design",
+   "difficulty": "hard"
+  },
+  {
+   "slug": "stock-exchange",
+   "title": "Stock exchange",
+   "number": 20,
+   "kind": "design",
+   "difficulty": "hard"
+  },
+  {
+   "slug": "srp",
+   "title": "Single responsibility (S)",
+   "number": 101,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "ocp",
+   "title": "Open/closed (O)",
+   "number": 102,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "lsp",
+   "title": "Liskov substitution (L)",
+   "number": 103,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "isp",
+   "title": "Interface segregation (I)",
+   "number": 104,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "dip",
+   "title": "Dependency inversion (D)",
+   "number": 105,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "dry",
+   "title": "DRY",
+   "number": 106,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "kiss",
+   "title": "KISS",
+   "number": 107,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "yagni",
+   "title": "YAGNI",
+   "number": 108,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "composition-over-inheritance",
+   "title": "Composition over inheritance",
+   "number": 109,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "law-of-demeter",
+   "title": "Law of Demeter",
+   "number": 110,
+   "kind": "block",
+   "group": "Principles"
+  },
+  {
+   "slug": "oop-pillars",
+   "title": "The four pillars of OOP",
+   "number": 111,
+   "kind": "block",
+   "group": "OOP basics"
+  },
+  {
+   "slug": "interface-vs-abstract",
+   "title": "Interface vs abstract class",
+   "number": 112,
+   "kind": "block",
+   "group": "OOP basics"
+  },
+  {
+   "slug": "coupling-cohesion",
+   "title": "Coupling and cohesion",
+   "number": 113,
+   "kind": "block",
+   "group": "OOP basics"
+  },
+  {
+   "slug": "singleton",
+   "title": "Singleton",
+   "number": 114,
+   "kind": "block",
+   "group": "Creational"
+  },
+  {
+   "slug": "factory",
+   "title": "Factory",
+   "number": 115,
+   "kind": "block",
+   "group": "Creational"
+  },
+  {
+   "slug": "builder",
+   "title": "Builder",
+   "number": 116,
+   "kind": "block",
+   "group": "Creational"
+  },
+  {
+   "slug": "adapter",
+   "title": "Adapter",
+   "number": 117,
+   "kind": "block",
+   "group": "Structural"
+  },
+  {
+   "slug": "decorator",
+   "title": "Decorator",
+   "number": 118,
+   "kind": "block",
+   "group": "Structural"
+  },
+  {
+   "slug": "facade",
+   "title": "Facade",
+   "number": 119,
+   "kind": "block",
+   "group": "Structural"
+  },
+  {
+   "slug": "proxy",
+   "title": "Proxy",
+   "number": 120,
+   "kind": "block",
+   "group": "Structural"
+  },
+  {
+   "slug": "strategy",
+   "title": "Strategy",
+   "number": 121,
+   "kind": "block",
+   "group": "Behavioural"
+  },
+  {
+   "slug": "observer",
+   "title": "Observer",
+   "number": 122,
+   "kind": "block",
+   "group": "Behavioural"
+  },
+  {
+   "slug": "state",
+   "title": "State",
+   "number": 123,
+   "kind": "block",
+   "group": "Behavioural"
+  },
+  {
+   "slug": "command",
+   "title": "Command",
+   "number": 124,
+   "kind": "block",
+   "group": "Behavioural"
+  },
+  {
+   "slug": "chain-of-responsibility",
+   "title": "Chain of responsibility",
+   "number": 125,
+   "kind": "block",
+   "group": "Behavioural"
+  },
+  {
+   "slug": "template-method",
+   "title": "Template method",
+   "number": 126,
+   "kind": "block",
+   "group": "Behavioural"
+  },
+  {
+   "slug": "locks",
+   "title": "Locks and synchronized",
+   "number": 127,
+   "kind": "block",
+   "group": "Concurrency"
+  },
+  {
+   "slug": "optimistic-locking",
+   "title": "Optimistic locking",
+   "number": 128,
+   "kind": "block",
+   "group": "Concurrency"
+  },
+  {
+   "slug": "producer-consumer",
+   "title": "Producer–consumer",
+   "number": 129,
+   "kind": "block",
+   "group": "Concurrency"
+  }
+ ]
+}

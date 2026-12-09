@@ -156,12 +156,12 @@ export function WeekStrip({ deck }: { deck: string }) {
 const MISSED_SHOWN = 5
 
 /** Cards rated Again in the last 7 days, newest first, each opening its problem (or chapter). */
-export function MissedThisWeek({ deck, sd }: { deck: string; sd: boolean }) {
+export function MissedThisWeek({ deck }: { deck: string }) {
   const reviews = useReviews(deck)
   const settings = useSettings()
   const [all, setAll] = useState(false)
   const today = dayKey(Date.now(), settings.dayStartHour)
-  const missed = missedThisWeek(reviews ?? [], today).filter((m) => missedKnown(m.slug, sd))
+  const missed = missedThisWeek(reviews ?? [], today).filter((m) => missedKnown(m.slug, deck))
   if (!missed.length)
     return (
       <section className="flex flex-col gap-2">
@@ -173,7 +173,7 @@ export function MissedThisWeek({ deck, sd }: { deck: string; sd: boolean }) {
   return (
     <RowGroup label="Missed this week" footer="Rated Again in the last 7 days.">
       {shown.map((m) => (
-        <ListRow key={m.slug} to={missedLink(m.slug, sd)} title={missedTitle(m.slug, sd)} trailing={daysAgoLabel(m.day, today)} />
+        <ListRow key={m.slug} to={missedLink(m.slug, deck)} title={missedTitle(m.slug, deck)} trailing={daysAgoLabel(m.day, today)} />
       ))}
       {missed.length > MISSED_SHOWN && (
         <ListRow tone="accent" onClick={() => setAll(!all)} title={all ? 'Show fewer' : `Show all ${missed.length}`} />
@@ -186,7 +186,7 @@ export function MissedThisWeek({ deck, sd }: { deck: string; sd: boolean }) {
  * The Revise page body below the header. Phone: the stack fills the free height, then the goal line,
  * the week and the misses. Laptop (lg): the stack on the left, the week and the misses beside it.
  */
-export function ReviseLayout({ stack, goal, deck, sd }: { stack: ReactNode; goal?: ReactNode; deck: string; sd: boolean }) {
+export function ReviseLayout({ stack, goal, deck }: { stack: ReactNode; goal?: ReactNode; deck: string }) {
   return (
     <div className="flex flex-1 flex-col gap-6 lg:grid lg:grid-cols-5 lg:gap-8">
       <div className="flex flex-1 flex-col gap-2 lg:col-span-3">
@@ -195,7 +195,7 @@ export function ReviseLayout({ stack, goal, deck, sd }: { stack: ReactNode; goal
       </div>
       <div className="flex flex-col gap-6 lg:col-span-2">
         <WeekStrip deck={deck} />
-        <MissedThisWeek deck={deck} sd={sd} />
+        <MissedThisWeek deck={deck} />
       </div>
     </div>
   )

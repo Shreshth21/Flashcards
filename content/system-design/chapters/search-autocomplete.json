@@ -1952,5 +1952,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "Only prefix matches, or anywhere in the query?",
+   "why": "Prefix-only allows a trie."
+  },
+  {
+   "q": "How many suggestions, and how are they ranked?",
+   "why": "Top 5 by popularity means storing top-k at each trie node."
+  },
+  {
+   "q": "How fast must suggestions appear?",
+   "why": "Around 100 ms, so serve from memory and cache on the client."
+  },
+  {
+   "q": "English only, or other languages too?",
+   "why": "Changes how text is stored and matched."
+  },
+  {
+   "q": "How fresh must popularity be: real-time or weekly?",
+   "why": "Weekly allows rebuilding the trie offline in batches."
+  }
  ]
 }

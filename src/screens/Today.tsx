@@ -17,10 +17,11 @@ import { ReviseLayout, ReviseStack, StackSlot } from '../components/ReviseStack'
 import { dayKey } from '../srs/day'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
+import { lld } from '../content/lld'
 import { isNew } from '../srs/queue'
 
 export default function Today() {
-  return <DeckPanes dsa={() => <TodayDSA />} sd={() => <TodaySD />} />
+  return <DeckPanes dsa={() => <TodayDSA />} sd={() => <TodaySD />} lld={() => <TodaySD deck={lld} />} />
 }
 
 function TodayDSA() {
@@ -88,7 +89,6 @@ function TodayDSA() {
       ) : (
         <ReviseLayout
           deck={DECK}
-          sd={false}
           stack={
             <ReviseStack
               total={plan?.slugs.length ?? 0}

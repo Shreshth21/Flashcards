@@ -59,6 +59,9 @@ def write_catalog():
 
 
 def save_chapter(ch):
+    from ask_first import as_json  # questions to ask before designing, kept in one file
+    if as_json(ch['slug']):
+        ch['askFirst'] = as_json(ch['slug'])
     entry = next(c for c in CATALOG if c['slug'] == ch['slug'])
     assert ch['title'] == entry['title'] and ch['kind'] == entry['kind']
     ids = [c['id'] for c in ch['cards']]

@@ -1,0 +1,42 @@
+{
+ "slug": "srp",
+ "title": "Single responsibility (S)",
+ "kind": "block",
+ "blurb": "A class should have one reason to change.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "Each class does one job, so a change to one requirement touches one class."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "A class that saves to the database and also sends email.",
+    "A name with \"And\" or \"Manager\" doing everything.",
+    "Changes for unrelated reasons keep landing in the same file."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Single responsibility: what does \"one reason to change\" mean in practice?",
+   "a": "One requirement owner. If pricing rules and receipt formatting both change the same class, it has two responsibilities."
+  },
+  {
+   "id": "c02",
+   "q": "Give an example of breaking SRP and the fix.",
+   "a": "An Invoice that calculates totals, prints itself and saves to the database. Split into Invoice (totals), InvoicePrinter and InvoiceRepository."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "ParkingFloor only hands out spots; pricing and payment live elsewhere."
+  }
+ ]
+}

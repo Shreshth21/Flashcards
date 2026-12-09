@@ -2561,5 +2561,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "What matters most: uploading or watching?",
+   "why": "Watching dominates, so the CDN and streaming come first."
+  },
+  {
+   "q": "Which devices and resolutions?",
+   "why": "Sets the transcoding formats per video."
+  },
+  {
+   "q": "How many daily users, and the biggest video size?",
+   "why": "Sizes storage and upload handling."
+  },
+  {
+   "q": "Do we need captions, comments and recommendations?",
+   "why": "Agree what to skip so the core gets the time."
+  },
+  {
+   "q": "Can we use a cloud CDN?",
+   "why": "Usually yes, and it changes the cost discussion."
+  }
  ]
 }

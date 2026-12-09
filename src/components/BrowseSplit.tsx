@@ -4,13 +4,14 @@ import { BROWSE_STATE, LIST, ListSearch, readKeys, readList, writeKeys } from '.
 import { EmptyState, ButtonLink, PaneContext } from './ui'
 import { LAPTOP, useMedia } from '../lib/media'
 import { useDeck } from '../data/deck'
+import { LLD_DECK, lld } from '../content/lld'
 import { SD_DECK, chapters } from '../content/sd'
 import { problems } from '../content'
 import { useCards } from '../data/hooks'
 
 /*
  * Browse on laptops (lg and up) is master-detail: the list stays on the left and a problem,
- * pattern or chapter opens on the right. The URL still changes (/p/…, /pattern/…, /sd/…), so
+ * pattern or chapter opens on the right. The URL still changes (/p/…, /pattern/…, /sd/…, /lld/…), so
  * Back, reloads and shared links work. Phones and tablets never see this: there the routes render
  * as full pages, exactly as before.
  *
@@ -84,12 +85,20 @@ export function BrowseSplit({ list }: { list: ReactNode }) {
 function Placeholder({ search }: { search: string }) {
   const deck = useDeck()
   const sd = deck === SD_DECK
-  const cards = useCards(sd ? SD_DECK : undefined)
+  const cards = useCards(sd || deck === LLD_DECK ? deck : undefined)
   const view = new URLSearchParams(search).get('view')
   let title: string
   let text: string
   let next: { to: string; label: string } | undefined
-  if (sd) {
+  if (deck === LLD_DECK) {
+    const patterns = view === 'patterns'
+    title = patterns ? 'Pick a pattern' : 'Pick a problem'
+    text = patterns
+      ? 'When to use it, a Java sketch, its look-alikes and the problems that use it open here.'
+      : 'What to ask first, the classes and key decisions, the diagrams and the full Java solution open here.'
+    const todo = cards ? lld.chapters.find((c) => c.hasContent && !cards.get(c.slug)?.solved) : undefined
+    if (!patterns && todo) next = { to: lld.chapterPath(todo.slug), label: `Next to solve: ${todo.title}` }
+  } else if (sd) {
     const blocks = view === 'blocks' || view === 'grid'
     title = blocks ? 'Pick a building block' : 'Pick a chapter'
     text = blocks

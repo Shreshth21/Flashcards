@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { problems } from '../content'
-import { SD_DECK } from '../content/sd'
+import { SD_DECK, sd } from '../content/sd'
 import { markSolved, markSolvedBulk, resetAll, saveSettings } from './actions'
 import { computeForecast, computePacing } from './forecast'
 import { markChapterRead } from './sd'
@@ -40,7 +40,7 @@ describe('forecast', () => {
   })
 
   it('works for System Design', async () => {
-    await markChapterRead('consistent-hashing', NOW)
+    await markChapterRead('consistent-hashing', sd, NOW)
     const f = await computeForecast(SD_DECK, NOW)
     expect(f.mine.count).toBeGreaterThan(5)
     expect(f.mine.days).toBeGreaterThan(0)

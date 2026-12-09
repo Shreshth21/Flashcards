@@ -2452,5 +2452,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "Mobile, web, or both?",
+   "why": "Affects the API and how much of the feed to send at once."
+  },
+  {
+   "q": "How many friends can a user have?",
+   "why": "Decides fan-out on write versus on read, especially for celebrities."
+  },
+  {
+   "q": "Is the feed in time order or ranked?",
+   "why": "Ranking adds a scoring service and more data per post."
+  },
+  {
+   "q": "Can posts contain images and video?",
+   "why": "Adds media storage and a CDN."
+  },
+  {
+   "q": "How many daily users?",
+   "why": "Sets the size of the feed cache."
+  }
  ]
 }

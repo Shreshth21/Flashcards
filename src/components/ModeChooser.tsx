@@ -1,23 +1,25 @@
 import { useCachedLiveQuery } from '../data/cache'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { LLD_DECK } from '../content/lld'
 import { SD_DECK } from '../content/sd'
 import { loadSize, practiceUrl, saveSize, SIZES, type ReviseMode } from '../data/practice'
 import { weakGroups } from '../data/practiceSets'
-import { Badge, Button, ButtonLink, ChipGroup, ListRow, RowGroup, Segmented, Sheet } from './ui'
+import { Badge, Button, ButtonLink, ListRow, RowGroup, Segmented, Sheet } from './ui'
 import { PracticeCard } from './PracticeCard'
 import { IconShuffle } from './icons'
-import { DECKS, setDeck, useDeck } from '../data/deck'
+import { useDeck } from '../data/deck'
 import { useCards } from '../data/hooks'
 
 /**
- * "Revise differently" on the Practice tab: Weak spots, Random and Interview sessions for
- * either deck. They are extra practice: only the daily plan on Revise moves the schedule.
+ * "Revise differently" on the Practice tab: Weak spots, Random and Interview sessions for the
+ * current deck. They are extra practice: only the daily plan on Revise moves the schedule.
  */
 export function ModeChooser() {
   const deck = useDeck()
   const cards = useCards(deck)
-  const sd = deck === SD_DECK
+  const sd = deck === SD_DECK || deck === LLD_DECK
+  const lld = deck === LLD_DECK
   const hasCards = [...(cards?.values() ?? [])].some((c) => c.solved)
   const [size, setSize] = useState(loadSize)
   const [weakOpen, setWeakOpen] = useState(false)
@@ -29,12 +31,12 @@ export function ModeChooser() {
     {
       mode: 'weak',
       title: 'Weak spots',
-      text: sd ? 'Cards you forgot or found hard, by chapter.' : 'Problems you forgot or found hard, by pattern.',
+      text: lld ? 'Cards you forgot or found hard, by problem or pattern.' : sd ? 'Cards you forgot or found hard, by chapter.' : 'Problems you forgot or found hard, by pattern.',
       disabled: !weak || weak.all.length === 0,
       extra: weak ? String(weak.all.length) : undefined,
     },
-    { mode: 'random', title: 'Random', text: sd ? 'Any card from chapters you have read.' : 'Any problem you have solved.' },
-    { mode: 'interview', title: 'Interview', text: sd ? 'Design walkthroughs only, in random order.' : 'Medium and hard, spread across patterns.' },
+    { mode: 'random', title: 'Random', text: lld ? 'Any card from problems you solved and patterns you read.' : sd ? 'Any card from chapters you have read.' : 'Any problem you have solved.' },
+    { mode: 'interview', title: 'Interview', text: lld ? 'Problem cards only: what to ask first and the key decisions.' : sd ? 'Design walkthroughs only, in random order.' : 'Medium and hard, spread across patterns.' },
   ]
 
   return (
@@ -43,9 +45,8 @@ export function ModeChooser() {
       title="Revise differently"
       text="Weak spots, a random mix, or an interview-style round. Extra practice: only the daily plan on Revise changes your schedule."
     >
-      <ChipGroup label="Deck" value={deck} onChange={setDeck} options={DECKS.map((d) => ({ value: d.id, label: d.short }))} />
       {!hasCards ? (
-        <p className="text-body text-text-2">{sd ? 'Mark a chapter as read to unlock these.' : 'Mark problems as solved to unlock these.'}</p>
+        <p className="text-body text-text-2">{lld ? 'Mark a problem solved or a pattern read to unlock these.' : sd ? 'Mark a chapter as read to unlock these.' : 'Mark problems as solved to unlock these.'}</p>
       ) : (
         <>
           <RowGroup>
@@ -80,10 +81,10 @@ export function ModeChooser() {
       <Sheet open={weakOpen} onClose={() => setWeakOpen(false)} title="Weak spots">
         <div className="flex flex-col gap-4 pb-4">
           <Button block onClick={() => go('weak')}>
-            Weakest first, all {sd ? 'chapters' : 'patterns'}
+            Weakest first, all {lld ? 'of them' : sd ? 'chapters' : 'patterns'}
             <span className="tabular-nums">{Math.min(size, weak?.all.length ?? 0)}</span>
           </Button>
-          <RowGroup label={sd ? 'By chapter' : 'By pattern'}>
+          <RowGroup label={lld ? 'By problem or pattern' : sd ? 'By chapter' : 'By pattern'}>
             {weak?.groups.map((g) => (
               <ListRow
                 key={g.id}

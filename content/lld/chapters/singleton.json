@@ -1,0 +1,60 @@
+{
+ "slug": "singleton",
+ "title": "Singleton",
+ "kind": "block",
+ "blurb": "Exactly one instance, reachable from anywhere. Often expected, often overused.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A class that allows only one instance and hands it out through a static method."
+   ]
+  },
+  {
+   "heading": "When it is fair",
+   "bullets": [
+    "There is genuinely one of something (a config registry, a logger).",
+    "The interviewer asks for it."
+   ]
+  },
+  {
+   "heading": "Traps",
+   "bullets": [
+    "Hidden dependency: callers reach for it instead of being given it.",
+    "Tests share its state.",
+    "Lazy creation must be thread-safe: use a holder class or an enum, not an unsynchronised null check."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Singleton: what is the thread-safe way to write one in Java?",
+   "a": "An enum with one value, or a static holder class: the JVM creates it once, lazily and safely."
+  },
+  {
+   "id": "c02",
+   "q": "Why do many designers avoid Singleton, and what do they do instead?",
+   "a": "It is a global that hides dependencies and makes tests share state. Instead they create one instance at startup and pass it in."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "parking-lot",
+   "note": "Often expected for ParkingLot; here one instance is passed to every gate instead."
+  }
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Registry.java",
+    "code": "// Holder idiom: created on first use, thread-safe without locks.\nfinal class Registry {\n    private Registry() {}\n    private static final class Holder {\n        static final Registry INSTANCE = new Registry();\n    }\n    static Registry get() { return Holder.INSTANCE; }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
+}

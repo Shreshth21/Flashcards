@@ -1717,5 +1717,27 @@
     ]
    }
   }
+ ],
+ "askFirst": [
+  {
+   "q": "Client-side or server-side, and does it sit in an API gateway?",
+   "why": "Decides where the limiter lives: in each service, or as middleware every request passes through."
+  },
+  {
+   "q": "Limit by what: user ID, IP address, API key?",
+   "why": "Sets the counter key, and how many counters you store."
+  },
+  {
+   "q": "How many requests per second across the system?",
+   "why": "Tells you whether one Redis is enough or counters must be spread out."
+  },
+  {
+   "q": "One server or many, behind a load balancer?",
+   "why": "Many servers need a shared counter store, or limits leak."
+  },
+  {
+   "q": "Should throttled users be told, and how?",
+   "why": "Adds the 429 response and the X-Ratelimit headers."
+  }
  ]
 }

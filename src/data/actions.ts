@@ -1,5 +1,7 @@
 import { DECK, problemBySlug } from '../content'
-import { SD_DECK, sdCardBySlug } from '../content/sd'
+import { chapterDeckOf } from '../content/chapterDecks'
+import { LLD_DECK } from '../content/lld'
+import { SD_DECK } from '../content/sd'
 import { addDays, dayKey, endOfDay, startOfDay } from '../srs/day'
 import { buildPlan, spreadDays } from '../srs/queue'
 import { applyRating, initialState } from '../srs/scheduler'
@@ -13,9 +15,21 @@ const key = (slug: string, deck = DECK) => `${deck}:${slug}`
 
 /** Daily limits for a deck. */
 export function limitsFor(settings: Settings, deck: string) {
-  return deck === SD_DECK
-    ? { cardsPerDay: settings.sdCardsPerDay, newPerDay: settings.sdNewPerDay }
-    : { cardsPerDay: settings.cardsPerDay, newPerDay: settings.newPerDay }
+  if (deck === SD_DECK) return { cardsPerDay: settings.sdCardsPerDay, newPerDay: settings.sdNewPerDay }
+  if (deck === LLD_DECK) return { cardsPerDay: settings.lldCardsPerDay, newPerDay: settings.lldNewPerDay }
+  return { cardsPerDay: settings.cardsPerDay, newPerDay: settings.newPerDay }
+}
+
+/** The settings patch that sets a deck's daily limits. */
+export function limitsPatch(deck: string, l: { cardsPerDay: number; newPerDay: number }): Partial<Settings> {
+  if (deck === SD_DECK) return { sdCardsPerDay: l.cardsPerDay, sdNewPerDay: l.newPerDay }
+  if (deck === LLD_DECK) return { lldCardsPerDay: l.cardsPerDay, lldNewPerDay: l.newPerDay }
+  return { cardsPerDay: l.cardsPerDay, newPerDay: l.newPerDay }
+}
+
+/** A deck's goal date, if set. */
+export function goalFor(settings: Settings, deck: string): string | null {
+  return deck === SD_DECK ? settings.sdGoalDate : deck === LLD_DECK ? settings.lldGoalDate : settings.goalDate
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -48,6 +62,8 @@ export async function saveSettings(patch: Partial<Settings>) {
     patch.newPerDay !== undefined ||
     patch.sdCardsPerDay !== undefined ||
     patch.sdNewPerDay !== undefined ||
+    patch.lldCardsPerDay !== undefined ||
+    patch.lldNewPerDay !== undefined ||
     patch.dayStartHour !== undefined
   ) {
     await db.plans.clear()
@@ -164,11 +180,12 @@ export async function recordReview(slug: string, rating: RatingName, durationMs:
 
 /**
  * Cards that can be reviewed. DSA: solved problems that have a write-up.
- * System Design: cards of chapters marked read (chapter rows have no FSRS state).
+ * HLD and LLD: cards of chapters marked read or solved (chapter rows have no FSRS state).
  */
 export async function reviewableCards(deck = DECK): Promise<CardState[]> {
   const all = await db.cards.where('deck').equals(deck).toArray()
-  if (deck === SD_DECK) return all.filter((c) => c.solved && c.fsrs && sdCardBySlug.has(c.slug))
+  const cd = chapterDeckOf(deck)
+  if (cd) return all.filter((c) => c.solved && c.fsrs && cd.cardBySlug.has(c.slug))
   return all.filter((c) => c.solved && c.fsrs && problemBySlug.get(c.slug)?.hasContent)
 }
 

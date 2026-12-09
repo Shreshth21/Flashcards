@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect } from 'react'
 import { DECK } from '../content'
-import { saveSettings } from './actions'
+import { goalFor, limitsFor, limitsPatch, saveSettings } from './actions'
 import { useRememberedState } from './cache'
 import { db } from './db'
 import { computeForecast, computePacing, type Forecast, type Pacing } from './forecast'
@@ -37,7 +37,7 @@ export function useForecast(deck: string): Forecast | null {
 export function usePacing(deck: string) {
   const settings = useSettings()
   const dsa = deck === DECK
-  const goal = dsa ? settings.goalDate : settings.sdGoalDate
+  const goal = goalFor(settings, deck)
   const stamp = useStamp()
   const [cachedPacing, setP] = useRememberedState<Pacing>(`pacing:${deck}`)
   useEffect(() => {
@@ -53,7 +53,7 @@ export function usePacing(deck: string) {
   }, [deck, goal, stamp, settings, setP])
   // A result for an earlier goal date is stale until the new one arrives.
   const p = goal && cachedPacing?.goal === goal ? cachedPacing : null
-  const current: Limits = dsa ? { cardsPerDay: settings.cardsPerDay, newPerDay: settings.newPerDay } : { cardsPerDay: settings.sdCardsPerDay, newPerDay: settings.sdNewPerDay }
-  const apply = (n: Limits) => saveSettings(dsa ? { cardsPerDay: n.cardsPerDay, newPerDay: n.newPerDay } : { sdCardsPerDay: n.cardsPerDay, sdNewPerDay: n.newPerDay })
+  const current: Limits = limitsFor(settings, deck)
+  const apply = (n: Limits) => saveSettings(limitsPatch(deck, n))
   return { dsa, goal, p, current, apply }
 }
