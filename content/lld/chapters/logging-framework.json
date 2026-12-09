@@ -220,5 +220,65 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out logframework.Main",
+  "files": [
+   {
+    "path": "core/Logger.java",
+    "code": "package logframework.core;\n\nimport java.time.Instant;\nimport java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport logframework.appender.Appender;\n\n/** Filters by level first, then hands the message to its appenders and, unless told not to, its parent's. */\npublic class Logger {\n    private final String name;\n    private final Logger parent;\n    private final List<Appender> appenders = new CopyOnWriteArrayList<>();\n    private volatile LogLevel level;\n    private volatile boolean additive = true;\n\n    Logger(String name, Logger parent, LogLevel level) {\n        this.name = name;\n        this.parent = parent;\n        this.level = level;\n    }\n\n    public void setLevel(LogLevel level) {\n        this.level = level;\n    }\n\n    public void addAppender(Appender a) {\n        appenders.add(a);\n    }\n\n    public void setAdditive(boolean additive) {\n        this.additive = additive;\n    }\n\n    public void debug(String text) {\n        log(LogLevel.DEBUG, text);\n    }\n\n    public void info(String text) {\n        log(LogLevel.INFO, text);\n    }\n\n    public void warn(String text) {\n        log(LogLevel.WARN, text);\n    }\n\n    public void error(String text) {\n        log(LogLevel.ERROR, text);\n    }\n\n    private void log(LogLevel l, String text) {\n        // Cheap when disabled: return before building anything.\n        if (!l.atLeast(effectiveLevel())) return;\n        LogMessage m = new LogMessage(Instant.now(), l, name, Thread.currentThread().getName(), text);\n        // Chain of responsibility up the hierarchy: com.app.db → com.app → root.\n        for (Logger lg = this; lg != null; lg = lg.parent) {\n            for (Appender a : lg.appenders) a.append(m);\n            if (!lg.additive) break;\n        }\n    }\n\n    private LogLevel effectiveLevel() {\n        for (Logger lg = this; lg != null; lg = lg.parent) if (lg.level != null) return lg.level;\n        return LogLevel.INFO;\n    }\n}",
+    "about": "Filters by level, then walks up to parent loggers",
+    "key": true
+   },
+   {
+    "path": "appender/AsyncAppender.java",
+    "code": "package logframework.appender;\n\nimport java.util.concurrent.ArrayBlockingQueue;\nimport java.util.concurrent.BlockingQueue;\nimport java.util.concurrent.TimeUnit;\nimport java.util.concurrent.atomic.AtomicLong;\nimport logframework.core.LogLevel;\nimport logframework.core.LogMessage;\n\n/**\n * Producer-consumer: callers drop messages on a bounded queue and return; one worker writes them.\n * When the queue is full, DEBUG/INFO are dropped but WARN/ERROR wait, so errors are never lost.\n */\npublic class AsyncAppender implements Appender {\n    private final Appender target;\n    private final BlockingQueue<LogMessage> queue;\n    private final Thread worker;\n    private final AtomicLong dropped = new AtomicLong();\n    private volatile boolean running = true;\n\n    public AsyncAppender(Appender target, int capacity) {\n        this.target = target;\n        this.queue = new ArrayBlockingQueue<>(capacity);\n        this.worker = new Thread(this::drain, \"log-writer\");\n        worker.setDaemon(true);\n        worker.start();\n    }\n\n    public void append(LogMessage m) {\n        if (m.level().atLeast(LogLevel.WARN)) {\n            try {\n                queue.put(m);\n            } catch (InterruptedException e) {\n                Thread.currentThread().interrupt();\n            }\n        } else if (!queue.offer(m)) {\n            dropped.incrementAndGet();\n        }\n    }\n\n    private void drain() {\n        try {\n            while (running || !queue.isEmpty()) {\n                LogMessage m = queue.poll(50, TimeUnit.MILLISECONDS);\n                if (m != null) target.append(m);\n            }\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }\n\n    public long dropped() {\n        return dropped.get();\n    }\n\n    /** Drain what's queued, then stop. */\n    public void shutdown() throws InterruptedException {\n        running = false;\n        worker.join();\n    }\n}",
+    "about": "Queue + writer thread; never drops errors",
+    "key": true
+   },
+   {
+    "path": "core/LoggerFactory.java",
+    "code": "package logframework.core;\n\nimport java.util.concurrent.ConcurrentHashMap;\n\n/** One shared factory; one Logger per name, cached. Parents come from the dotted name. */\npublic final class LoggerFactory {\n    private static final LoggerFactory INSTANCE = new LoggerFactory();\n    private final ConcurrentHashMap<String, Logger> loggers = new ConcurrentHashMap<>();\n    private final Logger root = new Logger(\"root\", null, LogLevel.INFO);\n\n    private LoggerFactory() {\n    }\n\n    public static LoggerFactory get() {\n        return INSTANCE;\n    }\n\n    public Logger root() {\n        return root;\n    }\n\n    public Logger logger(String name) {\n        return loggers.computeIfAbsent(name, n -> {\n            int dot = n.lastIndexOf('.');\n            Logger parent = dot < 0 ? root : logger(n.substring(0, dot));\n            return new Logger(n, parent, null);\n        });\n    }\n}",
+    "about": "One logger per name, parents from the dots",
+    "key": true
+   },
+   {
+    "path": "appender/Appender.java",
+    "code": "package logframework.appender;\n\nimport logframework.core.LogMessage;\n\n/** Where logs go (Strategy). A new destination is a new class; Logger doesn't change. */\npublic interface Appender {\n    void append(LogMessage m);\n}"
+   },
+   {
+    "path": "appender/ConsoleAppender.java",
+    "code": "package logframework.appender;\n\nimport logframework.core.LogMessage;\nimport logframework.format.Formatter;\n\npublic class ConsoleAppender implements Appender {\n    private final Formatter formatter;\n\n    public ConsoleAppender(Formatter formatter) {\n        this.formatter = formatter;\n    }\n\n    public void append(LogMessage m) {\n        System.out.println(formatter.format(m));\n    }\n}"
+   },
+   {
+    "path": "appender/MemoryAppender.java",
+    "code": "package logframework.appender;\n\nimport java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport logframework.core.LogLevel;\nimport logframework.core.LogMessage;\nimport logframework.format.Formatter;\n\n/** Stands in for a file: keeps lines in memory, with its own minimum level. */\npublic class MemoryAppender implements Appender {\n    private final Formatter formatter;\n    private final LogLevel min;\n    private final List<String> lines = new CopyOnWriteArrayList<>();\n\n    public MemoryAppender(Formatter formatter, LogLevel min) {\n        this.formatter = formatter;\n        this.min = min;\n    }\n\n    public void append(LogMessage m) {\n        if (m.level().atLeast(min)) lines.add(formatter.format(m));\n    }\n\n    public List<String> lines() {\n        return lines;\n    }\n}"
+   },
+   {
+    "path": "core/LogLevel.java",
+    "code": "package logframework.core;\n\n/** Ordered: a logger set to INFO drops DEBUG. */\npublic enum LogLevel {\n    DEBUG, INFO, WARN, ERROR;\n\n    public boolean atLeast(LogLevel other) {\n        return compareTo(other) >= 0;\n    }\n}"
+   },
+   {
+    "path": "core/LogMessage.java",
+    "code": "package logframework.core;\n\nimport java.time.Instant;\n\npublic record LogMessage(Instant time, LogLevel level, String logger, String thread, String text) {\n}"
+   },
+   {
+    "path": "format/Formatter.java",
+    "code": "package logframework.format;\n\nimport logframework.core.LogMessage;\n\npublic interface Formatter {\n    String format(LogMessage m);\n}"
+   },
+   {
+    "path": "format/JsonFormatter.java",
+    "code": "package logframework.format;\n\nimport logframework.core.LogMessage;\n\npublic class JsonFormatter implements Formatter {\n    public String format(LogMessage m) {\n        return \"{\\\"time\\\":\\\"\" + m.time() + \"\\\",\\\"level\\\":\\\"\" + m.level() + \"\\\",\\\"logger\\\":\\\"\" + m.logger()\n                + \"\\\",\\\"msg\\\":\\\"\" + m.text().replace(\"\\\"\", \"\\\\\\\"\") + \"\\\"}\";\n    }\n}"
+   },
+   {
+    "path": "format/PlainFormatter.java",
+    "code": "package logframework.format;\n\nimport logframework.core.LogMessage;\n\npublic class PlainFormatter implements Formatter {\n    public String format(LogMessage m) {\n        return m.time() + \" \" + m.level() + \" [\" + m.thread() + \"] \" + m.logger() + \" - \" + m.text();\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package logframework;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport logframework.appender.AsyncAppender;\nimport logframework.appender.ConsoleAppender;\nimport logframework.appender.MemoryAppender;\nimport logframework.core.LogLevel;\nimport logframework.core.Logger;\nimport logframework.core.LoggerFactory;\nimport logframework.format.JsonFormatter;\nimport logframework.format.PlainFormatter;\n\n/** Demo: levels, a child logger inheriting from its parent, and async writing from many threads. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        LoggerFactory f = LoggerFactory.get();\n        f.root().addAppender(new ConsoleAppender(new PlainFormatter()));\n        MemoryAppender errorsAsJson = new MemoryAppender(new JsonFormatter(), LogLevel.ERROR);\n        f.logger(\"com.app\").addAppender(errorsAsJson);\n\n        Logger db = f.logger(\"com.app.db\");\n        db.debug(\"connection pool warming up\");      // dropped: root level is INFO\n        db.info(\"connected to primary\");\n        db.error(\"query timed out after 2s\");\n        System.out.println(\"JSON appender on com.app kept: \" + errorsAsJson.lines());\n\n        f.logger(\"com.app\").setLevel(LogLevel.DEBUG);\n        db.debug(\"now visible: com.app is at DEBUG and com.app.db inherits it\");\n\n        MemoryAppender sink = new MemoryAppender(new PlainFormatter(), LogLevel.DEBUG);\n        Logger busy = f.logger(\"busy\");\n        busy.setAdditive(false);\n        AsyncAppender async = new AsyncAppender(sink, 1_000);\n        {\n            busy.addAppender(async);\n            busy.setLevel(LogLevel.DEBUG);\n            List<Thread> threads = new ArrayList<>();\n            for (int t = 0; t < 4; t++) {\n                Thread th = new Thread(() -> {\n                    for (int i = 0; i < 2_000; i++) busy.info(\"event \" + i);\n                    busy.error(\"done\");\n                });\n                threads.add(th);\n                th.start();\n            }\n            for (Thread th : threads) th.join();\n            async.shutdown();\n            long errors = sink.lines().stream().filter(l -> l.contains(\"ERROR\")).count();\n            System.out.println(\"Async: written \" + sink.lines().size() + \", dropped (INFO only) \" + async.dropped() + \", ERROR lines kept \" + errors + \"/4\");\n        }\n    }\n}"
+   }
+  ]
+ }
 }

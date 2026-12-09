@@ -237,5 +237,57 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out tictactoe.Main",
+  "files": [
+   {
+    "path": "service/WinChecker.java",
+    "code": "package tictactoe.service;\n\nimport tictactoe.model.Move;\n\n/** O(1) per move: a counter per row, column and both diagonals; ±n means a full line. */\npublic class WinChecker {\n    private final int n;\n    private final int[] rows;\n    private final int[] cols;\n    private int diag;\n    private int anti;\n\n    public WinChecker(int n) {\n        this.n = n;\n        rows = new int[n];\n        cols = new int[n];\n    }\n\n    /** Adds the move's weight and says whether it completed a line. */\n    public boolean record(Move m) {\n        return apply(m, m.mark().weight());\n    }\n\n    /** Reverses a move (undo). */\n    public void unrecord(Move m) {\n        apply(m, -m.mark().weight());\n    }\n\n    private boolean apply(Move m, int w) {\n        rows[m.row()] += w;\n        cols[m.col()] += w;\n        if (m.row() == m.col()) diag += w;\n        if (m.row() + m.col() == n - 1) anti += w;\n        return Math.abs(rows[m.row()]) == n || Math.abs(cols[m.col()]) == n || Math.abs(diag) == n || Math.abs(anti) == n;\n    }\n}",
+    "about": "O(1) win check: counters per row, column and diagonal",
+    "key": true
+   },
+   {
+    "path": "service/Game.java",
+    "code": "package tictactoe.service;\n\nimport java.util.ArrayDeque;\nimport java.util.Deque;\nimport tictactoe.model.Board;\nimport tictactoe.model.GameStatus;\nimport tictactoe.model.Mark;\nimport tictactoe.model.Move;\nimport tictactoe.player.Player;\n\n/** Owns turn order and status. Never prints, so a console, UI or test can drive it. */\npublic class Game {\n    private final Board board;\n    private final WinChecker checker;\n    private final Player[] players;\n    private final Deque<Move> history = new ArrayDeque<>();\n    private int turn;\n    private GameStatus status = GameStatus.IN_PROGRESS;\n\n    public Game(int n, Player first, Player second) {\n        board = new Board(n);\n        checker = new WinChecker(n);\n        players = new Player[] {first, second};\n    }\n\n    /** Plays one turn for whoever is next. */\n    public GameStatus playTurn() {\n        if (status != GameStatus.IN_PROGRESS) throw new IllegalStateException(\"Game over: \" + status);\n        Move m = players[turn].nextMove(board);\n        board.place(m);\n        history.push(m);\n        if (checker.record(m)) status = m.mark() == Mark.X ? GameStatus.X_WON : GameStatus.O_WON;\n        else if (history.size() == board.size() * board.size()) status = GameStatus.DRAW;\n        turn = 1 - turn;\n        return status;\n    }\n\n    /** Undo the last move: clear the cell, reverse its counters, give the turn back. */\n    public void undo() {\n        Move m = history.pop();\n        board.clear(m);\n        checker.unrecord(m);\n        status = GameStatus.IN_PROGRESS;\n        turn = 1 - turn;\n    }\n\n    public GameStatus status() {\n        return status;\n    }\n\n    public Board board() {\n        return board;\n    }\n\n    public Player current() {\n        return players[turn];\n    }\n}",
+    "about": "Turns, status and undo; never prints",
+    "key": true
+   },
+   {
+    "path": "player/Player.java",
+    "code": "package tictactoe.player;\n\nimport tictactoe.model.Board;\nimport tictactoe.model.Mark;\nimport tictactoe.model.Move;\n\n/** A human and a bot are interchangeable (Strategy): Game only asks for the next move. */\npublic interface Player {\n    String name();\n\n    Mark mark();\n\n    Move nextMove(Board board);\n}",
+    "about": "Human or bot, interchangeable (Strategy)",
+    "key": true
+   },
+   {
+    "path": "model/Board.java",
+    "code": "package tictactoe.model;\n\n/** Holds the cells and validates a move. Knows nothing about turns or winning. */\npublic class Board {\n    private final Mark[][] cells;\n\n    public Board(int n) {\n        cells = new Mark[n][n];\n    }\n\n    public int size() {\n        return cells.length;\n    }\n\n    public boolean isFree(int row, int col) {\n        return row >= 0 && col >= 0 && row < size() && col < size() && cells[row][col] == null;\n    }\n\n    public void place(Move m) {\n        if (!isFree(m.row(), m.col())) throw new IllegalArgumentException(\"Cell taken or off the board: \" + m.row() + \",\" + m.col());\n        cells[m.row()][m.col()] = m.mark();\n    }\n\n    public void clear(Move m) {\n        cells[m.row()][m.col()] = null;\n    }\n\n    public Mark at(int row, int col) {\n        return cells[row][col];\n    }\n\n    public String render() {\n        StringBuilder sb = new StringBuilder();\n        for (Mark[] row : cells) {\n            for (Mark c : row) sb.append(c == null ? '.' : c.name().charAt(0));\n            sb.append('\\n');\n        }\n        return sb.toString();\n    }\n}"
+   },
+   {
+    "path": "model/GameStatus.java",
+    "code": "package tictactoe.model;\n\npublic enum GameStatus {\n    IN_PROGRESS, X_WON, O_WON, DRAW\n}"
+   },
+   {
+    "path": "model/Mark.java",
+    "code": "package tictactoe.model;\n\n/** X counts +1 and O counts −1 on the win counters. */\npublic enum Mark {\n    X(1), O(-1);\n\n    private final int weight;\n\n    Mark(int weight) {\n        this.weight = weight;\n    }\n\n    public int weight() {\n        return weight;\n    }\n}"
+   },
+   {
+    "path": "model/Move.java",
+    "code": "package tictactoe.model;\n\n/** One move; kept on a stack so it can be undone (Command). */\npublic record Move(int row, int col, Mark mark) {\n}"
+   },
+   {
+    "path": "player/BotPlayer.java",
+    "code": "package tictactoe.player;\n\nimport tictactoe.model.Board;\nimport tictactoe.model.Mark;\nimport tictactoe.model.Move;\n\n/** A simple bot: the centre if free, else the first free cell. Swap in minimax without touching Game. */\npublic class BotPlayer implements Player {\n    private final Mark mark;\n\n    public BotPlayer(Mark mark) {\n        this.mark = mark;\n    }\n\n    public String name() {\n        return \"Bot\";\n    }\n\n    public Mark mark() {\n        return mark;\n    }\n\n    public Move nextMove(Board board) {\n        int mid = board.size() / 2;\n        if (board.isFree(mid, mid)) return new Move(mid, mid, mark);\n        for (int r = 0; r < board.size(); r++)\n            for (int c = 0; c < board.size(); c++)\n                if (board.isFree(r, c)) return new Move(r, c, mark);\n        throw new IllegalStateException(\"Board is full\");\n    }\n}"
+   },
+   {
+    "path": "player/ScriptedPlayer.java",
+    "code": "package tictactoe.player;\n\nimport java.util.ArrayDeque;\nimport java.util.Deque;\nimport java.util.List;\nimport tictactoe.model.Board;\nimport tictactoe.model.Mark;\nimport tictactoe.model.Move;\n\n/** Stands in for a human reading input: plays a fixed list of cells (handy in tests too). */\npublic class ScriptedPlayer implements Player {\n    private final String name;\n    private final Mark mark;\n    private final Deque<int[]> cells;\n\n    public ScriptedPlayer(String name, Mark mark, List<int[]> cells) {\n        this.name = name;\n        this.mark = mark;\n        this.cells = new ArrayDeque<>(cells);\n    }\n\n    public String name() {\n        return name;\n    }\n\n    public Mark mark() {\n        return mark;\n    }\n\n    public Move nextMove(Board board) {\n        int[] c = cells.poll();\n        if (c == null) throw new IllegalStateException(name + \" has no moves left\");\n        return new Move(c[0], c[1], mark);\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package tictactoe;\n\nimport java.util.List;\nimport tictactoe.model.GameStatus;\nimport tictactoe.model.Mark;\nimport tictactoe.player.BotPlayer;\nimport tictactoe.player.ScriptedPlayer;\nimport tictactoe.service.Game;\n\n/** Demo: a scripted game X wins on the diagonal, an undo, and a bot game. */\npublic class Main {\n    public static void main(String[] args) {\n        Game g = new Game(3,\n                new ScriptedPlayer(\"Ana\", Mark.X, List.of(new int[] {0, 0}, new int[] {1, 1}, new int[] {2, 2})),\n                new ScriptedPlayer(\"Ben\", Mark.O, List.of(new int[] {0, 1}, new int[] {0, 2})));\n        while (g.playTurn() == GameStatus.IN_PROGRESS) {\n            // keep playing\n        }\n        System.out.print(g.board().render());\n        System.out.println(\"Result: \" + g.status());\n\n        g.undo();\n        System.out.println(\"After undo: \" + g.status() + \", \" + g.current().name() + \" to play\");\n\n        Game bot = new Game(3, new BotPlayer(Mark.X), new BotPlayer(Mark.O));\n        while (bot.playTurn() == GameStatus.IN_PROGRESS) {\n            // bots play until someone wins or the board fills\n        }\n        System.out.print(bot.board().render());\n        System.out.println(\"Bot game: \" + bot.status());\n    }\n}"
+   }
+  ]
+ }
 }

@@ -223,5 +223,61 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out bookmyshow.Main",
+  "files": [
+   {
+    "path": "model/Show.java",
+    "code": "package bookmyshow.model;\n\nimport java.time.Duration;\nimport java.time.Instant;\nimport java.util.ArrayList;\nimport java.util.LinkedHashMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.concurrent.locks.ReentrantLock;\n\n/** Holds the seats for one screening. Holding is all-or-nothing under the show's lock. */\npublic class Show {\n    private final String id;\n    private final String movie;\n    private final Map<String, ShowSeat> seats = new LinkedHashMap<>();\n    private final ReentrantLock lock = new ReentrantLock();\n    private final List<SeatListener> listeners = new ArrayList<>();\n\n    public Show(String id, String movie, List<Seat> layout) {\n        this.id = id;\n        this.movie = movie;\n        for (Seat s : layout) seats.put(s.id(), new ShowSeat(s));\n    }\n\n    public void addListener(SeatListener l) {\n        listeners.add(l);\n    }\n\n    public boolean hold(List<String> seatIds, String bookingId, Instant now, Duration ttl) {\n        lock.lock();\n        try {\n            for (String id : seatIds) {\n                ShowSeat s = seats.get(id);\n                if (s == null || !s.isFree(now)) return false; // one taken → hold none\n            }\n            for (String id : seatIds) seats.get(id).hold(bookingId, now.plus(ttl));\n        } finally {\n            lock.unlock();\n        }\n        notifyListeners(seatIds, SeatStatus.HELD);\n        return true;\n    }\n\n    /** Confirm only if this booking still holds every seat (the hold may have expired). */\n    public boolean book(List<String> seatIds, String bookingId, Instant now) {\n        lock.lock();\n        try {\n            for (String id : seatIds) if (!seats.get(id).heldBy(bookingId, now)) return false;\n            for (String id : seatIds) seats.get(id).book();\n        } finally {\n            lock.unlock();\n        }\n        notifyListeners(seatIds, SeatStatus.BOOKED);\n        return true;\n    }\n\n    public void release(List<String> seatIds, String bookingId, Instant now) {\n        lock.lock();\n        try {\n            for (String id : seatIds) if (seats.get(id).heldBy(bookingId, now) || seats.get(id).status() == SeatStatus.BOOKED) seats.get(id).release();\n        } finally {\n            lock.unlock();\n        }\n        notifyListeners(seatIds, SeatStatus.AVAILABLE);\n    }\n\n    public long price(List<String> seatIds) {\n        return seatIds.stream().mapToLong(id -> seats.get(id).seat().type().price()).sum();\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public String movie() {\n        return movie;\n    }\n\n    // Open seat maps are told outside the lock.\n    private void notifyListeners(List<String> seatIds, SeatStatus status) {\n        for (SeatListener l : listeners) l.onChange(id, seatIds, status);\n    }\n}",
+    "about": "All-or-nothing seat holds under the show's lock",
+    "key": true
+   },
+   {
+    "path": "booking/BookingService.java",
+    "code": "package bookmyshow.booking;\n\nimport java.time.Clock;\nimport java.time.Duration;\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport bookmyshow.model.Show;\n\n/** Hold seats, then pay, then confirm. Payment failure or an expired hold releases the seats. */\npublic class BookingService {\n    private static final Duration HOLD = Duration.ofMinutes(5);\n    private final PaymentService payments;\n    private final Clock clock;\n    private final AtomicInteger ids = new AtomicInteger();\n\n    public BookingService(PaymentService payments, Clock clock) {\n        this.payments = payments;\n        this.clock = clock;\n    }\n\n    public Optional<Booking> hold(String user, Show show, List<String> seats) {\n        String id = \"B\" + ids.incrementAndGet();\n        if (!show.hold(seats, id, clock.instant(), HOLD)) return Optional.empty();\n        return Optional.of(new Booking(id, user, show, seats, show.price(seats)));\n    }\n\n    public BookingState pay(Booking b) {\n        if (!payments.charge(b.id(), b.amount())) {\n            b.show().release(b.seats(), b.id(), clock.instant());\n            b.moveTo(BookingState.CANCELLED);\n        } else if (b.show().book(b.seats(), b.id(), clock.instant())) {\n            b.moveTo(BookingState.CONFIRMED);\n        } else {\n            // Paid after the hold expired and someone else took a seat: refund.\n            payments.refund(b.id(), b.amount());\n            b.moveTo(BookingState.EXPIRED);\n        }\n        return b.state();\n    }\n}",
+    "about": "Hold, pay, confirm; release or refund",
+    "key": true
+   },
+   {
+    "path": "model/ShowSeat.java",
+    "code": "package bookmyshow.model;\n\nimport java.time.Instant;\n\n/** One seat in one show. Only touched under the show's lock. */\npublic class ShowSeat {\n    private final Seat seat;\n    private SeatStatus status = SeatStatus.AVAILABLE;\n    private String heldBy;\n    private Instant holdUntil;\n\n    ShowSeat(Seat seat) {\n        this.seat = seat;\n    }\n\n    /** An expired hold counts as free: no sweeper needed for correctness. */\n    boolean isFree(Instant now) {\n        return status == SeatStatus.AVAILABLE || (status == SeatStatus.HELD && now.isAfter(holdUntil));\n    }\n\n    void hold(String bookingId, Instant until) {\n        status = SeatStatus.HELD;\n        heldBy = bookingId;\n        holdUntil = until;\n    }\n\n    boolean heldBy(String bookingId, Instant now) {\n        return status == SeatStatus.HELD && bookingId.equals(heldBy) && !now.isAfter(holdUntil);\n    }\n\n    void book() {\n        status = SeatStatus.BOOKED;\n    }\n\n    void release() {\n        status = SeatStatus.AVAILABLE;\n        heldBy = null;\n        holdUntil = null;\n    }\n\n    public Seat seat() {\n        return seat;\n    }\n\n    public SeatStatus status() {\n        return status;\n    }\n}",
+    "about": "Status per show; an expired hold counts as free",
+    "key": true
+   },
+   {
+    "path": "booking/Booking.java",
+    "code": "package bookmyshow.booking;\n\nimport java.util.List;\nimport bookmyshow.model.Show;\n\npublic class Booking {\n    private final String id;\n    private final String user;\n    private final Show show;\n    private final List<String> seats;\n    private final long amount;\n    private BookingState state = BookingState.PENDING;\n\n    Booking(String id, String user, Show show, List<String> seats, long amount) {\n        this.id = id;\n        this.user = user;\n        this.show = show;\n        this.seats = List.copyOf(seats);\n        this.amount = amount;\n    }\n\n    void moveTo(BookingState next) {\n        boolean ok = state == BookingState.PENDING && next != BookingState.PENDING\n                || state == BookingState.CONFIRMED && next == BookingState.CANCELLED;\n        if (!ok) throw new IllegalStateException(state + \" → \" + next + \" is not allowed\");\n        state = next;\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public String user() {\n        return user;\n    }\n\n    public Show show() {\n        return show;\n    }\n\n    public List<String> seats() {\n        return seats;\n    }\n\n    public long amount() {\n        return amount;\n    }\n\n    public BookingState state() {\n        return state;\n    }\n}"
+   },
+   {
+    "path": "booking/BookingState.java",
+    "code": "package bookmyshow.booking;\n\npublic enum BookingState {\n    PENDING, CONFIRMED, EXPIRED, CANCELLED\n}"
+   },
+   {
+    "path": "booking/PaymentService.java",
+    "code": "package bookmyshow.booking;\n\npublic interface PaymentService {\n    boolean charge(String bookingId, long amountPaise);\n\n    void refund(String bookingId, long amountPaise);\n}"
+   },
+   {
+    "path": "model/Seat.java",
+    "code": "package bookmyshow.model;\n\n/** A physical seat on a screen. Its status lives per show, in ShowSeat. */\npublic record Seat(String id, SeatType type) {\n}"
+   },
+   {
+    "path": "model/SeatListener.java",
+    "code": "package bookmyshow.model;\n\nimport java.util.List;\n\n/** Open seat maps on other users' screens (Observer). */\npublic interface SeatListener {\n    void onChange(String showId, List<String> seatIds, SeatStatus status);\n}"
+   },
+   {
+    "path": "model/SeatStatus.java",
+    "code": "package bookmyshow.model;\n\npublic enum SeatStatus {\n    AVAILABLE, HELD, BOOKED\n}"
+   },
+   {
+    "path": "model/SeatType.java",
+    "code": "package bookmyshow.model;\n\npublic enum SeatType {\n    REGULAR(20_000), PREMIUM(35_000);\n\n    private final long pricePaise;\n\n    SeatType(long pricePaise) {\n        this.pricePaise = pricePaise;\n    }\n\n    public long price() {\n        return pricePaise;\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package bookmyshow;\n\nimport java.time.Clock;\nimport java.time.Instant;\nimport java.time.ZoneOffset;\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Optional;\nimport java.util.concurrent.Callable;\nimport java.util.concurrent.ExecutorService;\nimport java.util.concurrent.Executors;\nimport java.util.concurrent.Future;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport bookmyshow.booking.Booking;\nimport bookmyshow.booking.BookingService;\nimport bookmyshow.booking.PaymentService;\nimport bookmyshow.model.Seat;\nimport bookmyshow.model.SeatType;\nimport bookmyshow.model.Show;\n\n/** Demo: 50 users race for overlapping seats; payment success, failure and refund. */\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        List<Seat> layout = new ArrayList<>();\n        for (int i = 1; i <= 10; i++) layout.add(new Seat(\"A\" + i, i <= 8 ? SeatType.REGULAR : SeatType.PREMIUM));\n        Show show = new Show(\"S1\", \"Interstellar\", layout);\n        List<String> updates = new ArrayList<>();\n        show.addListener((s, seats, st) -> {\n            synchronized (updates) {\n                updates.add(seats + \" \" + st);\n            }\n        });\n        AtomicInteger charges = new AtomicInteger();\n        PaymentService payments = new PaymentService() {\n            public boolean charge(String id, long amt) {\n                return charges.incrementAndGet() % 3 != 0; // every third card is declined\n            }\n\n            public void refund(String id, long amt) {\n                System.out.println(\"Refunded \" + id);\n            }\n        };\n        BookingService svc = new BookingService(payments, Clock.fixed(Instant.parse(\"2026-12-10T18:00:00Z\"), ZoneOffset.UTC));\n\n        ExecutorService pool = Executors.newFixedThreadPool(8);\n        List<Future<Optional<Booking>>> tries = new ArrayList<>();\n        for (int u = 0; u < 50; u++) {\n            List<String> want = List.of(\"A\" + (u % 9 + 1), \"A\" + (u % 9 + 2));\n            String user = \"user\" + u;\n            tries.add(pool.submit((Callable<Optional<Booking>>) () -> svc.hold(user, show, want)));\n        }\n        List<Booking> held = new ArrayList<>();\n        for (Future<Optional<Booking>> f : tries) f.get().ifPresent(held::add);\n        pool.shutdown();\n        System.out.println(\"50 users tried to hold 2 seats each: \" + held.size() + \" got a hold\");\n        List<String> taken = held.stream().flatMap(b -> b.seats().stream()).sorted().toList();\n        System.out.println(\"Seats held: \" + taken + \" (no seat twice: \" + (taken.size() == taken.stream().distinct().count()) + \")\");\n        for (Booking b : held) System.out.println(b.id() + \" \" + b.seats() + \" ₹\" + b.amount() / 100 + \" → \" + svc.pay(b));\n        System.out.println(\"Seat-map updates sent: \" + updates.size());\n        List<String> freed = held.stream().filter(b -> b.state().name().equals(\"CANCELLED\")).flatMap(b -> b.seats().stream()).toList();\n        Optional<Booking> retry = svc.hold(\"late-user\", show, freed);\n        System.out.println(\"Seats freed by a declined card \" + freed + \" can be held again: \" + retry.isPresent());\n    }\n}"
+   }
+  ]
+ }
 }

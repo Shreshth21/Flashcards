@@ -222,5 +222,57 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out vendingmachine.Main",
+  "files": [
+   {
+    "path": "state/HasMoneyState.java",
+    "code": "package vendingmachine.state;\n\nimport java.util.List;\nimport java.util.Optional;\nimport vendingmachine.VendingMachine;\nimport vendingmachine.model.Coin;\nimport vendingmachine.model.Product;\n\npublic class HasMoneyState implements State {\n    private final VendingMachine m;\n\n    public HasMoneyState(VendingMachine m) {\n        this.m = m;\n    }\n\n    public void insert(Coin coin) {\n        m.addToBalance(coin);\n    }\n\n    public void select(String slot) {\n        Product p = m.inventory().product(slot);\n        if (!m.inventory().inStock(slot)) {\n            m.show(p.name() + \" is sold out\");\n            return;\n        }\n        if (m.balance() < p.pricePaise()) {\n            m.show(\"Insert ₹\" + (p.pricePaise() - m.balance()) / 100 + \" more for \" + p.name());\n            return;\n        }\n        // Check change can be made before taking the money: otherwise refuse the sale.\n        Optional<List<Coin>> change = m.changeFor(m.balance() - p.pricePaise());\n        if (change.isEmpty()) {\n            m.show(\"Can't make change, refunding\");\n            m.refund();\n            m.setState(m.idle());\n            return;\n        }\n        m.setState(m.dispensing());\n        m.dispense(slot, p, change.get());\n        m.setState(m.idle());\n    }\n\n    public void cancel() {\n        m.refund();\n        m.setState(m.idle());\n    }\n\n    public String name() {\n        return \"HasMoney\";\n    }\n}",
+    "about": "Checks price, stock and change before selling",
+    "key": true
+   },
+   {
+    "path": "VendingMachine.java",
+    "code": "package vendingmachine;\n\nimport java.util.ArrayList;\nimport java.util.List;\nimport java.util.Optional;\nimport vendingmachine.model.Coin;\nimport vendingmachine.model.CoinBox;\nimport vendingmachine.model.Inventory;\nimport vendingmachine.model.Product;\nimport vendingmachine.state.DispensingState;\nimport vendingmachine.state.HasMoneyState;\nimport vendingmachine.state.IdleState;\nimport vendingmachine.state.State;\n\n/** The context: forwards every button to the current state. */\npublic final class VendingMachine {\n    private final Inventory inventory;\n    private final CoinBox coinBox;\n    private final State idle = new IdleState(this);\n    private final State hasMoney = new HasMoneyState(this);\n    private final State dispensing = new DispensingState(this);\n    private final List<Coin> inserted = new ArrayList<>();\n    private State state = idle;\n\n    public VendingMachine(Inventory inventory, CoinBox coinBox) {\n        this.inventory = inventory;\n        this.coinBox = coinBox;\n    }\n\n    // Buttons\n    public void insert(Coin coin) {\n        state.insert(coin);\n    }\n\n    public void select(String slot) {\n        state.select(slot);\n    }\n\n    public void cancel() {\n        state.cancel();\n    }\n\n    // Used by the states\n    public void setState(State s) {\n        state = s;\n    }\n\n    public State idle() {\n        return idle;\n    }\n\n    public State hasMoney() {\n        return hasMoney;\n    }\n\n    public State dispensing() {\n        return dispensing;\n    }\n\n    public Inventory inventory() {\n        return inventory;\n    }\n\n    public void addToBalance(Coin coin) {\n        inserted.add(coin);\n    }\n\n    public long balance() {\n        return inserted.stream().mapToLong(Coin::paise).sum();\n    }\n\n    /** Change from the machine's coins plus the ones just inserted. */\n    public Optional<List<Coin>> changeFor(long amount) {\n        coinBox.addAll(inserted);\n        Optional<List<Coin>> plan = coinBox.plan(amount);\n        coinBox.take(inserted);\n        return plan;\n    }\n\n    public void dispense(String slot, Product p, List<Coin> change) {\n        coinBox.addAll(inserted);\n        coinBox.take(change);\n        inventory.take(slot);\n        inserted.clear();\n        show(\"Dispensed \" + p.name() + (change.isEmpty() ? \"\" : \", change \" + change));\n    }\n\n    public void refund() {\n        if (!inserted.isEmpty()) show(\"Refunded \" + inserted);\n        inserted.clear();\n    }\n\n    public void show(String message) {\n        System.out.println(\"  [\" + state.name() + \"] \" + message);\n    }\n\n    public String stateName() {\n        return state.name();\n    }\n}",
+    "about": "Forwards each button to the current state",
+    "key": true
+   },
+   {
+    "path": "model/CoinBox.java",
+    "code": "package vendingmachine.model;\n\nimport java.util.ArrayList;\nimport java.util.EnumMap;\nimport java.util.List;\nimport java.util.Map;\nimport java.util.Optional;\n\n/** The coins inside the machine. Change is greedy, largest coin first, from what is actually there. */\npublic class CoinBox {\n    private final Map<Coin, Integer> coins = new EnumMap<>(Coin.class);\n\n    public void add(Coin c, int count) {\n        coins.merge(c, count, Integer::sum);\n    }\n\n    public void addAll(List<Coin> inserted) {\n        for (Coin c : inserted) add(c, 1);\n    }\n\n    /** The coins for this amount, or empty if they can't be made. Nothing is removed until take(). */\n    public Optional<List<Coin>> plan(long amount) {\n        List<Coin> out = new ArrayList<>();\n        Map<Coin, Integer> left = new EnumMap<>(coins);\n        Coin[] values = Coin.values();\n        for (int i = values.length - 1; i >= 0 && amount > 0; i--) {\n            Coin c = values[i];\n            while (amount >= c.paise() && left.getOrDefault(c, 0) > 0) {\n                amount -= c.paise();\n                left.merge(c, -1, Integer::sum);\n                out.add(c);\n            }\n        }\n        return amount == 0 ? Optional.of(out) : Optional.empty();\n    }\n\n    public void take(List<Coin> change) {\n        for (Coin c : change) coins.merge(c, -1, Integer::sum);\n    }\n}",
+    "about": "Greedy change from the coins actually inside",
+    "key": true
+   },
+   {
+    "path": "model/Coin.java",
+    "code": "package vendingmachine.model;\n\n/** Values in paise: money is never a double. */\npublic enum Coin {\n    ONE(100), TWO(200), FIVE(500), TEN(1000), TWENTY(2000);\n\n    private final long paise;\n\n    Coin(long paise) {\n        this.paise = paise;\n    }\n\n    public long paise() {\n        return paise;\n    }\n}"
+   },
+   {
+    "path": "model/Inventory.java",
+    "code": "package vendingmachine.model;\n\nimport java.util.HashMap;\nimport java.util.Map;\n\n/** Products and counts per slot. Its own class: states only coordinate (SRP). */\npublic class Inventory {\n    private final Map<String, Product> products = new HashMap<>();\n    private final Map<String, Integer> counts = new HashMap<>();\n\n    public void stock(String slot, Product product, int count) {\n        products.put(slot, product);\n        counts.merge(slot, count, Integer::sum);\n    }\n\n    public Product product(String slot) {\n        Product p = products.get(slot);\n        if (p == null) throw new IllegalArgumentException(\"No such slot \" + slot);\n        return p;\n    }\n\n    public boolean inStock(String slot) {\n        return counts.getOrDefault(slot, 0) > 0;\n    }\n\n    public void take(String slot) {\n        if (!inStock(slot)) throw new IllegalStateException(slot + \" is sold out\");\n        counts.merge(slot, -1, Integer::sum);\n    }\n}"
+   },
+   {
+    "path": "model/Product.java",
+    "code": "package vendingmachine.model;\n\npublic record Product(String name, long pricePaise) {\n}"
+   },
+   {
+    "path": "state/DispensingState.java",
+    "code": "package vendingmachine.state;\n\nimport vendingmachine.VendingMachine;\nimport vendingmachine.model.Coin;\n\n/** While the product drops, every button is ignored. */\npublic class DispensingState implements State {\n    private final VendingMachine m;\n\n    public DispensingState(VendingMachine m) {\n        this.m = m;\n    }\n\n    public void insert(Coin coin) {\n        m.show(\"Please wait, dispensing\");\n    }\n\n    public void select(String slot) {\n        m.show(\"Please wait, dispensing\");\n    }\n\n    public void cancel() {\n        m.show(\"Too late to cancel\");\n    }\n\n    public String name() {\n        return \"Dispensing\";\n    }\n}"
+   },
+   {
+    "path": "state/IdleState.java",
+    "code": "package vendingmachine.state;\n\nimport vendingmachine.VendingMachine;\nimport vendingmachine.model.Coin;\n\npublic class IdleState implements State {\n    private final VendingMachine m;\n\n    public IdleState(VendingMachine m) {\n        this.m = m;\n    }\n\n    public void insert(Coin coin) {\n        m.addToBalance(coin);\n        m.setState(m.hasMoney());\n    }\n\n    public void select(String slot) {\n        m.show(\"Insert money first\");\n    }\n\n    public void cancel() {\n        m.show(\"Nothing to cancel\");\n    }\n\n    public String name() {\n        return \"Idle\";\n    }\n}"
+   },
+   {
+    "path": "state/State.java",
+    "code": "package vendingmachine.state;\n\nimport vendingmachine.model.Coin;\n\n/** Each state decides what every action means right now (State pattern). */\npublic interface State {\n    void insert(Coin coin);\n\n    void select(String slot);\n\n    void cancel();\n\n    String name();\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package vendingmachine;\n\nimport vendingmachine.model.Coin;\nimport vendingmachine.model.CoinBox;\nimport vendingmachine.model.Inventory;\nimport vendingmachine.model.Product;\n\n/** Demo: choosing before paying, a sale with change, a cancel, and a sale refused for lack of change. */\npublic class Main {\n    public static void main(String[] args) {\n        Inventory inv = new Inventory();\n        inv.stock(\"A1\", new Product(\"Chips\", 1800), 2);\n        inv.stock(\"A2\", new Product(\"Juice\", 3500), 1);\n        CoinBox box = new CoinBox();\n        box.add(Coin.FIVE, 2);\n        box.add(Coin.ONE, 3);\n        VendingMachine vm = new VendingMachine(inv, box);\n\n        System.out.println(\"Select before paying:\");\n        vm.select(\"A1\");\n\n        System.out.println(\"Pay ₹20 + ₹20 for ₹35 juice:\");\n        vm.insert(Coin.TWENTY);\n        vm.insert(Coin.TWENTY);\n        vm.select(\"A2\");\n\n        System.out.println(\"Insert ₹10, then cancel:\");\n        vm.insert(Coin.TEN);\n        vm.cancel();\n\n        System.out.println(\"Out of ₹1 and ₹2 coins, pay ₹20 for ₹18 chips:\");\n        box.take(java.util.List.of(Coin.ONE, Coin.ONE, Coin.ONE));\n        vm.insert(Coin.TWENTY);\n        vm.select(\"A1\");\n        System.out.println(\"State now: \" + vm.stateName());\n    }\n}"
+   }
+  ]
+ }
 }

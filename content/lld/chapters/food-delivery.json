@@ -220,5 +220,89 @@
     ]
    }
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "run": "javac -d out $(find src -name \"*.java\") && java -cp out fooddelivery.Main",
+  "files": [
+   {
+    "path": "order/OrderService.java",
+    "code": "package fooddelivery.order;\n\nimport java.util.List;\nimport java.util.concurrent.atomic.AtomicInteger;\nimport fooddelivery.model.Cart;\nimport fooddelivery.partner.AssignmentStrategy;\nimport fooddelivery.partner.DeliveryPartner;\nimport fooddelivery.pricing.Coupon;\nimport fooddelivery.pricing.DeliveryFee;\nimport fooddelivery.pricing.ItemsTotal;\nimport fooddelivery.pricing.Price;\nimport fooddelivery.pricing.Tax;\n\npublic class OrderService {\n    private final List<DeliveryPartner> partners;\n    private final AssignmentStrategy assignment;\n    private final AtomicInteger ids = new AtomicInteger();\n\n    public OrderService(List<DeliveryPartner> partners, AssignmentStrategy assignment) {\n        this.partners = partners;\n        this.assignment = assignment;\n    }\n\n    /** The bill is built in rule order: coupon on items, then delivery, then tax on the result. */\n    public Order place(String user, Cart cart, String couponCode, List<OrderObserver> observers) {\n        if (cart.items().isEmpty()) throw new IllegalStateException(\"Cart is empty\");\n        Price p = new ItemsTotal(cart.subtotal());\n        if (couponCode != null) p = new Coupon(p, couponCode, 20, 10_000);\n        p = new DeliveryFee(p, 4_000, 50_000);\n        p = new Tax(p, 5);\n        Order o = new Order(\"O\" + ids.incrementAndGet(), user, cart.restaurant(), p);\n        observers.forEach(o::subscribe);\n        cart.clear();\n        return o;\n    }\n\n    /** Called when the food is nearly ready, not at order time, so partners don't wait at the kitchen. */\n    public boolean assignPartner(Order o) {\n        for (DeliveryPartner p : assignment.rank(o, partners)) {\n            if (p.tryAssign()) {\n                o.setPartner(p);\n                return true;\n            }\n        }\n        return false;\n    }\n\n    public void delivered(Order o) {\n        o.advance(OrderState.DELIVERED);\n        o.partner().release();\n    }\n}",
+    "about": "Builds the bill and assigns a partner",
+    "key": true
+   },
+   {
+    "path": "pricing/PriceDecorator.java",
+    "code": "package fooddelivery.pricing;\n\nimport java.util.ArrayList;\nimport java.util.List;\n\n/** Adds (or takes off) an amount on top of whatever it wraps. */\npublic abstract class PriceDecorator implements Price {\n    private final Price inner;\n\n    protected PriceDecorator(Price inner) {\n        this.inner = inner;\n    }\n\n    protected abstract long adjust(long runningTotal);\n\n    protected abstract String label();\n\n    public long total() {\n        long before = inner.total();\n        return before + adjust(before);\n    }\n\n    public List<String> lines() {\n        List<String> out = new ArrayList<>(inner.lines());\n        long delta = adjust(inner.total());\n        out.add(label() + (delta < 0 ? \" −₹\" : \" ₹\") + Math.abs(delta) / 100);\n        return out;\n    }\n}",
+    "about": "Each bill line wraps the one before",
+    "key": true
+   },
+   {
+    "path": "order/OrderState.java",
+    "code": "package fooddelivery.order;\n\nimport java.util.List;\nimport java.util.Map;\n\npublic enum OrderState {\n    PLACED, ACCEPTED, PREPARING, READY, PICKED_UP, DELIVERED, REJECTED, CANCELLED;\n\n    private static final Map<OrderState, List<OrderState>> NEXT = Map.of(\n            PLACED, List.of(ACCEPTED, REJECTED, CANCELLED),\n            ACCEPTED, List.of(PREPARING, CANCELLED),\n            PREPARING, List.of(READY),\n            READY, List.of(PICKED_UP),\n            PICKED_UP, List.of(DELIVERED));\n\n    public boolean canMoveTo(OrderState next) {\n        return NEXT.getOrDefault(this, List.of()).contains(next);\n    }\n}",
+    "about": "Which state can follow which",
+    "key": true
+   },
+   {
+    "path": "model/Cart.java",
+    "code": "package fooddelivery.model;\n\nimport java.util.LinkedHashMap;\nimport java.util.Map;\n\n/** One restaurant per cart: one kitchen, one pickup, one partner. */\npublic class Cart {\n    private Restaurant restaurant;\n    private final Map<MenuItem, Integer> items = new LinkedHashMap<>();\n\n    public void add(Restaurant r, String itemId, int qty) {\n        if (restaurant != null && !restaurant.id().equals(r.id()))\n            throw new IllegalStateException(\"Cart has items from \" + restaurant.name() + \". Clear it to order from \" + r.name());\n        MenuItem item = r.menu().get(itemId);\n        if (item == null) throw new IllegalArgumentException(\"No \" + itemId + \" at \" + r.name());\n        restaurant = r;\n        items.merge(item, qty, Integer::sum);\n    }\n\n    public void clear() {\n        restaurant = null;\n        items.clear();\n    }\n\n    public Restaurant restaurant() {\n        return restaurant;\n    }\n\n    public Map<MenuItem, Integer> items() {\n        return items;\n    }\n\n    public long subtotal() {\n        return items.entrySet().stream().mapToLong(e -> e.getKey().pricePaise() * e.getValue()).sum();\n    }\n}"
+   },
+   {
+    "path": "model/Location.java",
+    "code": "package fooddelivery.model;\n\npublic record Location(double x, double y) {\n    public double distance(Location o) {\n        return Math.hypot(x - o.x, y - o.y);\n    }\n}"
+   },
+   {
+    "path": "model/MenuItem.java",
+    "code": "package fooddelivery.model;\n\npublic record MenuItem(String id, String name, long pricePaise) {\n}"
+   },
+   {
+    "path": "model/Restaurant.java",
+    "code": "package fooddelivery.model;\n\nimport java.util.Map;\n\npublic record Restaurant(String id, String name, Location location, Map<String, MenuItem> menu) {\n}"
+   },
+   {
+    "path": "order/Order.java",
+    "code": "package fooddelivery.order;\n\nimport java.util.List;\nimport java.util.concurrent.CopyOnWriteArrayList;\nimport fooddelivery.model.Restaurant;\nimport fooddelivery.partner.DeliveryPartner;\nimport fooddelivery.pricing.Price;\n\npublic class Order {\n    private final String id;\n    private final String user;\n    private final Restaurant restaurant;\n    private final Price price;\n    private final List<OrderObserver> observers = new CopyOnWriteArrayList<>();\n    private OrderState state = OrderState.PLACED;\n    private DeliveryPartner partner;\n\n    public Order(String id, String user, Restaurant restaurant, Price price) {\n        this.id = id;\n        this.user = user;\n        this.restaurant = restaurant;\n        this.price = price;\n    }\n\n    public void subscribe(OrderObserver o) {\n        observers.add(o);\n    }\n\n    public synchronized void advance(OrderState next) {\n        if (!state.canMoveTo(next)) throw new IllegalStateException(state + \" → \" + next + \" is not allowed\");\n        state = next;\n        for (OrderObserver o : observers) o.changed(this);\n    }\n\n    public String id() {\n        return id;\n    }\n\n    public String user() {\n        return user;\n    }\n\n    public Restaurant restaurant() {\n        return restaurant;\n    }\n\n    public Price price() {\n        return price;\n    }\n\n    public OrderState state() {\n        return state;\n    }\n\n    public DeliveryPartner partner() {\n        return partner;\n    }\n\n    void setPartner(DeliveryPartner p) {\n        partner = p;\n    }\n}"
+   },
+   {
+    "path": "order/OrderObserver.java",
+    "code": "package fooddelivery.order;\n\n/** The user's app, the restaurant's tablet and the partner's app all follow the order (Observer). */\npublic interface OrderObserver {\n    void changed(Order order);\n}"
+   },
+   {
+    "path": "partner/AssignmentStrategy.java",
+    "code": "package fooddelivery.partner;\n\nimport java.util.List;\nimport fooddelivery.order.Order;\n\n/** Which partner gets an order (Strategy): nearest free one, or one already heading that way. */\npublic interface AssignmentStrategy {\n    List<DeliveryPartner> rank(Order order, List<DeliveryPartner> partners);\n}"
+   },
+   {
+    "path": "partner/DeliveryPartner.java",
+    "code": "package fooddelivery.partner;\n\nimport java.util.concurrent.atomic.AtomicBoolean;\nimport fooddelivery.model.Location;\n\npublic class DeliveryPartner {\n    private final String name;\n    private final Location location;\n    private final AtomicBoolean free = new AtomicBoolean(true);\n\n    public DeliveryPartner(String name, Location location) {\n        this.name = name;\n        this.location = location;\n    }\n\n    public boolean tryAssign() {\n        return free.compareAndSet(true, false);\n    }\n\n    public void release() {\n        free.set(true);\n    }\n\n    public boolean isFree() {\n        return free.get();\n    }\n\n    public String name() {\n        return name;\n    }\n\n    public Location location() {\n        return location;\n    }\n}"
+   },
+   {
+    "path": "partner/NearestPartner.java",
+    "code": "package fooddelivery.partner;\n\nimport java.util.Comparator;\nimport java.util.List;\nimport fooddelivery.order.Order;\n\npublic class NearestPartner implements AssignmentStrategy {\n    public List<DeliveryPartner> rank(Order order, List<DeliveryPartner> partners) {\n        return partners.stream().filter(DeliveryPartner::isFree)\n                .sorted(Comparator.comparingDouble(p -> p.location().distance(order.restaurant().location()))).toList();\n    }\n}"
+   },
+   {
+    "path": "pricing/Coupon.java",
+    "code": "package fooddelivery.pricing;\n\n/** Percentage off, capped. */\npublic class Coupon extends PriceDecorator {\n    private final String code;\n    private final int percent;\n    private final long capPaise;\n\n    public Coupon(Price inner, String code, int percent, long capPaise) {\n        super(inner);\n        this.code = code;\n        this.percent = percent;\n        this.capPaise = capPaise;\n    }\n\n    protected long adjust(long running) {\n        return -Math.min(capPaise, running * percent / 100);\n    }\n\n    protected String label() {\n        return \"Coupon \" + code;\n    }\n}"
+   },
+   {
+    "path": "pricing/DeliveryFee.java",
+    "code": "package fooddelivery.pricing;\n\n/** Free above a threshold. */\npublic class DeliveryFee extends PriceDecorator {\n    private final long fee;\n    private final long freeAbove;\n\n    public DeliveryFee(Price inner, long fee, long freeAbove) {\n        super(inner);\n        this.fee = fee;\n        this.freeAbove = freeAbove;\n    }\n\n    protected long adjust(long running) {\n        return running >= freeAbove ? 0 : fee;\n    }\n\n    protected String label() {\n        return \"Delivery\";\n    }\n}"
+   },
+   {
+    "path": "pricing/ItemsTotal.java",
+    "code": "package fooddelivery.pricing;\n\nimport java.util.List;\n\npublic class ItemsTotal implements Price {\n    private final long subtotal;\n\n    public ItemsTotal(long subtotal) {\n        this.subtotal = subtotal;\n    }\n\n    public long total() {\n        return subtotal;\n    }\n\n    public List<String> lines() {\n        return List.of(\"Items ₹\" + subtotal / 100);\n    }\n}"
+   },
+   {
+    "path": "pricing/Price.java",
+    "code": "package fooddelivery.pricing;\n\nimport java.util.List;\n\n/** Each line of the bill is a wrapper around the one before (Decorator). */\npublic interface Price {\n    long total();\n\n    List<String> lines();\n}"
+   },
+   {
+    "path": "pricing/Tax.java",
+    "code": "package fooddelivery.pricing;\n\npublic class Tax extends PriceDecorator {\n    private final int percent;\n\n    public Tax(Price inner, int percent) {\n        super(inner);\n        this.percent = percent;\n    }\n\n    protected long adjust(long running) {\n        return running * percent / 100;\n    }\n\n    protected String label() {\n        return \"GST \" + percent + \"%\";\n    }\n}"
+   },
+   {
+    "path": "Main.java",
+    "code": "package fooddelivery;\n\nimport java.util.List;\nimport java.util.Map;\nimport fooddelivery.model.Cart;\nimport fooddelivery.model.Location;\nimport fooddelivery.model.MenuItem;\nimport fooddelivery.model.Restaurant;\nimport fooddelivery.order.Order;\nimport fooddelivery.order.OrderObserver;\nimport fooddelivery.order.OrderService;\nimport fooddelivery.order.OrderState;\nimport fooddelivery.partner.DeliveryPartner;\nimport fooddelivery.partner.NearestPartner;\n\n/** Demo: one-restaurant cart, a stacked bill, the order's journey, and a refused jump in state. */\npublic class Main {\n    public static void main(String[] args) {\n        Restaurant meghana = new Restaurant(\"r1\", \"Meghana Foods\", new Location(0, 0),\n                Map.of(\"biryani\", new MenuItem(\"biryani\", \"Chicken biryani\", 32_000), \"kebab\", new MenuItem(\"kebab\", \"Chicken kebab\", 24_000)));\n        Restaurant truffles = new Restaurant(\"r2\", \"Truffles\", new Location(5, 5), Map.of(\"burger\", new MenuItem(\"burger\", \"Burger\", 25_000)));\n        Cart cart = new Cart();\n        cart.add(meghana, \"biryani\", 1);\n        cart.add(meghana, \"kebab\", 1);\n        try {\n            cart.add(truffles, \"burger\", 1);\n        } catch (IllegalStateException e) {\n            System.out.println(\"Refused: \" + e.getMessage());\n        }\n\n        OrderService svc = new OrderService(List.of(new DeliveryPartner(\"Ravi\", new Location(3, 4)), new DeliveryPartner(\"Sana\", new Location(1, 1))), new NearestPartner());\n        OrderObserver app = o -> System.out.println(\"  Ana's app: \" + o.id() + \" \" + o.state() + (o.partner() != null && o.state() == OrderState.PICKED_UP ? \" by \" + o.partner().name() : \"\"));\n        Order order = svc.place(\"ana\", cart, \"FEAST20\", List.of(app));\n        System.out.println(\"Bill: \" + order.price().lines() + \" = ₹\" + order.price().total() / 100);\n\n        order.advance(OrderState.ACCEPTED);\n        order.advance(OrderState.PREPARING);\n        svc.assignPartner(order);\n        order.advance(OrderState.READY);\n        order.advance(OrderState.PICKED_UP);\n        svc.delivered(order);\n        try {\n            order.advance(OrderState.CANCELLED);\n        } catch (IllegalStateException e) {\n            System.out.println(\"Refused: \" + e.getMessage());\n        }\n    }\n}"
+   }
+  ]
+ }
 }
