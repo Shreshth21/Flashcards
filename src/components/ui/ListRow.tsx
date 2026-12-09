@@ -18,6 +18,7 @@ export function ListRow({
   compact = false,
   chevron,
   tone = 'default',
+  wrap = false,
 }: {
   title: ReactNode
   subtitle?: ReactNode
@@ -30,6 +31,8 @@ export function ListRow({
   chevron?: boolean
   /** `danger` for a destructive row (Reset progress); `accent` for an action row. */
   tone?: 'default' | 'accent' | 'danger'
+  /** Let a long title wrap instead of truncating (sheets, option lists). */
+  wrap?: boolean
 }) {
   const titleColor = tone === 'danger' ? 'text-danger' : tone === 'accent' ? 'text-accent' : 'text-text'
   const interactive = !!(to || onClick)
@@ -38,7 +41,7 @@ export function ListRow({
     <>
       {leading && <span className="flex flex-none items-center">{leading}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`truncate text-body ${titleColor}`}>{title}</span>
+        <span className={`${wrap ? '' : 'truncate'} text-body ${titleColor}`}>{title}</span>
         {subtitle && <span className="text-small text-text-muted">{subtitle}</span>}
       </span>
       {trailing && <span className="flex flex-none items-center gap-2 text-small text-text-muted tabular-nums">{trailing}</span>}
