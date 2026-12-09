@@ -89,7 +89,7 @@ const RULES = [
   {
     id: 'legacy-ui',
     re: /\/ui\/legacy['"]|<(?:DifficultyBadge|PatternChip|PillChoice)\b/g,
-    fix: 'deprecated primitive: use the canonical component from components/ui (see the table in ui/legacy.tsx)',
+    fix: 'deprecated primitive: use the canonical component from components/ui (Card, Badge, Chip, ChipGroup, Segmented)',
   },
 ]
 

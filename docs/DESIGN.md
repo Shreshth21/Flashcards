@@ -25,9 +25,9 @@ Contents: [Direction](#direction) · [Colour](#colour) · [Colour rules](#colour
 ## Direction
 
 A private study tool for one developer, used mostly on a phone on the office shuttle and sometimes on a laptop.
-Dark and low-glare, calm, dense where it has to be (lists) and generous where it matters (the Revise hero).
+Dark and low-glare, calm, dense where it has to be (lists) and generous where it matters (the Revise stack).
 Elevation comes from surface plus hairline border, not shadows. The single place to spend boldness is the Revise
-hero; every other screen should feel like it was built from the same five parts.
+stack; every other screen should feel like it was built from the same five parts.
 
 ## Colour
 
@@ -128,7 +128,6 @@ Numbers that line up use `tabular-nums`, not mono.
 | `text-body` | 15 / 22 | 400 | Paragraphs, row titles, inputs. Use `font-semibold` for emphasis. |
 | `text-small` | 13 / 18 | 400 | Meta, secondary lines, section labels (semibold), link buttons, stat labels. |
 | `text-micro` | 12 / 16 | 600 | Badges, chart axis labels, tab-bar labels. Nothing else. |
-| `text-numeral` | 44 / 1, tight | 700 | The big count in the Revise hero. The only size outside the scale. |
 | `text-diagram-xs` … `text-diagram-lg` | 8.5, 9, 10, 11, 11.5 | | Labels inside the walkthrough player's drawings only. |
 
 - Weights: 400 (`font-normal`), 600 (`font-semibold`), 700 (`font-bold`). No `font-medium` or `font-light`.
@@ -142,7 +141,7 @@ Numbers that line up use `tabular-nums`, not mono.
   2 px (`0.5`) only inside charts.
 - **Page:** `<Page>`: `px-4` (md: `px-8`), the phone column is `max-w-phone` (480 px). Every tab page uses the same
   `width` so the title never moves between tabs. A page that must fill the screen (Revise) adds `min-h-tab-page`
-  and lets one child `flex-1`.
+  and lets one child `flex-1` (the card stack).
 - Between blocks on a page: `gap-4` to `gap-6`. Inside a card: `gap-3`.
 - **Card padding:** `p-4`, md `p-5` (built into `Card`).
 - **Rows:** `px-4`, min height 48 (`min-h-12`), compact 40 for read-only stats.
@@ -174,8 +173,7 @@ layout only (flex, gap, grid placement, margins). Never use it to change colour,
 
 ### Page and PageHeader
 
-- `<Page width="wide" | "medium" | "narrow">`: the page column. Every tab page uses `wide` (Revise still uses
-  `medium` until its redesign). `narrow` keeps the 480 px phone column on laptops: drill setup and session end screens.
+- `<Page width="wide" | "medium" | "narrow">`: the page column. Every tab page uses `wide`, Revise included. `narrow` keeps the 480 px phone column on laptops: drill setup and session end screens.
 - `<PageHeader title subtitle aside>` (tab mode): `text-display` title and `aside` (the deck switcher) on one row,
   `subtitle` (date, one-line description) **under** it, so the title sits at the same y on every tab.
 - `<PageHeader mode="detail" title subtitle aside onBack>`: back button, `text-title` h1, meta line under it,
@@ -241,12 +239,20 @@ separators. `align="center"` under centred content, `start` elsewhere. Pass `acc
 the shared rule, or `tone` for anything else. Use it for every "number + label" line (Stats strip, Practice drill
 line, Pace figures).
 
-### ProgressBar, ProgressRing
+### ProgressBar
 
 - `<ProgressBar value size tone>`: `sm` 4 px inside rows and lists, `md` 6 px in session headers and cards. Track is
   `border`. Tone defaults to accent; use `accuracyTone` for accuracy bars.
-- `<ProgressRing done total segments>`: the Revise ring only. Accent in progress, success when complete.
-  `segments` draws one arc per card.
+
+### The Revise stack
+
+`ReviseStack`, `StackSlot`, `WeekStrip`, `MissedThisWeek` and `ReviseLayout` (`src/components/ReviseStack.tsx`) are
+the Revise screen's own pieces, built from the components above. The top card is a `surface` card with a
+`card-back` panel (the face-down hatch) and a `md` primary button look; up to three layers peek under it
+(`border-strong`, fading), with their space always reserved so the page height doesn't change as the stack shrinks.
+When there is no stack (all done, nothing due, first run) `StackSlot` holds its place: a dashed `border-strong`
+outline with a heading, one line and at most two actions. The stack never shows a pattern, title or chapter; the
+only thing on the card back is the next card's difficulty `Badge` (DSA).
 
 ### TextTabs, Segmented
 
@@ -288,6 +294,7 @@ hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs
 - `fold` + `fold-open` / `fold-closed`: a section body that folds by animating its one grid row (Browse categories).
 - `max-h-sticky-panel`: a sticky side panel that scrolls inside itself (Browse filters on laptops).
 - `max-h-sheet-body`: a sheet's scrolling body above a pinned action (filters sheet, DrillPeek).
+- `card-back`: the hatched back of a face-down card (the Revise stack). Drawing only.
 
 ## Enforcement
 
@@ -319,14 +326,14 @@ baseline; a file that reaches zero drops out of the baseline and from then on mu
 current violation with its line. Never raise the baseline by hand: if the scale is missing something, add a token
 or extend a component instead.
 
-Today only the Revise screen is left in the baseline (63 violations in `Today.tsx`, `TodaySD.tsx`, `ReviseHero.tsx`,
-`CatchUp.tsx` and `GoalCard.tsx`), waiting for its redesign. When the baseline is empty, every rule is absolute and the
-deprecated colour aliases and `ui/legacy.tsx` (now only the old `Card`, used by Revise) can be deleted. Nothing is
-allowlisted: the walkthrough player draws with `var(--color-*)` and the diagram type scale.
+The baseline is empty: every screen is migrated, so every rule is absolute in every file. `ui/legacy.tsx` is gone
+(the `legacy-ui` rule still stops the old primitives from coming back), and nothing uses the deprecated colour
+aliases any more, so they can be deleted. Nothing is allowlisted: the walkthrough player draws with
+`var(--color-*)` and the diagram type scale.
 
 ## Migration
 
-Status: every screen except Revise is migrated. Order (from the audit): Revise, then top-level headers on all tabs, Practice, Stats, Browse + Patterns + Chapters,
+Status: every screen is migrated; Revise was redesigned last, as the card stack. Order (from the audit): Revise, then top-level headers on all tabs, Practice, Stats, Browse + Patterns + Chapters,
 detail pages, Settings and Account, review and drill sessions, and finally sheets, DrillPeek, the update bar, nav
 chrome and the walkthrough player. For each screen:
 
@@ -337,5 +344,3 @@ chrome and the walkthrough player. For each screen:
 Things that must keep working through every step: `DeckPanes` (both decks mounted, title at the same y),
 `useCachedLiveQuery` keys, scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet
 scroll lock, `ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys. See DESIGN-AUDIT.md §8.
-
-Revise directions to choose from are in `src/dev/ReviseMockups.tsx` (`npm run dev`, then `/dev/revise`).

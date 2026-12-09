@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { IconArrow, IconDevice } from '../components/icons'
-import { Page } from '../components/ui'
-import { Card } from '../components/ui/legacy'
-import { DECK, preloadProblems } from '../content'
+import { useNavigate } from 'react-router-dom'
+import { IconDevice } from '../components/icons'
+import { Badge, ButtonLink, ListRow, Page, RowGroup } from '../components/ui'
+import { DECK, preloadProblems, problemBySlug } from '../content'
 import { extendPlan } from '../data/actions'
-import { useCards } from '../data/hooks'
+import { useCards, useSettings } from '../data/hooks'
+import { backlogCount, effectiveNewPerDay } from '../data/newOrder'
+import { nextCard, reviseDate, tomorrowCount } from '../data/revise'
+import { loadSession } from '../data/session'
 import { usePlan } from '../data/usePlan'
 import { CatchUpOffer } from '../components/CatchUp'
 import { GoalLine } from '../components/GoalCard'
 import { DeckHeader } from '../components/DeckSwitcher'
 import { DeckPanes } from '../components/DeckPanes'
-import { ReviseHero, WeekStrip } from '../components/ReviseHero'
+import { ReviseLayout, ReviseStack, StackSlot } from '../components/ReviseStack'
+import { dayKey } from '../srs/day'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
 
@@ -22,12 +25,13 @@ export default function Today() {
 function TodayDSA() {
   const cards = useCards()
   const plan = usePlan()
+  const settings = useSettings()
   const navigate = useNavigate()
   const [extending, setExtending] = useState(false)
   const sync = useSyncStatus()
 
-  const solvedSet = new Set([...(cards?.values() ?? [])].filter((c) => c.solved).map((c) => c.slug))
-  const solvedCount = solvedSet.size
+  const reviewable = [...(cards?.values() ?? [])].filter((c) => c.solved && c.fsrs && problemBySlug.get(c.slug)?.hasContent)
+  const solvedCount = [...(cards?.values() ?? [])].filter((c) => c.solved).length
   const remaining = plan?.remaining ?? []
   // Fetch today's write-ups in the background so the review opens instantly.
   const remainingKey = remaining.join(',')
@@ -35,8 +39,15 @@ function TodayDSA() {
     if (remainingKey) preloadProblems(remainingKey.split(','))
   }, [remainingKey])
   const doneToday = plan ? plan.slugs.length - remaining.length : 0
+  const today = plan?.day ?? dayKey(Date.now(), settings.dayStartHour)
 
-  const date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+  // The next card's difficulty, never its pattern or title.
+  const next = cards && remaining.length ? nextCard(remaining, cards, settings.order, Date.now(), loadSession(DECK, today, 'plan')) : null
+  const difficulty = next ? problemBySlug.get(next)?.difficulty : undefined
+  const tomorrow =
+    plan && remaining.length === 0
+      ? tomorrowCount(reviewable, today, settings.dayStartHour, { cardsPerDay: settings.cardsPerDay, newPerDay: effectiveNewPerDay(settings, backlogCount(reviewable)) })
+      : undefined
 
   const keepGoing = async () => {
     setExtending(true)
@@ -46,49 +57,53 @@ function TodayDSA() {
   }
 
   return (
-    <Page width="medium">
-      <DeckHeader title="Revise" overline={date} />
-
-      <div className="flex flex-col gap-5">
+    <Page className="min-h-tab-page">
+      <DeckHeader title="Revise" overline={reviseDate()} />
       {sync.ready && !sync.user && (
-        <Link to="/settings" className="flex items-center gap-2.5 rounded-xl border border-line bg-surface px-3 py-2.5 text-[13px] text-muted md:hidden">
-          <IconDevice size={16} className="text-medium" />
-          <span className="flex-1">Progress is saved on this device. Sign in from Settings to sync it.</span>
-        </Link>
+        <div className="md:hidden">
+          <RowGroup>
+            <ListRow wrap to="/settings" leading={<IconDevice size={18} className="text-warning" />} title="Progress is saved on this device. Sign in from Settings to sync it." />
+          </RowGroup>
+        </div>
       )}
-
       <CatchUpOffer />
       {cards && solvedCount === 0 ? (
-        <Card className="flex flex-col gap-3">
-          <h2 className="m-0 text-lg font-semibold">Start by marking what you've solved</h2>
-          <p className="m-0 text-sm leading-relaxed text-ink-2">
-            Only problems you've marked as solved show up for review. In Browse, each category has a <b>Mark all solved</b> button,
-            or tick problems one by one.
-          </p>
-          <Link to="/browse" className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-accent font-bold text-bg">
-            Go to Browse <IconArrow size={18} />
-          </Link>
-          <Link to="/import" className="flex h-12 items-center justify-center rounded-xl border border-line-2 text-sm font-semibold text-accent hover:bg-surface-2">
-            Import from LeetCode (laptop)
-          </Link>
-        </Card>
+        <StackSlot
+          title="Start by marking what you've solved"
+          action={
+            <ButtonLink to="/browse" size="lg" block>
+              Go to Browse
+            </ButtonLink>
+          }
+          secondary={
+            <ButtonLink to="/import" variant="secondary" block>
+              Import from LeetCode (laptop)
+            </ButtonLink>
+          }
+        >
+          Only problems you've marked as solved come up for review. In Browse, each category has a Mark all solved button, or tick
+          problems one by one.
+        </StackSlot>
       ) : (
-        <>
-          <ReviseHero
-            total={plan?.slugs.length ?? 0}
-            done={doneToday}
-            remaining={remaining.length}
-            minutes={Math.max(1, remaining.length * 3)}
-            reviewTo="/review"
-            emptyHint="Your next reviews show up here when they are due."
-            keepGoing={plan && solvedCount > 0 ? { label: 'Keep going: 5 more', busy: extending, onClick: keepGoing } : undefined}
-            footer={<GoalLine deck={DECK} />}
-          />
-          <WeekStrip deck={DECK} />
-        </>
+        <ReviseLayout
+          deck={DECK}
+          sd={false}
+          stack={
+            <ReviseStack
+              total={plan?.slugs.length ?? 0}
+              done={doneToday}
+              remaining={remaining.length}
+              minutes={Math.max(1, remaining.length * 3)}
+              reviewTo="/review"
+              badge={difficulty && <Badge difficulty={difficulty} />}
+              tomorrow={tomorrow}
+              emptyHint="Your next reviews show up here when they are due."
+              keepGoing={plan && solvedCount > 0 ? { label: 'Keep going: 5 more', busy: extending, onClick: keepGoing } : undefined}
+            />
+          }
+          goal={<GoalLine deck={DECK} />}
+        />
       )}
-
-      </div>
     </Page>
   )
 }

@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import { usePacing, type Limits } from '../data/usePace'
-import { ConfirmSheet } from './ui'
+import { Button, ButtonLink, ConfirmSheet } from './ui'
 
 const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
 
@@ -19,23 +18,17 @@ export function GoalLine({ deck }: { deck: string }) {
   const n = t.needed
   const same = n && n.cardsPerDay === current.cardsPerDay && n.newPerDay === current.newPerDay
   return (
-    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[13px] leading-snug">
-      <span className="text-medium">Behind your {shortDate(goal)} goal</span>
+    <div className="flex flex-wrap items-center gap-x-1 gap-y-1 px-1 text-small">
+      <span className="text-warning">Behind your {shortDate(goal)} goal.</span>
       {n && !same && (
-        <>
-          <span className="text-muted">·</span>
-          <button type="button" onClick={() => setConfirming(true)} className="min-h-8 font-semibold text-accent underline-offset-2 hover:underline">
-            use {n.cardsPerDay}/day{n.newPerDay !== current.newPerDay ? ` · ${n.newPerDay} new` : ''}
-          </button>
-        </>
+        <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
+          Use {n.cardsPerDay}/day{n.newPerDay !== current.newPerDay ? `, ${n.newPerDay} new` : ''}
+        </Button>
       )}
       {!n && (
-        <>
-          <span className="text-muted">·</span>
-          <Link to="/stats" className="font-semibold text-accent">
-            see Stats
-          </Link>
-        </>
+        <ButtonLink variant="ghost" size="sm" to="/stats">
+          See Stats
+        </ButtonLink>
       )}
       {n && <LimitsConfirm open={confirming} onClose={() => setConfirming(false)} current={current} next={n} apply={apply} />}
     </div>
@@ -69,7 +62,7 @@ export function LimitsConfirm({
     >
       <p className="m-0">
         From {current.cardsPerDay}/day · {current.newPerDay} new to{' '}
-        <span className="font-semibold text-ink">
+        <span className="font-semibold text-text">
           {next.cardsPerDay}/day · {next.newPerDay} new
         </span>
         . Today's plan is rebuilt with the new limits.

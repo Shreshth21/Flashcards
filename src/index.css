@@ -139,11 +139,6 @@
   --text-diagram-md: 11px;
   --text-diagram-md--line-height: 14px;
   --text-diagram-lg: 11.5px;
-  /* The one exception to the scale: the big count in the Revise hero (ProgressRing centre). */
-  --text-numeral: 44px;
-  --text-numeral--line-height: 1;
-  --text-numeral--letter-spacing: -0.03em;
-  --text-numeral--font-weight: 700;
 
   /* ---- Radius: three steps plus rounded-full ---- */
   --radius-chart: 3px; /* heatmap cells and chart bars: too small for the inner radius */
@@ -172,6 +167,13 @@
   @media (width >= 48rem) {
     min-height: 100dvh;
   }
+}
+
+/* The back of a face-down card (the Revise stack): a fine diagonal hatch in the control-border
+   colour over the raised surface. Drawing only: nothing but a badge sits on it. */
+@utility card-back {
+  background-color: var(--color-surface-2);
+  background-image: repeating-linear-gradient(135deg, transparent 0 9px, var(--color-border-strong) 9px 10px);
 }
 
 /* A sticky side panel (Browse filters on laptops) that scrolls inside itself below the page's top padding. */
