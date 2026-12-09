@@ -1,0 +1,315 @@
+# Design system
+
+The rules for how the app looks. Read this before any UI work. The tokens live in the `@theme` block of
+[`src/index.css`](../src/index.css), the components in [`src/components/ui/`](../src/components/ui/), and the
+colour rules in [`src/lib/tone.ts`](../src/lib/tone.ts). `npm run lint:design` enforces the rules below
+(see [Enforcement](#enforcement)). The reasoning behind them is in [DESIGN-AUDIT.md](DESIGN-AUDIT.md).
+
+**The short version**
+
+1. Use a component from `src/components/ui`. If none fits, extend one there; never write a one-off in a screen.
+2. Only tokens: no hex or `rgb()`, no Tailwind palette colours (`text-red-500`), no arbitrary values (`p-[13px]`,
+   `text-[15px]`), no `text-sm`/`text-xl`, no raw `fontSize`.
+3. Labels are sentence case. Never uppercase with letter-spacing.
+4. Inter for everything. JetBrains Mono for code only, never for counts or labels.
+5. Colour carries meaning: accent = action/progress/selection; success/warning/danger = status; difficulty and
+   rating colours only for difficulty and ratings.
+6. One bold thing per screen. Everything else quiet and regular.
+
+Contents: [Direction](#direction) · [Colour](#colour) · [Colour rules](#colour-rules) · [Type](#type) ·
+[Spacing and layout](#spacing-and-layout) · [Radius, elevation, stacking](#radius-elevation-stacking) ·
+[Components](#components) · [Enforcement](#enforcement) · [Migration](#migration)
+
+---
+
+## Direction
+
+A private study tool for one developer, used mostly on a phone on the office shuttle and sometimes on a laptop.
+Dark and low-glare, calm, dense where it has to be (lists) and generous where it matters (the Revise hero).
+Elevation comes from surface plus hairline border, not shadows. The single place to spend boldness is the Revise
+hero; every other screen should feel like it was built from the same five parts.
+
+## Colour
+
+All colours are Tailwind v4 theme variables (`--color-*`), so each works with any colour utility
+(`bg-`, `text-`, `border-`, `divide-`, `ring-`, `outline-`, `fill-`, `stroke-`) and with opacity (`bg-accent/50`).
+In SVG and inline styles use `var(--color-name)`.
+
+### Surfaces and text
+
+| Token | Value | Use |
+|---|---|---|
+| `bg` | `#0f1115` | Page background. |
+| `surface` | `#171a21` | Cards, row groups, sheets, nav chrome. |
+| `surface-2` | `#1f2430` | Raised: chips, hover fill, segmented thumb, secondary button. |
+| `inset` | = `bg` | A block sunk inside a card (examples, inputs, tiles). |
+| `border` | `#242833` | Card and row hairlines, progress-bar tracks. |
+| `border-strong` | `#2a2f3a` | Controls: buttons, inputs, chips, ring tracks. |
+| `scrim` | black 60% | Behind sheets. |
+| `text` | `#e8eaf0` | Titles and primary text. Class: `text-text`. |
+| `text-2` | `#c9ceda` | Body copy inside cards. Class: `text-text-2`. |
+| `text-muted` | `#9aa1b2` | Meta, labels, inactive tabs, units. Class: `text-text-muted`. |
+
+### Accent
+
+| Token | Value | Use |
+|---|---|---|
+| `accent` | `#8fa6ff` | Primary buttons, links, progress, focus ring, selected state in data (today in a chart). |
+| `on-accent` | = `bg` | Text and icons on an accent fill. |
+| `accent-soft` / `on-accent-soft` | `#1e2540` / `#b7c5ff` | Accent badges, icon tiles, pattern chips. |
+
+### Status
+
+Each status has a base (text, icons, dots, bar fills), a `-soft` tinted fill, and `on-*-soft` text for that fill.
+
+| Tone | Base | Soft | On soft | Means |
+|---|---|---|---|---|
+| `success` | `#5cd6a8` | `#143326` | `#9fe6c6` | Done, correct, good accuracy. |
+| `warning` | `#f0b45a` | `#3a2e14` | `#f6cf8a` | Close, middling, needs attention. Also notices ("Fixed from your notes"). |
+| `danger` | `#ff8a8d` | `#3a1a1c` | `#ffb3b5` | Wrong, missed, errors, bad accuracy. |
+| `danger-solid` / `on-danger-solid` | `#e5484d` / white | | | Destructive buttons only (Reset, Delete). |
+
+### Difficulty and ratings
+
+| Token | Maps to | Use |
+|---|---|---|
+| `diff-easy`, `diff-medium`, `diff-hard` (+ `-soft`) | success, warning, danger | Problem difficulty only. |
+| `rate-again` (+ `-soft`, `on-rate-again-soft`) | danger | The Again rating. |
+| `rate-hard` | violet `#b9a0ff` (soft `#2a2140`, on-soft `#d8cbff`) | The Hard rating. Deliberately not amber or red. |
+| `rate-good` | success | The Good rating. |
+| `rate-easy` | accent | The Easy rating. |
+| `heat-1` … `heat-4` | `#24305a` → accent | Activity heatmap, low to high. |
+
+### Deprecated aliases
+
+`line`, `line-2`, `ink`, `ink-2`, `muted`, `easy`, `medium`, `hard` still exist with the same values so unmigrated
+screens look the same. Don't use them in new code; the lint counts them.
+
+| Old | New |
+|---|---|
+| `line` / `line-2` | `border` / `border-strong` |
+| `ink` / `ink-2` / `muted` | `text` / `text-2` / `text-muted` (classes `text-text`, `text-text-2`, `text-text-muted`) |
+| `easy` / `medium` / `hard` | `success` / `warning` / `danger` for status, `diff-*` for difficulty |
+
+## Colour rules
+
+These live in `src/lib/tone.ts`. Ask it for a tone; don't pick colours in screens.
+
+- **Accuracy:** one rule everywhere: **green at 80% or more, amber at 50% or more, red below.**
+  `accuracyTone(ratio)` / `accuracyToneOf(correct, total)` return `success` / `warning` / `danger`, or `neutral`
+  when nothing was answered. `StatLine` takes `accuracy` and applies it for you. Stats, Practice, drills and any
+  new screen use this; no screen has its own thresholds.
+- **Difficulty** is green / amber / red (`difficultyText`, `difficultyFill`, `difficultySoft`, `<Badge difficulty>`,
+  `<DifficultyDot>`). Use difficulty colours for nothing else.
+- **Ratings** are Again red, Hard violet, Good green, Easy blue (`ratingText`, `ratingSoft`). Review history uses
+  the rating colours, never difficulty colours.
+- **Red means danger.** Use `danger` for something wrong or destructive. Not for "Hard", not for decoration.
+  A destructive button is `Button variant="danger"` (`danger-solid`); a destructive row is `ListRow tone="danger"`.
+- **Accent means "you can act on this" or "progress".** Don't use it for decoration or for status.
+- Default number colour is `text` (no judgement). Colour a number only when it carries a judgement.
+
+## Type
+
+Inter Variable for all text; JetBrains Mono (`font-mono`) only for code, code-like answers and keyboard keys.
+Numbers that line up use `tabular-nums`, not mono.
+
+| Class | Size / line | Weight | Use |
+|---|---|---|---|
+| `text-display` | 28 / 34, tight | 700 | Top-level page titles (the five tabs). |
+| `text-title` | 20 / 26, tight | 700 | Detail-page titles, sheet titles, review question, end-screen headings. |
+| `text-heading` | 16 / 22 | 600 | Card titles, group headings, large button labels, stat values. |
+| `text-body` | 15 / 22 | 400 | Paragraphs, row titles, inputs. Use `font-semibold` for emphasis. |
+| `text-small` | 13 / 18 | 400 | Meta, secondary lines, section labels (semibold), link buttons, stat labels. |
+| `text-micro` | 12 / 16 | 600 | Badges, chart axis labels, tab-bar labels. Nothing else. |
+| `text-numeral` | 44 / 1, tight | 700 | The big count in the Revise hero. The only size outside the scale. |
+
+- Weights: 400 (`font-normal`), 600 (`font-semibold`), 700 (`font-bold`). No `font-medium` or `font-light`.
+- Each `text-*` step sets its own line height, letter-spacing and default weight; add a weight class only to change it.
+- Sentence case everywhere: titles, buttons, labels, tabs. No `uppercase`, no `tracking-*` on labels.
+- Keep line length under about 75 characters in prose (`max-w-prose` or the page column).
+
+## Spacing and layout
+
+- 4 px grid: spacing steps 1, 2, 3, 4, 5, 6, 8, 10 (4–40 px). Avoid half steps (`1.5`, `2.5`, `3.5`) in new code;
+  2 px (`0.5`) only inside charts.
+- **Page:** `<Page>`: `px-4` (md: `px-8`), the phone column is `max-w-phone` (480 px). Every tab page uses the same
+  `width` so the title never moves between tabs. A page that must fill the screen (Revise) adds `min-h-tab-page`
+  and lets one child `flex-1`.
+- Between blocks on a page: `gap-4` to `gap-6`. Inside a card: `gap-3`.
+- **Card padding:** `p-4`, md `p-5` (built into `Card`).
+- **Rows:** `px-4`, min height 48 (`min-h-12`), compact 40 for read-only stats.
+- **Controls:** heights 52 (`h-13`, one main action), 44 (`h-11`, default and all tap targets), 36 (`h-9`, inline),
+  32 (`h-8`, chips and segmented items).
+
+## Radius, elevation, stacking
+
+| Token | px | Use |
+|---|---|---|
+| `rounded-inner` | 8 | Badges, segmented thumb, chart bars, anything inside a control. |
+| `rounded-control` | 12 | Buttons, inputs, inset blocks, tiles. |
+| `rounded-card` | 20 | Cards, row groups, sheets, toasts. |
+| `rounded-full` | | Pills (chips, deck switcher), icon buttons, dots, rings. |
+
+- **Shadow:** only `shadow-overlay`, for things that float over content (toast, laptop sheets). Everything else is
+  surface plus border.
+- **Stacking:** `z-sticky` (10) sticky headers and pinned bars, `z-nav` (40) tab bar and sidebar, `z-sheet` (50)
+  sheets, `z-toast` (60) toasts. No raw `z-` numbers.
+- **Motion:** only in answer to an action (open, expand, confirm, progress filling), 150–500 ms, and always with
+  `motion-reduce:transition-none` on anything longer than a colour change. No entrance animations: they change
+  page height and break scroll restoration.
+
+## Components
+
+All from `src/components/ui` (`import { Button, Card } from '../components/ui'`). `className` on a component is for
+layout only (flex, gap, grid placement, margins). Never use it to change colour, radius, padding or type.
+
+### Page and PageHeader
+
+- `<Page width="wide" | "medium">`: the page column. Pick one width for all tab pages.
+- `<PageHeader title subtitle aside>` (tab mode): `text-display` title and `aside` (the deck switcher) on one row,
+  `subtitle` (date, one-line description) **under** it, so the title sits at the same y on every tab.
+- `<PageHeader mode="detail" title subtitle aside onBack>`: back button, `text-title` h1, meta line under it,
+  optional `sm` button on the right. Problem, chapter, pattern and drill-setup pages.
+- Do: one `h1` per page, always from PageHeader. Don't: overlines above the title, custom title sizes.
+
+### Button, ButtonLink, IconButton
+
+| Variant | Look | Use |
+|---|---|---|
+| `primary` | accent fill | The main action. At most one `lg` primary per screen. |
+| `secondary` | surface-2 fill, border-strong | Second action, "Keep going", Cancel. |
+| `ghost` | accent text, no box (`muted` for grey) | Quiet actions: Show all, Later, Unmark, Clear. |
+| `danger` | danger-solid fill | Destructive confirmation only. |
+
+Sizes: `lg` 52 (one screen CTA), `md` 44 (default: sheets, cards, sidebar), `sm` 36 (inline row actions).
+`block` makes it full width. `ButtonLink` is the same look for a router link. `IconButton label="Back"` is a 44 px
+(or `sm` 36 px) round button; `label` is required. One disabled style: 40% opacity.
+Labels say what happens ("Start review", "Mark solved"), sentence case, no trailing arrows in the text (pass an
+icon as a child if needed).
+
+### Card, CardHeader, Inset, RowGroup
+
+- `<Card>`: the one container. `flush` removes padding (for edge-to-edge rows or charts).
+- `<CardHeader title right>`: heading on the left, meta or a ghost action on the right.
+- `<Inset>`: a block sunk inside a card (`inset` bg, `rounded-control`, `p-3`).
+- `<RowGroup label footer>`: SectionLabel, a card of `ListRow`s split by hairlines, footnote. Settings groups,
+  option lists in sheets, short stat lists, the practice mode tiles.
+- Don't: nest cards in cards (use Inset), give a card its own radius or padding, use a whole card per list row.
+
+### SectionLabel
+
+`<SectionLabel>` is small, semibold, muted, sentence case: a quiet label over a group. If the group needs a real
+title, use `CardHeader` or a `text-heading` heading. Never uppercase.
+
+### ListRow
+
+`<ListRow title subtitle leading trailing to|onClick compact tone>`. 48 px (compact 40), `px-4`. `leading` is a
+`CheckMark`, `DifficultyDot` or icon; `trailing` is small muted tabular text or a `sm` Button. Link rows get a
+chevron. Rows live in a `RowGroup`, or in a flat list with `divide-y divide-border` (Browse).
+
+### Badge, Chip, ChipGroup, DifficultyDot
+
+- `<Badge tone>`: non-interactive, `h-6`, `rounded-inner`, `text-micro`. Tones `neutral`, `accent`, `success`,
+  `warning`, `danger`; `dashed` for locked; `difficulty="Hard"` for the difficulty badge.
+- `<DifficultyDot d>`: an 8 px dot for dense lists.
+- `<Chip selected onClick>`: a selectable pill (filters). Selected = raised fill and full-strength text, never an
+  accent fill. `<ChipGroup>` picks one option from a few.
+
+### CheckMark
+
+The one "done" marker for solved problems and read chapters: a 20 px circle, success tint with a tick when done,
+an empty ring when not. Use it in rows and next to titles. The action to mark something is a `Button` (`sm`
+secondary inline, `md`/`lg` primary when it is the page's main action).
+
+### StatLine
+
+`<StatLine items align>`: one row of figures. Values `text-heading` tabular, labels `text-small` muted, no
+separators. `align="center"` under centred content, `start` elsewhere. Pass `accuracy` (0–1) to colour a value with
+the shared rule, or `tone` for anything else. Use it for every "number + label" line (Stats strip, Practice drill
+line, Pace figures).
+
+### ProgressBar, ProgressRing
+
+- `<ProgressBar value size tone>`: `sm` 4 px inside rows and lists, `md` 6 px in session headers and cards. Track is
+  `border`. Tone defaults to accent; use `accuracyTone` for accuracy bars.
+- `<ProgressRing done total segments>`: the Revise ring only. Accent in progress, success when complete.
+  `segments` draws one arc per card.
+
+### TextTabs, Segmented
+
+- `<TextTabs>`: page-level view switch with an underline (Problems / Patterns, Chapters / Building blocks).
+- `<Segmented>`: one of 2–4 equal options inside a page (problem sections, code language, drill length).
+  `size="sm"` is the compact full-radius pill used as the deck switcher.
+- Don't build a third kind of switch.
+
+### TextField, Select, Switch
+
+`<TextField label hint error mono>` and `<Select>`: 44 px, `inset` bg, `border-strong`, `rounded-control`,
+`text-body`, accent border on focus, danger border and message on error. `mono` only for code-like or numeric
+answers. `<Switch>` for on/off settings inside a row.
+
+### Sheet, ConfirmSheet
+
+The only modal primitives. `Sheet` locks page scroll (ref-counted, so sheets can stack), closes on Escape and on
+the scrim. `ConfirmSheet` is Cancel + action side by side, `tone="danger"` for destructive actions, `disabled` to
+hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs. Never build a second modal.
+
+### EmptyState, Toast
+
+- `<EmptyState title action secondary center>`: say what is going on, one line of direction, at most one action.
+  Use for "nothing due", "no matches", and session end screens (`center`).
+- `<Toast actions>`: a floating message at the top (`z-toast`, `shadow-overlay`), actions as `sm` Buttons.
+
+### Layout utility
+
+`min-h-tab-page`: a page root that fills the height between the top and the tab bar (phone) or the window (md+).
+
+## Enforcement
+
+`npm run lint:design` ([`scripts/check-design.mjs`](../scripts/check-design.mjs)) runs as part of `npm run lint`.
+It scans `src/` (except `src/components/ui/`, tests and the allowlisted SVG walkthrough player `src/visual/Player.tsx`)
+and flags, per file:
+
+| Rule | Catches |
+|---|---|
+| `hex`, `rgb` | Raw colours (`#3A1A1C`, `rgb(…)`). |
+| `arbitrary` | Arbitrary values: `p-[13px]`, `text-[15px]`, `rounded-[18px]`, `bg-[#…]`, `max-w-[640px]`. |
+| `palette` | Tailwind palette colours: `text-red-500`, `bg-slate-800`, `bg-white`. |
+| `caps-label` | A class string with both `uppercase` and `tracking-*`. |
+| `font-size-px` | `fontSize={11}` / `fontSize: 13`. |
+| `off-scale-text` | `text-xs` … `text-9xl` instead of the type scale. |
+| `off-scale-weight` | `font-medium`, `font-light`, `font-extrabold` … |
+| `off-scale-radius` | `rounded-sm` … `rounded-3xl` instead of inner/control/card/full. |
+| `old-token` | Deprecated colour aliases (`text-ink`, `border-line`, `text-muted`, `bg-easy` …). |
+| `legacy-ui` | Imports from `ui/legacy` and the old `DifficultyBadge`, `PatternChip`, `PillChoice`. |
+
+**The baseline.** Screens written before the design system break these rules. Their counts are recorded per file
+and per rule in [`scripts/design-baseline.json`](../scripts/design-baseline.json) (1,339 at the start, in 32 files).
+The check fails when:
+
+- a file's count for any rule goes **up**, or
+- a file that is not in the baseline (a new file, or one already migrated to zero) has **any** violation.
+
+Counts going down never fail. After migrating a screen, run `npm run lint:design -- --update` and commit the smaller
+baseline; a file that reaches zero drops out of the baseline and from then on must stay clean. `--list` prints every
+current violation with its line. Never raise the baseline by hand: if the scale is missing something, add a token
+or extend a component instead.
+
+When the baseline is empty, every rule is absolute, the deprecated aliases and `ui/legacy.tsx` can be deleted, and
+`src/visual/Player.tsx` should leave the allowlist (its colours moved to `var(--color-*)`).
+
+## Migration
+
+Order (from the audit): Revise, then top-level headers on all tabs, Practice, Stats, Browse + Patterns + Chapters,
+detail pages, Settings and Account, review and drill sessions, and finally sheets, DrillPeek, the update bar, nav
+chrome and the walkthrough player. For each screen:
+
+1. Swap `ui/legacy` and inline recipes for the components above; swap old colour names and arbitrary values for tokens.
+2. Screenshot the screen at 390×844 and 1280×800 before and after; mobile should only change where intended.
+3. `npm run lint:design -- --update`, check the baseline only went down, and update FEATURES.md where it describes visuals.
+
+Things that must keep working through every step: `DeckPanes` (both decks mounted, title at the same y),
+`useCachedLiveQuery` keys, scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet
+scroll lock, `ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys. See DESIGN-AUDIT.md §8.
+
+Revise directions to choose from are in `src/dev/ReviseMockups.tsx` (`npm run dev`, then `/dev/revise`).
