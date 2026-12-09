@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { IconBack, IconCheck, IconDevice } from '../components/icons'
-import { Page } from '../components/ui'
-import { Card } from '../components/ui/legacy'
+import { Link, useNavigate } from 'react-router-dom'
+import { IconCheck, IconDevice } from '../components/icons'
+import { Badge, Button, Card, CardHeader, Page, PageHeader } from '../components/ui'
 import { categories, problemBySlug } from '../content'
 import { markSolvedBulk } from '../data/actions'
 import { useCards, useSettings } from '../data/hooks'
@@ -20,6 +19,7 @@ const STEPS = [
 export default function Import() {
   const cards = useCards()
   const settings = useSettings()
+  const navigate = useNavigate()
   const [text, setText] = useState('')
   const [copied, setCopied] = useState(false)
   const [done, setDone] = useState<number | null>(null)
@@ -52,21 +52,16 @@ export default function Import() {
   }
 
   return (
-    <Page width="medium" className="gap-4">
-      <div className="flex items-center gap-3">
-        <Link to="/settings" aria-label="Back to Settings" className="flex h-11 w-11 items-center justify-center rounded-full bg-surface text-ink-2 hover:bg-surface-2">
-          <IconBack size={20} />
-        </Link>
-        <h1 className="m-0 text-[26px] font-bold tracking-tight md:text-[32px]">Import from LeetCode</h1>
-      </div>
+    <Page width="medium">
+      <PageHeader mode="detail" title="Import from LeetCode" onBack={() => navigate('/settings')} backLabel="Back to Settings" />
 
-      <p className="m-0 text-[15px] leading-relaxed text-ink-2">
+      <p className="text-body text-text-2">
         Marks every NeetCode 150 problem you've already solved on LeetCode. A small script checks your account from LeetCode's own page, so your
         login never leaves LeetCode. Problems you've solved outside the NeetCode 150 are ignored.
       </p>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-[#4A3A1A] bg-[#2A2113] p-4 text-sm leading-relaxed text-[#F3D9A8] md:hidden">
-        <IconDevice size={20} className="mt-0.5 flex-none text-medium" />
+      <div className="flex items-start gap-3 rounded-card bg-warning-soft p-4 text-body text-on-warning-soft md:hidden">
+        <IconDevice size={20} className="mt-0.5 flex-none text-warning" />
         <span>
           <b>You need a laptop for this.</b> Phone browsers don't have a console to run the script. Open this page on a laptop (Settings → Import
           from LeetCode), or use <b>Mark all solved</b> on each category in Browse for now.
@@ -74,11 +69,11 @@ export default function Import() {
       </div>
 
       <Card className="flex flex-col gap-3">
-        <h2 className="m-0 text-[17px] font-semibold">How it works</h2>
-        <ol className="m-0 flex list-none flex-col gap-3 p-0">
+        <CardHeader title="How it works" />
+        <ol className="flex list-none flex-col gap-3">
           {STEPS.map((s, i) => (
-            <li key={i} className="flex gap-3 text-sm leading-relaxed text-ink-2">
-              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-soft font-mono text-xs font-semibold text-accent">
+            <li key={i} className="flex gap-3 text-body text-text-2">
+              <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-accent-soft text-micro text-on-accent-soft tabular-nums">
                 {i + 1}
               </span>
               <span>{s}</span>
@@ -90,12 +85,8 @@ export default function Import() {
       <div className="hidden flex-col gap-4 md:flex">
         <Card className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="m-0 text-[17px] font-semibold">Script</h2>
-            <button
-              type="button"
-              onClick={copyScript}
-              className="flex h-10 items-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-bg transition hover:brightness-110"
-            >
+            <h2 className="text-heading text-text">Script</h2>
+            <Button size="sm" onClick={copyScript}>
               {copied ? (
                 <>
                   <IconCheck size={16} strokeWidth={2.6} /> Copied
@@ -103,15 +94,15 @@ export default function Import() {
               ) : (
                 'Copy script'
               )}
-            </button>
+            </Button>
           </div>
-          <pre className="code-block m-0 max-h-40 rounded-xl border border-line bg-bg px-3.5 py-3 font-mono text-xs leading-relaxed text-muted">
+          <pre className="code-block max-h-40 rounded-control border border-border bg-inset p-3 font-mono text-small text-text-muted">
             {script}
           </pre>
         </Card>
 
         <Card className="flex flex-col gap-3">
-          <label htmlFor="import-paste" className="text-[17px] font-semibold">
+          <label htmlFor="import-paste" className="text-heading text-text">
             Paste the result
           </label>
           <textarea
@@ -123,11 +114,11 @@ export default function Import() {
             }}
             rows={4}
             placeholder='{"flashcardsImport":1,"solved":["contains-duplicate","valid-anagram", …]}'
-            className="w-full resize-y rounded-xl border border-line-2 bg-bg p-3 font-mono text-xs text-ink outline-none focus:border-accent"
+            className="w-full resize-y rounded-control border border-border-strong bg-inset p-3 font-mono text-small text-text outline-none placeholder:text-text-muted focus:border-accent"
           />
 
           {done !== null && (
-            <p role="status" className="m-0 flex items-center gap-2 text-sm text-easy">
+            <p role="status" className="flex items-center gap-2 text-body text-success">
               <IconCheck size={16} strokeWidth={2.6} />
               {done === 0 ? 'Everything was already marked as solved.' : `Marked ${done} problem${done === 1 ? '' : 's'} as solved.`}{' '}
               <Link to="/" className="font-semibold text-accent hover:underline">
@@ -137,36 +128,31 @@ export default function Import() {
           )}
 
           {text.trim() && found.length === 0 && (
-            <p className="m-0 text-sm text-hard">No NeetCode 150 problems found in that text. Paste exactly what the script copied.</p>
+            <p className="text-body text-danger">No NeetCode 150 problems found in that text. Paste exactly what the script copied.</p>
           )}
 
           {found.length > 0 && (
             <div className="flex flex-col gap-3">
-              <p className="m-0 text-sm text-ink-2">
-                Found <b className="text-ink">{found.length}</b> solved NeetCode problems
+              <p className="text-body text-text-2">
+                Found <b className="text-text">{found.length}</b> solved NeetCode problems
                 {fresh.length < found.length && <> ({found.length - fresh.length} already marked)</>}.
                 {fresh.length > 0 && (
                   <>
                     {' '}
-                    Their first reviews will be spread over about <b className="text-ink">{days} day{days === 1 ? '' : 's'}</b> at {settings.cardsPerDay} cards a day.
+                    Their first reviews will be spread over about <b className="text-text">{days} day{days === 1 ? '' : 's'}</b> at {settings.cardsPerDay} cards a day.
                   </>
                 )}
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {byCat.map(({ c, n }) => (
-                  <span key={c.id} className="rounded-full bg-surface-2 px-2.5 py-1 text-xs text-ink-2">
+                  <Badge key={c.id}>
                     {c.name} {n}/{c.count}
-                  </span>
+                  </Badge>
                 ))}
               </div>
-              <button
-                type="button"
-                onClick={apply}
-                disabled={busy || fresh.length === 0}
-                className="h-12 rounded-xl bg-accent font-semibold text-bg transition hover:brightness-110 disabled:opacity-40"
-              >
+              <Button block onClick={apply} disabled={busy || fresh.length === 0}>
                 {busy ? 'Marking…' : fresh.length === 0 ? 'Nothing new to mark' : `Mark ${fresh.length} as solved`}
-              </button>
+              </Button>
             </div>
           )}
         </Card>

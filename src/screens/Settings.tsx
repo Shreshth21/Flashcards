@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { ConfirmSheet, Page, PageHeader, PillChoice, Sheet } from '../components/ui'
-import { Segmented } from '../components/ui/legacy'
+import { Button, ChipGroup, ConfirmSheet, Page, PageHeader, Segmented, Sheet, TextField } from '../components/ui'
+import { IconChevron } from '../components/icons'
 import { Group, InfoRow, NavRow, Stepper, ToggleRow, ValueRow } from '../components/settingsRows'
 import { problems } from '../content'
 import { exportData, importData, resetAll, saveSettings } from '../data/actions'
@@ -31,18 +31,19 @@ const perDay = (n: number) => `${n}/day`
 function GoalPicker({ value, onChange, label }: { value: string | null; onChange: (v: string | null) => void; label: string }) {
   return (
     <div className="flex items-center gap-2">
-      <input
-        type="date"
-        aria-label={label}
-        value={value ?? ''}
-        min={new Date().toISOString().slice(0, 10)}
-        onChange={(e) => onChange(e.target.value || null)}
-        className="h-11 min-w-0 flex-1 rounded-xl border border-line-2 bg-bg px-3 text-[15px] text-ink [color-scheme:dark]"
-      />
+      <div className="min-w-0 flex-1">
+        <TextField
+          type="date"
+          aria-label={label}
+          value={value ?? ''}
+          min={new Date().toISOString().slice(0, 10)}
+          onChange={(e) => onChange(e.target.value || null)}
+        />
+      </div>
       {value && (
-        <button type="button" onClick={() => onChange(null)} className="h-11 rounded-xl px-3 text-[13px] font-semibold text-muted hover:text-ink">
+        <Button variant="ghost" muted onClick={() => onChange(null)}>
           Clear
-        </button>
+        </Button>
       )}
     </div>
   )
@@ -52,7 +53,7 @@ function GoalPicker({ value, onChange, label }: { value: string | null; onChange
 function StepperBody({ note, ...p }: { note: string; value: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-xs leading-snug text-muted">{note}</span>
+      <span className="text-small text-text-muted">{note}</span>
       <Stepper {...p} />
     </div>
   )
@@ -111,8 +112,8 @@ export default function SettingsScreen() {
   return (
     <Page>
       <PageHeader title="Settings" />
-      <div className="grid w-full max-w-[640px] gap-7 lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-8">
-        <div className="flex flex-col gap-7">
+      <div className="grid w-full max-w-2xl gap-6 lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-8">
+        <div className="flex flex-col gap-6">
           <Group label="Daily load" footer="Totals include new cards. A System Design design card takes about 5 min.">
             <ValueRow {...row('dsa-total')} label="DSA cards" value={perDay(s.cardsPerDay)}>
               <StepperBody
@@ -184,7 +185,7 @@ export default function SettingsScreen() {
             <ValueRow {...row('order')} label="Session order" value={order.label}>
               <div className="flex flex-col gap-2">
                 <Segmented label="Session order" value={s.order} onChange={(o) => saveSettings({ order: o })} options={ORDERS} />
-                <span className="text-xs text-muted">{order.hint}</span>
+                <span className="text-small text-text-muted">{order.hint}</span>
               </div>
             </ValueRow>
             <ToggleRow
@@ -198,13 +199,13 @@ export default function SettingsScreen() {
             </ValueRow>
             <ValueRow {...row('day')} label="Day starts at" value={hourLabel(s.dayStartHour)}>
               <div className="flex flex-col gap-2">
-                <PillChoice
+                <ChipGroup
                   label="Day starts at"
                   value={String(s.dayStartHour)}
                   onChange={(h) => saveSettings({ dayStartHour: Number(h) })}
                   options={[0, 1, 2, 3, 4, 5, 6].map((h) => ({ value: String(h), label: h === 0 ? '12 am' : `${h} am` }))}
                 />
-                <span className="text-xs text-muted">Late-night reviews count for the previous day.</span>
+                <span className="text-small text-text-muted">Late-night reviews count for the previous day.</span>
               </div>
             </ValueRow>
           </Group>
@@ -219,14 +220,14 @@ export default function SettingsScreen() {
           </Group>
         </div>
 
-        <div className="flex flex-col gap-7">
+        <div className="flex flex-col gap-6">
           <Group label="Account">
             {!auth ? (
               <NavRow label="This device only" hint="Sync isn't configured in this build." onClick={() => setAccountOpen(true)} />
             ) : user ? (
               <NavRow
                 label={user.email ?? 'Signed in'}
-                hint={<span className={status.phase === 'error' ? 'text-hard' : status.phase === 'unreachable' ? 'text-medium' : ''}>{syncLabel}</span>}
+                hint={<span className={status.phase === 'error' ? 'text-danger' : status.phase === 'unreachable' ? 'text-warning' : ''}>{syncLabel}</span>}
                 onClick={() => setAccountOpen(true)}
               />
             ) : (
@@ -238,28 +239,30 @@ export default function SettingsScreen() {
             label="Data"
             footer={
               msg ? (
-                <p role="status" className="m-0 text-sm text-ink-2">
+                <p role="status" className="text-small text-text-2">
                   {msg}
                 </p>
               ) : undefined
             }
           >
             {showBackup && (
-              <div className="flex flex-col gap-1 bg-medium/10 px-4 py-3 text-sm leading-relaxed text-ink-2">
+              <div className="flex flex-col gap-1 bg-warning-soft px-4 py-3 text-small text-on-warning-soft">
                 <span>
                   It's been a while since your last backup. Export a copy now and then, so your progress is safe even if sync or this device has a
                   problem.
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  muted
+                  size="sm"
                   onClick={() => {
                     dismissBackupReminder()
                     setShowBackup(false)
                   }}
-                  className="h-9 self-start text-[13px] font-semibold text-muted hover:text-ink"
+                  className="-ml-3 self-start"
                 >
                   Remind me next month
-                </button>
+                </Button>
               </div>
             )}
             <NavRow
@@ -286,7 +289,7 @@ export default function SettingsScreen() {
           <Group label="About">
             <ValueRow {...row('credits')} label="Credits" value="MIT">
               <div className="flex flex-col gap-3">
-                <p className="m-0 text-sm leading-relaxed text-muted">
+                <p className="text-small text-text-muted">
                   Nine system design building blocks are adapted from{' '}
                   <a
                     href="https://github.com/mannietech15/system-design-mastery"
@@ -298,14 +301,12 @@ export default function SettingsScreen() {
                   </a>
                   , used under the MIT License. Copyright (c) 2026 Mannie.
                 </p>
-                <details className="group rounded-xl border border-line bg-bg">
-                  <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-3 text-sm font-semibold text-accent">
+                <details className="group rounded-control border border-border bg-inset">
+                  <summary className="flex h-11 cursor-pointer list-none items-center justify-between px-3 text-small font-semibold text-accent">
                     MIT License text
-                    <span aria-hidden className="text-muted transition-transform group-open:rotate-90">
-                      ›
-                    </span>
+                    <IconChevron size={16} className="text-text-muted transition-transform group-open:rotate-90 motion-reduce:transition-none" />
                   </summary>
-                  <pre className="m-0 border-t border-line px-3 py-3 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap text-ink-2">
+                  <pre className="border-t border-border p-3 font-sans text-small whitespace-pre-wrap text-text-2">
                     {sdmLicense.replace(/(?<!\n)\n(?!\n)/g, ' ')}
                   </pre>
                 </details>
@@ -342,13 +343,13 @@ export default function SettingsScreen() {
         }}
       >
         <div className="flex flex-col gap-1">
-          <p className="m-0">Deletes every solved mark, review and note.</p>
-          {user && <p className="m-0">Also deletes your synced copy.</p>}
-          <p className="m-0">Other devices keep their own copy until you reset them too.</p>
-          <p className="m-0">
+          <p>Deletes every solved mark, review and note.</p>
+          {user && <p>Also deletes your synced copy.</p>}
+          <p>Other devices keep their own copy until you reset them too.</p>
+          <p>
             This can't be undone.{' '}
             {exportedInSheet ? (
-              <span className="font-semibold text-easy">Exported.</span>
+              <span className="font-semibold text-success">Exported.</span>
             ) : (
               <button
                 type="button"
@@ -363,21 +364,21 @@ export default function SettingsScreen() {
             )}
           </p>
         </div>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-[13px] text-muted">
-            Type <span className="font-mono font-semibold text-ink">RESET</span> to confirm
-          </span>
-          <input
-            value={resetWord}
-            onChange={(e) => setResetWord(e.target.value)}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            enterKeyHint="done"
-            className="h-12 w-full rounded-xl border border-line-2 bg-bg px-3 font-mono text-[15px] tracking-wider text-ink focus:border-hard focus:outline-none"
-          />
-        </label>
+        <TextField
+          label={
+            <>
+              Type <span className="font-mono text-text">RESET</span> to confirm
+            </>
+          }
+          mono
+          value={resetWord}
+          onChange={(e) => setResetWord(e.target.value)}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          enterKeyHint="done"
+        />
       </ConfirmSheet>
     </Page>
   )

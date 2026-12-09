@@ -1,14 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Page } from '../components/ui'
-import { Card } from '../components/ui/legacy'
+import { useNavigate } from 'react-router-dom'
+import { Button, ButtonLink, Card, Page, PageHeader, TextField } from '../components/ui'
 import { auth, syncNow, useSyncStatus } from '../sync'
 import { useSyncLabel } from '../sync/useSyncLabel'
 
-const input =
-  'h-12 w-full rounded-xl border border-line-2 bg-bg px-3 text-[15px] text-ink placeholder:text-muted focus:border-accent focus:outline-none'
-const primary = 'h-12 rounded-xl bg-accent font-semibold text-bg disabled:opacity-50'
-const secondary = 'h-12 rounded-xl border border-line-2 bg-surface-2 text-[15px] font-semibold text-ink hover:bg-line-2 disabled:opacity-50'
+/** Error, warning or plain colour for a status message. */
+const msgTone = (bad?: boolean) => (bad ? 'text-danger' : 'text-text-2')
 
 /** The account controls (sign in / create account / reset password, or sync status, Sync now and Sign out). Shown in a sheet from Settings. */
 export function AccountPanel() {
@@ -21,7 +18,7 @@ export function AccountPanel() {
   const [msg, setMsg] = useState<{ text: string; bad?: boolean } | null>(null)
 
   if (!auth) {
-    return <p className="m-0 text-sm text-ink-2">Sync is not configured in this build. Progress is stored in this browser only.</p>
+    return <p className="text-body text-text-2">Sync is not configured in this build. Progress is stored in this browser only.</p>
   }
 
   async function run(fn: () => Promise<void>) {
@@ -41,23 +38,23 @@ export function AccountPanel() {
     return (
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
-          <span className="text-sm text-ink-2">
-            Signed in as <span className="font-semibold text-ink">{status.user.email}</span>
+          <span className="text-body text-text-2">
+            Signed in as <span className="font-semibold text-text">{status.user.email}</span>
           </span>
-          <p role="status" className={`m-0 text-sm ${status.phase === 'error' ? 'text-hard' : status.phase === 'unreachable' ? 'text-medium' : 'text-muted'}`}>
+          <p role="status" className={`text-small ${status.phase === 'error' ? 'text-danger' : status.phase === 'unreachable' ? 'text-warning' : 'text-text-muted'}`}>
             {label}
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
-          <button type="button" disabled={status.phase === 'syncing'} onClick={() => void syncNow()} className={secondary}>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" disabled={status.phase === 'syncing'} onClick={() => void syncNow()}>
             Sync now
-          </button>
-          <button type="button" disabled={busy} onClick={() => void run(() => auth!.signOut())} className={secondary}>
+          </Button>
+          <Button variant="secondary" disabled={busy} onClick={() => void run(() => auth!.signOut())}>
             Sign out
-          </button>
+          </Button>
         </div>
-        <p className="m-0 text-xs leading-relaxed text-muted">Signing out keeps your progress on this device. Sign in on another device to pick up where you left off.</p>
-        {msg && <p className={`m-0 text-sm ${msg.bad ? 'text-hard' : 'text-ink-2'}`}>{msg.text}</p>}
+        <p className="text-small text-text-muted">Signing out keeps your progress on this device. Sign in on another device to pick up where you left off.</p>
+        {msg && <p className={`text-small ${msgTone(msg.bad)}`}>{msg.text}</p>}
       </div>
     )
   }
@@ -75,14 +72,14 @@ export function AccountPanel() {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-sm leading-relaxed text-ink-2">
+      <p className="text-body text-text-2">
         Sign in to back up your progress and sync it across devices. Anything already on this device is kept and merged in.
       </p>
       <form onSubmit={submit} className="flex flex-col gap-2">
-        <input className={input} type="email" autoComplete="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <input
-          className={input}
+        <TextField type="email" aria-label="Email" autoComplete="email" placeholder="Email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <TextField
           type="password"
+          aria-label="Password"
           autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
           placeholder={mode === 'signin' ? 'Password' : 'Password (at least 6 characters)'}
           required
@@ -90,17 +87,19 @@ export function AccountPanel() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        <button type="submit" disabled={busy} className={primary}>
+        <Button type="submit" disabled={busy} block>
           {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
-        </button>
+        </Button>
       </form>
-      <div className="flex items-center justify-between text-sm">
-        <button type="button" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')} className="h-10 text-accent">
+      <div className="-mx-3 flex items-center justify-between">
+        <Button variant="ghost" size="sm" onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
           {mode === 'signin' ? 'Create an account' : 'I already have an account'}
-        </button>
+        </Button>
         {mode === 'signin' && (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            muted
+            size="sm"
             disabled={busy}
             onClick={() =>
               email.trim()
@@ -110,14 +109,13 @@ export function AccountPanel() {
                   })
                 : setMsg({ text: 'Enter your email first.', bad: true })
             }
-            className="h-10 text-muted"
           >
             Forgot password?
-          </button>
+          </Button>
         )}
       </div>
       {msg && (
-        <p role="status" className={`m-0 text-sm ${msg.bad ? 'text-hard' : 'text-ink-2'}`}>
+        <p role="status" className={`text-small ${msgTone(msg.bad)}`}>
           {msg.text}
         </p>
       )}
@@ -134,17 +132,17 @@ export function ResetPassword() {
   const [busy, setBusy] = useState(false)
 
   return (
-    <Page width="medium" className="flex flex-col gap-4 pt-8">
-      <h1 className="m-0 text-2xl font-bold">Set a new password</h1>
+    <Page>
+      <PageHeader title="Set a new password" />
       {!status.ready ? null : !status.user ? (
-        <Card className="flex flex-col gap-2">
-          <p className="m-0 text-sm text-ink-2">This reset link has expired or was already used. Request a new one from Settings.</p>
-          <Link to="/settings" className="text-sm text-accent">
+        <Card className="flex max-w-phone flex-col gap-3">
+          <p className="text-body text-text-2">This reset link has expired or was already used. Request a new one from Settings.</p>
+          <ButtonLink to="/settings" variant="secondary" className="self-start">
             Go to Settings
-          </Link>
+          </ButtonLink>
         </Card>
       ) : (
-        <Card className="flex flex-col gap-2">
+        <Card className="flex max-w-phone flex-col gap-3">
           <form
             className="flex flex-col gap-2"
             onSubmit={(e) => {
@@ -160,12 +158,12 @@ export function ResetPassword() {
                 .finally(() => setBusy(false))
             }}
           >
-            <input className={input} type="password" autoComplete="new-password" placeholder="New password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
-            <button type="submit" disabled={busy} className={primary}>
+            <TextField type="password" aria-label="New password" autoComplete="new-password" placeholder="New password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+            <Button type="submit" disabled={busy} block>
               Save password
-            </button>
+            </Button>
           </form>
-          {msg && <p className={`m-0 text-sm ${msg.bad ? 'text-hard' : 'text-ink-2'}`}>{msg.text}</p>}
+          {msg && <p className={`text-small ${msgTone(msg.bad)}`}>{msg.text}</p>}
         </Card>
       )}
     </Page>
