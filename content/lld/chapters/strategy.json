@@ -48,8 +48,60 @@
  "diagrams": [],
  "usedIn": [
   {
+   "chapter": "tic-tac-toe",
+   "note": "HumanPlayer and BotPlayer are interchangeable ways to pick a move."
+  },
+  {
+   "chapter": "lru-cache",
+   "note": "Eviction can sit behind an EvictionPolicy to switch LRU for LFU."
+  },
+  {
+   "chapter": "logging-framework",
+   "note": "Appenders and formatters are swappable behind interfaces."
+  },
+  {
+   "chapter": "rate-limiter",
+   "note": "Token bucket and sliding window sit behind one RateLimiter interface."
+  },
+  {
    "chapter": "parking-lot",
    "note": "Spot choice (SpotAllocationStrategy) and fees (PricingStrategy)."
+  },
+  {
+   "chapter": "elevator-system",
+   "note": "The dispatcher rule (nearest car, zoning) is swappable."
+  },
+  {
+   "chapter": "splitwise",
+   "note": "Each split type carries its own rule for shares and validation."
+  },
+  {
+   "chapter": "library-management",
+   "note": "Fine rules per membership type sit behind FinePolicy."
+  },
+  {
+   "chapter": "hotel-booking",
+   "note": "Nightly pricing (weekend, season) sits behind PricingStrategy."
+  },
+  {
+   "chapter": "notification-service",
+   "note": "Every channel sends through the same Channel interface."
+  },
+  {
+   "chapter": "ride-sharing",
+   "note": "Matching and pricing rules are swappable."
+  },
+  {
+   "chapter": "food-delivery",
+   "note": "Partner assignment is swappable."
+  },
+  {
+   "chapter": "task-scheduler",
+   "note": "Triggers (one-off, fixed rate, cron) decide the next run."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "Limit and market orders match by different rules."
   }
  ],
  "code": {

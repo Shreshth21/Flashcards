@@ -1,0 +1,53 @@
+{
+ "slug": "decorator",
+ "title": "Decorator",
+ "kind": "block",
+ "blurb": "Wrap an object to add behaviour, keeping its interface, and stack the wrappers.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A class with the same interface as the object it wraps: it delegates to it and adds something before or after. Wrappers stack."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "Features combine freely: toppings on a pizza, coupons and taxes on a price, logging plus retries plus caching around a client."
+   ]
+  },
+  {
+   "heading": "Look-alikes",
+   "bullets": [
+    "Proxy: same shape, but controls access.",
+    "Adapter: changes the interface.",
+    "Inheritance: would need a subclass for every combination."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Decorator: how does it avoid a subclass for every combination?",
+   "a": "Each feature is one wrapper with the same interface; they stack at runtime: new Tax(new Coupon(new ItemsTotal(cart)))."
+  },
+  {
+   "id": "c02",
+   "q": "Decorator vs Proxy?",
+   "a": "Same structure. A decorator adds features and is stacked by the caller; a proxy controls access to one real object (lazy loading, caching, permission checks)."
+  },
+  {
+   "id": "c03",
+   "q": "Decorator: does the order of the wrappers matter?",
+   "a": "Yes. A coupon before tax gives a different total from tax before the coupon, so build the chain in the order the rule says."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "food-delivery",
+   "note": "Coupon, delivery fee and tax wrap the items' total."
+  }
+ ]
+}

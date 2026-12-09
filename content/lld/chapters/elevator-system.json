@@ -1,0 +1,212 @@
+{
+ "slug": "elevator-system",
+ "title": "Elevator system",
+ "kind": "design",
+ "blurb": "A dispatcher that picks the car, and each car serving its stops in one sweep before turning round.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "How many elevators and floors?",
+   "why": "More than one elevator means a dispatcher picks one for each call."
+  },
+  {
+   "q": "Up/down buttons on each floor, and floor buttons inside?",
+   "why": "Two kinds of request: hall calls go to the dispatcher, car calls straight to one elevator."
+  },
+  {
+   "q": "What should dispatching optimise: waiting time, energy?",
+   "why": "That rule goes behind a DispatchStrategy."
+  },
+  {
+   "q": "Capacity limits, maintenance, emergency stop?",
+   "why": "Each adds a state the elevator can be in."
+  },
+  {
+   "q": "A simulation with ticks, or real time?",
+   "why": "A step() per tick makes the logic testable."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "N elevators serve M floors. People press up or down on a floor, and a floor number inside the car. The system gives each hall call to an elevator, and each elevator serves its stops in a sensible order."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "ElevatorSystem: the elevators and the dispatcher; call(floor, direction).",
+    "Elevator: current floor, direction, state, up stops and down stops; addStop, step().",
+    "Dispatcher (interface): picks an elevator for a hall call.",
+    "Request: floor and direction.",
+    "ElevatorState: idle, moving, doors open, maintenance."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Each elevator runs LOOK: keep going while there are stops ahead in its direction, then turn round. Up stops in an ascending set, down stops in a descending one.",
+    "Dispatcher strategy: prefer an elevator already heading to the floor in the same direction, then the nearest idle one.",
+    "step() moves one floor per tick: easy to simulate and test.",
+    "Car calls go straight to that elevator; only hall calls go through the dispatcher.",
+    "Floor displays observe elevators to show where they are."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Rush-hour zoning (lobby-heavy mornings).",
+    "Capacity: skip calls when full.",
+    "Maintenance mode.",
+    "Fire alarm: all cars to the ground floor."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Elevator system: which classes, and how do hall and car requests differ?",
+   "a": "ElevatorSystem takes hall calls and asks a Dispatcher which Elevator should get each one. Car calls (the buttons inside) go straight to that elevator's stops.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Elevator system: in what order does one elevator serve its stops?",
+   "a": "LOOK: keep moving in the current direction while there are stops ahead, stopping at each, then turn round. Keep up stops and down stops in two sorted sets.",
+   "bullets": [
+    "First-come-first-served makes it zigzag: the classic wrong answer."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Elevator system: how does the dispatcher choose an elevator?",
+   "a": "Score each one: an elevator already heading to the floor in the same direction scores by distance; an idle one by distance; one moving away gets a big penalty. Pick the lowest. The rule is a strategy, so it can change."
+  },
+  {
+   "id": "c04",
+   "q": "Elevator system: which states does an elevator have, and why model them?",
+   "a": "Idle, moving up, moving down, doors open, maintenance. Each allows different actions: doors open only when stopped, and maintenance ignores calls."
+  },
+  {
+   "id": "c05",
+   "q": "Elevator system: why a step() per tick instead of threads and sleep?",
+   "a": "The logic becomes deterministic: tests call step() and check positions. A real controller calls step() from a timer."
+  },
+  {
+   "id": "c06",
+   "q": "Elevator system: how do floor displays know where the elevators are?",
+   "a": "Observer: displays register with each elevator and get a callback on every floor change."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "5 classes",
+    "steps": [
+     {
+      "caption": "The system hands hall calls to a dispatcher, which picks an elevator. Each elevator keeps its own up and down stops.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 374,
+        "classes": [
+         {
+          "id": "sys",
+          "name": "ElevatorSystem",
+          "fields": [
+           "elevators",
+           "dispatcher"
+          ],
+          "methods": [
+           "call(floor, dir)"
+          ],
+          "x": 112,
+          "y": 8,
+          "w": 116
+         },
+         {
+          "id": "disp",
+          "name": "Dispatcher",
+          "stereo": "interface",
+          "methods": [
+           "pick(req, cars)"
+          ],
+          "x": 30,
+          "y": 130,
+          "w": 110
+         },
+         {
+          "id": "el",
+          "name": "Elevator",
+          "fields": [
+           "floor, direction",
+           "upStops, downStops",
+           "state"
+          ],
+          "methods": [
+           "addStop(floor)",
+           "step()"
+          ],
+          "x": 191,
+          "y": 130,
+          "w": 128
+         },
+         {
+          "id": "nearest",
+          "name": "NearestCarFirst",
+          "methods": [
+           "pick(req, cars)"
+          ],
+          "x": 24,
+          "y": 280,
+          "w": 123
+         },
+         {
+          "id": "st",
+          "name": "ElevatorState",
+          "stereo": "enum",
+          "fields": [
+           "IDLE, MOVING",
+           "DOORS_OPEN",
+           "MAINTENANCE"
+          ],
+          "x": 200,
+          "y": 280,
+          "w": 109
+         }
+        ],
+        "relations": [
+         {
+          "from": "sys",
+          "to": "disp",
+          "kind": "has"
+         },
+         {
+          "from": "sys",
+          "to": "el",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "nearest",
+          "to": "disp",
+          "kind": "implements"
+         },
+         {
+          "from": "el",
+          "to": "st",
+          "kind": "uses"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

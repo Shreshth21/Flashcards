@@ -1,0 +1,42 @@
+{
+ "slug": "oop-pillars",
+ "title": "The four pillars of OOP",
+ "kind": "block",
+ "blurb": "Encapsulation, abstraction, inheritance and polymorphism.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "The four",
+   "bullets": [
+    "Encapsulation: data is private and changes only through methods that keep it valid.",
+    "Abstraction: show what an object does and hide how (an interface).",
+    "Inheritance: a subclass reuses and extends a parent.",
+    "Polymorphism: one call, different behaviour depending on the object it lands on."
+   ]
+  },
+  {
+   "heading": "In an LLD round",
+   "bullets": [
+    "Interviewers listen for these words in your reasoning: \"Vehicle is abstract, each subclass overrides…\", \"the balance is private, only deposit and withdraw change it\"."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "OOP: encapsulation vs abstraction?",
+   "a": "Encapsulation hides data and protects its rules (private fields, methods that validate). Abstraction hides complexity behind a simple contract (an interface)."
+  },
+  {
+   "id": "c02",
+   "q": "OOP: what is runtime polymorphism, in one line of code?",
+   "a": "Shape s = new Circle(); s.area() runs Circle's area: the method is chosen by the object's real type while running."
+  },
+  {
+   "id": "c03",
+   "q": "OOP: overloading vs overriding?",
+   "a": "Overloading: same name, different parameters, chosen at compile time. Overriding: a subclass redefines a parent's method, chosen at runtime."
+  }
+ ],
+ "diagrams": []
+}

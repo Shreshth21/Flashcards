@@ -1,0 +1,186 @@
+{
+ "slug": "lru-cache",
+ "title": "LRU cache",
+ "kind": "design",
+ "blurb": "A hash map plus a doubly linked list for O(1) get and put, and why even get needs the lock.",
+ "readMinutes": 4,
+ "askFirst": [
+  {
+   "q": "What should get and put cost?",
+   "why": "O(1) for both rules out sorting: you need a hash map plus a linked list."
+  },
+  {
+   "q": "Is capacity a number of entries, or bytes?",
+   "why": "Bytes means each entry carries its size, and one put may evict several."
+  },
+  {
+   "q": "Will many threads use it at once?",
+   "why": "Then even get changes the order, so it needs a lock (or shards)."
+  },
+  {
+   "q": "Might eviction change later: LFU, time to live?",
+   "why": "Puts eviction behind an EvictionPolicy interface."
+  },
+  {
+   "q": "What does get return for a missing key?",
+   "why": "null, Optional or an exception: agree once and stick to it."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A key-value cache with a fixed capacity. get and put run in O(1). When the cache is full, put evicts the entry used least recently."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "LRUCache<K, V>: capacity, a map from key to node, and the list.",
+    "Node: key, value, prev, next.",
+    "DoublyLinkedList: head and tail sentinels; addFirst, remove, removeLast."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "A HashMap gives O(1) lookup; the doubly linked list keeps usage order with O(1) move and remove.",
+    "Most recent at the head, least recent at the tail: get moves a node to the head; put adds there and evicts the tail when over capacity.",
+    "Head and tail are dummy nodes, so inserts and removes have no special cases.",
+    "A node stores its key, so evicting the tail can also remove it from the map.",
+    "Thread safety: one lock around get and put, because get also reorders the list."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Make it fast under many threads (shards).",
+    "Add a time to live per entry.",
+    "Switch to LFU.",
+    "Cap by bytes, not entries."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "LRU cache: which two structures give O(1) get and put, and what does each do?",
+   "a": "A HashMap from key to node for lookup, and a doubly linked list in usage order for O(1) move-to-front and remove-last.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "LRU cache: why does each list node store its key?",
+   "a": "When you evict the tail node you must also remove it from the map, and the map is keyed by key."
+  },
+  {
+   "id": "c03",
+   "q": "LRU cache: why use dummy head and tail nodes?",
+   "a": "Every real node then always has a prev and a next, so insert and remove need no special cases for an empty list or the ends."
+  },
+  {
+   "id": "c04",
+   "q": "LRU cache: why doesn't a read-write lock help?",
+   "a": "get is not read-only: it moves the node to the front. Both get and put change the list, so both need the same exclusive lock.",
+   "bullets": [
+    "Under heavy load, split into N shards by key hash, each with its own lock."
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "LRU cache: walk through put on a full cache.",
+   "a": "If the key exists, update its value and move it to the head. Otherwise remove the tail node and its map entry, then add the new node at the head and put it in the map."
+  },
+  {
+   "id": "c06",
+   "q": "LRU cache: how would you switch eviction to LFU later?",
+   "a": "Put eviction behind an EvictionPolicy (onAccess, onInsert, evict). LFU keeps a map from frequency to a list of nodes plus the current minimum frequency.",
+   "bullets": [
+    "In Java, LinkedHashMap with accessOrder = true and removeEldestEntry gives LRU in a few lines. Mention it, then build it by hand if asked."
+   ]
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "3 classes",
+    "steps": [
+     {
+      "caption": "The map finds a node in O(1); the list keeps nodes in usage order, most recent first.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 212,
+        "classes": [
+         {
+          "id": "cache",
+          "name": "LRUCache<K, V>",
+          "fields": [
+           "capacity",
+           "map: K → Node"
+          ],
+          "methods": [
+           "get(k)",
+           "put(k, v)"
+          ],
+          "x": 27,
+          "y": 8,
+          "w": 116
+         },
+         {
+          "id": "list",
+          "name": "DoublyLinkedList",
+          "fields": [
+           "head, tail"
+          ],
+          "methods": [
+           "addFirst(n)",
+           "remove(n)",
+           "removeLast()"
+          ],
+          "x": 190,
+          "y": 8,
+          "w": 130
+         },
+         {
+          "id": "node",
+          "name": "Node",
+          "fields": [
+           "key, value",
+           "prev, next"
+          ],
+          "x": 128,
+          "y": 144,
+          "w": 84
+         }
+        ],
+        "relations": [
+         {
+          "from": "cache",
+          "to": "list",
+          "kind": "has"
+         },
+         {
+          "from": "cache",
+          "to": "node",
+          "kind": "uses",
+          "label": "map"
+         },
+         {
+          "from": "list",
+          "to": "node",
+          "kind": "has",
+          "label": "0..*"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

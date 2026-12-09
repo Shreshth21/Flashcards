@@ -1,0 +1,211 @@
+{
+ "slug": "rate-limiter",
+ "title": "Rate limiter",
+ "kind": "design",
+ "blurb": "A token bucket per client, refilled lazily, with a clock you can fake.",
+ "readMinutes": 4,
+ "askFirst": [
+  {
+   "q": "Limit per user, per IP or per API key?",
+   "why": "Sets the key for the map of buckets."
+  },
+  {
+   "q": "Allow short bursts, or a strict even rate?",
+   "why": "Bursts suit a token bucket; a strict rate suits a leaky bucket or a sliding window."
+  },
+  {
+   "q": "One server, or many?",
+   "why": "Many means shared state (Redis). In a machine-coding round, say so and keep it in memory."
+  },
+  {
+   "q": "What happens to a rejected request: an error, or wait?",
+   "why": "Return false (HTTP 429) or block until a token is free."
+  },
+  {
+   "q": "Different limits per plan?",
+   "why": "Limits come from config per client, not constants."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "For every request, decide whether its client is still within its allowance (say 10 requests a second) and reject the rest."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "RateLimiter (interface): allow(clientId).",
+    "TokenBucketLimiter and SlidingWindowLimiter.",
+    "Bucket: tokens and the last refill time.",
+    "Clock (interface): now(); a fake in tests.",
+    "LimitConfig: capacity and refill rate per client or plan."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Token bucket with capacity C and refill R a second. On each call: tokens = min(C, tokens + elapsed × R); allow if tokens ≥ 1, then take one.",
+    "Refill lazily on each call: no timer thread.",
+    "Buckets live in a ConcurrentHashMap keyed by client, created with computeIfAbsent.",
+    "Refill-and-take runs under the bucket's own lock, so clients never wait for each other.",
+    "Time comes from an injected Clock, so tests move time by hand."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Sliding window log vs counter.",
+    "Shared across servers with Redis.",
+    "Different limits per plan.",
+    "Remove idle buckets."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Rate limiter: which classes and interfaces do you need?",
+   "a": "A RateLimiter interface with allow(clientId). TokenBucketLimiter keeps a Bucket per client in a ConcurrentHashMap and reads time from an injected Clock.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Rate limiter: how does a token bucket decide, and why refill lazily?",
+   "a": "On each request, add elapsed time × rate tokens (capped at capacity), then allow if there is at least one and take it. Lazy refill needs no timer thread."
+  },
+  {
+   "id": "c03",
+   "q": "Rate limiter: what is the weakness of a fixed window counter?",
+   "a": "A burst at the end of one window and another at the start of the next lets up to twice the limit through within one second.",
+   "bullets": [
+    "Sliding window counter: weight the previous window's count by how much of it still overlaps."
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Rate limiter: how do you make it thread-safe without one global lock?",
+   "a": "A ConcurrentHashMap for the buckets, and a lock per bucket around refill-and-take. Different clients never wait for each other."
+  },
+  {
+   "id": "c05",
+   "q": "Rate limiter: how do you test it without sleeping?",
+   "a": "Inject a Clock. Tests use a FakeClock they move forward by hand."
+  },
+  {
+   "id": "c06",
+   "q": "Rate limiter: token bucket vs leaky bucket?",
+   "a": "Token bucket allows bursts up to its capacity, then a steady rate. Leaky bucket queues requests and lets them out at a fixed rate: smooth output, but bursts wait."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "5 classes",
+    "steps": [
+     {
+      "caption": "Callers see one RateLimiter. The token bucket version keeps a Bucket per client and reads time from a Clock.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 318,
+        "classes": [
+         {
+          "id": "rl",
+          "name": "RateLimiter",
+          "stereo": "interface",
+          "methods": [
+           "allow(clientId)"
+          ],
+          "x": 115,
+          "y": 8,
+          "w": 110
+         },
+         {
+          "id": "tb",
+          "name": "TokenBucketLimiter",
+          "fields": [
+           "buckets: id → Bucket",
+           "config"
+          ],
+          "methods": [
+           "allow(clientId)"
+          ],
+          "x": 13,
+          "y": 110,
+          "w": 144
+         },
+         {
+          "id": "sw",
+          "name": "SlidingWindowLimiter",
+          "fields": [
+           "logs: id → times"
+          ],
+          "methods": [
+           "allow(clientId)"
+          ],
+          "x": 176,
+          "y": 110,
+          "w": 158
+         },
+         {
+          "id": "bucket",
+          "name": "Bucket",
+          "fields": [
+           "tokens",
+           "lastRefill"
+          ],
+          "methods": [
+           "tryTake(now)"
+          ],
+          "x": 40,
+          "y": 232,
+          "w": 91
+         },
+         {
+          "id": "clock",
+          "name": "Clock",
+          "stereo": "interface",
+          "methods": [
+           "now()"
+          ],
+          "x": 213,
+          "y": 232,
+          "w": 84
+         }
+        ],
+        "relations": [
+         {
+          "from": "tb",
+          "to": "rl",
+          "kind": "implements"
+         },
+         {
+          "from": "sw",
+          "to": "rl",
+          "kind": "implements"
+         },
+         {
+          "from": "tb",
+          "to": "bucket",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "tb",
+          "to": "clock",
+          "kind": "uses"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

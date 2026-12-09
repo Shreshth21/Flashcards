@@ -1,0 +1,224 @@
+{
+ "slug": "snake-and-ladder",
+ "title": "Snake and ladder",
+ "kind": "design",
+ "blurb": "A board of jumps, a queue of players, and dice you can fake in tests.",
+ "readMinutes": 4,
+ "askFirst": [
+  {
+   "q": "How big is the board, and are snakes and ladders fixed or configurable?",
+   "why": "Configurable means the board is built from a map of jumps, not hard-coded."
+  },
+  {
+   "q": "How many players, and how many dice?",
+   "why": "Makes Dice an interface: two dice or a loaded die is a new class."
+  },
+  {
+   "q": "What happens when a roll overshoots the last square?",
+   "why": "Decides the move rule: stay put, or bounce back."
+  },
+  {
+   "q": "Does a six give another turn?",
+   "why": "Tells you the turn rule may need to change."
+  },
+  {
+   "q": "Does the game stop at the first winner, or rank everyone?",
+   "why": "Ranking means finished players leave the turn queue and the game goes on."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Players take turns rolling a die and moving forward. Landing on a snake's head sends you down to its tail; landing at the foot of a ladder takes you up. The first to land exactly on the last square wins."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Game: a queue of players and the dice; runs the turns.",
+    "Board: its size and one map of jumps (start square → end square).",
+    "Player: name and position.",
+    "Dice (interface) with RandomDice, and FixedDice for tests."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Snakes and ladders are one Map<Integer, Integer>: both just move you from one square to another.",
+    "Players sit in a queue: poll, roll, move, offer back. A finished player goes to the rankings instead.",
+    "Dice is passed into Game, so tests use a FixedDice with a known sequence (dependency inversion).",
+    "The board is checked when built: jumps stay on the board, none starts on the last square, no two share a start, no loops."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Two dice, or a six gives another turn.",
+    "Rank every player, not just the winner.",
+    "Special squares (skip a turn).",
+    "Save and resume a game."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Snake and ladder: which classes do you need?",
+   "a": "Game (player queue, dice), Board (size and a map of jumps), Player (name, position) and a Dice interface.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Snake and ladder: why one Map<Integer, Integer> instead of Snake and Ladder classes?",
+   "a": "Both only move a player from one square to another. One jumps map keeps the board simple; a snake is just a jump whose end is below its start.",
+   "bullets": [
+    "If jumps gain behaviour later (a snake that also skips your turn), make Jump an object then."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Snake and ladder: how do you test a game whose dice are random?",
+   "a": "Dice is an interface passed into Game. Tests pass a FixedDice that returns a scripted sequence, so every move is known."
+  },
+  {
+   "id": "c04",
+   "q": "Snake and ladder: how do turns work, and how does the game go on after someone wins?",
+   "a": "Players sit in a queue. Each turn: poll, roll, move, then offer them back unless they finished; finished players go to a rankings list."
+  },
+  {
+   "id": "c05",
+   "q": "Snake and ladder: what should the board check when it is built?",
+   "a": "Every jump starts and ends on the board, none starts on the last square, no two jumps start on the same square, and following jumps can never loop forever."
+  },
+  {
+   "id": "c06",
+   "q": "Snake and ladder: a roll overshoots 100. Where does that rule live?",
+   "a": "In one place (a MoveRule, or a method on Board). Commonly the player stays put; a \"bounce back\" variant is then a one-place change."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "Game runs turns over a queue of players. The board is a size plus one map of jumps. Dice can be swapped.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 306,
+        "classes": [
+         {
+          "id": "game",
+          "name": "Game",
+          "fields": [
+           "players (queue)",
+           "dice"
+          ],
+          "methods": [
+           "play()"
+          ],
+          "x": 30,
+          "y": 8,
+          "w": 110
+         },
+         {
+          "id": "board",
+          "name": "Board",
+          "fields": [
+           "size",
+           "jumps: from → to"
+          ],
+          "methods": [
+           "next(pos, roll)"
+          ],
+          "x": 197,
+          "y": 8,
+          "w": 116
+         },
+         {
+          "id": "player",
+          "name": "Player",
+          "fields": [
+           "name",
+           "position"
+          ],
+          "x": 43,
+          "y": 130,
+          "w": 84
+         },
+         {
+          "id": "dice",
+          "name": "Dice",
+          "stereo": "interface",
+          "methods": [
+           "roll()"
+          ],
+          "x": 213,
+          "y": 130,
+          "w": 84
+         },
+         {
+          "id": "random",
+          "name": "RandomDice",
+          "methods": [
+           "roll()"
+          ],
+          "x": 41,
+          "y": 234,
+          "w": 88
+         },
+         {
+          "id": "fixed",
+          "name": "FixedDice",
+          "fields": [
+           "scripted rolls"
+          ],
+          "methods": [
+           "roll()"
+          ],
+          "x": 204,
+          "y": 234,
+          "w": 103
+         }
+        ],
+        "relations": [
+         {
+          "from": "game",
+          "to": "board",
+          "kind": "has"
+         },
+         {
+          "from": "game",
+          "to": "player",
+          "kind": "has",
+          "label": "2..*"
+         },
+         {
+          "from": "game",
+          "to": "dice",
+          "kind": "uses"
+         },
+         {
+          "from": "random",
+          "to": "dice",
+          "kind": "implements"
+         },
+         {
+          "from": "fixed",
+          "to": "dice",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "slug": "template-method",
+ "title": "Template method",
+ "kind": "block",
+ "blurb": "A base class fixes the steps; subclasses fill some of them in.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A final method in the base class runs the steps in a fixed order. Some steps are abstract, or hooks with defaults, that subclasses override."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "Several flows share one skeleton and differ in a few steps: exporting CSV vs PDF, a game loop, payment flows with shared checks."
+   ]
+  },
+  {
+   "heading": "Look-alike",
+   "bullets": [
+    "Strategy swaps a whole algorithm by composition; template method varies steps by inheritance."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Template method: what stays fixed and what varies?",
+   "a": "The order of the steps is fixed in a final method in the base class; subclasses override individual steps and optional hooks."
+  },
+  {
+   "id": "c02",
+   "q": "Template method vs Strategy?",
+   "a": "Template method varies steps through inheritance, fixed when compiled. Strategy swaps a whole algorithm through composition, at runtime. Prefer Strategy if it must change while running."
+  }
+ ],
+ "diagrams": []
+}

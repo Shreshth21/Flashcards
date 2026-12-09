@@ -1,0 +1,226 @@
+{
+ "slug": "vending-machine",
+ "title": "Vending machine",
+ "kind": "design",
+ "blurb": "Idle, has money, dispensing: a textbook State machine, with money in paise and change you might not be able to give.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Which coins and notes does it take, and does it give change?",
+   "why": "Change means tracking coin counts, and refusing a sale you can't make change for."
+  },
+  {
+   "q": "Pay first, or choose the product first?",
+   "why": "Sets the order of the states."
+  },
+  {
+   "q": "Can the user cancel half-way?",
+   "why": "Every state then needs a cancel path that refunds what was put in."
+  },
+  {
+   "q": "Who refills stock and cash: is there an admin mode?",
+   "why": "Admin is another state with its own allowed actions."
+  },
+  {
+   "q": "What if the product is sold out, or the money is short?",
+   "why": "Define the error path in each state up front."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Insert money, choose a product, and get the product plus change. An action that makes no sense right now (choosing before paying, say) is refused."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "VendingMachine: the current state, the inventory, the balance inserted.",
+    "State (interface): insert, select, cancel, dispense.",
+    "Idle, HasMoney, Dispensing: one class per state.",
+    "Inventory: product and count per slot.",
+    "Coin (enum) with its value in paise; a change box with coin counts."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "State pattern: each state class implements every action, allowing the valid ones and refusing the rest. No switch on a status field.",
+    "States move the machine on: HasMoney.select() checks price and stock, then sets Dispensing.",
+    "Money is a long in paise, never a double.",
+    "Change is greedy, largest coin first; if it can't be made, refuse the sale and refund.",
+    "Inventory and the change box are their own classes; states only coordinate (SRP)."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Pay by card or UPI.",
+    "An admin refill mode.",
+    "Out of service.",
+    "Sales reports."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Vending machine: what are the states, and what moves it between them?",
+   "a": "Idle → insert money → HasMoney → select a product that is in stock and paid for → Dispensing → done → Idle. Cancel in HasMoney refunds and goes back to Idle.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Vending machine: why State classes instead of a status enum and a switch?",
+   "a": "With a switch, every action repeats the same switch and a new state means editing all of them. With State, each state is one class that says what every action means there."
+  },
+  {
+   "id": "c03",
+   "q": "Vending machine: where does the \"choose before paying\" check live?",
+   "a": "In Idle.select(): it refuses and asks for money first. Each state guards its own actions."
+  },
+  {
+   "id": "c04",
+   "q": "Vending machine: why keep money as a long in paise?",
+   "a": "A double can't hold 0.1 exactly, so totals drift. Whole paise are exact."
+  },
+  {
+   "id": "c05",
+   "q": "Vending machine: how do you give change, and what if you can't?",
+   "a": "Greedy: hand out the largest coin that fits from the coins in the machine, again and again. If anything is left over, cancel the sale and refund before dispensing.",
+   "bullets": [
+    "Greedy is right for ₹1, 2, 5, 10. For odd coin sets, use dynamic programming."
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Vending machine: is this State or Strategy, and why?",
+   "a": "State: the machine changes its own behaviour as it moves through the steps. Nobody outside picks the behaviour."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "The machine holds its current state; each state class decides what insert, select and cancel mean right now.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 342,
+        "classes": [
+         {
+          "id": "vm",
+          "name": "VendingMachine",
+          "fields": [
+           "state, balance"
+          ],
+          "methods": [
+           "insert(coin)",
+           "select(slot)",
+           "cancel()"
+          ],
+          "x": 27,
+          "y": 8,
+          "w": 116
+         },
+         {
+          "id": "inv",
+          "name": "Inventory",
+          "fields": [
+           "slot → product",
+           "slot → count"
+          ],
+          "methods": [
+           "take(slot)"
+          ],
+          "x": 204,
+          "y": 8,
+          "w": 103
+         },
+         {
+          "id": "state",
+          "name": "State",
+          "stereo": "interface",
+          "methods": [
+           "insert(coin)",
+           "select(slot)",
+           "cancel()"
+          ],
+          "x": 124,
+          "y": 144,
+          "w": 91
+         },
+         {
+          "id": "idle",
+          "name": "Idle",
+          "methods": [
+           "insert(coin)"
+          ],
+          "x": 11,
+          "y": 274,
+          "w": 91
+         },
+         {
+          "id": "hasmoney",
+          "name": "HasMoney",
+          "methods": [
+           "select(slot)",
+           "cancel()"
+          ],
+          "x": 124,
+          "y": 274,
+          "w": 91
+         },
+         {
+          "id": "disp",
+          "name": "Dispensing",
+          "methods": [
+           "dispense()"
+          ],
+          "x": 239,
+          "y": 274,
+          "w": 88
+         }
+        ],
+        "relations": [
+         {
+          "from": "vm",
+          "to": "state",
+          "kind": "has",
+          "label": "current"
+         },
+         {
+          "from": "vm",
+          "to": "inv",
+          "kind": "has"
+         },
+         {
+          "from": "idle",
+          "to": "state",
+          "kind": "implements"
+         },
+         {
+          "from": "hasmoney",
+          "to": "state",
+          "kind": "implements"
+         },
+         {
+          "from": "disp",
+          "to": "state",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

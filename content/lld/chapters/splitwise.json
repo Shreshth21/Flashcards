@@ -1,0 +1,236 @@
+{
+ "slug": "splitwise",
+ "title": "Splitwise",
+ "kind": "design",
+ "blurb": "Equal, exact and percentage splits that add up to the paisa, balances per pair, and settling up in the fewest payments.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Which split types: equal, exact amounts, percentages, shares?",
+   "why": "Each is its own Split class with its own check."
+  },
+  {
+   "q": "Groups, or only one-to-one between friends?",
+   "why": "Groups add a Group with members and its own expenses."
+  },
+  {
+   "q": "Just show who owes whom, or also simplify debts?",
+   "why": "Simplifying is a separate algorithm over each person's net balance."
+  },
+  {
+   "q": "One currency?",
+   "why": "Several means converting at a rate on a date: usually out of scope."
+  },
+  {
+   "q": "Can an expense be edited or deleted?",
+   "why": "Then balances must be rebuildable from expenses, or reversed exactly."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Users add expenses that one person paid and several share. The app shows how much each user owes the others and can suggest the fewest payments to settle up."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "User.",
+    "Expense: who paid, the amount, and its splits.",
+    "Split (abstract): EqualSplit, ExactSplit, PercentSplit, each able to validate itself.",
+    "BalanceSheet: what each user owes each other user.",
+    "ExpenseService: adds expenses and updates balances."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Amounts in paise. For an equal split, give the leftover paise to the first few people so the parts add up exactly.",
+    "Each split type validates itself: exact parts sum to the total; percentages sum to 100.",
+    "Each expense updates pairwise balances: everyone in the split except the payer now owes the payer their share.",
+    "Simplify debts with each person's net: repeatedly settle the biggest debtor against the biggest creditor (two heaps).",
+    "A new split type is a new class plus a factory entry (open/closed)."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Record a settle-up payment.",
+    "Edit an expense.",
+    "Several currencies.",
+    "An activity feed."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Splitwise: which classes do you need?",
+   "a": "User, Expense (who paid, amount, its splits), Split subclasses per type, a BalanceSheet of what each pair owes, and an ExpenseService that adds expenses and updates balances.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Splitwise: how do you split ₹100 three ways exactly?",
+   "a": "Work in paise: 10000 / 3 = 3333 each with 1 paisa left over, which goes to the first person. 3334 + 3333 + 3333 = 10000."
+  },
+  {
+   "id": "c03",
+   "q": "Splitwise: where does validation of a split live, and why?",
+   "a": "In each split type: exact amounts must sum to the total, percentages to 100. A new type brings its own rule and ExpenseService doesn't change."
+  },
+  {
+   "id": "c04",
+   "q": "Splitwise: A pays ₹300 for A, B and C, split equally. What changes in the balances?",
+   "a": "B owes A ₹100 and C owes A ₹100. Keep one signed amount per pair (or both directions)."
+  },
+  {
+   "id": "c05",
+   "q": "Splitwise: how do you simplify debts to few payments?",
+   "a": "Work out each person's net (paid minus owed). Put creditors and debtors in two max-heaps and settle the largest debtor with the largest creditor for the smaller amount, again and again. At most n − 1 payments.",
+   "bullets": [
+    "The true minimum is NP-hard; the greedy answer is what's expected."
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Splitwise: why store expenses, not just balances?",
+   "a": "Balances can always be rebuilt from expenses, so editing or deleting an expense is safe, and there is a history."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "7 classes",
+    "steps": [
+     {
+      "caption": "An expense has one split per person. The service applies each expense to the balance sheet.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 426,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "ExpenseService",
+          "fields": [
+           "expenses"
+          ],
+          "methods": [
+           "add(expense)",
+           "balances(user)"
+          ],
+          "x": 112,
+          "y": 8,
+          "w": 116
+         },
+         {
+          "id": "exp",
+          "name": "Expense",
+          "fields": [
+           "paidBy, amount",
+           "splits"
+          ],
+          "x": 34,
+          "y": 130,
+          "w": 103
+         },
+         {
+          "id": "sheet",
+          "name": "BalanceSheet",
+          "fields": [
+           "user → user → amount"
+          ],
+          "methods": [
+           "apply(expense)",
+           "simplify()"
+          ],
+          "x": 185,
+          "y": 130,
+          "w": 140
+         },
+         {
+          "id": "split",
+          "name": "Split",
+          "stereo": "abstract",
+          "fields": [
+           "user, amount"
+          ],
+          "methods": [
+           "validate(total)"
+          ],
+          "x": 115,
+          "y": 252,
+          "w": 110
+         },
+         {
+          "id": "eq",
+          "name": "EqualSplit",
+          "x": 13,
+          "y": 372,
+          "w": 88
+         },
+         {
+          "id": "ex",
+          "name": "ExactSplit",
+          "x": 126,
+          "y": 372,
+          "w": 88
+         },
+         {
+          "id": "pct",
+          "name": "PercentSplit",
+          "fields": [
+           "percent"
+          ],
+          "x": 233,
+          "y": 372,
+          "w": 101
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "exp",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "svc",
+          "to": "sheet",
+          "kind": "has"
+         },
+         {
+          "from": "exp",
+          "to": "split",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "eq",
+          "to": "split",
+          "kind": "extends"
+         },
+         {
+          "from": "ex",
+          "to": "split",
+          "kind": "extends"
+         },
+         {
+          "from": "pct",
+          "to": "split",
+          "kind": "extends"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

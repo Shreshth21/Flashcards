@@ -215,6 +215,192 @@
    ],
    "why": "High-level code depends on a concrete class it creates. Depend on a Notifier interface and have it passed in.",
    "code": "class ReportService {\n    void send(Report r) {\n        new SmtpEmailSender(\"smtp.corp\").send(r.toEmail());\n    }\n}"
+  },
+  {
+   "id": "p09",
+   "type": "pattern",
+   "prompt": "A ticket machine acts differently when idle, when money is in and while printing. Every method switches on a status field.",
+   "answer": "state",
+   "options": [
+    "state",
+    "strategy",
+    "command",
+    "observer"
+   ],
+   "why": "Behaviour depends on the machine's own status and changes as it moves on: State. Each status becomes a class that handles every action."
+  },
+  {
+   "id": "p10",
+   "type": "pattern",
+   "prompt": "A coffee app prices drinks with any mix of extra shot, oat milk and syrup, and new add-ons keep arriving.",
+   "answer": "decorator",
+   "options": [
+    "decorator",
+    "builder",
+    "factory",
+    "strategy"
+   ],
+   "why": "Each add-on wraps the drink and adds its price, and wrappers stack in any combination: Decorator."
+  },
+  {
+   "id": "p11",
+   "type": "pattern",
+   "prompt": "A text editor needs undo and redo for typing, deleting and formatting.",
+   "answer": "command",
+   "options": [
+    "command",
+    "observer",
+    "state",
+    "strategy"
+   ],
+   "why": "Each edit becomes an object that can execute and undo itself, kept on a stack: Command."
+  },
+  {
+   "id": "p12",
+   "type": "pattern",
+   "prompt": "Every API request passes authentication, then rate limiting, then validation. Any step can reject it, and steps are added often.",
+   "answer": "chain-of-responsibility",
+   "options": [
+    "chain-of-responsibility",
+    "decorator",
+    "observer",
+    "facade"
+   ],
+   "why": "A request travels along handlers that each pass it on or stop it: Chain of responsibility."
+  },
+  {
+   "id": "p13",
+   "type": "pattern",
+   "prompt": "CSV and PDF exports share the same steps (fetch, filter, format, save) in a fixed order. Only the formatting differs.",
+   "answer": "template-method",
+   "options": [
+    "template-method",
+    "strategy",
+    "builder",
+    "adapter"
+   ],
+   "why": "A fixed skeleton with one step filled in by subclasses: Template method. Strategy would fit if the whole export had to be swapped at runtime."
+  },
+  {
+   "id": "p14",
+   "type": "pattern",
+   "prompt": "Your code calls PaymentGateway.charge(amount). The vendor SDK you must use only has makePayment(Money, Card).",
+   "answer": "adapter",
+   "options": [
+    "adapter",
+    "facade",
+    "proxy",
+    "decorator"
+   ],
+   "why": "Wrap the SDK in a class that implements PaymentGateway and translates the call: Adapter."
+  },
+  {
+   "id": "p15",
+   "type": "pattern",
+   "prompt": "Placing an order calls inventory, payment, shipping and email in a set order, and every caller repeats that sequence.",
+   "answer": "facade",
+   "options": [
+    "facade",
+    "adapter",
+    "chain-of-responsibility",
+    "command"
+   ],
+   "why": "One simple entry point (placeOrder) in front of several classes: Facade."
+  },
+  {
+   "id": "p16",
+   "type": "pattern",
+   "prompt": "A large image should load from disk only when it is first shown, behind the same Image interface.",
+   "answer": "proxy",
+   "options": [
+    "proxy",
+    "decorator",
+    "singleton",
+    "factory"
+   ],
+   "why": "A stand-in with the same interface that creates the real object on first use: a virtual Proxy."
+  },
+  {
+   "id": "p17",
+   "type": "pattern",
+   "prompt": "An HttpRequest has a URL plus a dozen optional headers, timeouts and retry settings, and the constructors keep growing.",
+   "answer": "builder",
+   "options": [
+    "builder",
+    "factory",
+    "decorator",
+    "facade"
+   ],
+   "why": "Many optional parts assembled step by step and checked once in build(): Builder."
+  },
+  {
+   "id": "s09",
+   "type": "principle",
+   "prompt": "Tax is worked out like this in both Cart and Invoice. What does it break?",
+   "answer": "dry",
+   "options": [
+    "dry",
+    "srp",
+    "kiss",
+    "ocp"
+   ],
+   "why": "The same rule (18% tax) lives in two places and will drift apart. Give it one home, such as a TaxCalculator.",
+   "code": "// Cart.java\nlong total() { return subtotal + subtotal * 18 / 100; }\n\n// Invoice.java\nlong total() { return amount + amount * 18 / 100; }"
+  },
+  {
+   "id": "s10",
+   "type": "principle",
+   "prompt": "This is how the app adds two numbers. What does it ignore?",
+   "answer": "kiss",
+   "options": [
+    "kiss",
+    "dry",
+    "lsp",
+    "isp"
+   ],
+   "why": "Several layers for a one-line job. Keep it simple until a real need appears.",
+   "code": "Calculator c = new CalculatorFactoryProvider()\n    .getFactory(\"default\")\n    .create(new CalculatorConfig.Builder().build());\nint sum = c.execute(new AddOperation(2, 3)).getValue();"
+  },
+  {
+   "id": "s11",
+   "type": "principle",
+   "prompt": "Splitwise only needs rupees, but someone added a CurrencyConverter, an exchange-rate cache and a plugin loader \"for later\". What does this ignore?",
+   "answer": "yagni",
+   "options": [
+    "yagni",
+    "ocp",
+    "dry",
+    "srp"
+   ],
+   "why": "Features nobody asked for, built ahead of time, which must now be maintained: YAGNI."
+  },
+  {
+   "id": "s12",
+   "type": "principle",
+   "prompt": "What does this line break?",
+   "answer": "law-of-demeter",
+   "options": [
+    "law-of-demeter",
+    "srp",
+    "isp",
+    "dip"
+   ],
+   "why": "The caller reaches through the order into the customer's wallet. Tell the nearest object to do it: order.customer().pay(total).",
+   "code": "order.getCustomer().getWallet().debit(order.getTotal());"
+  },
+  {
+   "id": "s13",
+   "type": "principle",
+   "prompt": "Shapes come in colours, and the classes keep multiplying. What would fix this?",
+   "answer": "composition-over-inheritance",
+   "options": [
+    "composition-over-inheritance",
+    "lsp",
+    "ocp",
+    "dry"
+   ],
+   "why": "A subclass for every shape and colour pair explodes. Let a Shape hold a Color instead.",
+   "code": "class RedCircle extends Circle { }\nclass BlueCircle extends Circle { }\nclass RedSquare extends Square { }\nclass BlueSquare extends Square { }\n// ...one class per shape and colour"
   }
  ]
 }

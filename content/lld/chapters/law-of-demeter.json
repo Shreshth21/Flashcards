@@ -1,0 +1,41 @@
+{
+ "slug": "law-of-demeter",
+ "title": "Law of Demeter",
+ "kind": "block",
+ "blurb": "Talk to your friends, not to strangers.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "A method calls methods only on itself, its fields, its parameters and objects it creates; not on objects those return."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "Chains like order.getCustomer().getWallet().debit(amount).",
+    "A class that knows how three other classes are built inside."
+   ]
+  },
+  {
+   "heading": "Fix",
+   "bullets": [
+    "Tell, don't ask: have the nearest object do the work (customer.pay(amount), order.shippingCity())."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Law of Demeter: what does order.getCustomer().getWallet().debit(x) break, and how do you fix it?",
+   "a": "The caller reaches through two strangers and depends on how they are built. Tell the nearest object to do it: customer.pay(x)."
+  },
+  {
+   "id": "c02",
+   "q": "Law of Demeter: is every chain of dots a violation?",
+   "a": "No. Builders and streams return the same object or plain values by design. The rule is about reaching into other objects' internals."
+  }
+ ],
+ "diagrams": []
+}

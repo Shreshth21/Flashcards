@@ -44,6 +44,38 @@
   {
    "chapter": "parking-lot",
    "note": "The display board listens to every floor."
+  },
+  {
+   "chapter": "elevator-system",
+   "note": "Floor displays follow each elevator."
+  },
+  {
+   "chapter": "bookmyshow",
+   "note": "Open seat maps are told when a seat changes."
+  },
+  {
+   "chapter": "library-management",
+   "note": "Members waiting on a reservation are notified when a copy returns."
+  },
+  {
+   "chapter": "notification-service",
+   "note": "Events in other services fan out to notifications."
+  },
+  {
+   "chapter": "pub-sub-queue",
+   "note": "Subscribers register for a topic and get each message."
+  },
+  {
+   "chapter": "ride-sharing",
+   "note": "Rider and driver apps follow the ride."
+  },
+  {
+   "chapter": "food-delivery",
+   "note": "User, restaurant and partner apps hear every change."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "Accounts and the market data feed listen for trades."
   }
  ],
  "code": {

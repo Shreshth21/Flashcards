@@ -1,0 +1,43 @@
+{
+ "slug": "builder",
+ "title": "Builder",
+ "kind": "block",
+ "blurb": "Assemble an object with many optional parts, step by step.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A separate builder collects the fields through readable methods; build() checks them once and creates the object, often immutable."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "A constructor would need many parameters, several optional.",
+    "You want immutable objects.",
+    "You see telescoping constructors."
+   ]
+  },
+  {
+   "heading": "Look-alikes",
+   "bullets": [
+    "Factory: decides which class to create.",
+    "Builder: assembles one class."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Builder: what problem does it solve?",
+   "a": "Constructors with many optional parameters. The builder names each part and validates once in build(), often producing an immutable object."
+  },
+  {
+   "id": "c02",
+   "q": "Builder: where does validation go, and why?",
+   "a": "In build(): every field is known then, so rules across fields (end after start) are checked once and an invalid object is never created."
+  }
+ ],
+ "diagrams": []
+}

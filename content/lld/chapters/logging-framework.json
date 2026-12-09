@@ -1,0 +1,224 @@
+{
+ "slug": "logging-framework",
+ "title": "Logging framework",
+ "kind": "design",
+ "blurb": "Levels that filter early, appenders that can be swapped, and a queue so logging never slows the caller.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Which levels, and can the level change while running?",
+   "why": "Levels filter messages; a runtime change means the threshold is read on every call."
+  },
+  {
+   "q": "Where do logs go: console, file, a remote server? Several at once?",
+   "why": "Each destination is an Appender; several at once means a list of them."
+  },
+  {
+   "q": "Which format: plain text or JSON?",
+   "why": "Formatting is its own Formatter, so one appender can write either."
+  },
+  {
+   "q": "May logging slow down the request?",
+   "why": "If not, write through a queue and a background thread."
+  },
+  {
+   "q": "Different levels per class or package?",
+   "why": "Leads to named loggers that inherit settings from a parent."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A library apps call to log messages at a level. Messages below the configured level are dropped; the rest are formatted and written to one or more destinations."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Logger: a name, a level and its appenders; debug, info, warn, error.",
+    "LogLevel (enum), ordered: DEBUG < INFO < WARN < ERROR.",
+    "LogMessage: time, level, logger name, text, thread.",
+    "Appender (interface): ConsoleAppender, FileAppender.",
+    "Formatter (interface): plain text or JSON.",
+    "LoggerFactory: one Logger per name, cached."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Filter first: below the threshold, return before building the message, so disabled logs cost almost nothing.",
+    "Each appender has its own formatter and may have its own minimum level.",
+    "Appenders sit behind an interface: adding Kafka is a new class (Strategy, open/closed).",
+    "Async: callers put messages on a bounded BlockingQueue; one worker thread writes them out.",
+    "Loggers come from a factory that keeps one per name."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Rotate files by size or by day.",
+    "Never lose ERROR lines in async mode.",
+    "Per-package levels.",
+    "A request id on every line."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Logging framework: which pieces are there, and what does each do?",
+   "a": "Logger filters by level and hands a LogMessage to its Appenders. Each Appender writes to one place using its Formatter. LoggerFactory hands out one Logger per name.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Logging framework: how do levels filter, and why check before building the message?",
+   "a": "Levels are ordered (DEBUG < INFO < WARN < ERROR). If a message's level is below the logger's, return at once, so disabled debug lines cost almost nothing."
+  },
+  {
+   "id": "c03",
+   "q": "Logging framework: how do you add Kafka as a destination?",
+   "a": "Write a KafkaAppender that implements Appender and add it in config. Logger doesn't change."
+  },
+  {
+   "id": "c04",
+   "q": "Logging framework: how do you stop logging from slowing the request thread?",
+   "a": "Put messages on a bounded BlockingQueue and return. A background thread takes them and writes them to the appenders (producer-consumer).",
+   "followUp": {
+    "q": "The queue is full. Now what?",
+    "a": "Choose: block the caller (nothing lost), or drop DEBUG and INFO but keep ERROR. On shutdown, drain the queue before exiting."
+   }
+  },
+  {
+   "id": "c05",
+   "q": "Logging framework: where does chain of responsibility fit?",
+   "a": "Loggers form a chain of parents (com.app.db → com.app → root). A message goes to its logger's appenders, then on up to the parent's, unless that is switched off."
+  },
+  {
+   "id": "c06",
+   "q": "Logging framework: should the logger be a singleton?",
+   "a": "The factory or config is usually one shared instance; loggers are one per name, cached by the factory. Either way, keep it thread-safe."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "The factory hands out loggers. A logger filters by level and passes each message to its appenders, which format and write it.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 304,
+        "classes": [
+         {
+          "id": "factory",
+          "name": "LoggerFactory",
+          "methods": [
+           "get(name)"
+          ],
+          "x": 30,
+          "y": 8,
+          "w": 109
+         },
+         {
+          "id": "logger",
+          "name": "Logger",
+          "fields": [
+           "name, level"
+          ],
+          "methods": [
+           "info(msg)",
+           "error(msg)"
+          ],
+          "x": 212,
+          "y": 8,
+          "w": 85
+         },
+         {
+          "id": "appender",
+          "name": "Appender",
+          "stereo": "interface",
+          "methods": [
+           "append(msg)"
+          ],
+          "x": 42,
+          "y": 130,
+          "w": 85
+         },
+         {
+          "id": "formatter",
+          "name": "Formatter",
+          "stereo": "interface",
+          "methods": [
+           "format(msg)"
+          ],
+          "x": 212,
+          "y": 130,
+          "w": 85
+         },
+         {
+          "id": "console",
+          "name": "ConsoleAppender",
+          "methods": [
+           "append(msg)"
+          ],
+          "x": 24,
+          "y": 232,
+          "w": 123
+         },
+         {
+          "id": "file",
+          "name": "FileAppender",
+          "fields": [
+           "path"
+          ],
+          "methods": [
+           "append(msg)"
+          ],
+          "x": 204,
+          "y": 232,
+          "w": 102
+         }
+        ],
+        "relations": [
+         {
+          "from": "factory",
+          "to": "logger",
+          "kind": "uses"
+         },
+         {
+          "from": "logger",
+          "to": "appender",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "appender",
+          "to": "formatter",
+          "kind": "has"
+         },
+         {
+          "from": "console",
+          "to": "appender",
+          "kind": "implements"
+         },
+         {
+          "from": "file",
+          "to": "appender",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

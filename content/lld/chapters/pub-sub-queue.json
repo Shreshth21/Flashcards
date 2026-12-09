@@ -1,0 +1,217 @@
+{
+ "slug": "pub-sub-queue",
+ "title": "Pub-sub message queue",
+ "kind": "design",
+ "blurb": "Topics as append-only logs, an offset per subscriber, and threads that wait without spinning.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Does every subscriber get every message, or one member of a group?",
+   "why": "Decides between an offset per subscriber and one shared offset per group."
+  },
+  {
+   "q": "Must messages survive a crash?",
+   "why": "In memory for the round; say where persistence would go."
+  },
+  {
+   "q": "Push to subscribers, or do they pull?",
+   "why": "Pull with offsets lets slow subscribers go at their own pace."
+  },
+  {
+   "q": "At most once, or at least once?",
+   "why": "At least once means acknowledging after processing, and handlers that tolerate repeats."
+  },
+  {
+   "q": "Is order needed?",
+   "why": "Order holds within a topic (or partition), not across topics."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Publishers send messages to named topics. Every subscriber to a topic receives every message in order, at its own pace, and moves on only after handling it."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Broker: the topics; publish, subscribe.",
+    "Topic: an append-only list of messages, a lock and a condition.",
+    "Message: id, payload, time.",
+    "Subscriber (interface): onMessage.",
+    "Subscription: subscriber, topic and its own offset; runs on its own thread."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "A topic is an append-only log: reading never removes a message.",
+    "Each subscription keeps its own offset, so a slow subscriber holds up nobody else.",
+    "Publish appends under the topic's lock and signals waiting subscriptions.",
+    "A subscription loops: wait for a new message, call onMessage, then advance its offset (at least once).",
+    "Resetting an offset replays old messages."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Consumer groups.",
+    "Retention: drop old messages.",
+    "Partitions for parallel consumers.",
+    "Dead letters for a message that keeps failing."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Pub-sub queue: how does each subscriber get every message without slowing the others?",
+   "a": "The topic is an append-only list. Each subscription has its own offset and its own thread reading from it.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Pub-sub queue: what does a subscription's loop do?",
+   "a": "Wait until its offset is below the topic size, read the message at the offset, call onMessage, then advance the offset. Advancing after success gives at-least-once delivery."
+  },
+  {
+   "id": "c03",
+   "q": "Pub-sub queue: how do subscriptions wait for new messages without spinning?",
+   "a": "Publish appends under the topic's lock and signals a Condition; subscriptions await it in a while loop until there is something new."
+  },
+  {
+   "id": "c04",
+   "q": "Pub-sub queue: at most once vs at least once, in code?",
+   "a": "At most once advances the offset before handling (a crash loses the message). At least once advances after (a crash delivers it again, so handlers must tolerate repeats)."
+  },
+  {
+   "id": "c05",
+   "q": "Pub-sub queue: how do you add consumer groups, where only one member gets each message?",
+   "a": "Keep one offset per group. Members take the next message from the group's offset under a lock, or each owns some partitions."
+  },
+  {
+   "id": "c06",
+   "q": "Pub-sub queue: how do you replay old messages?",
+   "a": "Reset the subscription's offset to an earlier position. Messages stay in the log until retention removes them."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "5 classes",
+    "steps": [
+     {
+      "caption": "A topic is a log that only grows. Each subscription reads it from its own offset.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 334,
+        "classes": [
+         {
+          "id": "broker",
+          "name": "Broker",
+          "fields": [
+           "topics by name"
+          ],
+          "methods": [
+           "publish(topic, msg)",
+           "subscribe(topic, s)"
+          ],
+          "x": 103,
+          "y": 8,
+          "w": 134
+         },
+         {
+          "id": "topic",
+          "name": "Topic",
+          "fields": [
+           "messages (log)",
+           "lock, newData"
+          ],
+          "methods": [
+           "append(msg)",
+           "get(i)"
+          ],
+          "x": 34,
+          "y": 130,
+          "w": 103
+         },
+         {
+          "id": "sub",
+          "name": "Subscription",
+          "fields": [
+           "topic, offset"
+          ],
+          "methods": [
+           "run()"
+          ],
+          "x": 204,
+          "y": 130,
+          "w": 102
+         },
+         {
+          "id": "msg",
+          "name": "Message",
+          "fields": [
+           "id, payload",
+           "time"
+          ],
+          "x": 42,
+          "y": 266,
+          "w": 85
+         },
+         {
+          "id": "subscriber",
+          "name": "Subscriber",
+          "stereo": "interface",
+          "methods": [
+           "onMessage(msg)"
+          ],
+          "x": 204,
+          "y": 266,
+          "w": 103
+         }
+        ],
+        "relations": [
+         {
+          "from": "broker",
+          "to": "topic",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "broker",
+          "to": "sub",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "topic",
+          "to": "msg",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "sub",
+          "to": "topic",
+          "kind": "uses",
+          "label": "reads"
+         },
+         {
+          "from": "sub",
+          "to": "subscriber",
+          "kind": "uses"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

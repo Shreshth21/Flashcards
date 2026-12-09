@@ -1,0 +1,234 @@
+{
+ "slug": "chess",
+ "title": "Chess",
+ "kind": "design",
+ "blurb": "Pieces that know their own moves, moves you can undo, and no move that leaves your king in check.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Two humans, or a bot too?",
+   "why": "Player becomes an interface again."
+  },
+  {
+   "q": "Full rules: castling, en passant, promotion?",
+   "why": "Agree which to build: they are the tricky special cases."
+  },
+  {
+   "q": "Detect check, checkmate and stalemate?",
+   "why": "Needs a \"does this leave my king in check?\" test for every move."
+  },
+  {
+   "q": "Is undo needed?",
+   "why": "Moves become Command objects that remember what they captured."
+  },
+  {
+   "q": "Clocks?",
+   "why": "A clock per player, kept out of the core rules."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Two players move pieces in turn on an 8×8 board. Illegal moves are refused, including any that leaves your own king in check. The game ends in checkmate, stalemate or resignation."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Game: board, players, whose turn, status, move history.",
+    "Board: 8×8 squares; pieceAt, apply, undo.",
+    "Piece (abstract) with King, Queen, Rook, Bishop, Knight, Pawn: each lists its candidate moves.",
+    "Position: file and rank.",
+    "Move: from, to, piece, captured piece, special flag (castle, en passant, promotion)."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Each piece type knows how it moves (polymorphism); a new piece is a new class.",
+    "Legal moves are the candidate moves that don't leave your own king attacked: apply, test, undo.",
+    "A Move is a Command storing what it captured and any special flag, so undo is exact.",
+    "Check: is the king's square attacked? Checkmate: in check with no legal move. Stalemate: not in check, no legal move.",
+    "Special moves are flagged on Move and handled in apply and undo, not spread through Board."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Undo and redo.",
+    "Castling rules in full.",
+    "Save a game in standard notation (PGN).",
+    "Add clocks."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Chess: how is movement modelled so a new piece doesn't change Board?",
+   "a": "Piece is abstract with candidateMoves(board, from); each subclass implements its own pattern. Board and Game call it without knowing the type (open/closed).",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Chess: how do you refuse a move that leaves your own king in check?",
+   "a": "Apply the move on the board, check whether any enemy piece attacks your king, then undo it. If the king is attacked, the move is illegal."
+  },
+  {
+   "id": "c03",
+   "q": "Chess: how do you tell checkmate from stalemate?",
+   "a": "Generate every legal move for the side to play. None while in check: checkmate. None while not in check: stalemate."
+  },
+  {
+   "id": "c04",
+   "q": "Chess: how does undo work exactly?",
+   "a": "Each Move is a Command storing from, to, the captured piece and special flags. Undo moves the piece back, restores the captured piece, and reverses castling or promotion."
+  },
+  {
+   "id": "c05",
+   "q": "Chess: pawns break the simple \"piece has moves\" picture. How do you keep it clean?",
+   "a": "Pawns capture differently from how they move, can move two from the start, capture en passant and promote. Keep all of it in Pawn.candidateMoves plus flags on Move, not in Board."
+  },
+  {
+   "id": "c06",
+   "q": "Chess: where is the Liskov trap in the piece hierarchy?",
+   "a": "A subclass that can't honour the base contract (throwing from candidateMoves, say) breaks every caller. Every Piece must return its moves, even an empty list."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "7 classes",
+    "steps": [
+     {
+      "caption": "Every piece lists its own candidate moves. Moves are objects kept in history, so they can be undone.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 440,
+        "classes": [
+         {
+          "id": "game",
+          "name": "Game",
+          "fields": [
+           "board, turn",
+           "history"
+          ],
+          "methods": [
+           "play(move)",
+           "status()"
+          ],
+          "x": 128,
+          "y": 8,
+          "w": 85
+         },
+         {
+          "id": "board",
+          "name": "Board",
+          "fields": [
+           "squares[8][8]"
+          ],
+          "methods": [
+           "apply(move)",
+           "undo(move)"
+          ],
+          "x": 36,
+          "y": 144,
+          "w": 97
+         },
+         {
+          "id": "move",
+          "name": "Move",
+          "fields": [
+           "from, to",
+           "captured, special"
+          ],
+          "x": 194,
+          "y": 144,
+          "w": 122
+         },
+         {
+          "id": "piece",
+          "name": "Piece",
+          "stereo": "abstract",
+          "fields": [
+           "color"
+          ],
+          "methods": [
+           "moves(board, from)"
+          ],
+          "x": 106,
+          "y": 266,
+          "w": 128
+         },
+         {
+          "id": "king",
+          "name": "King",
+          "x": 15,
+          "y": 386,
+          "w": 84
+         },
+         {
+          "id": "knight",
+          "name": "Knight",
+          "x": 128,
+          "y": 386,
+          "w": 84
+         },
+         {
+          "id": "pawn",
+          "name": "Pawn",
+          "fields": [
+           "hasMoved"
+          ],
+          "x": 241,
+          "y": 386,
+          "w": 84
+         }
+        ],
+        "relations": [
+         {
+          "from": "game",
+          "to": "board",
+          "kind": "has"
+         },
+         {
+          "from": "game",
+          "to": "move",
+          "kind": "has",
+          "label": "history"
+         },
+         {
+          "from": "board",
+          "to": "piece",
+          "kind": "has",
+          "label": "0..32"
+         },
+         {
+          "from": "king",
+          "to": "piece",
+          "kind": "extends"
+         },
+         {
+          "from": "knight",
+          "to": "piece",
+          "kind": "extends"
+         },
+         {
+          "from": "pawn",
+          "to": "piece",
+          "kind": "extends"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

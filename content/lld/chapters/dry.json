@@ -1,0 +1,42 @@
+{
+ "slug": "dry",
+ "title": "DRY",
+ "kind": "block",
+ "blurb": "Don't repeat yourself: every rule or fact has one home.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "A rule, a constant or a calculation lives in one place, so a change to it is a change in one place."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "The same validation copied into three services.",
+    "A magic number (0.18 for tax) repeated across files.",
+    "Two places work out the same price, and drift apart."
+   ]
+  },
+  {
+   "heading": "Trap",
+   "bullets": [
+    "Not everything that looks alike is the same knowledge. Merging two pieces that change for different reasons couples them: a little duplication beats the wrong abstraction."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "DRY: what exactly should not be repeated?",
+   "a": "Knowledge, not lines of code: a business rule, a constant or a calculation should have one source."
+  },
+  {
+   "id": "c02",
+   "q": "DRY: when is duplicated code fine?",
+   "a": "When two pieces only look alike but change for different reasons. Merging them would tie unrelated features together."
+  }
+ ],
+ "diagrams": []
+}

@@ -1,0 +1,42 @@
+{
+ "slug": "composition-over-inheritance",
+ "title": "Composition over inheritance",
+ "kind": "block",
+ "blurb": "Build behaviour by holding objects, not by extending classes.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "Prefer \"has a\" (hold an interface and delegate to it) over \"is a\" (subclass to reuse code)."
+   ]
+  },
+  {
+   "heading": "Why",
+   "bullets": [
+    "Subclasses depend on the parent's internals, so parent changes break them.",
+    "Every combination of features needs its own subclass.",
+    "Inherited behaviour is fixed; a held object can be swapped at runtime."
+   ]
+  },
+  {
+   "heading": "Still use inheritance when",
+   "bullets": [
+    "There is a true is-a relation, and every subclass can stand in for the parent (Liskov)."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Composition over inheritance: why does inheritance lead to too many classes?",
+   "a": "Every combination of features needs a subclass (RedLargeButton, BlueSmallButton…). With composition, a Button holds a Color and a Size, so features combine freely."
+  },
+  {
+   "id": "c02",
+   "q": "Composition over inheritance: when is inheritance still right?",
+   "a": "For a true is-a relation with a stable parent, where every subclass can stand in for it, like Shape → Circle."
+  }
+ ],
+ "diagrams": []
+}

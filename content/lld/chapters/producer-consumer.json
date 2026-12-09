@@ -1,0 +1,65 @@
+{
+ "slug": "producer-consumer",
+ "title": "Producer–consumer",
+ "kind": "block",
+ "blurb": "Producers put work on a queue; consumers take it off at their own pace.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A bounded, thread-safe queue (BlockingQueue) between threads that create work and threads that do it. put() waits when it is full; take() waits when it is empty."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "The caller shouldn't wait for slow work: async logging, notifications, job workers.",
+    "You need to absorb bursts."
+   ]
+  },
+  {
+   "heading": "Decide",
+   "bullets": [
+    "What happens when the queue is full: block, drop or reject.",
+    "How to shut down: a poison pill, or drain and then stop."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Producer–consumer: what does the bounded queue give you?",
+   "a": "It lets producers and consumers run at different speeds, and pushes back when full: producers wait or are refused instead of memory filling up."
+  },
+  {
+   "id": "c02",
+   "q": "Producer–consumer: how do you stop the consumer threads cleanly?",
+   "a": "Put one poison-pill item on the queue per consumer, or stop accepting work, drain the queue and then interrupt them."
+  },
+  {
+   "id": "c03",
+   "q": "Producer–consumer: how would you build a blocking queue yourself?",
+   "a": "One lock with two conditions, notFull and notEmpty. put waits on notFull while full, adds, and signals notEmpty; take does the reverse. Always wait inside a while loop."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "logging-framework",
+   "note": "Async logging: callers enqueue, one thread writes."
+  },
+  {
+   "chapter": "notification-service",
+   "note": "send() queues; workers send."
+  },
+  {
+   "chapter": "pub-sub-queue",
+   "note": "Publishers append; subscription threads consume at their own pace."
+  },
+  {
+   "chapter": "task-scheduler",
+   "note": "The dispatcher hands due tasks to a worker pool."
+  }
+ ]
+}

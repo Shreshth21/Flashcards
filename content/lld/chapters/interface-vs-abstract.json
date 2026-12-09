@@ -1,0 +1,44 @@
+{
+ "slug": "interface-vs-abstract",
+ "title": "Interface vs abstract class",
+ "kind": "block",
+ "blurb": "A contract many classes can sign, or a shared base for one family.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "Interface",
+   "bullets": [
+    "A contract without state; since Java 8 it may have default methods.",
+    "A class can implement many."
+   ]
+  },
+  {
+   "heading": "Abstract class",
+   "bullets": [
+    "Shared fields and code plus abstract methods.",
+    "A class can extend only one."
+   ]
+  },
+  {
+   "heading": "How to choose",
+   "bullets": [
+    "Interface for a capability unrelated classes share (Comparable, PaymentMethod).",
+    "Abstract class for a family that shares state and code (Vehicle with its plate).",
+    "Often both: the interface is the type, an abstract base class shares code."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Interface or abstract class: how do you choose?",
+   "a": "Interface when unrelated classes share a capability, or one class needs several. Abstract class when related classes share state and code."
+  },
+  {
+   "id": "c02",
+   "q": "Can a Java interface contain code now?",
+   "a": "Yes: default and static methods (and private ones since Java 9), but no instance fields, so it still can't hold state."
+  }
+ ],
+ "diagrams": []
+}

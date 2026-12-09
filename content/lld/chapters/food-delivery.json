@@ -1,0 +1,224 @@
+{
+ "slug": "food-delivery",
+ "title": "Food delivery (Swiggy)",
+ "kind": "design",
+ "blurb": "An order moving through many states, prices built from stacked add-ons, and a partner assigned at the right moment.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Can one cart hold items from several restaurants?",
+   "why": "Usually not: one restaurant per order keeps preparation and delivery simple."
+  },
+  {
+   "q": "How are delivery partners assigned?",
+   "why": "An assignment strategy: nearest free partner, or batching orders."
+  },
+  {
+   "q": "Which discounts and fees, and can they stack?",
+   "why": "Stacking suggests decorators over a base price."
+  },
+  {
+   "q": "Can the restaurant reject, or the user cancel?",
+   "why": "More order states, and refunds."
+  },
+  {
+   "q": "Live tracking?",
+   "why": "Observers for status and location updates."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A user fills a cart from one restaurant, applies offers, pays and places the order. The restaurant accepts and prepares it, a delivery partner is assigned, picks it up and delivers it, and the user sees each step."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Restaurant (menu) and MenuItem.",
+    "Cart: one restaurant and its items.",
+    "Order: items, price, state, partner.",
+    "OrderService: place, accept, assign, advance.",
+    "Price (interface) with the items' total, wrapped by Coupon, DeliveryFee, Tax.",
+    "DeliveryPartner, AssignmentStrategy, OrderObserver."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "A cart holds one restaurant; adding from another asks to clear it.",
+    "Order states: placed → accepted → preparing → ready → picked up → delivered, with rejected and cancelled branches.",
+    "Price is built by decorators: items, then coupon, delivery fee, packaging and tax, each wrapping the one before.",
+    "A partner is assigned when the food is nearly ready, by an AssignmentStrategy.",
+    "Every state change notifies observers: the user, the restaurant and the partner."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Batch two orders for one partner.",
+    "Scheduled orders.",
+    "Refund on a cancel after cooking.",
+    "Ratings."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Food delivery: which states does an order go through?",
+   "a": "Placed → accepted → preparing → ready → picked up → delivered. The restaurant can reject a placed order, and the user can cancel early.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Food delivery: why allow only one restaurant per cart?",
+   "a": "One kitchen, one pickup, one preparation time and one partner. Mixing restaurants means splitting into several orders: a different product."
+  },
+  {
+   "id": "c03",
+   "q": "Food delivery: how do you price an order with a coupon, a delivery fee and tax?",
+   "a": "Decorators: start with the items' total, then wrap it in Coupon, DeliveryFee, Packaging and Tax. Each adds to or takes from the one it wraps, and the order is explicit.",
+   "bullets": [
+    "A coupon before tax gives a different total from tax before the coupon: follow the rule."
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Food delivery: when and how is a delivery partner assigned?",
+   "a": "When the order is nearly ready, an AssignmentStrategy picks a free partner near the restaurant (the nearest, or one already heading there). On a decline, try the next."
+  },
+  {
+   "id": "c05",
+   "q": "Food delivery: how do the user and restaurant apps learn about changes?",
+   "a": "Observer: they subscribe to the order and get a callback on every state change."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "An order knows its state and its price. The price is a stack of wrappers (Coupon is one) around the items' total.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 320,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "OrderService",
+          "methods": [
+           "place(cart)",
+           "accept(orderId)",
+           "assign(orderId)"
+          ],
+          "x": 115,
+          "y": 8,
+          "w": 110
+         },
+         {
+          "id": "order",
+          "name": "Order",
+          "fields": [
+           "items, state",
+           "price, partner"
+          ],
+          "methods": [
+           "advance(next)"
+          ],
+          "x": 34,
+          "y": 126,
+          "w": 103
+         },
+         {
+          "id": "cart",
+          "name": "Cart",
+          "fields": [
+           "restaurant, items"
+          ],
+          "methods": [
+           "add(item)"
+          ],
+          "x": 194,
+          "y": 126,
+          "w": 122
+         },
+         {
+          "id": "price",
+          "name": "Price",
+          "stereo": "interface",
+          "methods": [
+           "total()"
+          ],
+          "x": 15,
+          "y": 248,
+          "w": 84
+         },
+         {
+          "id": "coupon",
+          "name": "Coupon",
+          "fields": [
+           "inner, off"
+          ],
+          "methods": [
+           "total()"
+          ],
+          "x": 128,
+          "y": 248,
+          "w": 84
+         },
+         {
+          "id": "obs",
+          "name": "OrderObserver",
+          "stereo": "interface",
+          "methods": [
+           "changed(order)"
+          ],
+          "x": 233,
+          "y": 248,
+          "w": 101
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "order",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "svc",
+          "to": "cart",
+          "kind": "uses"
+         },
+         {
+          "from": "order",
+          "to": "price",
+          "kind": "has"
+         },
+         {
+          "from": "coupon",
+          "to": "price",
+          "kind": "implements"
+         },
+         {
+          "from": "order",
+          "to": "obs",
+          "kind": "uses",
+          "label": "notifies"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

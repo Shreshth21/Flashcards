@@ -1,0 +1,42 @@
+{
+ "slug": "yagni",
+ "title": "YAGNI",
+ "kind": "block",
+ "blurb": "You aren't gonna need it: don't build features or hooks nobody asked for.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "Build for the requirements you have, not the ones you imagine."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "Config options nobody sets.",
+    "A plugin system for one plugin.",
+    "Parameters and fields kept \"for later\"."
+   ]
+  },
+  {
+   "heading": "Balance",
+   "bullets": [
+    "YAGNI is about features. Keeping code easy to change (small classes, interfaces where change is likely) is still good design."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "YAGNI vs open/closed: aren't they in conflict?",
+   "a": "No. Open/closed says make likely changes easy; YAGNI says build nothing beyond today's needs. Put seams where change is likely, and build no features ahead of time."
+  },
+  {
+   "id": "c02",
+   "q": "YAGNI: give an example from an LLD round.",
+   "a": "Adding several currencies, a plugin loader and a persistence layer to Splitwise when you were asked for equal and exact splits in rupees."
+  }
+ ],
+ "diagrams": []
+}

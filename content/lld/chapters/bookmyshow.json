@@ -1,0 +1,227 @@
+{
+ "slug": "bookmyshow",
+ "title": "BookMyShow",
+ "kind": "design",
+ "blurb": "Seats held for a few minutes while you pay, all or nothing, and never sold twice.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Can users pick exact seats?",
+   "why": "Then two users can race for the same seat, so you need holds."
+  },
+  {
+   "q": "How long are seats held during payment?",
+   "why": "Sets the hold expiry and what frees a seat."
+  },
+  {
+   "q": "Several cities, theatres, screens and shows?",
+   "why": "Sets the model: City → Theatre → Screen → Show."
+  },
+  {
+   "q": "Do seat types have different prices?",
+   "why": "Pricing per seat type, perhaps behind a strategy."
+  },
+  {
+   "q": "What if payment fails or times out?",
+   "why": "A booking needs states, and its seats must be released."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Users browse movies in a city, choose a show, pick seats, hold them for a few minutes while paying, and get a booking. Two users must never get the same seat."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Movie, Theatre, Screen (its seat layout) and Show (movie, screen, time).",
+    "Seat: row, number, type.",
+    "ShowSeat: a seat in one show, with status (available, held, booked), hold expiry and version.",
+    "Booking: user, show, seats, state and amount.",
+    "BookingService: hold, confirm, cancel; PaymentService."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Seat status lives on ShowSeat (per show), not on Seat.",
+    "Holding is all or nothing: under the show's lock, hold only if every chosen seat is free.",
+    "A hold expires; an expired hold counts as free, and a sweeper also releases them.",
+    "Booking states: pending → confirmed, or pending → expired or cancelled, which releases the seats.",
+    "Optimistic alternative: each ShowSeat has a version, and an update only succeeds if it hasn't changed."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Payment succeeds after the hold expired.",
+    "Live seat maps for other users.",
+    "Cancellation and refunds.",
+    "Offers and coupons."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "BookMyShow: which classes, and where does seat status live?",
+   "a": "Movie, Theatre, Screen, Show, Seat, ShowSeat and Booking. Status lives on ShowSeat because the same seat is free in one show and booked in another.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "BookMyShow: two users pick overlapping seats at the same moment. What happens?",
+   "a": "Holding is atomic per show: under the show's lock, check every requested seat is available (or its hold expired), then mark them all held. The second user finds a seat taken and holds nothing.",
+   "bullets": [
+    "Never hold some seats and fail on the rest: all or nothing."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "BookMyShow: how do held seats come back if the user walks away?",
+   "a": "Each hold stores when it expires. A seat whose hold has passed counts as free when checked, and a background sweeper releases them too."
+  },
+  {
+   "id": "c04",
+   "q": "BookMyShow: which states does a booking go through?",
+   "a": "Pending (seats held) → confirmed on payment, or → expired or cancelled, which releases the seats.",
+   "followUp": {
+    "q": "Payment succeeds just after the hold expired. Now what?",
+    "a": "Try to hold the same seats again; if someone else has them, refund automatically."
+   }
+  },
+  {
+   "id": "c05",
+   "q": "BookMyShow: pessimistic or optimistic locking for seats?",
+   "a": "Pessimistic (a lock, or SELECT … FOR UPDATE) is simple and fine for one show's seats. Optimistic (a version per seat, update only if unchanged) holds no locks and suits low contention."
+  },
+  {
+   "id": "c06",
+   "q": "BookMyShow: how does the seat map stay current on other users' screens?",
+   "a": "Observer: open seat maps subscribe to the show and get an update whenever a seat changes status."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "A show has a ShowSeat for every seat, carrying its status for that show. A booking holds some of them.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 404,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "BookingService",
+          "methods": [
+           "hold(show, seats, user)",
+           "confirm(bookingId)"
+          ],
+          "x": 91,
+          "y": 8,
+          "w": 158
+         },
+         {
+          "id": "show",
+          "name": "Show",
+          "fields": [
+           "movie, screen, time"
+          ],
+          "methods": [
+           "hold(seats, until)"
+          ],
+          "x": 18,
+          "y": 112,
+          "w": 134
+         },
+         {
+          "id": "booking",
+          "name": "Booking",
+          "fields": [
+           "user, show, seats",
+           "state, amount"
+          ],
+          "x": 194,
+          "y": 112,
+          "w": 122
+         },
+         {
+          "id": "ss",
+          "name": "ShowSeat",
+          "fields": [
+           "seat, status",
+           "holdUntil, version"
+          ],
+          "x": 21,
+          "y": 220,
+          "w": 128
+         },
+         {
+          "id": "bs",
+          "name": "BookingState",
+          "stereo": "enum",
+          "fields": [
+           "PENDING",
+           "CONFIRMED",
+           "EXPIRED, CANCELLED"
+          ],
+          "x": 191,
+          "y": 220,
+          "w": 128
+         },
+         {
+          "id": "seat",
+          "name": "Seat",
+          "fields": [
+           "row, number, type"
+          ],
+          "x": 109,
+          "y": 350,
+          "w": 122
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "show",
+          "kind": "uses"
+         },
+         {
+          "from": "svc",
+          "to": "booking",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "show",
+          "to": "ss",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "booking",
+          "to": "bs",
+          "kind": "uses"
+         },
+         {
+          "from": "ss",
+          "to": "seat",
+          "kind": "uses"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

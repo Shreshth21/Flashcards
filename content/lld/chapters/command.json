@@ -1,0 +1,56 @@
+{
+ "slug": "command",
+ "title": "Command",
+ "kind": "block",
+ "blurb": "Wrap a request as an object so it can be queued, logged or undone.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "An object with execute(), and often undo(), holding everything needed to perform one action."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "Undo and redo (an editor, chess).",
+    "Queueing or scheduling jobs.",
+    "Logging actions to replay them."
+   ]
+  },
+  {
+   "heading": "Parts",
+   "bullets": [
+    "The command; the invoker that runs it (a button, a scheduler); the receiver that does the work."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Command: how does it make undo possible?",
+   "a": "Each action is an object that stores what it changed (the old value, the captured piece). Executed commands go on a stack; undo pops one and calls its undo()."
+  },
+  {
+   "id": "c02",
+   "q": "Command: where does it show up apart from undo?",
+   "a": "Job queues and schedulers (a Runnable is a command), macro recording, and logs of actions you can replay."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "tic-tac-toe",
+   "note": "Each Move is kept so undo can reverse it."
+  },
+  {
+   "chapter": "chess",
+   "note": "Each Move stores what it changed, so undo is exact."
+  },
+  {
+   "chapter": "task-scheduler",
+   "note": "A task is an object with run(), queued and run later."
+  }
+ ]
+}
