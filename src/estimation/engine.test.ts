@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import catalog from '../../content/system-design/catalog.json'
 import { availableTypes, buildSession, fmtBytes, fmtRate, grade, parseNumber, TYPES, type Ask } from './engine'
 
 const rand = (seed: number) => {
@@ -49,6 +50,12 @@ describe('estimation generators', () => {
     const withChat = availableTypes(new Set(['chat-system']))
     expect(withChat.some((t) => t.id === 'chat')).toBe(true)
     expect(withChat.some((t) => t.id === 'video')).toBe(false)
+  })
+
+  it('every Volume 2 chapter has an estimation question', () => {
+    const v2 = catalog.chapters.filter((c) => c.number >= 16 && c.number <= 28).map((c) => c.slug)
+    expect(v2).toHaveLength(13)
+    for (const slug of v2) expect(TYPES.some((t) => t.chapter === slug), slug).toBe(true)
   })
 
   it('a session has five questions without repeating a type when enough are available', () => {

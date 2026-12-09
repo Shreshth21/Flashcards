@@ -682,6 +682,397 @@ export const TYPES: QuestionType[] = [
       }
     },
   },
+  // ---------------------------------------------------------------- Volume 2
+  {
+    id: 'proximity',
+    title: 'Nearby search load and index size',
+    chapter: 'proximity-service',
+    make: (rand) => {
+      const dau = pick([50 * M, 100 * M, 200 * M], rand)
+      const searches = pick([3, 5, 10], rand)
+      const peak = pick([2, 3, 5], rand)
+      const biz = pick([100 * M, 200 * M, 500 * M], rand)
+      const entry = pick([24, 30, 40], rand)
+      const perDay = dau * searches
+      const q = perSecond(perDay) * peak
+      const idx = biz * entry
+      return {
+        type: 'proximity',
+        title: 'Searches per second, and does the geo index fit in memory?',
+        chapter: 'proximity-service',
+        facts: [
+          { label: 'Daily active users', value: fmtCount(dau) },
+          { label: 'Nearby searches per user per day', value: String(searches) },
+          { label: 'Peak traffic', value: `${peak}× the daily average` },
+          { label: 'Businesses', value: fmtCount(biz) },
+          { label: 'Geo index entry (geohash + business ID)', value: `${entry} bytes` },
+        ],
+        asks: [
+          { key: 'qps', label: 'Peak search QPS', kind: 'rate', answer: q, factors: [{ value: peak, hint: `Off by about ${peak}×: did you apply the peak factor?` }] },
+          { key: 'index', label: 'Geo index size', kind: 'bytes', answer: idx },
+        ],
+        steps: [`Searches per day = ${fmtCount(dau)} × ${searches} = ${fmtCount(perDay)}`, dayStep(perDay, 'Average searches'), `Peak = × ${peak} ≈ ${fmtRate(q)}`,
+          `Index = ${fmtCount(biz)} × ${entry} bytes ≈ ${fmtBytes(idx)}: fits in memory, so cache it and use read replicas instead of sharding`],
+      }
+    },
+  },
+  {
+    id: 'nearby',
+    title: 'Location updates and fan-out',
+    chapter: 'nearby-friends',
+    make: (rand) => {
+      const dau = pick([50 * M, 100 * M, 300 * M], rand)
+      const online = pick([0.05, 0.1, 0.2], rand)
+      const every = pick([15, 30, 60], rand)
+      const friends = pick([200, 400, 800], rand)
+      const friendsOnline = pick([0.05, 0.1], rand)
+      const conns = dau * online
+      const updates = conns / every
+      const fan = updates * friends * friendsOnline
+      return {
+        type: 'nearby',
+        title: 'How many updates, and how many deliveries?',
+        chapter: 'nearby-friends',
+        facts: [
+          { label: 'Daily active users', value: fmtCount(dau) },
+          { label: 'Online at once', value: pct(online) },
+          { label: 'Each online user sends a location every', value: `${every} s` },
+          { label: 'Friends per user', value: String(friends) },
+          { label: 'Share of those friends online', value: pct(friendsOnline) },
+        ],
+        asks: [
+          { key: 'updates', label: 'Location updates per second', kind: 'rate', answer: updates, factors: [{ value: every, hint: `Off by about ${every}×: each user sends once every ${every} s.` }] },
+          { key: 'fanout', label: 'Updates delivered to friends per second', kind: 'rate', answer: fan, factors: [{ value: 1 / friendsOnline, hint: 'Only friends who are online are subscribed.' }] },
+        ],
+        steps: [`Online = ${fmtCount(dau)} × ${pct(online)} = ${fmtCount(conns)}`, `Updates = ${fmtCount(conns)} ÷ ${every} s ≈ ${fmtRate(updates)}`,
+          `Deliveries = ${fmtRate(updates)} × ${friends} friends × ${pct(friendsOnline)} online ≈ ${fmtRate(fan)}: fan-out dominates`],
+      }
+    },
+  },
+  {
+    id: 'maps',
+    title: 'Navigation location writes',
+    chapter: 'google-maps',
+    make: (rand) => {
+      const dau = pick([500 * M, 1 * B], rand)
+      const minWeek = pick([20, 35, 60], rand)
+      const batch = pick([1, 15, 30], rand)
+      const navigating = (dau * minWeek * 60) / 7 / SEC_PER_DAY
+      const writes = navigating / batch
+      return {
+        type: 'maps',
+        title: 'How many people navigate at once, and how many writes?',
+        chapter: 'google-maps',
+        facts: [
+          { label: 'Daily active users', value: fmtCount(dau) },
+          { label: 'Navigation time per user per week', value: `${minWeek} minutes` },
+          { label: 'Phones send a batch of GPS points every', value: `${batch} s` },
+        ],
+        asks: [
+          { key: 'nav', label: 'Users navigating at any moment', kind: 'count', answer: navigating, factors: [{ value: 7, hint: 'Off by about 7×: the minutes are per week.' }, { value: 60, hint: 'Off by about 60×: minutes vs seconds.' }] },
+          { key: 'writes', label: 'Location writes per second', kind: 'rate', answer: writes, factors: [{ value: batch, hint: `Off by about ${batch}×: points are batched every ${batch} s.` }] },
+        ],
+        steps: [`Navigation seconds per day = ${fmtCount(dau)} × ${minWeek} × 60 ÷ 7 ≈ ${fmtCount((dau * minWeek * 60) / 7)}`,
+          `Navigating at once = ÷ 86,400 ≈ ${fmtCount(navigating)}`, `Writes = ${fmtCount(navigating)} ÷ ${batch} s ≈ ${fmtRate(writes)}`],
+      }
+    },
+  },
+  {
+    id: 'mq',
+    title: 'Message queue throughput and disk',
+    chapter: 'message-queue',
+    make: (rand) => {
+      const inMB = pick([50, 100, 500], rand)
+      const msgKB = pick([0.5, 1, 10], rand)
+      const days = pick([7, 14, 30], rand)
+      const repl = pick([2, 3], rand)
+      const msgs = (inMB * MB) / (msgKB * KB)
+      const disk = inMB * MB * SEC_PER_DAY * days * repl
+      return {
+        type: 'mq',
+        title: 'Messages per second and disk needed',
+        chapter: 'message-queue',
+        facts: [
+          { label: 'Data produced', value: `${inMB} MB/s` },
+          { label: 'Average message', value: fmtBytes(msgKB * KB) },
+          { label: 'Retention', value: `${days} days` },
+          { label: 'Replicas per partition', value: String(repl) },
+        ],
+        asks: [
+          { key: 'msgs', label: 'Messages per second', kind: 'rate', answer: msgs },
+          { key: 'disk', label: 'Disk for the retention period', kind: 'bytes', answer: disk, factors: [{ value: repl, hint: `Off by about ${repl}×: every partition is stored ${repl} times.` }] },
+        ],
+        steps: [`Messages = ${inMB} MB/s ÷ ${fmtBytes(msgKB * KB)} ≈ ${fmtRate(msgs)}`, `Per day = ${inMB} MB/s × 86,400 ≈ ${fmtBytes(inMB * MB * SEC_PER_DAY)}`,
+          `× ${days} days × ${repl} replicas ≈ ${fmtBytes(disk)}`],
+      }
+    },
+  },
+  {
+    id: 'metrics',
+    title: 'Metric series and write rate',
+    chapter: 'metrics-monitoring',
+    make: (rand) => {
+      const machines = pick([10_000, 100_000, 500_000], rand)
+      const perHost = pick([50, 100, 200], rand)
+      const every = pick([10, 15, 60], rand)
+      const bytes = pick([2, 16], rand)
+      const series = machines * perHost
+      const points = series / every
+      const day = points * bytes * SEC_PER_DAY
+      return {
+        type: 'metrics',
+        title: 'Series, points per second, storage per day',
+        chapter: 'metrics-monitoring',
+        facts: [
+          { label: 'Machines', value: fmtCount(machines) },
+          { label: 'Metrics per machine', value: String(perHost) },
+          { label: 'Collected every', value: `${every} s` },
+          { label: 'Stored size per point', value: `${bytes} bytes${bytes === 2 ? ' (compressed)' : ''}` },
+        ],
+        asks: [
+          { key: 'series', label: 'Time series', kind: 'count', answer: series },
+          { key: 'points', label: 'Points written per second', kind: 'rate', answer: points, factors: [{ value: every, hint: `Off by about ${every}×: one point every ${every} s.` }] },
+          { key: 'day', label: 'Storage per day', kind: 'bytes', answer: day },
+        ],
+        steps: [`Series = ${fmtCount(machines)} × ${perHost} = ${fmtCount(series)}`, `Points = ${fmtCount(series)} ÷ ${every} s ≈ ${fmtRate(points)}`,
+          `Per day = ${fmtRate(points)} × ${bytes} bytes × 86,400 ≈ ${fmtBytes(day)}`],
+      }
+    },
+  },
+  {
+    id: 'adclick',
+    title: 'Click events per second and raw data',
+    chapter: 'ad-click-aggregation',
+    make: (rand) => {
+      const perDay = pick([500 * M, 1 * B, 5 * B], rand)
+      const peak = pick([3, 5], rand)
+      const bytes = pick([100, 200, 500], rand)
+      const q = perSecond(perDay) * peak
+      const raw = perDay * bytes
+      return {
+        type: 'adclick',
+        title: 'Peak click rate and raw storage per day',
+        chapter: 'ad-click-aggregation',
+        facts: [
+          { label: 'Ad clicks per day', value: fmtCount(perDay) },
+          { label: 'Peak traffic', value: `${peak}× the daily average` },
+          { label: 'Size of one click event', value: `${bytes} bytes` },
+        ],
+        asks: [
+          { key: 'qps', label: 'Peak events per second', kind: 'rate', answer: q, factors: [{ value: peak, hint: `Off by about ${peak}×: did you apply the peak factor?` }] },
+          { key: 'raw', label: 'Raw events stored per day', kind: 'bytes', answer: raw },
+        ],
+        steps: [dayStep(perDay, 'Average clicks'), `Peak = × ${peak} ≈ ${fmtRate(q)}`, `Raw per day = ${fmtCount(perDay)} × ${bytes} bytes ≈ ${fmtBytes(raw)}`],
+      }
+    },
+  },
+  {
+    id: 'hotel',
+    title: 'Bookings vs page views',
+    chapter: 'hotel-reservation',
+    make: (rand) => {
+      const rooms = pick([500_000, 1 * M, 5 * M], rand)
+      const occ = pick([0.6, 0.7, 0.8], rand)
+      const stay = pick([2, 3, 4], rand)
+      const views = pick([10, 100], rand)
+      const perDay = (rooms * occ) / stay
+      const b = perSecond(perDay)
+      return {
+        type: 'hotel',
+        title: 'Reservations per second, and the read load in front of them',
+        chapter: 'hotel-reservation',
+        facts: [
+          { label: 'Rooms across all hotels', value: fmtCount(rooms) },
+          { label: 'Occupancy', value: pct(occ) },
+          { label: 'Average stay', value: `${stay} nights` },
+          { label: 'Detail-page views per booking', value: String(views) },
+        ],
+        asks: [
+          { key: 'book', label: 'Reservations per second', kind: 'rate', answer: b, factors: [{ value: stay, hint: `Off by about ${stay}×: one booking covers ${stay} nights.` }] },
+          { key: 'views', label: 'Detail-page views per second', kind: 'rate', answer: b * views },
+        ],
+        steps: [`Bookings per day = ${fmtCount(rooms)} × ${pct(occ)} ÷ ${stay} nights ≈ ${fmtCount(perDay)}`, dayStep(perDay, 'Bookings'),
+          `Views = × ${views} ≈ ${fmtRate(b * views)}: tiny write load, so one database is fine`],
+      }
+    },
+  },
+  {
+    id: 'email',
+    title: 'Email storage per year',
+    chapter: 'email-service',
+    make: (rand) => {
+      const users = pick([100 * M, 500 * M, 1 * B], rand)
+      const recv = pick([20, 40, 100], rand)
+      const metaKB = pick([20, 50], rand)
+      const share = pick([0.1, 0.2], rand)
+      const attKB = pick([200, 500, 1000], rand)
+      const meta = users * recv * 365 * metaKB * KB
+      const att = users * recv * 365 * share * attKB * KB
+      return {
+        type: 'email',
+        title: 'Metadata and attachments stored per year',
+        chapter: 'email-service',
+        facts: [
+          { label: 'Users', value: fmtCount(users) },
+          { label: 'Emails received per user per day', value: String(recv) },
+          { label: 'Metadata per email', value: `${metaKB} KB` },
+          { label: 'Emails with an attachment', value: pct(share) },
+          { label: 'Average attachment', value: fmtBytes(attKB * KB) },
+        ],
+        asks: [
+          { key: 'meta', label: 'Metadata per year', kind: 'bytes', answer: meta },
+          { key: 'att', label: 'Attachments per year', kind: 'bytes', answer: att, factors: [{ value: 1 / share, hint: `Only ${pct(share)} of emails carry an attachment.` }] },
+        ],
+        steps: [`Emails per year = ${fmtCount(users)} × ${recv} × 365 ≈ ${fmtCount(users * recv * 365)}`, `Metadata = × ${metaKB} KB ≈ ${fmtBytes(meta)}`,
+          `Attachments = × ${pct(share)} × ${fmtBytes(attKB * KB)} ≈ ${fmtBytes(att)}`],
+      }
+    },
+  },
+  {
+    id: 's3',
+    title: 'Replication vs erasure coding',
+    chapter: 'object-storage',
+    make: (rand) => {
+      const pb = pick([10, 100, 500], rand)
+      const copies = 3
+      const k = pick([4, 6, 8], rand)
+      const m = pick([2, 3, 4], rand)
+      const data = pb * 1e15
+      return {
+        type: 's3',
+        title: 'Raw disk for each durability scheme',
+        chapter: 'object-storage',
+        facts: [
+          { label: 'Data stored', value: `${pb} PB` },
+          { label: 'Replication', value: `${copies} full copies` },
+          { label: 'Erasure coding', value: `${k} data + ${m} parity chunks` },
+        ],
+        asks: [
+          { key: 'repl', label: 'Raw disk with replication', kind: 'bytes', answer: data * copies },
+          { key: 'ec', label: 'Raw disk with erasure coding', kind: 'bytes', answer: (data * (k + m)) / k },
+        ],
+        steps: [`Replication: ${pb} PB × ${copies} = ${fmtBytes(data * copies)}`, `Erasure coding: ${pb} PB × (${k} + ${m}) ÷ ${k} = ${fmtBytes((data * (k + m)) / k)}`,
+          `It survives losing any ${m} chunks while storing ${((k + m) / k).toFixed(2)}× instead of ${copies}×`],
+      }
+    },
+  },
+  {
+    id: 'leaderboard',
+    title: 'Leaderboard memory and update rate',
+    chapter: 'leaderboard',
+    make: (rand) => {
+      const mau = pick([10 * M, 25 * M, 100 * M], rand)
+      const entry = pick([26, 50, 100], rand)
+      const dau = pick([2 * M, 5 * M, 20 * M], rand)
+      const games = pick([5, 10], rand)
+      const peak = pick([3, 5], rand)
+      const mem = mau * entry
+      const perDay = dau * games
+      const q = perSecond(perDay) * peak
+      return {
+        type: 'leaderboard',
+        title: 'Does it fit in one Redis?',
+        chapter: 'leaderboard',
+        facts: [
+          { label: 'Monthly active players', value: fmtCount(mau) },
+          { label: 'Bytes per sorted-set entry', value: String(entry) },
+          { label: 'Daily active players', value: fmtCount(dau) },
+          { label: 'Games per player per day', value: String(games) },
+          { label: 'Peak traffic', value: `${peak}× the daily average` },
+        ],
+        asks: [
+          { key: 'mem', label: 'Memory for the monthly board', kind: 'bytes', answer: mem },
+          { key: 'qps', label: 'Peak score updates per second', kind: 'rate', answer: q, factors: [{ value: peak, hint: `Off by about ${peak}×: did you apply the peak factor?` }] },
+        ],
+        steps: [`Memory = ${fmtCount(mau)} × ${entry} bytes ≈ ${fmtBytes(mem)}: one Redis holds it`, `Updates per day = ${fmtCount(dau)} × ${games} = ${fmtCount(perDay)}`,
+          dayStep(perDay, 'Average updates'), `Peak = × ${peak} ≈ ${fmtRate(q)}`],
+      }
+    },
+  },
+  {
+    id: 'payments',
+    title: 'Payment rate and ledger size',
+    chapter: 'payment-system',
+    make: (rand) => {
+      const perDay = pick([1 * M, 10 * M, 100 * M], rand)
+      const entries = 2
+      const bytes = pick([200, 500], rand)
+      const years = pick([5, 7, 10], rand)
+      const tps = perSecond(perDay)
+      const ledger = perDay * entries * bytes * 365 * years
+      return {
+        type: 'payments',
+        title: 'Transactions per second and ledger storage',
+        chapter: 'payment-system',
+        facts: [
+          { label: 'Payments per day', value: fmtCount(perDay) },
+          { label: 'Ledger entries per payment', value: `${entries} (double-entry)` },
+          { label: 'Size of one ledger entry', value: `${bytes} bytes` },
+          { label: 'Kept for (regulation)', value: `${years} years` },
+        ],
+        asks: [
+          { key: 'tps', label: 'Average transactions per second', kind: 'rate', answer: tps },
+          { key: 'ledger', label: 'Ledger storage', kind: 'bytes', answer: ledger, factors: [{ value: entries, hint: 'Off by about 2×: every payment writes two entries.' }] },
+        ],
+        steps: [dayStep(perDay, 'Payments'), `Ledger = ${fmtCount(perDay)} × ${entries} × ${bytes} bytes × 365 × ${years} ≈ ${fmtBytes(ledger)}`,
+          'Throughput is modest; the design is about correctness'],
+      }
+    },
+  },
+  {
+    id: 'wallet',
+    title: 'Shards for a wallet',
+    chapter: 'digital-wallet',
+    make: (rand) => {
+      const tps = pick([100_000, 500_000, 1 * M], rand)
+      const perNode = pick([1_000, 5_000, 10_000], rand)
+      const ops = 2
+      const shards = Math.ceil((tps * ops) / perNode)
+      return {
+        type: 'wallet',
+        title: 'How many database shards?',
+        chapter: 'digital-wallet',
+        facts: [
+          { label: 'Transfers per second', value: fmtCount(tps) },
+          { label: 'Account updates per transfer', value: `${ops} (debit and credit)` },
+          { label: 'Transactions one database node handles', value: `${fmtCount(perNode)} per second` },
+        ],
+        asks: [
+          { key: 'ops', label: 'Account updates per second', kind: 'rate', answer: tps * ops },
+          { key: 'shards', label: 'Database shards needed', kind: 'count', answer: shards, factors: [{ value: ops, hint: 'Off by about 2×: each transfer touches two accounts.' }] },
+        ],
+        steps: [`Updates = ${fmtCount(tps)} × ${ops} = ${fmtRate(tps * ops)}`, `Shards = ${fmtRate(tps * ops).replace('/s', '')} ÷ ${fmtCount(perNode)} ≈ ${shards}`,
+          'So most transfers cross shards and need a distributed transaction'],
+      }
+    },
+  },
+  {
+    id: 'exchange',
+    title: 'Orders per second on an exchange',
+    chapter: 'stock-exchange',
+    make: (rand) => {
+      const perDay = pick([100 * M, 1 * B, 5 * B], rand)
+      const hours = pick([6.5, 8], rand)
+      const peak = pick([5, 10], rand)
+      const avg = perDay / (hours * 3_600)
+      return {
+        type: 'exchange',
+        title: 'Peak order rate during trading hours',
+        chapter: 'stock-exchange',
+        facts: [
+          { label: 'Orders per day', value: fmtCount(perDay) },
+          { label: 'Trading hours', value: `${hours} hours` },
+          { label: 'Peak (open and close)', value: `${peak}× the average` },
+        ],
+        asks: [
+          { key: 'avg', label: 'Average orders per second', kind: 'rate', answer: avg, factors: [{ value: 24 / hours, hint: `Off by about ${(24 / hours).toFixed(1)}×: orders arrive only during ${hours} trading hours, not 24.` }] },
+          { key: 'peak', label: 'Peak orders per second', kind: 'rate', answer: avg * peak, factors: [{ value: peak, hint: `Off by about ${peak}×: did you apply the peak factor?` }] },
+        ],
+        steps: [`Trading seconds = ${hours} × 3,600 = ${(hours * 3_600).toLocaleString('en-US')}`, `Average = ${fmtCount(perDay)} ÷ ${(hours * 3_600).toLocaleString('en-US')} ≈ ${fmtRate(avg)}`,
+          `Peak = × ${peak} ≈ ${fmtRate(avg * peak)}`],
+      }
+    },
+  },
 ]
 
 export const typeById = new Map(TYPES.map((t) => [t.id, t]))
