@@ -80,6 +80,13 @@ Each status has a base (text, icons, dots, bar fills), a `-soft` tinted fill, an
 | `rate-easy` | accent | The Easy rating. |
 | `heat-1` … `heat-4` | `#24305a` → accent | Activity heatmap, low to high. |
 
+### Diagrams
+
+The walkthrough player (`src/visual/Player.tsx`) draws with the tokens above through `var(--color-*)`, plus a few
+drawing-only colours: `text-faint` (`#5a6070`, indices and "empty" placeholders), `viz-edge` / `viz-edge-strong`
+(tree, graph and flow lines), `viz-done` / `viz-future` (hops walked and not yet reached) and `viz-violet` (fifth
+hash-ring series). Use them for diagrams only.
+
 ### Deprecated aliases
 
 `line`, `line-2`, `ink`, `ink-2`, `muted`, `easy`, `medium`, `hard` still exist with the same values so unmigrated
@@ -122,6 +129,7 @@ Numbers that line up use `tabular-nums`, not mono.
 | `text-small` | 13 / 18 | 400 | Meta, secondary lines, section labels (semibold), link buttons, stat labels. |
 | `text-micro` | 12 / 16 | 600 | Badges, chart axis labels, tab-bar labels. Nothing else. |
 | `text-numeral` | 44 / 1, tight | 700 | The big count in the Revise hero. The only size outside the scale. |
+| `text-diagram-xs` … `text-diagram-lg` | 8.5, 9, 10, 11, 11.5 | | Labels inside the walkthrough player's drawings only. |
 
 - Weights: 400 (`font-normal`), 600 (`font-semibold`), 700 (`font-bold`). No `font-medium` or `font-light`.
 - Each `text-*` step sets its own line height, letter-spacing and default weight; add a weight class only to change it.
@@ -145,7 +153,8 @@ Numbers that line up use `tabular-nums`, not mono.
 
 | Token | px | Use |
 |---|---|---|
-| `rounded-inner` | 8 | Badges, segmented thumb, chart bars, anything inside a control. |
+| `rounded-chart` | 3 | Heatmap cells and chart bars (too small for `inner`). |
+| `rounded-inner` | 8 | Badges, segmented thumb, anything inside a control. |
 | `rounded-control` | 12 | Buttons, inputs, inset blocks, tiles. |
 | `rounded-card` | 20 | Cards, row groups, sheets, toasts. |
 | `rounded-full` | | Pills (chips, deck switcher), icon buttons, dots, rings. |
@@ -165,7 +174,8 @@ layout only (flex, gap, grid placement, margins). Never use it to change colour,
 
 ### Page and PageHeader
 
-- `<Page width="wide" | "medium">`: the page column. Pick one width for all tab pages.
+- `<Page width="wide" | "medium" | "narrow">`: the page column. Every tab page uses `wide` (Revise still uses
+  `medium` until its redesign). `narrow` keeps the 480 px phone column on laptops: drill setup and session end screens.
 - `<PageHeader title subtitle aside>` (tab mode): `text-display` title and `aside` (the deck switcher) on one row,
   `subtitle` (date, one-line description) **under** it, so the title sits at the same y on every tab.
 - `<PageHeader mode="detail" title subtitle aside onBack>`: back button, `text-title` h1, meta line under it,
@@ -182,7 +192,8 @@ layout only (flex, gap, grid placement, margins). Never use it to change colour,
 | `danger` | danger-solid fill | Destructive confirmation only. |
 
 Sizes: `lg` 52 (one screen CTA), `md` 44 (default: sheets, cards, sidebar), `sm` 36 (inline row actions).
-`block` makes it full width. `ButtonLink` is the same look for a router link. `IconButton label="Back"` is a 44 px
+`block` makes it full width; `wrap` lets a long label wrap (left-aligned, the height grows from the size's minimum).
+`ButtonLink` is the same look for a router link; `buttonClass()` gives the look to an `<a>` or `NavLink`. `IconButton label="Back"` is a 44 px
 (or `sm` 36 px) round button; `label` is required. One disabled style: 40% opacity.
 Labels say what happens ("Start review", "Mark solved"), sentence case, no trailing arrows in the text (pass an
 icon as a child if needed).
@@ -203,7 +214,9 @@ title, use `CardHeader` or a `text-heading` heading. Never uppercase.
 
 ### ListRow
 
-`<ListRow title subtitle leading trailing to|onClick compact tone>`. 48 px (compact 40), `px-4`. `leading` is a
+`<ListRow title subtitle leading trailing to|onClick compact tone wrap flush>`. 48 px (compact 40), `px-4`. `wrap` lets
+the title wrap instead of truncating; `flush` is for rows inside a padded `Card` (text lines up with the card's
+content, the hover fill bleeds 8 px; the parent must be a flex column). `leading` is a
 `CheckMark`, `DifficultyDot` or icon; `trailing` is small muted tabular text or a `sm` Button. Link rows get a
 chevron. Rows live in a `RowGroup`, or in a flat list with `divide-y divide-border` (Browse).
 
@@ -239,12 +252,13 @@ line, Pace figures).
 
 - `<TextTabs>`: page-level view switch with an underline (Problems / Patterns, Chapters / Building blocks).
 - `<Segmented>`: one of 2–4 equal options inside a page (problem sections, code language, drill length).
-  `size="sm"` is the compact full-radius pill used as the deck switcher.
+  `size="sm"` is the compact full-radius pill used as the deck switcher. `wrap` (and `columns={2}`) for pickers
+  with long names: the walkthrough approach picker and the chapter diagram picker.
 - Don't build a third kind of switch.
 
 ### TextField, Select, Switch
 
-`<TextField label hint error mono>` and `<Select>`: 44 px, `inset` bg, `border-strong`, `rounded-control`,
+`<TextField label hint error mono leading>` (`leading`: an icon inside the field, e.g. search) and `<Select>`: 44 px, `inset` bg, `border-strong`, `rounded-control`,
 `text-body`, accent border on focus, danger border and message on error. `mono` only for code-like or numeric
 answers. `<Switch>` for on/off settings inside a row.
 
@@ -260,15 +274,25 @@ hold the action (e.g. until "RESET" is typed); it is busy while `onConfirm` runs
   Use for "nothing due", "no matches", and session end screens (`center`).
 - `<Toast actions>`: a floating message at the top (`z-toast`, `shadow-overlay`), actions as `sm` Buttons.
 
-### Layout utility
+### Session pieces
 
-`min-h-tab-page`: a page root that fills the height between the top and the tab bar (phone) or the window (md+).
+- `<SessionHeader done total onClose closeLabel>`: the top of every review and drill: close button, progress bar, "3/10".
+- `<OptionButton index state>`: one answer of a multiple-choice question (pattern drill). `state` is `idle`, `right`
+  (green with a tick), `wrong` (red) or `dim`.
+- `RatingButtons` (`src/components/ratings.tsx`): the four rating buttons in the `rate-*` colours, shared by both reviews.
+- `PracticeCard` (`src/components/PracticeCard.tsx`): icon tile, title and description for each Practice activity.
+
+### Layout utilities
+
+- `min-h-tab-page`: a page root that fills the height between the top and the tab bar (phone) or the window (md+).
+- `fold` + `fold-open` / `fold-closed`: a section body that folds by animating its one grid row (Browse categories).
+- `max-h-sticky-panel`: a sticky side panel that scrolls inside itself (Browse filters on laptops).
+- `max-h-sheet-body`: a sheet's scrolling body above a pinned action (filters sheet, DrillPeek).
 
 ## Enforcement
 
 `npm run lint:design` ([`scripts/check-design.mjs`](../scripts/check-design.mjs)) runs as part of `npm run lint`.
-It scans `src/` (except `src/components/ui/`, tests and the allowlisted SVG walkthrough player `src/visual/Player.tsx`)
-and flags, per file:
+It scans `src/` (except `src/components/ui/` and tests) and flags, per file:
 
 | Rule | Catches |
 |---|---|
@@ -295,12 +319,14 @@ baseline; a file that reaches zero drops out of the baseline and from then on mu
 current violation with its line. Never raise the baseline by hand: if the scale is missing something, add a token
 or extend a component instead.
 
-When the baseline is empty, every rule is absolute, the deprecated aliases and `ui/legacy.tsx` can be deleted, and
-`src/visual/Player.tsx` should leave the allowlist (its colours moved to `var(--color-*)`).
+Today only the Revise screen is left in the baseline (63 violations in `Today.tsx`, `TodaySD.tsx`, `ReviseHero.tsx`,
+`CatchUp.tsx` and `GoalCard.tsx`), waiting for its redesign. When the baseline is empty, every rule is absolute and the
+deprecated colour aliases and `ui/legacy.tsx` (now only the old `Card`, used by Revise) can be deleted. Nothing is
+allowlisted: the walkthrough player draws with `var(--color-*)` and the diagram type scale.
 
 ## Migration
 
-Order (from the audit): Revise, then top-level headers on all tabs, Practice, Stats, Browse + Patterns + Chapters,
+Status: every screen except Revise is migrated. Order (from the audit): Revise, then top-level headers on all tabs, Practice, Stats, Browse + Patterns + Chapters,
 detail pages, Settings and Account, review and drill sessions, and finally sheets, DrillPeek, the update bar, nav
 chrome and the walkthrough player. For each screen:
 

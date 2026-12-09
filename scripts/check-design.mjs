@@ -25,11 +25,8 @@ const BASELINE = join(ROOT, 'scripts', 'design-baseline.json')
 
 /** Never scanned. */
 const EXCLUDE_DIRS = ['src/components/ui/']
-const ALLOWLIST = {
-  // TODO(design step 9): the walkthrough player draws SVG with typed-in hex colours and px font
-  // sizes. Move it to var(--color-*) and a small SVG type scale, then delete this entry.
-  'src/visual/Player.tsx': 'SVG walkthrough player (raw SVG colours and sizes)',
-}
+/** Files skipped entirely, with the reason. Empty: keep it that way. */
+const ALLOWLIST = {}
 
 const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|black|white'
 const COLOR_UTIL = 'text|bg|border(?:-[trblxy])?|ring|ring-offset|fill|stroke|from|via|to|divide|outline|decoration|shadow|accent|caret|placeholder'

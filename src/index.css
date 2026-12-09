@@ -87,6 +87,14 @@
   --color-heat-3: #4e66c2;
   --color-heat-4: var(--color-accent);
 
+  /* ---- Colour: diagrams (the walkthrough player's SVG drawings only) ---- */
+  --color-text-faint: #5a6070; /* indices, axis ticks, "empty" placeholders */
+  --color-viz-edge: #3a404d; /* tree and graph edges, empty bars */
+  --color-viz-edge-strong: #4a5060; /* flow arrows and hop outlines */
+  --color-viz-done: #666d80; /* hops already walked */
+  --color-viz-future: #262b36; /* hops not reached yet */
+  --color-viz-violet: #c792ea; /* fifth series colour on the hash ring */
+
   /* ---- Deprecated aliases (old names). Same values, so unmigrated screens look identical.
      Remove each once `grep -r "<name>" src` is empty. ---- */
   --color-line: var(--color-border);
@@ -123,6 +131,14 @@
   --text-micro: 12px; /* badges, chart labels, tab-bar labels only */
   --text-micro--line-height: 16px;
   --text-micro--font-weight: 600;
+  /* Diagram scale: labels inside the walkthrough player's drawings, below the UI scale on purpose. */
+  --text-diagram-xs: 8.5px;
+  --text-diagram-sm: 9px;
+  --text-diagram: 10px;
+  --text-diagram--line-height: 14px;
+  --text-diagram-md: 11px;
+  --text-diagram-md--line-height: 14px;
+  --text-diagram-lg: 11.5px;
   /* The one exception to the scale: the big count in the Revise hero (ProgressRing centre). */
   --text-numeral: 44px;
   --text-numeral--line-height: 1;

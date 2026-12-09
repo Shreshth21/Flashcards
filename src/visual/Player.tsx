@@ -3,32 +3,32 @@ import { IconBack, IconChevron, IconPlay } from '../components/icons'
 import type { ArrayPanel, FlowPanel, GraphPanel, RingPanel, GridPanel, IntervalsPanel, ListPanel, MapPanel, Mark, Panel, StackPanel, TreePanel, Visual } from './types'
 
 const MARK: Record<Mark, string> = {
-  active: 'border-accent bg-[#24305a] text-ink',
-  compare: 'border-medium bg-[#3a2e14] text-[#F6CF8A]',
-  good: 'border-easy bg-[#143326] text-[#9FE6C6]',
-  found: 'border-easy bg-easy text-bg font-bold',
-  bad: 'border-hard bg-[#3a1a1c] text-[#FFB3B5]',
-  done: 'border-line-2 bg-surface-2 text-muted',
-  muted: 'border-line bg-transparent text-muted opacity-40',
-  window: 'border-[#4E66C2] bg-accent-soft text-ink',
+  active: 'border-accent bg-heat-1 text-text',
+  compare: 'border-warning bg-warning-soft text-on-warning-soft',
+  good: 'border-success bg-success-soft text-on-success-soft',
+  found: 'border-success bg-success text-bg font-bold',
+  bad: 'border-danger bg-danger-soft text-on-danger-soft',
+  done: 'border-border-strong bg-surface-2 text-text-muted',
+  muted: 'border-border bg-transparent text-text-muted opacity-40',
+  window: 'border-heat-3 bg-accent-soft text-text',
 }
-const NEUTRAL = 'border-line-2 bg-bg text-ink-2'
+const NEUTRAL = 'border-border-strong bg-bg text-text-2'
 
 const SVG_FILL: Record<Mark | 'none', [string, string, string]> = {
   // [fill, stroke, text]
-  none: ['#0F1115', '#2A2F3A', '#C9CEDA'],
-  active: ['#24305a', '#8FA6FF', '#E8EAF0'],
-  compare: ['#3a2e14', '#F0B45A', '#F6CF8A'],
-  good: ['#143326', '#5CD6A8', '#9FE6C6'],
-  found: ['#5CD6A8', '#5CD6A8', '#0F1115'],
-  bad: ['#3a1a1c', '#FF8A8D', '#FFB3B5'],
-  done: ['#1F2430', '#2A2F3A', '#9AA1B2'],
-  muted: ['#0F1115', '#242833', '#5a6070'],
-  window: ['#1E2540', '#4E66C2', '#E8EAF0'],
+  none: ['var(--color-bg)', 'var(--color-border-strong)', 'var(--color-text-2)'],
+  active: ['var(--color-heat-1)', 'var(--color-accent)', 'var(--color-text)'],
+  compare: ['var(--color-warning-soft)', 'var(--color-warning)', 'var(--color-on-warning-soft)'],
+  good: ['var(--color-success-soft)', 'var(--color-success)', 'var(--color-on-success-soft)'],
+  found: ['var(--color-success)', 'var(--color-success)', 'var(--color-bg)'],
+  bad: ['var(--color-danger-soft)', 'var(--color-danger)', 'var(--color-on-danger-soft)'],
+  done: ['var(--color-surface-2)', 'var(--color-border-strong)', 'var(--color-text-muted)'],
+  muted: ['var(--color-bg)', 'var(--color-border)', 'var(--color-text-faint)'],
+  window: ['var(--color-accent-soft)', 'var(--color-heat-3)', 'var(--color-text)'],
 }
 
 function Label({ children }: { children: string }) {
-  return <div className="mb-1.5 text-[11px] font-semibold tracking-[0.06em] text-muted uppercase">{children}</div>
+  return <div className="mb-1 text-micro text-text-muted first-letter:uppercase">{children}</div>
 }
 
 function ArrayView({ p }: { p: ArrayPanel }) {
@@ -50,27 +50,27 @@ function ArrayView({ p }: { p: ArrayPanel }) {
                 <div className="relative flex h-28 w-full items-end justify-center">
                   {p.fill && p.fill[i] > (v as number) && (
                     <div
-                      className="absolute right-0 left-0 bg-[#4E66C2]/35"
+                      className="absolute right-0 left-0 bg-heat-3/35"
                       style={{ bottom: `${((v as number) / max) * 100}%`, height: `${((p.fill[i] - (v as number)) / max) * 100}%` }}
                     />
                   )}
                   <div
-                    className={`relative w-[70%] rounded-t-[4px] border ${mark ? MARK[mark] : 'border-[#3A404D] bg-[#3A404D]'}`}
+                    className={`relative w-7/10 rounded-t-chart border ${mark ? MARK[mark] : 'border-viz-edge bg-viz-edge'}`}
                     style={{ height: `${Math.max(2, ((v as number) / max) * 100)}%` }}
                   />
                 </div>
               ) : null}
               <div
-                className={`flex min-h-9 w-full items-center justify-center rounded-lg border py-0.5 text-center font-mono text-[13px] leading-tight transition-colors ${mark ? MARK[mark] : NEUTRAL} ${
-                  inRange(i) && p.marks?.[i] ? 'ring-1 ring-[#4E66C2]' : ''
+                className={`flex min-h-9 w-full items-center justify-center rounded-inner border py-0.5 text-center font-mono text-small leading-tight transition-colors ${mark ? MARK[mark] : NEUTRAL} ${
+                  inRange(i) && p.marks?.[i] ? 'ring-1 ring-heat-3' : ''
                 }`}
               >
-                <span className="px-0.5 [overflow-wrap:anywhere]">{String(v)}</span>
+                <span className="px-0.5 wrap-anywhere">{String(v)}</span>
               </div>
-              {p.indices !== false && <span className="font-mono text-[10px] text-[#5a6070]">{i}</span>}
+              {p.indices !== false && <span className="font-mono text-diagram text-text-faint">{i}</span>}
               <div className="flex min-h-4 flex-col items-center">
                 {ptrs.map((name) => (
-                  <span key={name} className="font-mono text-[11px] leading-tight font-bold text-accent">
+                  <span key={name} className="font-mono text-diagram-md leading-tight font-bold text-accent">
                     ↑{name}
                   </span>
                 ))}
@@ -80,7 +80,7 @@ function ArrayView({ p }: { p: ArrayPanel }) {
         })}
       </div>
       {pointerOff.length > 0 && (
-        <div className="mt-1 font-mono text-[11px] text-muted">
+        <div className="mt-1 font-mono text-diagram-md text-text-muted">
           {pointerOff.map((x) => `${x.name} = ${x.index}`).join(' · ')} (outside the array)
         </div>
       )}
@@ -93,13 +93,13 @@ function MapView({ p }: { p: MapPanel }) {
     <div>
       <Label>{p.label}</Label>
       <div className="flex flex-wrap gap-1.5">
-        {p.entries.length === 0 && <span className="font-mono text-xs text-[#5a6070]">empty</span>}
+        {p.entries.length === 0 && <span className="font-mono text-micro font-normal text-text-faint">empty</span>}
         {p.entries.map(([k, v]) => {
           const m = p.marks?.[k]
           return (
-            <span key={k} className={`rounded-lg border px-2 py-1 font-mono text-xs transition-colors ${m ? MARK[m] : NEUTRAL}`}>
+            <span key={k} className={`rounded-inner border px-2 py-1 font-mono text-micro font-normal transition-colors ${m ? MARK[m] : NEUTRAL}`}>
               {k}
-              {v !== undefined && v !== null && <span className="text-muted"> → </span>}
+              {v !== undefined && v !== null && <span className="text-text-muted"> → </span>}
               {v}
             </span>
           )
@@ -115,29 +115,29 @@ function StackView({ p }: { p: StackPanel }) {
       <div>
         <Label>{p.label}</Label>
         <div className="flex flex-wrap items-center gap-1">
-          <span className="mr-1 font-mono text-[10px] text-[#5a6070]">front</span>
-          {p.items.length === 0 && <span className="font-mono text-xs text-[#5a6070]">empty</span>}
+          <span className="mr-1 font-mono text-diagram text-text-faint">front</span>
+          {p.items.length === 0 && <span className="font-mono text-micro font-normal text-text-faint">empty</span>}
           {p.items.map((v, i) => (
-            <span key={i} className={`min-w-9 rounded-lg border px-2 py-1.5 text-center font-mono text-xs ${p.marks?.[i] ? MARK[p.marks[i]] : NEUTRAL}`}>
+            <span key={i} className={`min-w-9 rounded-inner border px-2 py-1.5 text-center font-mono text-micro font-normal ${p.marks?.[i] ? MARK[p.marks[i]] : NEUTRAL}`}>
               {v}
             </span>
           ))}
-          <span className="ml-1 font-mono text-[10px] text-[#5a6070]">back</span>
+          <span className="ml-1 font-mono text-diagram text-text-faint">back</span>
         </div>
       </div>
     )
   return (
     <div className="flex flex-col items-start">
       <Label>{p.label}</Label>
-      <div className="flex min-h-10 w-24 flex-col-reverse gap-1 rounded-b-xl border-x-2 border-b-2 border-line-2 p-1">
-        {p.items.length === 0 && <span className="py-1 text-center font-mono text-xs text-[#5a6070]">empty</span>}
+      <div className="flex min-h-10 w-24 flex-col-reverse gap-1 rounded-b-control border-x-2 border-b-2 border-border-strong p-1">
+        {p.items.length === 0 && <span className="py-1 text-center font-mono text-micro font-normal text-text-faint">empty</span>}
         {p.items.map((v, i) => (
-          <span key={i} className={`rounded-md border px-2 py-1 text-center font-mono text-xs ${p.marks?.[i] ? MARK[p.marks[i]] : NEUTRAL}`}>
+          <span key={i} className={`rounded-inner border px-2 py-1 text-center font-mono text-micro font-normal ${p.marks?.[i] ? MARK[p.marks[i]] : NEUTRAL}`}>
             {v}
           </span>
         ))}
       </div>
-      {p.items.length > 0 && <span className="mt-0.5 font-mono text-[10px] text-[#5a6070]">top ↑ is last</span>}
+      {p.items.length > 0 && <span className="mt-0.5 font-mono text-diagram text-text-faint">top ↑ is last</span>}
     </div>
   )
 }
@@ -167,28 +167,28 @@ function ListView({ p }: { p: ListPanel }) {
           return (
             <div key={id} className="flex items-start">
               <div className="flex flex-col items-center gap-0.5">
-                <span className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 font-mono text-[13px] ${m ? MARK[m] : NEUTRAL}`}>
+                <span className={`flex h-9 min-w-9 items-center justify-center rounded-inner border px-2 font-mono text-small ${m ? MARK[m] : NEUTRAL}`}>
                   {n.val}
                 </span>
                 {!drawn && (
-                  <span className="font-mono text-[10px] leading-tight text-muted">
+                  <span className="font-mono text-diagram leading-tight text-text-muted">
                     next: {nextId === null ? '∅' : (byId.get(nextId)?.val ?? '?')}
                   </span>
                 )}
                 <div className="flex min-h-4 flex-col items-center">
                   {ptrs(id).map((name) => (
-                    <span key={name} className="font-mono text-[11px] leading-tight font-bold text-accent">
+                    <span key={name} className="font-mono text-diagram-md leading-tight font-bold text-accent">
                       ↑{name}
                     </span>
                   ))}
                 </div>
               </div>
-              {connector && <span className="mt-2 w-5 text-center font-mono text-[13px] text-muted">{connector}</span>}
+              {connector && <span className="mt-2 w-5 text-center font-mono text-small text-text-muted">{connector}</span>}
             </div>
           )
         })}
         {nullPtrs.length > 0 && (
-          <span className="mt-2 ml-1 font-mono text-[11px] font-bold text-accent">{nullPtrs.join(', ')} = null</span>
+          <span className="mt-2 ml-1 font-mono text-diagram-md font-bold text-accent">{nullPtrs.join(', ')} = null</span>
         )}
       </div>
     </div>
@@ -229,14 +229,14 @@ function TreeView({ p }: { p: TreePanel }) {
     <div>
       {p.label && <Label>{p.label}</Label>}
       {p.root === null ? (
-        <span className="font-mono text-xs text-[#5a6070]">empty tree</span>
+        <span className="font-mono text-micro font-normal text-text-faint">empty tree</span>
       ) : (
         <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block h-auto w-full" style={{ maxWidth: width * 1.25, maxHeight: 260 }} role="img" aria-label="Tree">
           {[...pos.keys()].map((id) => {
             const n = byId.get(id)!
             return (n.children ?? [n.left, n.right])
               .filter((c): c is string => !!c && pos.has(c))
-              .map((c) => <line key={`${id}-${c}`} x1={cx(id)} y1={cy(id)} x2={cx(c)} y2={cy(c)} stroke="#3A404D" strokeWidth={1.5} />)
+              .map((c) => <line key={`${id}-${c}`} x1={cx(id)} y1={cy(id)} x2={cx(c)} y2={cy(c)} stroke="var(--color-viz-edge)" strokeWidth={1.5} />)
           })}
           {[...pos.keys()].map((id) => {
             const [fill, stroke, text] = SVG_FILL[p.marks?.[id] ?? 'none']
@@ -244,11 +244,11 @@ function TreeView({ p }: { p: TreePanel }) {
             return (
               <g key={id}>
                 <circle cx={cx(id)} cy={cy(id)} r={14} fill={fill} stroke={stroke} strokeWidth={1.5} />
-                <text x={cx(id)} y={cy(id) + 4} textAnchor="middle" fontSize={val.length > 2 ? 9 : 11} fontFamily="JetBrains Mono Variable, monospace" fill={text}>
+                <text x={cx(id)} y={cy(id) + 4} textAnchor="middle" className={val.length > 2 ? 'text-diagram-sm' : 'text-diagram-md'} fontFamily="JetBrains Mono Variable, monospace" fill={text}>
                   {val}
                 </text>
                 {p.notes?.[id] && (
-                  <text x={cx(id)} y={cy(id) + 27} textAnchor="middle" fontSize={8.5} fontFamily="JetBrains Mono Variable, monospace" fill="#8FA6FF">
+                  <text x={cx(id)} y={cy(id) + 27} textAnchor="middle" className="text-diagram-xs" fontFamily="JetBrains Mono Variable, monospace" fill="var(--color-accent)">
                     {p.notes[id]}
                   </text>
                 )}
@@ -271,7 +271,7 @@ function GridView({ p }: { p: GridPanel }) {
           row.map((v, c) => {
             const m = p.marks?.[`${r},${c}`]
             return (
-              <span key={`${r},${c}`} className={`flex aspect-square min-w-0 items-center justify-center rounded-md border font-mono text-xs ${m ? MARK[m] : NEUTRAL}`}>
+              <span key={`${r},${c}`} className={`flex aspect-square min-w-0 items-center justify-center rounded-inner border font-mono text-micro font-normal ${m ? MARK[m] : NEUTRAL}`}>
                 {String(v)}
               </span>
             )
@@ -283,15 +283,15 @@ function GridView({ p }: { p: GridPanel }) {
 }
 
 const EDGE: Record<Mark | 'none', string> = {
-  none: '#3A404D',
-  active: '#8FA6FF',
-  compare: '#F0B45A',
-  good: '#5CD6A8',
-  found: '#5CD6A8',
-  bad: '#FF8A8D',
-  done: '#5a6070',
-  muted: '#242833',
-  window: '#4E66C2',
+  none: 'var(--color-viz-edge)',
+  active: 'var(--color-accent)',
+  compare: 'var(--color-warning)',
+  good: 'var(--color-success)',
+  found: 'var(--color-success)',
+  bad: 'var(--color-danger)',
+  done: 'var(--color-text-faint)',
+  muted: 'var(--color-border)',
+  window: 'var(--color-heat-3)',
 }
 
 function GraphView({ p }: { p: GraphPanel }) {
@@ -328,7 +328,7 @@ function GraphView({ p }: { p: GraphPanel }) {
             <g key={`${e.from}-${e.to}`}>
               <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={color} strokeWidth={m ? 2.4 : 1.5} markerEnd={p.directed ? `url(#arrow-${m ?? 'none'})` : undefined} />
               {e.w !== undefined && (
-                <text x={(a.x + b.x) / 2 + (dy / len) * 8} y={(a.y + b.y) / 2 - (dx / len) * 8 + 3} textAnchor="middle" fontSize={10} fontFamily="JetBrains Mono Variable, monospace" fill="#F0B45A">
+                <text x={(a.x + b.x) / 2 + (dy / len) * 8} y={(a.y + b.y) / 2 - (dx / len) * 8 + 3} textAnchor="middle" className="text-diagram" fontFamily="JetBrains Mono Variable, monospace" fill="var(--color-warning)">
                   {e.w}
                 </text>
               )}
@@ -345,7 +345,7 @@ function GraphView({ p }: { p: GraphPanel }) {
                 {n.label}
               </text>
               {p.notes?.[n.id] && (
-                <text x={q.x} y={q.y + r + 11} textAnchor="middle" fontSize={9} fontFamily="JetBrains Mono Variable, monospace" fill="#8FA6FF">
+                <text x={q.x} y={q.y + r + 11} textAnchor="middle" className="text-diagram-sm" fontFamily="JetBrains Mono Variable, monospace" fill="var(--color-accent)">
                   {p.notes[n.id]}
                 </text>
               )}
@@ -367,17 +367,17 @@ function IntervalsView({ p }: { p: IntervalsPanel }) {
       {p.label && <Label>{p.label}</Label>}
       <div className="relative flex flex-col gap-1.5 pt-1">
         {p.cursor !== undefined && (
-          <div className="absolute top-0 bottom-5 z-10 w-px bg-medium" style={{ left: `${pct(p.cursor)}%` }}>
-            <span className="absolute -top-0.5 left-1 font-mono text-[10px] text-medium">{p.cursor}</span>
+          <div className="absolute top-0 bottom-5 z-10 w-px bg-warning" style={{ left: `${pct(p.cursor)}%` }}>
+            <span className="absolute -top-0.5 left-1 font-mono text-diagram text-warning">{p.cursor}</span>
           </div>
         )}
-        {p.items.length === 0 && <span className="font-mono text-xs text-[#5a6070]">none</span>}
+        {p.items.length === 0 && <span className="font-mono text-micro font-normal text-text-faint">none</span>}
         {p.items.map((it, i) => {
           const m = p.marks?.[i]
           return (
             <div key={i} className="relative h-6">
               <div
-                className={`absolute flex h-6 items-center justify-center rounded-md border px-1 font-mono text-[10px] whitespace-nowrap ${m ? MARK[m] : NEUTRAL}`}
+                className={`absolute flex h-6 items-center justify-center rounded-inner border px-1 font-mono text-diagram whitespace-nowrap ${m ? MARK[m] : NEUTRAL}`}
                 style={{ left: `${pct(it.start)}%`, width: `max(${pct(it.end) - pct(it.start)}%, 1.5rem)` }}
               >
                 {it.label ?? `${it.start}–${it.end}`}
@@ -385,7 +385,7 @@ function IntervalsView({ p }: { p: IntervalsPanel }) {
             </div>
           )
         })}
-        <div className="flex justify-between border-t border-line-2 pt-0.5 font-mono text-[10px] text-[#5a6070]">
+        <div className="flex justify-between border-t border-border-strong pt-0.5 font-mono text-diagram text-text-faint">
           <span>{lo}</span>
           <span>{hi}</span>
         </div>
@@ -395,7 +395,7 @@ function IntervalsView({ p }: { p: IntervalsPanel }) {
 }
 
 /** Server colours on the hash ring (A, B, C, D, E). */
-const PALETTE = ['#8FA6FF', '#5CD6A8', '#F0B45A', '#FF8A8D', '#C792EA']
+const PALETTE = ['var(--color-accent)', 'var(--color-success)', 'var(--color-warning)', 'var(--color-danger)', 'var(--color-viz-violet)']
 const MONO = 'JetBrains Mono Variable, monospace'
 
 function RingView({ p }: { p: RingPanel }) {
@@ -438,7 +438,7 @@ function RingView({ p }: { p: RingPanel }) {
     <div>
       {p.label && <Label>{p.label}</Label>}
       <svg viewBox={`0 0 ${W} ${W}`} className="mx-auto block h-auto w-full" style={{ maxWidth: 340 }} role="img" aria-label="Hash ring">
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="#2A2F3A" strokeWidth={6} />
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--color-border-strong)" strokeWidth={6} />
         {owned.map(({ sv, from, to }) =>
           live.length === 1 ? (
             <circle key={sv.id} cx={cx} cy={cy} r={R} fill="none" stroke={colorOf(sv)} strokeWidth={6} />
@@ -456,8 +456,8 @@ function RingView({ p }: { p: RingPanel }) {
           return (
             <g key={k.id}>
               {m && <circle cx={q.x} cy={q.y} r={8.5} fill="none" stroke={EDGE[m]} strokeWidth={2} />}
-              <circle cx={q.x} cy={q.y} r={3.8} fill="#E8EAF0" stroke="#0F1115" strokeWidth={1.2} />
-              <text x={lab.x} y={lab.y + 3} textAnchor="middle" fontSize={9} fontFamily={MONO} fill={m ? '#E8EAF0' : '#9AA1B2'}>
+              <circle cx={q.x} cy={q.y} r={3.8} fill="var(--color-text)" stroke="var(--color-bg)" strokeWidth={1.2} />
+              <text x={lab.x} y={lab.y + 3} textAnchor="middle" className="text-diagram-sm" fontFamily={MONO} fill={m ? 'var(--color-text)' : 'var(--color-text-muted)'}>
                 {k.label}
               </text>
             </g>
@@ -471,12 +471,12 @@ function RingView({ p }: { p: RingPanel }) {
           return (
             <g key={sv.id}>
               {m && <circle cx={q.x} cy={q.y} r={11.5} fill="none" stroke={EDGE[m]} strokeWidth={2} />}
-              <circle cx={q.x} cy={q.y} r={7} fill={color} stroke="#E8EAF0" strokeWidth={1.6} />
-              <text x={lab.x} y={lab.y + 4} textAnchor="middle" fontSize={11} fontWeight={700} fontFamily={MONO} fill={color}>
+              <circle cx={q.x} cy={q.y} r={7} fill={color} stroke="var(--color-text)" strokeWidth={1.6} />
+              <text x={lab.x} y={lab.y + 4} textAnchor="middle" className="text-diagram-md" fontWeight={700} fontFamily={MONO} fill={color}>
                 {sv.label}
               </text>
               {p.notes?.[sv.id] && (
-                <text x={lab.x} y={lab.y + 15} textAnchor="middle" fontSize={8.5} fontFamily={MONO} fill="#9AA1B2">
+                <text x={lab.x} y={lab.y + 15} textAnchor="middle" className="text-diagram-xs" fontFamily={MONO} fill="var(--color-text-muted)">
                   {p.notes[sv.id]}
                 </text>
               )}
@@ -484,10 +484,10 @@ function RingView({ p }: { p: RingPanel }) {
           )
         })}
       </svg>
-      <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] text-muted">
-        <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border border-[#E8EAF0] bg-[#8FA6FF]" />server</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block h-1 w-4 rounded-full bg-[#8FA6FF]" />keys it owns</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-[#E8EAF0]" />key</span>
+      <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-diagram-md text-text-muted">
+        <span className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full border border-text bg-accent" />server</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block h-1 w-4 rounded-full bg-accent" />keys it owns</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block h-2 w-2 rounded-full bg-text" />key</span>
         <span>clockwise →</span>
       </div>
     </div>
@@ -498,9 +498,9 @@ type FlowNode = FlowPanel['nodes'][number] & { w: number; h: number }
 type FlowHop = FlowPanel['hops'][number]
 
 const FLOW = {
-  cur: { stroke: '#8FA6FF', width: 2.4 },
-  done: { stroke: '#666D80', width: 1.6 },
-  future: { stroke: '#262B36', width: 1.2 },
+  cur: { stroke: 'var(--color-accent)', width: 2.4 },
+  done: { stroke: 'var(--color-viz-done)', width: 1.6 },
+  future: { stroke: 'var(--color-viz-future)', width: 1.2 },
 }
 
 function FlowView({ p }: { p: FlowPanel }) {
@@ -584,7 +584,7 @@ function FlowView({ p }: { p: FlowPanel }) {
           ))}
         </defs>
         {links.map(({ l, d }, i) => (
-          <path key={`l${i}`} d={d} fill="none" stroke="#4A5060" strokeWidth={1.6} strokeDasharray={l.dashed ? '4 3' : undefined} />
+          <path key={`l${i}`} d={d} fill="none" stroke="var(--color-viz-edge-strong)" strokeWidth={1.6} strokeDasharray={l.dashed ? '4 3' : undefined} />
         ))}
         {arrows.map((a) => {
           const st = state(a.h.n)
@@ -608,7 +608,7 @@ function FlowView({ p }: { p: FlowPanel }) {
               ) : (
                 <rect x={x} y={y} width={n.w} height={n.h} rx={n.shape === 'client' ? n.h / 2 : 9} fill={fill} stroke={stroke} strokeWidth={1.5} strokeDasharray={n.shape === 'cache' ? '5 3' : undefined} />
               )}
-              <text x={n.x} y={n.y + (n.shape === 'db' ? 7 : 4)} textAnchor="middle" fontSize={11.5} fontWeight={600} fontFamily="Inter Variable, sans-serif" fill={textColor}>
+              <text x={n.x} y={n.y + (n.shape === 'db' ? 7 : 4)} textAnchor="middle" className="text-diagram-lg" fontWeight={600} fontFamily="Inter Variable, sans-serif" fill={textColor}>
                 {n.label}
               </text>
             </g>
@@ -620,8 +620,8 @@ function FlowView({ p }: { p: FlowPanel }) {
             const cur = a.h.n === p.current
             return (
               <g key={`b${a.h.n}`}>
-                <circle cx={a.bx} cy={a.by} r={9} fill={cur ? '#8FA6FF' : '#1F2430'} stroke={cur ? '#8FA6FF' : '#4A5060'} strokeWidth={1.2} />
-                <text x={a.bx} y={a.by + 3.4} textAnchor="middle" fontSize={10} fontWeight={700} fontFamily={MONO} fill={cur ? '#0F1115' : '#C9CEDA'}>
+                <circle cx={a.bx} cy={a.by} r={9} fill={cur ? 'var(--color-accent)' : 'var(--color-surface-2)'} stroke={cur ? 'var(--color-accent)' : 'var(--color-viz-edge-strong)'} strokeWidth={1.2} />
+                <text x={a.bx} y={a.by + 3.4} textAnchor="middle" className="text-diagram" fontWeight={700} fontFamily={MONO} fill={cur ? 'var(--color-bg)' : 'var(--color-text-2)'}>
                   {a.h.n}
                 </text>
               </g>
@@ -637,8 +637,8 @@ function FlowView({ p }: { p: FlowPanel }) {
           const top = n.y + n.h / 2 + 7 + k * 23
           return (
             <g key={`c${h.n}`}>
-              <rect x={n.x - n.w / 2} y={top} width={w} height={19} rx={9.5} fill={cur ? '#8FA6FF' : '#1F2430'} stroke={cur ? '#8FA6FF' : '#4A5060'} strokeWidth={1.2} />
-              <text x={n.x - n.w / 2 + w / 2} y={top + 13} textAnchor="middle" fontSize={10} fontWeight={700} fontFamily={MONO} fill={cur ? '#0F1115' : '#C9CEDA'}>
+              <rect x={n.x - n.w / 2} y={top} width={w} height={19} rx={9.5} fill={cur ? 'var(--color-accent)' : 'var(--color-surface-2)'} stroke={cur ? 'var(--color-accent)' : 'var(--color-viz-edge-strong)'} strokeWidth={1.2} />
+              <text x={n.x - n.w / 2 + w / 2} y={top + 13} textAnchor="middle" className="text-diagram" fontWeight={700} fontFamily={MONO} fill={cur ? 'var(--color-bg)' : 'var(--color-text-2)'}>
                 {label}
               </text>
             </g>
@@ -646,9 +646,9 @@ function FlowView({ p }: { p: FlowPanel }) {
         })}
       </svg>
       {hasReply && (
-        <div className="mt-1 flex justify-center gap-4 text-[11px] text-muted">
-          <span className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-[#9AA1B2]" />request</span>
-          <span className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-dashed border-[#9AA1B2]" />reply</span>
+        <div className="mt-1 flex justify-center gap-4 text-diagram-md text-text-muted">
+          <span className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-text-muted" />request</span>
+          <span className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-dashed border-text-muted" />reply</span>
         </div>
       )}
     </div>
@@ -681,7 +681,7 @@ export function PanelView({ panel }: { panel: Panel }) {
       return (
         <div>
           <Label>{panel.label}</Label>
-          <div className="font-mono text-[13px] break-words text-ink">{panel.text}</div>
+          <div className="font-mono text-small break-words text-text">{panel.text}</div>
         </div>
       )
   }
@@ -709,7 +709,7 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
 
   return (
     <div
-      className="flex min-w-0 flex-col gap-4 rounded-[22px] border border-line bg-surface p-4 outline-none md:p-5"
+      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface p-4 outline-none md:p-5"
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') {
@@ -723,12 +723,12 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
       aria-label="Visual walkthrough. Use the left and right arrow keys to step."
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <span className="text-xs font-semibold tracking-[0.06em] text-muted uppercase">{title}</span>
-        <span className="min-w-0 font-mono text-xs text-muted [overflow-wrap:anywhere]">{visual.input}</span>
+        <span className="text-small font-semibold text-text-muted">{title}</span>
+        <span className="min-w-0 font-mono text-micro font-normal text-text-muted wrap-anywhere">{visual.input}</span>
       </div>
       {picker}
 
-      <div className="flex min-h-[120px] flex-col gap-4 overflow-x-auto">
+      <div className="flex min-h-30 flex-col gap-4 overflow-x-auto">
         {step.panels.map((p, k) => (
           <PanelView key={k} panel={p} />
         ))}
@@ -737,15 +737,15 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
       {step.vars && Object.keys(step.vars).length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {Object.entries(step.vars).map(([k, v]) => (
-            <span key={k} className="rounded-md bg-surface-2 px-2 py-1 font-mono text-xs text-ink-2">
-              <span className="text-muted">{k} = </span>
+            <span key={k} className="rounded-inner bg-surface-2 px-2 py-1 font-mono text-micro font-normal text-text-2">
+              <span className="text-text-muted">{k} = </span>
               {String(v)}
             </span>
           ))}
         </div>
       )}
 
-      <p className="m-0 min-h-[3.2em] rounded-xl bg-bg px-3.5 py-2.5 text-sm leading-relaxed text-ink" aria-live="polite">
+      <p className="m-0 min-h-12 rounded-control bg-inset px-3 py-3 text-body text-text" aria-live="polite">
         {step.caption}
       </p>
 
@@ -755,7 +755,7 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
           onClick={() => go(-1)}
           disabled={i === 0}
           aria-label="Previous step"
-          className="flex h-11 w-12 items-center justify-center rounded-xl border border-line-2 text-ink-2 hover:bg-surface-2 disabled:opacity-30"
+          className="flex h-11 w-12 items-center justify-center rounded-control border border-border-strong text-text-2 hover:bg-surface-2 disabled:opacity-30"
         >
           <IconBack size={18} />
         </button>
@@ -767,7 +767,7 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
               setPlaying(true)
             } else setPlaying(!running)
           }}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-accent text-sm font-bold text-bg transition hover:brightness-110"
+          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-control bg-accent text-small font-bold text-bg transition hover:brightness-110"
         >
           {running ? (
             'Pause'
@@ -782,11 +782,11 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
           onClick={() => go(1)}
           disabled={i >= n - 1}
           aria-label="Next step"
-          className="flex h-11 w-12 items-center justify-center rounded-xl border border-line-2 text-ink-2 hover:bg-surface-2 disabled:opacity-30"
+          className="flex h-11 w-12 items-center justify-center rounded-control border border-border-strong text-text-2 hover:bg-surface-2 disabled:opacity-30"
         >
           <IconChevron size={18} />
         </button>
-        <span className="w-14 text-right font-mono text-xs text-muted">
+        <span className="w-14 text-right text-small text-text-muted tabular-nums">
           {i + 1}/{n}
         </span>
       </div>
@@ -800,7 +800,7 @@ export default function Player({ visual, picker, title = 'Walkthrough' }: { visu
           setI(Number(e.target.value))
         }}
         aria-label="Step"
-        className="w-full accent-[#8FA6FF]"
+        className="w-full accent-accent"
       />
     </div>
   )
