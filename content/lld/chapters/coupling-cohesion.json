@@ -1,0 +1,42 @@
+{
+ "slug": "coupling-cohesion",
+ "title": "Coupling and cohesion",
+ "kind": "block",
+ "blurb": "Low coupling between classes, high cohesion inside each.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "Definitions",
+   "bullets": [
+    "Cohesion: how closely a class's parts belong together. High means everything serves one job.",
+    "Coupling: how much a class depends on others' details. Low means they talk through small interfaces."
+   ]
+  },
+  {
+   "heading": "Aim for",
+   "body": [
+    "High cohesion and low coupling, so a change stays inside one class."
+   ]
+  },
+  {
+   "heading": "Spot a problem",
+   "bullets": [
+    "Changing one class forces changes in many others (tight coupling).",
+    "A class whose methods have little to do with each other (low cohesion)."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Coupling and cohesion: define each in one line.",
+   "a": "Coupling: how much a class depends on others. Cohesion: how well a class's own parts belong together. You want low coupling and high cohesion."
+  },
+  {
+   "id": "c02",
+   "q": "Which principles and patterns lower coupling?",
+   "a": "Dependency inversion (depend on interfaces), the Law of Demeter, Observer (the subject doesn't know its listeners) and Facade (one entry point)."
+  }
+ ],
+ "diagrams": []
+}

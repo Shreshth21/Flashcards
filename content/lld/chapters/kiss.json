@@ -1,0 +1,44 @@
+{
+ "slug": "kiss",
+ "title": "KISS",
+ "kind": "block",
+ "blurb": "Keep it simple: the plainest design that meets today's requirements.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "In one line",
+   "body": [
+    "Prefer fewer classes, fewer layers and obvious names. Complexity has to earn its place."
+   ]
+  },
+  {
+   "heading": "In a machine-coding round",
+   "bullets": [
+    "A working, clear core flow beats a half-built framework.",
+    "Add an interface where the requirements or follow-ups suggest change (pricing, matching), not everywhere.",
+    "Say out loud where you would extend, instead of building it."
+   ]
+  },
+  {
+   "heading": "Spot a violation",
+   "bullets": [
+    "Interfaces with one implementation and no reason to vary.",
+    "Factories of factories.",
+    "Generic, configurable code for a single case."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "KISS: what does it mean in a 90-minute machine-coding round?",
+   "a": "Get the core flow working with clear classes first. Put interfaces only where change is likely, and keep the rest concrete."
+  },
+  {
+   "id": "c02",
+   "q": "KISS vs \"make it extensible\": how do you balance them?",
+   "a": "Make the parts the requirements and follow-ups point at swappable; keep everything else plain. Name the other extension points aloud instead of building them."
+  }
+ ],
+ "diagrams": []
+}

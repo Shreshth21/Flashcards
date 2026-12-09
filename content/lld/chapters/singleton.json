@@ -42,6 +42,10 @@
  "diagrams": [],
  "usedIn": [
   {
+   "chapter": "logging-framework",
+   "note": "The logger factory is one shared instance."
+  },
+  {
    "chapter": "parking-lot",
    "note": "Often expected for ParkingLot; here one instance is passed to every gate instead."
   }

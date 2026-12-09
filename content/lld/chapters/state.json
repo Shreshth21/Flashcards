@@ -1,0 +1,76 @@
+{
+ "slug": "state",
+ "title": "State",
+ "kind": "block",
+ "blurb": "An object's behaviour changes with its state: one class per state.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "The object holds a State. Each state class implements every action as it should work in that state, and moves the object on to the next state."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "What an action does depends on a status: vending machine, ATM, order, elevator.",
+    "You would otherwise switch on the status in every method."
+   ]
+  },
+  {
+   "heading": "Look-alikes",
+   "bullets": [
+    "Strategy is picked from outside and rarely changes; states replace each other as the object moves on."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "State: what smell does it remove?",
+   "a": "The same switch on a status field repeated in every method. Each state becomes a class that knows what each action means in that state."
+  },
+  {
+   "id": "c02",
+   "q": "State: who changes the current state, the object or the state classes?",
+   "a": "Usually the state classes: HasMoney.select() does its work, then sets the machine's state to Dispensing. Transitions live with the state that causes them."
+  },
+  {
+   "id": "c03",
+   "q": "State: when is an enum plus a table of allowed transitions enough?",
+   "a": "When states only gate which transitions are allowed and don't behave differently, like an order's status. Use State classes when behaviour differs per state."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "vending-machine",
+   "note": "Idle, HasMoney and Dispensing each decide what every action means."
+  },
+  {
+   "chapter": "elevator-system",
+   "note": "Idle, moving, doors open and maintenance allow different actions."
+  },
+  {
+   "chapter": "bookmyshow",
+   "note": "A booking moves from pending to confirmed, expired or cancelled."
+  },
+  {
+   "chapter": "atm",
+   "note": "Idle, HasCard, Authenticated and Dispensing gate every action."
+  },
+  {
+   "chapter": "hotel-booking",
+   "note": "A booking goes reserved → checked in → checked out, or cancelled."
+  },
+  {
+   "chapter": "ride-sharing",
+   "note": "A ride moves requested → accepted → in progress → completed."
+  },
+  {
+   "chapter": "food-delivery",
+   "note": "An order moves placed → accepted → preparing → ready → picked up → delivered."
+  }
+ ]
+}

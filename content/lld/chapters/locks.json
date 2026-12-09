@@ -1,0 +1,78 @@
+{
+ "slug": "locks",
+ "title": "Locks and synchronized",
+ "kind": "block",
+ "blurb": "Make check-then-act steps atomic, so threads can't interleave them.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A lock (synchronized, ReentrantLock) lets one thread at a time run a critical section."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "A check and an update must happen together: is the seat free? then book it."
+   ]
+  },
+  {
+   "heading": "Tips",
+   "bullets": [
+    "Lock the smallest thing that works: one floor, one show, one account.",
+    "Keep critical sections short: no I/O or callbacks inside.",
+    "Take several locks in a fixed order to avoid deadlock.",
+    "ReadWriteLock only when reads really don't change anything."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Locks: what is a check-then-act race? Give an example.",
+   "a": "Two threads both see a seat as free, then both book it. The check and the update must happen as one atomic step, under a lock or with compare-and-set."
+  },
+  {
+   "id": "c02",
+   "q": "Locks: a transfer locks two accounts. How do you avoid deadlock?",
+   "a": "Always take the locks in the same order (say, by account id), so two threads can never wait on each other in a cycle."
+  },
+  {
+   "id": "c03",
+   "q": "synchronized vs ReentrantLock?",
+   "a": "synchronized is simpler and always released. ReentrantLock adds tryLock with a timeout, fairness and several conditions, but must be unlocked in a finally block."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "lru-cache",
+   "note": "get and put share one lock, because get also reorders the list."
+  },
+  {
+   "chapter": "rate-limiter",
+   "note": "One lock per bucket for refill-and-take."
+  },
+  {
+   "chapter": "parking-lot",
+   "note": "One lock per floor makes finding and taking a spot one atomic step."
+  },
+  {
+   "chapter": "bookmyshow",
+   "note": "One lock per show makes holding several seats all-or-nothing."
+  },
+  {
+   "chapter": "hotel-booking",
+   "note": "One lock per room makes check-and-book atomic."
+  },
+  {
+   "chapter": "pub-sub-queue",
+   "note": "Append and wait use the topic's lock and a condition."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "One thread or lock per order book."
+  }
+ ]
+}

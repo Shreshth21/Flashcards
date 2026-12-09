@@ -1,0 +1,219 @@
+{
+ "slug": "notification-service",
+ "title": "Notification service",
+ "kind": "design",
+ "blurb": "One send() for email, SMS and push: queued, prioritised, retried, and never sent twice.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Which channels: email, SMS, push, in-app?",
+   "why": "Each is a Channel class, made by a factory."
+  },
+  {
+   "q": "Do users choose their channels and quiet hours?",
+   "why": "You need a preferences lookup before sending."
+  },
+  {
+   "q": "Must every message arrive (an OTP), or is best effort fine (a promotion)?",
+   "why": "Sets priority, retries, and whether failures go to a dead-letter store."
+  },
+  {
+   "q": "What volume, and must sending be async?",
+   "why": "A queue and workers, so callers never wait on an SMS gateway."
+  },
+  {
+   "q": "Templates with variables?",
+   "why": "A template engine renders \"Hi {name}\" per channel."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Other services ask it to notify a user. It checks the user's preferences, renders a template, and sends by email, SMS or push, retrying failures and never sending the same notification twice."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "NotificationService: send(request).",
+    "NotificationRequest: user, type, data, priority, idempotency key.",
+    "Channel (interface): EmailChannel, SmsChannel, PushChannel; ChannelFactory.",
+    "PreferenceStore and TemplateEngine.",
+    "Priority queues and Worker threads; RetryPolicy; a dead-letter store."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "send() checks the request, drops a duplicate key, puts it on a queue and returns at once.",
+    "Separate queues per priority, so OTPs never wait behind a marketing blast.",
+    "Workers check preferences and quiet hours, render the template and send through the channel.",
+    "Failures retry with exponential backoff and jitter; after N tries the message goes to the dead-letter store.",
+    "A new channel is one class plus a factory entry (open/closed)."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "A rate limit per user.",
+    "Quiet hours.",
+    "Delivery receipts.",
+    "A daily digest instead of many emails."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Notification service: what happens between send() and the SMS arriving?",
+   "a": "send() drops duplicates and queues the request. A worker takes it, checks the user's preferences, renders the template, gets the channel from a factory, sends, and retries on failure.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Notification service: how do you add WhatsApp as a channel?",
+   "a": "Write a WhatsAppChannel that implements Channel and register it in the ChannelFactory. Nothing else changes."
+  },
+  {
+   "id": "c03",
+   "q": "Notification service: how do OTPs avoid waiting behind a big marketing send?",
+   "a": "Separate queues per priority (or one priority queue), and workers that always drain high priority first."
+  },
+  {
+   "id": "c04",
+   "q": "Notification service: how do retries work, and what if a message keeps failing?",
+   "a": "Retry with exponential backoff plus random jitter, up to a limit. Then move it to a dead-letter store to inspect or retry by hand."
+  },
+  {
+   "id": "c05",
+   "q": "Notification service: how do you avoid sending the same notification twice?",
+   "a": "Every request carries an idempotency key. Keep the keys you have accepted for a while; a repeat with the same key is ignored."
+  },
+  {
+   "id": "c06",
+   "q": "Notification service: why is sending asynchronous?",
+   "a": "Gateways are slow and flaky. A queue lets the caller return at once and lets workers absorb spikes (producer-consumer)."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "7 classes",
+    "steps": [
+     {
+      "caption": "send() queues the request; workers pick a channel from the factory and send.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 248,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "NotificationService",
+          "fields": [
+           "queues by priority"
+          ],
+          "methods": [
+           "send(request)"
+          ],
+          "x": 10,
+          "y": 8,
+          "w": 151
+         },
+         {
+          "id": "worker",
+          "name": "Worker",
+          "methods": [
+           "run()"
+          ],
+          "x": 213,
+          "y": 8,
+          "w": 84
+         },
+         {
+          "id": "factory",
+          "name": "ChannelFactory",
+          "methods": [
+           "of(type)"
+          ],
+          "x": 27,
+          "y": 116,
+          "w": 116
+         },
+         {
+          "id": "channel",
+          "name": "Channel",
+          "stereo": "interface",
+          "methods": [
+           "send(message)"
+          ],
+          "x": 206,
+          "y": 116,
+          "w": 97
+         },
+         {
+          "id": "email",
+          "name": "EmailChannel",
+          "x": 6,
+          "y": 218,
+          "w": 101
+         },
+         {
+          "id": "sms",
+          "name": "SmsChannel",
+          "x": 126,
+          "y": 218,
+          "w": 88
+         },
+         {
+          "id": "push",
+          "name": "PushChannel",
+          "x": 236,
+          "y": 218,
+          "w": 95
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "worker",
+          "kind": "uses"
+         },
+         {
+          "from": "worker",
+          "to": "factory",
+          "kind": "uses"
+         },
+         {
+          "from": "factory",
+          "to": "channel",
+          "kind": "uses"
+         },
+         {
+          "from": "email",
+          "to": "channel",
+          "kind": "implements"
+         },
+         {
+          "from": "sms",
+          "to": "channel",
+          "kind": "implements"
+         },
+         {
+          "from": "push",
+          "to": "channel",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

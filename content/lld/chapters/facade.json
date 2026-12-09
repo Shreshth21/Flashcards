@@ -1,0 +1,40 @@
+{
+ "slug": "facade",
+ "title": "Facade",
+ "kind": "block",
+ "blurb": "One simple entry point in front of a complicated subsystem.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A class with a few high-level methods that calls the many classes behind it in the right order."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "Callers keep calling the same five classes in sequence: place an order means inventory, payment, shipping and email."
+   ]
+  },
+  {
+   "heading": "Note",
+   "bullets": [
+    "The classes behind it stay usable directly: a facade is a convenience, not a wall."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Facade: what does it give callers?",
+   "a": "One simple method (checkout(cart)) instead of calling inventory, payment, shipping and notifications in the right order themselves."
+  },
+  {
+   "id": "c02",
+   "q": "Is a service class in an LLD answer usually a facade?",
+   "a": "Often: OrderService.place() coordinates several parts behind one call. Keep it thin; the rules stay in the parts."
+  }
+ ],
+ "diagrams": []
+}

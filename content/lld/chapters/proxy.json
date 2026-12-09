@@ -1,0 +1,43 @@
+{
+ "slug": "proxy",
+ "title": "Proxy",
+ "kind": "block",
+ "blurb": "A stand-in with the same interface that controls access to the real object.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A class with the real object's interface that decides when, or whether, to call it."
+   ]
+  },
+  {
+   "heading": "Kinds",
+   "bullets": [
+    "Virtual: creates the costly real object only on first use.",
+    "Protection: checks permissions first.",
+    "Caching: returns stored results.",
+    "Remote: hides a network call."
+   ]
+  },
+  {
+   "heading": "Look-alikes",
+   "bullets": [
+    "Decorator adds behaviour; Adapter changes the interface."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Proxy: name three kinds and what each controls.",
+   "a": "Virtual: creates the real object on first use. Protection: checks permissions before calling. Caching: returns stored results instead of calling again."
+  },
+  {
+   "id": "c02",
+   "q": "Proxy vs Decorator?",
+   "a": "Same structure. A proxy manages access to one real object, often creating it itself; a decorator adds features and is stacked by the caller."
+  }
+ ],
+ "diagrams": []
+}

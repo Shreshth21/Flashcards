@@ -1,0 +1,219 @@
+{
+ "slug": "hotel-booking",
+ "title": "Hotel booking",
+ "kind": "design",
+ "blurb": "Date ranges that must not overlap, a lock per room, and prices that change by night.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Does a guest book a room type, or a specific room?",
+   "why": "By type, you assign a room later; by room, you check that exact room."
+  },
+  {
+   "q": "Can bookings be cancelled or changed?",
+   "why": "Booking states, and refund rules."
+  },
+  {
+   "q": "Is the price fixed, or does it change by season, weekend or demand?",
+   "why": "A PricingStrategy per night."
+  },
+  {
+   "q": "One hotel, or many?",
+   "why": "Many means searching across hotels by city and dates."
+  },
+  {
+   "q": "Can two guests book at the same moment?",
+   "why": "The availability check and the booking must be one atomic step per room."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Guests search for rooms free between a check-in and a check-out date, book one, pay, and may cancel. A room can never be booked twice for overlapping dates."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Hotel: its rooms.",
+    "Room: number, type and its bookings.",
+    "Booking: guest, room, check-in, check-out, state, price.",
+    "BookingService: search, book, cancel.",
+    "PricingStrategy: price per night."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Two stays overlap when a.checkIn < b.checkOut and b.checkIn < a.checkOut; the check-out day is free for the next guest.",
+    "Per room, bookings sit in a TreeMap by check-in, so a clash check looks only at the neighbours: O(log n).",
+    "Book under the room's lock: check for overlap and add the booking in one step.",
+    "Booking states: reserved → checked in → checked out, or cancelled.",
+    "Price per night from a PricingStrategy; the total sums the nights."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Book a room type and assign the room at check-in.",
+    "Overbooking.",
+    "Cancellation fees.",
+    "Search several hotels by city."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Hotel booking: which classes do you need?",
+   "a": "Hotel, Room (with its bookings), Booking (guest, room, dates, state), a BookingService for search, book and cancel, and a PricingStrategy.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Hotel booking: when do two bookings of a room overlap?",
+   "a": "When a.checkIn < b.checkOut and b.checkIn < a.checkOut. Touching dates, where one guest checks out the day the next checks in, do not overlap."
+  },
+  {
+   "id": "c03",
+   "q": "Hotel booking: how do you stop two guests booking the same room for overlapping dates?",
+   "a": "Check for overlap and add the booking in one step under the room's lock (in a database: a unique row per room per night).",
+   "bullets": [
+    "Lock per room, so bookings of other rooms don't wait."
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Hotel booking: how do you check overlaps fast for a room with many bookings?",
+   "a": "Keep its bookings in a TreeMap keyed by check-in. Only the booking starting just before your check-out (floorEntry) can clash, so it is one lookup."
+  },
+  {
+   "id": "c05",
+   "q": "Hotel booking: how do you price weekends and peak season?",
+   "a": "A PricingStrategy gives the price of each night and the total sums the nights. Weekend and seasonal rules are new strategies, or decorators over a base price."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "Each room keeps its own bookings, so the overlap check and the lock are per room.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 432,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "BookingService",
+          "methods": [
+           "search(type, dates)",
+           "book(guest, room, dates)",
+           "cancel(id)"
+          ],
+          "x": 88,
+          "y": 8,
+          "w": 164
+         },
+         {
+          "id": "hotel",
+          "name": "Hotel",
+          "fields": [
+           "name, city",
+           "rooms"
+          ],
+          "x": 43,
+          "y": 126,
+          "w": 84
+         },
+         {
+          "id": "price",
+          "name": "PricingStrategy",
+          "stereo": "interface",
+          "methods": [
+           "nightly(room, date)"
+          ],
+          "x": 188,
+          "y": 126,
+          "w": 134
+         },
+         {
+          "id": "room",
+          "name": "Room",
+          "fields": [
+           "number, type",
+           "bookings (by date)"
+          ],
+          "methods": [
+           "isFree(in, out)"
+          ],
+          "x": 21,
+          "y": 230,
+          "w": 128
+         },
+         {
+          "id": "booking",
+          "name": "Booking",
+          "fields": [
+           "guest, checkIn",
+           "checkOut, state"
+          ],
+          "x": 200,
+          "y": 230,
+          "w": 110
+         },
+         {
+          "id": "type",
+          "name": "RoomType",
+          "stereo": "enum",
+          "fields": [
+           "SINGLE, DOUBLE",
+           "SUITE"
+          ],
+          "x": 118,
+          "y": 352,
+          "w": 103
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "hotel",
+          "kind": "uses"
+         },
+         {
+          "from": "svc",
+          "to": "price",
+          "kind": "uses"
+         },
+         {
+          "from": "hotel",
+          "to": "room",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "room",
+          "to": "booking",
+          "kind": "has"
+         },
+         {
+          "from": "room",
+          "to": "type",
+          "kind": "uses"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

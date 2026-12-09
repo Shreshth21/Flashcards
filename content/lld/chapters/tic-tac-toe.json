@@ -1,0 +1,241 @@
+{
+ "slug": "tic-tac-toe",
+ "title": "Tic-tac-toe",
+ "kind": "design",
+ "blurb": "Two players, an N×N board, a win check in O(1) per move, and a bot that slots in for a human.",
+ "readMinutes": 4,
+ "askFirst": [
+  {
+   "q": "Is the board always 3×3, or N×N?",
+   "why": "N×N rules out hard-coded win lines: you need counters per row and column."
+  },
+  {
+   "q": "How many players, and can a bot play?",
+   "why": "A bot means Player is an interface, with Human and Bot behind it."
+  },
+  {
+   "q": "Is a win a full line, or K in a row?",
+   "why": "K in a row on a big board changes the win check from counters to counting out from the last move."
+  },
+  {
+   "q": "Is undo needed?",
+   "why": "Undo means each move is an object (Command) you can reverse."
+  },
+  {
+   "q": "Console only, or a UI later?",
+   "why": "Keep the game logic free of printing so a UI or tests can reuse it."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Two players take turns placing their mark on an N×N board. The first to fill a row, a column or a diagonal wins; a full board with no winner is a draw."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Game: the players, whose turn it is, and the status (in progress, won, draw).",
+    "Board: the cells; validates and places a move.",
+    "Player (interface) with HumanPlayer and BotPlayer: each returns its next Move.",
+    "Move: row, column and mark.",
+    "WinChecker: counters per row, column and both diagonals."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Win check in O(1): add +1 for X and −1 for O to the move's row, column and diagonals; a counter at ±N is a win.",
+    "Player is an interface, so a bot replaces a human without touching Game (Strategy).",
+    "Board validates moves; Game owns turns and status. Neither prints anything.",
+    "Moves are kept on a stack, so undo pops one and reverses its counters."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "N×N with K in a row.",
+    "Undo the last move.",
+    "A bot that never loses (minimax).",
+    "Replay a saved game."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Tic-tac-toe: which classes do you start with, and who owns what?",
+   "a": "Game owns turn order and status; Board owns the cells and validates a move; a Player (human or bot) chooses the move; WinChecker decides whether it won.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Tic-tac-toe on an N×N board: how do you check for a win in O(1) after each move?",
+   "a": "Keep a counter for each row, each column and both diagonals. Add +1 for X or −1 for O to the move's row and column (and a diagonal if it is on one). A counter reaching +N or −N is a win.",
+   "bullets": [
+    "No rescanning of the board.",
+    "A cell is on the anti-diagonal when row + col == N − 1."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Tic-tac-toe: how do you let a bot replace a human without changing Game?",
+   "a": "Player is an interface with nextMove(board). HumanPlayer reads input and BotPlayer computes a move; Game only ever calls nextMove."
+  },
+  {
+   "id": "c04",
+   "q": "Tic-tac-toe: how would you add undo?",
+   "a": "Record each move as a Move object on a stack. Undo pops it, clears the cell, reverses its counters and hands the turn back."
+  },
+  {
+   "id": "c05",
+   "q": "Tic-tac-toe: the rule becomes \"K in a row\" on a 15×15 board. What changes?",
+   "a": "Counters only work for full lines. After each move, count matching marks outward from it in four directions (row, column, two diagonals); K or more in one direction is a win. O(K) per move."
+  },
+  {
+   "id": "c06",
+   "q": "Tic-tac-toe: why should Board and Game never print?",
+   "a": "Single responsibility: the same logic then runs under a console, a web UI or tests. A separate renderer reads the board and draws it."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "7 classes",
+    "steps": [
+     {
+      "caption": "Game holds the board and two players; WinChecker keeps the counters. Human and Bot are interchangeable players.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 306,
+        "classes": [
+         {
+          "id": "game",
+          "name": "Game",
+          "fields": [
+           "board, players",
+           "turn, status"
+          ],
+          "methods": [
+           "play()"
+          ],
+          "x": 34,
+          "y": 8,
+          "w": 103
+         },
+         {
+          "id": "win",
+          "name": "WinChecker",
+          "fields": [
+           "rows[], cols[]",
+           "diag, anti"
+          ],
+          "methods": [
+           "record(move)"
+          ],
+          "x": 204,
+          "y": 8,
+          "w": 103
+         },
+         {
+          "id": "board",
+          "name": "Board",
+          "fields": [
+           "cells[n][n]"
+          ],
+          "methods": [
+           "place(move)",
+           "isFull()"
+          ],
+          "x": 42,
+          "y": 130,
+          "w": 85
+         },
+         {
+          "id": "player",
+          "name": "Player",
+          "stereo": "interface",
+          "methods": [
+           "nextMove(board)"
+          ],
+          "x": 200,
+          "y": 130,
+          "w": 110
+         },
+         {
+          "id": "move",
+          "name": "Move",
+          "fields": [
+           "row, col, mark"
+          ],
+          "x": 6,
+          "y": 252,
+          "w": 101
+         },
+         {
+          "id": "human",
+          "name": "HumanPlayer",
+          "methods": [
+           "nextMove(b)"
+          ],
+          "x": 122,
+          "y": 252,
+          "w": 95
+         },
+         {
+          "id": "bot",
+          "name": "BotPlayer",
+          "methods": [
+           "nextMove(b)"
+          ],
+          "x": 241,
+          "y": 252,
+          "w": 85
+         }
+        ],
+        "relations": [
+         {
+          "from": "game",
+          "to": "win",
+          "kind": "uses"
+         },
+         {
+          "from": "game",
+          "to": "board",
+          "kind": "has"
+         },
+         {
+          "from": "game",
+          "to": "player",
+          "kind": "has",
+          "label": "2"
+         },
+         {
+          "from": "board",
+          "to": "move",
+          "kind": "uses"
+         },
+         {
+          "from": "human",
+          "to": "player",
+          "kind": "implements"
+         },
+         {
+          "from": "bot",
+          "to": "player",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

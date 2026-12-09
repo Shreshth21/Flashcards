@@ -1,0 +1,217 @@
+{
+ "slug": "stock-exchange",
+ "title": "Stock exchange",
+ "kind": "design",
+ "blurb": "An order book per stock, price-time priority, partial fills, and one thread per book.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Which order types: limit, market, stop?",
+   "why": "Each type matches differently; limit and market are the core."
+  },
+  {
+   "q": "How are orders matched: price, then time?",
+   "why": "Sets the order book's data structures."
+  },
+  {
+   "q": "Are partial fills allowed?",
+   "why": "An order can trade with several others and stay on the book with what is left."
+  },
+  {
+   "q": "Can orders be cancelled or changed?",
+   "why": "Needs a fast lookup by order id."
+  },
+  {
+   "q": "How many stocks, and how much load?",
+   "why": "One book per stock, each handled by one thread."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Traders place buy and sell orders for a stock. The exchange keeps an order book per stock, matches a buy with a sell when their prices cross, records the trades, and lets traders cancel open orders."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Exchange: an order book per symbol.",
+    "OrderBook: bids, asks, and orders by id.",
+    "Order: id, trader, side, type, price, quantity, filled, time, status.",
+    "Trade: buy order, sell order, price, quantity, time.",
+    "TradeListener (interface): market data, trader accounts."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Bids: highest price first; asks: lowest price first; at the same price, earliest first (price-time priority).",
+    "A buy matches while the best ask is at or below its price: trade at the resting order's price for the smaller quantity, and repeat.",
+    "Leftover rests on the book (limit) or is cancelled (market).",
+    "One thread (or lock) per book: strict order within a stock, parallel across stocks.",
+    "Cancel marks the order and it is removed lazily when it reaches the top.",
+    "Trades go to listeners: the market data feed, accounts, the audit log."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Market orders on a thin book.",
+    "Stop orders.",
+    "Modifying an order (it loses its time priority).",
+    "Rebuilding the book after a crash."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Stock exchange: how is an order book built?",
+   "a": "Bids sorted highest price first and asks lowest first, earliest first at the same price. Plus a map from order id to order, for cancels.",
+   "bullets": [
+    "Two heaps work; a TreeMap from price to a FIFO queue makes price levels easy to show."
+   ],
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Stock exchange: a buy for 100 at ₹101 arrives; the asks are 60 at ₹100 and 80 at ₹101. What trades happen?",
+   "a": "60 at ₹100, then 40 at ₹101. The buy is filled, and the ₹101 ask stays on the book with 40 left.",
+   "bullets": [
+    "Trades happen at the resting order's price."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Stock exchange: why one thread per stock?",
+   "a": "Matching must happen strictly in order within one book, so one thread (or lock) per stock. Different stocks match in parallel."
+  },
+  {
+   "id": "c04",
+   "q": "Stock exchange: how do you cancel an order buried in a heap?",
+   "a": "Find it by id and mark it cancelled; when it reaches the top, pop it and skip it. A price-level TreeMap with linked lists allows O(1) removal instead."
+  },
+  {
+   "id": "c05",
+   "q": "Stock exchange: limit vs market order: how does matching differ?",
+   "a": "A limit order trades only at its price or better, and rests on the book if not filled. A market order takes the best prices until filled, and anything left is cancelled."
+  },
+  {
+   "id": "c06",
+   "q": "Stock exchange: how do accounts and the market data feed learn about trades?",
+   "a": "Observer: they register as TradeListeners and get each Trade after it is made."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "5 classes",
+    "steps": [
+     {
+      "caption": "One order book per stock: bids and asks in priority order, plus a map by id for cancels.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 334,
+        "classes": [
+         {
+          "id": "ex",
+          "name": "Exchange",
+          "fields": [
+           "books by symbol"
+          ],
+          "methods": [
+           "place(order)",
+           "cancel(orderId)"
+          ],
+          "x": 115,
+          "y": 8,
+          "w": 110
+         },
+         {
+          "id": "book",
+          "name": "OrderBook",
+          "fields": [
+           "bids (max first)",
+           "asks (min first)",
+           "byId"
+          ],
+          "methods": [
+           "match(order)"
+          ],
+          "x": 27,
+          "y": 130,
+          "w": 116
+         },
+         {
+          "id": "order",
+          "name": "Order",
+          "fields": [
+           "side, type",
+           "price, qty, filled",
+           "time, status"
+          ],
+          "x": 191,
+          "y": 130,
+          "w": 128
+         },
+         {
+          "id": "trade",
+          "name": "Trade",
+          "fields": [
+           "buy, sell",
+           "price, qty"
+          ],
+          "x": 43,
+          "y": 266,
+          "w": 84
+         },
+         {
+          "id": "listener",
+          "name": "TradeListener",
+          "stereo": "interface",
+          "methods": [
+           "onTrade(trade)"
+          ],
+          "x": 200,
+          "y": 266,
+          "w": 109
+         }
+        ],
+        "relations": [
+         {
+          "from": "ex",
+          "to": "book",
+          "kind": "has",
+          "label": "1..*"
+         },
+         {
+          "from": "book",
+          "to": "order",
+          "kind": "has"
+         },
+         {
+          "from": "book",
+          "to": "trade",
+          "kind": "uses",
+          "label": "makes"
+         },
+         {
+          "from": "book",
+          "to": "listener",
+          "kind": "uses",
+          "label": "notifies"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

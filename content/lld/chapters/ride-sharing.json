@@ -1,0 +1,209 @@
+{
+ "slug": "ride-sharing",
+ "title": "Ride sharing (Uber)",
+ "kind": "design",
+ "blurb": "Find nearby drivers fast, assign exactly one, and move the ride through its states.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "Which ride types: solo, pool?",
+   "why": "Pooling matches several riders to one route: much harder, usually out of scope."
+  },
+  {
+   "q": "How is a driver matched: nearest, best rated, quickest to arrive?",
+   "why": "Goes behind a MatchingStrategy."
+  },
+  {
+   "q": "Can a driver decline?",
+   "why": "Then the ride is offered to the next driver after a timeout."
+  },
+  {
+   "q": "How is the fare worked out, and is there surge pricing?",
+   "why": "A PricingStrategy with a surge factor per area."
+  },
+  {
+   "q": "Can the rider or driver cancel, and is there a fee?",
+   "why": "More ride states and transitions."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A rider asks for a ride from A to B. The system finds a nearby free driver, who accepts, picks up the rider and completes the trip; then the fare is charged."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Rider and Driver (location, status: available, on trip, offline).",
+    "Ride: rider, driver, pickup, drop, state, fare.",
+    "RideService: request, accept, start, end, cancel.",
+    "MatchingStrategy: ranks nearby drivers.",
+    "LocationIndex: drivers by grid cell.",
+    "PricingStrategy: base + per km + per minute, × surge."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Driver locations go into a grid (or geohash) index; a search looks at the rider's cell and its neighbours, then widens.",
+    "The MatchingStrategy ranks candidates; the ride is offered to the best, then the next on decline or timeout.",
+    "Assigning a driver is a compare-and-set of their status from available to on trip: only one ride wins.",
+    "Ride states: requested → accepted → in progress → completed, or cancelled; invalid moves are refused.",
+    "Rider and driver apps observe the ride for status and location."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Surge pricing.",
+    "Pooled rides.",
+    "Driver and rider ratings.",
+    "Scheduled rides."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Ride sharing: which classes do you need?",
+   "a": "Rider, Driver (location, status), Ride (state, fare), RideService, a MatchingStrategy, a LocationIndex for nearby drivers and a PricingStrategy.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Ride sharing: how do you find nearby drivers fast?",
+   "a": "Split the map into a grid (or geohash cells). Keep the drivers in each cell, updated on every location ping. Search the rider's cell and its neighbours, widening if none are found."
+  },
+  {
+   "id": "c03",
+   "q": "Ride sharing: two requests try to grab the same driver at once. How do you stop it?",
+   "a": "Assign with compare-and-set on the driver's status (available → on trip), or a version check. Only one succeeds; the other moves to its next candidate."
+  },
+  {
+   "id": "c04",
+   "q": "Ride sharing: which states does a ride go through?",
+   "a": "Requested → accepted → in progress → completed, with cancelled possible before the trip starts. Invalid moves, like ending before starting, are refused."
+  },
+  {
+   "id": "c05",
+   "q": "Ride sharing: how is the fare worked out, and where does surge go?",
+   "a": "A PricingStrategy: base + per km + per minute. Surge multiplies by a factor for the pickup area, set by demand versus free drivers."
+  },
+  {
+   "id": "c06",
+   "q": "Ride sharing: how do you switch matching from \"nearest\" to \"quickest to arrive\"?",
+   "a": "Matching is a strategy: a new EtaMatching ranks candidates by travel time. RideService doesn't change."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "5 classes",
+    "steps": [
+     {
+      "caption": "The service finds nearby drivers through the index, ranks them with a strategy, and assigns one to the ride.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 302,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "RideService",
+          "methods": [
+           "request(rider, a, b)",
+           "accept(driver, ride)",
+           "end(ride)"
+          ],
+          "x": 15,
+          "y": 8,
+          "w": 140
+         },
+         {
+          "id": "match",
+          "name": "MatchingStrategy",
+          "stereo": "interface",
+          "methods": [
+           "rank(ride, drivers)"
+          ],
+          "x": 188,
+          "y": 8,
+          "w": 134
+         },
+         {
+          "id": "ride",
+          "name": "Ride",
+          "fields": [
+           "rider, driver",
+           "state, fare"
+          ],
+          "x": 36,
+          "y": 126,
+          "w": 97
+         },
+         {
+          "id": "index",
+          "name": "LocationIndex",
+          "fields": [
+           "cell → drivers"
+          ],
+          "methods": [
+           "near(location)"
+          ],
+          "x": 200,
+          "y": 126,
+          "w": 109
+         },
+         {
+          "id": "driver",
+          "name": "Driver",
+          "fields": [
+           "location",
+           "status, version"
+          ],
+          "x": 115,
+          "y": 234,
+          "w": 110
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "match",
+          "kind": "uses"
+         },
+         {
+          "from": "svc",
+          "to": "ride",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "svc",
+          "to": "index",
+          "kind": "uses"
+         },
+         {
+          "from": "ride",
+          "to": "driver",
+          "kind": "uses"
+         },
+         {
+          "from": "index",
+          "to": "driver",
+          "kind": "has"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

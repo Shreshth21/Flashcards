@@ -37,6 +37,10 @@
   {
    "chapter": "parking-lot",
    "note": "Car, Bike and Truck can stand in for Vehicle anywhere."
+  },
+  {
+   "chapter": "chess",
+   "note": "Every Piece must answer moves(), even with an empty list."
   }
  ]
 }

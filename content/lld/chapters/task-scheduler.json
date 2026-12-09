@@ -1,0 +1,218 @@
+{
+ "slug": "task-scheduler",
+ "title": "Task scheduler",
+ "kind": "design",
+ "blurb": "A heap of tasks by next run time, one thread that waits for the earliest, and a pool that runs them.",
+ "readMinutes": 6,
+ "askFirst": [
+  {
+   "q": "One-off, fixed-rate and cron tasks?",
+   "why": "Each schedule type is a Trigger that works out the next run time."
+  },
+  {
+   "q": "How many tasks may run at once?",
+   "why": "Sets the size of the worker pool."
+  },
+  {
+   "q": "If a run overruns its next start, skip it or queue it?",
+   "why": "Decides fixed-rate versus fixed-delay behaviour."
+  },
+  {
+   "q": "Retries on failure?",
+   "why": "A retry policy with backoff."
+  },
+  {
+   "q": "Must tasks survive a restart?",
+   "why": "In memory for the round; persistence is a follow-up."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Clients submit tasks to run once at a given time, or again and again at a fixed rate or on a cron schedule. The scheduler runs each at the right time on a pool of workers and lets clients cancel them."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Scheduler: schedule, cancel.",
+    "ScheduledTask: id, the task, its trigger, next run time, state.",
+    "Task (interface): run().",
+    "Trigger (interface): OneOff, FixedRate, Cron; next(after).",
+    "A min-heap by next run time, one dispatcher thread, a worker pool."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Tasks sit in a min-heap by next run time. One dispatcher thread waits until the earliest is due, then hands it to the workers.",
+    "The dispatcher waits on a condition with a timeout, and is woken when an earlier task arrives. Java's DelayQueue does exactly this.",
+    "After a run, the trigger gives the next time and the task goes back in the heap.",
+    "Cancel marks the task cancelled; the dispatcher skips it when it reaches the top.",
+    "Failures retry with backoff up to a limit, then the task is marked failed."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Survive restarts.",
+    "Run on several machines without double runs.",
+    "Tasks that depend on others.",
+    "Runs missed during downtime."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Task scheduler: what are the moving parts?",
+   "a": "A min-heap of tasks by next run time, one dispatcher thread that waits for the earliest, and a worker pool that runs them. A Trigger works out each task's next time.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Task scheduler: how does the dispatcher wait without polling?",
+   "a": "It looks at the heap's top and awaits on a condition until that time. A new task earlier than the top signals it to wake and look again."
+  },
+  {
+   "id": "c03",
+   "q": "Task scheduler: why hand tasks to a worker pool instead of running them on the dispatcher?",
+   "a": "A slow task would delay every other task. The dispatcher only keeps time; the workers run the tasks (producer-consumer)."
+  },
+  {
+   "id": "c04",
+   "q": "Task scheduler: how do you cancel a task that's already in the heap?",
+   "a": "Mark it cancelled (find it through a map from id to task). Removing from a heap is O(n), so the dispatcher simply skips cancelled tasks when they reach the top."
+  },
+  {
+   "id": "c05",
+   "q": "Task scheduler: how do one-off, fixed-rate and cron tasks share one scheduler?",
+   "a": "Each has a Trigger with next(lastRun). After a run, the scheduler asks for the next time and re-queues the task, or drops it when there is none."
+  },
+  {
+   "id": "c06",
+   "q": "Task scheduler: fixed rate vs fixed delay?",
+   "a": "Fixed rate plans from the scheduled start (every 10 s on the clock). Fixed delay waits 10 s after the previous run finishes. They behave differently when a run overruns."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "The scheduler keeps tasks in a heap by next run. A trigger says when each runs again; the task itself is just run().",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 314,
+        "classes": [
+         {
+          "id": "sched",
+          "name": "Scheduler",
+          "fields": [
+           "heap by nextRun",
+           "workers"
+          ],
+          "methods": [
+           "schedule(task, trigger)",
+           "cancel(id)"
+          ],
+          "x": 91,
+          "y": 8,
+          "w": 158
+         },
+         {
+          "id": "st",
+          "name": "ScheduledTask",
+          "fields": [
+           "task, trigger",
+           "nextRun, state"
+          ],
+          "x": 30,
+          "y": 144,
+          "w": 109
+         },
+         {
+          "id": "trigger",
+          "name": "Trigger",
+          "stereo": "interface",
+          "methods": [
+           "next(after)"
+          ],
+          "x": 212,
+          "y": 144,
+          "w": 85
+         },
+         {
+          "id": "task",
+          "name": "Task",
+          "stereo": "interface",
+          "methods": [
+           "run()"
+          ],
+          "x": 15,
+          "y": 248,
+          "w": 84
+         },
+         {
+          "id": "rate",
+          "name": "FixedRate",
+          "fields": [
+           "period"
+          ],
+          "x": 128,
+          "y": 248,
+          "w": 84
+         },
+         {
+          "id": "cron",
+          "name": "Cron",
+          "fields": [
+           "expression"
+          ],
+          "x": 241,
+          "y": 248,
+          "w": 84
+         }
+        ],
+        "relations": [
+         {
+          "from": "sched",
+          "to": "st",
+          "kind": "has",
+          "label": "0..*"
+         },
+         {
+          "from": "st",
+          "to": "trigger",
+          "kind": "uses"
+         },
+         {
+          "from": "st",
+          "to": "task",
+          "kind": "uses"
+         },
+         {
+          "from": "rate",
+          "to": "trigger",
+          "kind": "implements"
+         },
+         {
+          "from": "cron",
+          "to": "trigger",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

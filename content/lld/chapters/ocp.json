@@ -42,6 +42,14 @@
   {
    "chapter": "parking-lot",
    "note": "New pricing or allocation rules are new classes, not edits."
+  },
+  {
+   "chapter": "splitwise",
+   "note": "A new split type is a new class; ExpenseService stays as it is."
+  },
+  {
+   "chapter": "chess",
+   "note": "A new piece is a new subclass; Board doesn't change."
   }
  ]
 }

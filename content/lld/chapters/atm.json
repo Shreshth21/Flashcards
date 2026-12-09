@@ -1,0 +1,234 @@
+{
+ "slug": "atm",
+ "title": "ATM",
+ "kind": "design",
+ "blurb": "Card, PIN, cash: a State machine, notes dispensed by a chain of handlers, and a reversal if the cash jams.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Which transactions: withdraw, deposit, balance, transfer?",
+   "why": "Each becomes a Transaction class."
+  },
+  {
+   "q": "Which notes does it hold, and how does it choose them?",
+   "why": "Note dispensing is a chain of handlers: 2000, then 500, then 100."
+  },
+  {
+   "q": "How many wrong PINs before the card is kept?",
+   "why": "A rule inside the card-inserted state."
+  },
+  {
+   "q": "Does the ATM call the bank for each step?",
+   "why": "A BankService interface, which tests can fake."
+  },
+  {
+   "q": "What if cash fails to come out after the account was debited?",
+   "why": "You need a reversal, and the order of debit and dispense matters."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "A user inserts a card, enters the PIN and chooses a transaction such as a withdrawal. The ATM checks with the bank and dispenses notes."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "ATM: current state, cash box, bank.",
+    "ATMState (interface): Idle, HasCard, Authenticated, Dispensing.",
+    "BankService (interface): verify PIN, debit, reverse.",
+    "NoteHandler: a chain for ₹2000, ₹500, ₹200 and ₹100 notes.",
+    "Transaction: Withdraw, BalanceEnquiry."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "State pattern: Idle accepts a card, HasCard a PIN, Authenticated a transaction; anything else is refused.",
+    "Dispensing is a chain: each handler gives as many of its notes as fit and passes the rest on.",
+    "Order: check the cash can be made → debit at the bank → dispense; if dispensing fails, reverse the debit.",
+    "The bank is an interface passed in, so tests need no network (dependency inversion).",
+    "Three wrong PINs: keep the card and end the session."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Deposit with note counting.",
+    "A daily withdrawal limit.",
+    "Mini statement.",
+    "Out of cash."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "ATM: which states are there, and what can you do in each?",
+   "a": "Idle (insert card), HasCard (enter PIN, cancel), Authenticated (choose a transaction, cancel), Dispensing (wait). Each state refuses the other actions.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "ATM: how does it decide which notes to give for ₹3700?",
+   "a": "A chain of handlers: ₹2000 gives one (1700 left), ₹500 gives three (200 left), ₹200 gives one. If anything remained at the end, the amount couldn't be dispensed.",
+   "bullets": [
+    "Chain of responsibility: a new note is one more handler.",
+    "Check first, using the notes actually in the box, before debiting anything."
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "ATM: in what order do you debit and dispense, and what if dispensing fails?",
+   "a": "Check the cash box can make the amount, then debit at the bank, then dispense. If the hardware fails, ask the bank to reverse the debit."
+  },
+  {
+   "id": "c04",
+   "q": "ATM: why is the bank an interface?",
+   "a": "The ATM depends on BankService, not on a network client. Tests pass a fake bank."
+  },
+  {
+   "id": "c05",
+   "q": "ATM: where does the \"three wrong PINs\" rule live?",
+   "a": "In the HasCard state: it counts attempts, and on the third failure keeps the card and goes back to Idle."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "7 classes",
+    "steps": [
+     {
+      "caption": "The ATM delegates each action to its current state, talks to the bank through an interface, and dispenses through a chain of note handlers.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 328,
+        "classes": [
+         {
+          "id": "atm",
+          "name": "ATM",
+          "fields": [
+           "state, cashBox"
+          ],
+          "methods": [
+           "insertCard(c)",
+           "enterPin(p)",
+           "withdraw(amt)"
+          ],
+          "x": 6,
+          "y": 8,
+          "w": 101
+         },
+         {
+          "id": "bank",
+          "name": "BankService",
+          "stereo": "interface",
+          "methods": [
+           "verify(c, pin)",
+           "debit(acc, amt)",
+           "reverse(txn)"
+          ],
+          "x": 120,
+          "y": 8,
+          "w": 101
+         },
+         {
+          "id": "notes",
+          "name": "NoteHandler",
+          "stereo": "abstract",
+          "fields": [
+           "value, next"
+          ],
+          "methods": [
+           "dispense(amt)"
+          ],
+          "x": 235,
+          "y": 8,
+          "w": 97
+         },
+         {
+          "id": "state",
+          "name": "ATMState",
+          "stereo": "interface",
+          "methods": [
+           "insertCard()",
+           "enterPin()",
+           "withdraw()"
+          ],
+          "x": 124,
+          "y": 144,
+          "w": 91
+         },
+         {
+          "id": "idle",
+          "name": "Idle",
+          "x": 15,
+          "y": 274,
+          "w": 84
+         },
+         {
+          "id": "hascard",
+          "name": "HasCard",
+          "fields": [
+           "attempts"
+          ],
+          "x": 128,
+          "y": 274,
+          "w": 84
+         },
+         {
+          "id": "authed",
+          "name": "Authenticated",
+          "x": 233,
+          "y": 274,
+          "w": 101
+         }
+        ],
+        "relations": [
+         {
+          "from": "atm",
+          "to": "bank",
+          "kind": "uses"
+         },
+         {
+          "from": "atm",
+          "to": "notes",
+          "kind": "has",
+          "label": "chain"
+         },
+         {
+          "from": "atm",
+          "to": "state",
+          "kind": "has",
+          "label": "current"
+         },
+         {
+          "from": "idle",
+          "to": "state",
+          "kind": "implements"
+         },
+         {
+          "from": "hascard",
+          "to": "state",
+          "kind": "implements"
+         },
+         {
+          "from": "authed",
+          "to": "state",
+          "kind": "implements"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

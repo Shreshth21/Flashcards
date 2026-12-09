@@ -43,6 +43,10 @@
   {
    "chapter": "parking-lot",
    "note": "VehicleFactory builds Car, Bike or Truck from what the gate reads."
+  },
+  {
+   "chapter": "notification-service",
+   "note": "ChannelFactory builds the sender for each channel."
   }
  ],
  "code": {

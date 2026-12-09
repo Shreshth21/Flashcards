@@ -1,0 +1,50 @@
+{
+ "slug": "optimistic-locking",
+ "title": "Optimistic locking",
+ "kind": "block",
+ "blurb": "Take no lock; check nothing changed when you write.",
+ "readMinutes": 3,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "Each record has a version. Read it, work, then write only if the version is unchanged, bumping it. If it changed, someone else got there first: retry or give up. In memory, compareAndSet does the same."
+   ]
+  },
+  {
+   "heading": "Reach for it when",
+   "bullets": [
+    "Conflicts are rare and you don't want to hold locks: bookings, driver assignment, stock counts."
+   ]
+  },
+  {
+   "heading": "Versus pessimistic",
+   "bullets": [
+    "Pessimistic locks first and makes others wait: better when conflicts are frequent."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Optimistic locking: how does the write notice a conflict?",
+   "a": "UPDATE … SET …, version = version + 1 WHERE id = ? AND version = ?. If no row changed, someone else updated first: reload and retry, or report it."
+  },
+  {
+   "id": "c02",
+   "q": "Optimistic or pessimistic locking: how do you choose?",
+   "a": "Optimistic when conflicts are rare: no waiting, the odd retry. Pessimistic when conflicts are common, like a popular seat, where retries would waste work."
+  }
+ ],
+ "diagrams": [],
+ "usedIn": [
+  {
+   "chapter": "bookmyshow",
+   "note": "A version on each ShowSeat lets a hold succeed only if nothing changed."
+  },
+  {
+   "chapter": "ride-sharing",
+   "note": "Compare-and-set on the driver's status assigns them once."
+  }
+ ]
+}

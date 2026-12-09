@@ -1,0 +1,211 @@
+{
+ "slug": "library-management",
+ "title": "Library management",
+ "kind": "design",
+ "blurb": "Books vs physical copies, loans with due dates and fines, and a reservation queue that notifies.",
+ "readMinutes": 5,
+ "askFirst": [
+  {
+   "q": "Can there be several copies of one book?",
+   "why": "Splits Book (title, author) from BookCopy (barcode, status)."
+  },
+  {
+   "q": "How many books may a member borrow, and for how long?",
+   "why": "These limits become rules, maybe per membership type."
+  },
+  {
+   "q": "Are there fines for late returns?",
+   "why": "A FinePolicy behind an interface."
+  },
+  {
+   "q": "Can members reserve a book that is out?",
+   "why": "Adds a reservation queue and a notice when a copy comes back."
+  },
+  {
+   "q": "Who uses it: members, librarians or both?",
+   "why": "Different actions per role."
+  }
+ ],
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Members search the catalogue, borrow copies, return them, pay fines when late, and can reserve a book that is out. Librarians add books and copies."
+   ]
+  },
+  {
+   "heading": "Core classes",
+   "bullets": [
+    "Book: ISBN, title, authors.",
+    "BookCopy: barcode, its Book, status.",
+    "Member: id, active loans, borrowing limit.",
+    "Loan: copy, member, issued, due and returned dates.",
+    "Reservation queue per Book.",
+    "LibraryService: checkout, return, reserve; FinePolicy; Notifier."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Search works on Book; loans and status on BookCopy.",
+    "Checkout checks: the copy is free, the member is under their limit, has no unpaid fines, and the copy isn't held for someone else.",
+    "Return closes the loan and asks the FinePolicy for any fine; then, if the book has reservations, the copy is held for the first in line and they are notified.",
+    "The rules that span several objects live in LibraryService; entities hold data and simple checks (SRP)."
+   ]
+  },
+  {
+   "heading": "Likely follow-ups",
+   "bullets": [
+    "Renew a loan.",
+    "Membership tiers with different limits.",
+    "A lost book.",
+    "Search by author or subject."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Library management: why separate Book from BookCopy?",
+   "a": "Book is the title (ISBN, author); BookCopy is one physical item with a barcode and status. You search for books and lend copies.",
+   "diagram": "classes"
+  },
+  {
+   "id": "c02",
+   "q": "Library management: what does checkout check before lending a copy?",
+   "a": "The copy is available, the member is under their limit and has no unpaid fines, and the copy isn't being held for someone who reserved it."
+  },
+  {
+   "id": "c03",
+   "q": "Library management: what happens on return when someone has reserved the book?",
+   "a": "The loan closes and any fine is worked out. The copy is held for the first reservation in the book's queue, and that member is notified."
+  },
+  {
+   "id": "c04",
+   "q": "Library management: how do fines work, and how would you give students a lower rate?",
+   "a": "A FinePolicy works out the fine from the loan and the return date. Students get a StudentFinePolicy, chosen by membership type (Strategy)."
+  },
+  {
+   "id": "c05",
+   "q": "Library management: who owns the checkout rules: Member, BookCopy or a service?",
+   "a": "A LibraryService, because the rules span member, copy and reservations. Entities hold their own data and simple checks."
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "classes",
+   "title": "Class diagram",
+   "visual": {
+    "input": "6 classes",
+    "steps": [
+     {
+      "caption": "A book has copies; members hold loans of copies. The service applies the rules and asks a FinePolicy for fines.",
+      "panels": [
+       {
+        "kind": "classes",
+        "width": 340,
+        "height": 298,
+        "classes": [
+         {
+          "id": "svc",
+          "name": "LibraryService",
+          "methods": [
+           "checkout(member, copy)",
+           "returnCopy(copy)",
+           "reserve(member, book)"
+          ],
+          "x": 94,
+          "y": 8,
+          "w": 152
+         },
+         {
+          "id": "book",
+          "name": "Book",
+          "fields": [
+           "isbn, title",
+           "reservations"
+          ],
+          "x": 11,
+          "y": 126,
+          "w": 91
+         },
+         {
+          "id": "copy",
+          "name": "BookCopy",
+          "fields": [
+           "barcode",
+           "status"
+          ],
+          "x": 128,
+          "y": 126,
+          "w": 84
+         },
+         {
+          "id": "fine",
+          "name": "FinePolicy",
+          "stereo": "interface",
+          "methods": [
+           "fine(loan, on)"
+          ],
+          "x": 233,
+          "y": 126,
+          "w": 101
+         },
+         {
+          "id": "member",
+          "name": "Member",
+          "fields": [
+           "id, limit",
+           "loans"
+          ],
+          "x": 43,
+          "y": 230,
+          "w": 84
+         },
+         {
+          "id": "loan",
+          "name": "Loan",
+          "fields": [
+           "copy, due",
+           "returned"
+          ],
+          "x": 213,
+          "y": 230,
+          "w": 84
+         }
+        ],
+        "relations": [
+         {
+          "from": "svc",
+          "to": "book",
+          "kind": "uses"
+         },
+         {
+          "from": "svc",
+          "to": "fine",
+          "kind": "uses"
+         },
+         {
+          "from": "book",
+          "to": "copy",
+          "kind": "has"
+         },
+         {
+          "from": "member",
+          "to": "loan",
+          "kind": "has"
+         },
+         {
+          "from": "loan",
+          "to": "copy",
+          "kind": "uses"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

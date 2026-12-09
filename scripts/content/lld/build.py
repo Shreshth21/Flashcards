@@ -8,15 +8,10 @@ command in RUN below); this script copies those files into the problem's JSON.
 import json
 import os
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..'))
-OUT = os.path.join(ROOT, 'content/lld/chapters')
-os.makedirs(OUT, exist_ok=True)
-
-
-def write(slug, data):
-    with open(os.path.join(OUT, f'{slug}.json'), 'w') as f:
-        json.dump(data, f, indent=1, ensure_ascii=False)
-        f.write('\n')
+from lldlib import OUT, ROOT, pattern, uses, write
+import problems_easy  # noqa: F401  (each problem registers the patterns it uses)
+import problems_medium  # noqa: F401
+import problems_hard  # noqa: F401
 
 
 def steps(base, captions):
@@ -227,17 +222,7 @@ write('parking-lot', {
 })
 
 # ---------------------------------------------------------------- Patterns and principles
-USED = 'parking-lot'
-
-
-def pattern(slug, title, blurb, recap, cards, code=None, used_note=None):
-    d = {'slug': slug, 'title': title, 'kind': 'block', 'blurb': blurb, 'readMinutes': 3, 'recap': recap, 'cards': cards, 'diagrams': []}
-    if used_note:
-        d['usedIn'] = [{'chapter': USED, 'note': used_note}]
-    if code:
-        d['code'] = {'language': 'Java', 'files': [{'path': code[0], 'code': code[1].strip('\n'), 'key': True, 'about': 'A minimal sketch'}]}
-    write(slug, d)
-
+uses('parking-lot', {'locks': 'One lock per floor makes finding and taking a spot one atomic step.'})
 
 pattern('strategy', 'Strategy', 'Put each version of a rule behind one interface and pick one at runtime.',
         [{'heading': 'What it is', 'body': ['A family of interchangeable algorithms behind one interface. The class that uses them holds the interface and never asks which one it has.']},
@@ -351,6 +336,8 @@ pattern('dip', 'Dependency inversion (D)', 'Depend on interfaces, and have them 
          {'id': 'c02', 'q': 'Dependency inversion vs dependency injection?', 'a': 'Inversion is the principle (depend on abstractions). Injection is the technique (pass them in from outside).'}],
         used_note='ParkingLot is given its strategies and PaymentService through the constructor.')
 
+import patterns_more  # noqa: E402,F401
+
 # ---------------------------------------------------------------- Drill
 Q = []
 
@@ -449,6 +436,54 @@ class ReportService {
         new SmtpEmailSender("smtp.corp").send(r.toEmail());
     }
 }''')
+
+q('p09', 'pattern', 'A ticket machine acts differently when idle, when money is in and while printing. Every method switches on a status field.', 'state', ['strategy', 'command', 'observer'],
+  'Behaviour depends on the machine\'s own status and changes as it moves on: State. Each status becomes a class that handles every action.')
+q('p10', 'pattern', 'A coffee app prices drinks with any mix of extra shot, oat milk and syrup, and new add-ons keep arriving.', 'decorator', ['builder', 'factory', 'strategy'],
+  'Each add-on wraps the drink and adds its price, and wrappers stack in any combination: Decorator.')
+q('p11', 'pattern', 'A text editor needs undo and redo for typing, deleting and formatting.', 'command', ['observer', 'state', 'strategy'],
+  'Each edit becomes an object that can execute and undo itself, kept on a stack: Command.')
+q('p12', 'pattern', 'Every API request passes authentication, then rate limiting, then validation. Any step can reject it, and steps are added often.', 'chain-of-responsibility', ['decorator', 'observer', 'facade'],
+  'A request travels along handlers that each pass it on or stop it: Chain of responsibility.')
+q('p13', 'pattern', 'CSV and PDF exports share the same steps (fetch, filter, format, save) in a fixed order. Only the formatting differs.', 'template-method', ['strategy', 'builder', 'adapter'],
+  'A fixed skeleton with one step filled in by subclasses: Template method. Strategy would fit if the whole export had to be swapped at runtime.')
+q('p14', 'pattern', 'Your code calls PaymentGateway.charge(amount). The vendor SDK you must use only has makePayment(Money, Card).', 'adapter', ['facade', 'proxy', 'decorator'],
+  'Wrap the SDK in a class that implements PaymentGateway and translates the call: Adapter.')
+q('p15', 'pattern', 'Placing an order calls inventory, payment, shipping and email in a set order, and every caller repeats that sequence.', 'facade', ['adapter', 'chain-of-responsibility', 'command'],
+  'One simple entry point (placeOrder) in front of several classes: Facade.')
+q('p16', 'pattern', 'A large image should load from disk only when it is first shown, behind the same Image interface.', 'proxy', ['decorator', 'singleton', 'factory'],
+  'A stand-in with the same interface that creates the real object on first use: a virtual Proxy.')
+q('p17', 'pattern', 'An HttpRequest has a URL plus a dozen optional headers, timeouts and retry settings, and the constructors keep growing.', 'builder', ['factory', 'decorator', 'facade'],
+  'Many optional parts assembled step by step and checked once in build(): Builder.')
+q('s09', 'principle', 'Tax is worked out like this in both Cart and Invoice. What does it break?', 'dry', ['srp', 'kiss', 'ocp'],
+  'The same rule (18% tax) lives in two places and will drift apart. Give it one home, such as a TaxCalculator.',
+  """
+// Cart.java
+long total() { return subtotal + subtotal * 18 / 100; }
+
+// Invoice.java
+long total() { return amount + amount * 18 / 100; }""")
+q('s10', 'principle', 'This is how the app adds two numbers. What does it ignore?', 'kiss', ['dry', 'lsp', 'isp'],
+  'Several layers for a one-line job. Keep it simple until a real need appears.',
+  """
+Calculator c = new CalculatorFactoryProvider()
+    .getFactory("default")
+    .create(new CalculatorConfig.Builder().build());
+int sum = c.execute(new AddOperation(2, 3)).getValue();""")
+q('s11', 'principle', 'Splitwise only needs rupees, but someone added a CurrencyConverter, an exchange-rate cache and a plugin loader "for later". What does this ignore?', 'yagni', ['ocp', 'dry', 'srp'],
+  'Features nobody asked for, built ahead of time, which must now be maintained: YAGNI.')
+q('s12', 'principle', 'What does this line break?', 'law-of-demeter', ['srp', 'isp', 'dip'],
+  'The caller reaches through the order into the customer\'s wallet. Tell the nearest object to do it: order.customer().pay(total).',
+  """
+order.getCustomer().getWallet().debit(order.getTotal());""")
+q('s13', 'principle', 'Shapes come in colours, and the classes keep multiplying. What would fix this?', 'composition-over-inheritance', ['lsp', 'ocp', 'dry'],
+  'A subclass for every shape and colour pair explodes. Let a Shape hold a Color instead.',
+  """
+class RedCircle extends Circle { }
+class BlueCircle extends Circle { }
+class RedSquare extends Square { }
+class BlueSquare extends Square { }
+// ...one class per shape and colour""")
 
 with open(os.path.join(ROOT, 'content/lld/drill.json'), 'w') as f:
     json.dump({'questions': Q}, f, indent=1, ensure_ascii=False)

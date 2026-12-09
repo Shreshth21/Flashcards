@@ -35,8 +35,28 @@
  "diagrams": [],
  "usedIn": [
   {
+   "chapter": "tic-tac-toe",
+   "note": "Board, Game and WinChecker each do one job; none prints."
+  },
+  {
+   "chapter": "snake-and-ladder",
+   "note": "Board knows squares and jumps; Game knows turns."
+  },
+  {
+   "chapter": "vending-machine",
+   "note": "Inventory and the change box are separate from the state logic."
+  },
+  {
    "chapter": "parking-lot",
    "note": "ParkingFloor only hands out spots; pricing and payment live elsewhere."
+  },
+  {
+   "chapter": "splitwise",
+   "note": "Expenses record what happened; the balance sheet does the sums."
+  },
+  {
+   "chapter": "library-management",
+   "note": "Entities hold data; the service holds rules that span them."
   }
  ]
 }

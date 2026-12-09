@@ -34,8 +34,20 @@
  "diagrams": [],
  "usedIn": [
   {
+   "chapter": "snake-and-ladder",
+   "note": "Game is given a Dice, so tests pass a FixedDice."
+  },
+  {
+   "chapter": "rate-limiter",
+   "note": "A Clock is passed in, so tests control time."
+  },
+  {
    "chapter": "parking-lot",
    "note": "ParkingLot is given its strategies and PaymentService through the constructor."
+  },
+  {
+   "chapter": "atm",
+   "note": "The ATM is given a BankService, so tests use a fake bank."
   }
  ]
 }
