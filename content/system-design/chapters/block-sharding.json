@@ -336,6 +336,18 @@
   {
    "chapter": "unique-id-generator",
    "note": "Datacenter and machine bits split the ID space so machines never collide."
+  },
+  {
+   "chapter": "hotel-reservation",
+   "note": "Shard by hotel_id when one database is not enough."
+  },
+  {
+   "chapter": "leaderboard",
+   "note": "Shard by score range or user hash when one Redis is not enough."
+  },
+  {
+   "chapter": "digital-wallet",
+   "note": "Accounts are spread over many shards, so transfers cross them."
   }
  ]
 }

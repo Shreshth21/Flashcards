@@ -300,6 +300,10 @@
   {
    "chapter": "google-drive",
    "note": "Spreads API and block-upload traffic."
+  },
+  {
+   "chapter": "proximity-service",
+   "note": "Routes search and business requests to separate stateless services."
   }
  ]
 }

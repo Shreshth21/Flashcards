@@ -1,0 +1,647 @@
+{
+ "slug": "digital-wallet",
+ "title": "Design a Digital Wallet",
+ "kind": "design",
+ "blurb": "A million transfers a second between accounts on different shards: distributed transactions, event sourcing and reproducible balances.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Users hold balances and transfer money to each other (1,000,000 transfers/s). Balances must always be correct, and auditors must be able to reproduce any past balance."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "1,000,000 transfers/s × 2 account updates = 2,000,000 writes/s.",
+    "At ~1,000 transactions/s per database node, that is ≈ 2,000 shards: transfers cross shards."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Accounts sharded by account ID; a transfer is a distributed transaction across two shards.",
+    "Options: 2PC (simple, locks held, coordinator is a weak point), TC/C (try-confirm/cancel at the business level), saga (steps with compensations).",
+    "Event sourcing: commands are validated into events; balances are derived by applying events in order."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Event sourcing gives reproducibility: replay the event list to rebuild any past state.",
+    "CQRS: one side writes events; read models (balances, statements) are built from them.",
+    "Replicate the event list with Raft so a node failure loses nothing."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Snapshots so replay doesn't start from the beginning.",
+    "Partition the event log by account for parallelism.",
+    "Idempotency on every command."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Digital wallet: why can't a transfer just be one database transaction?",
+   "a": "At this scale accounts are spread over many shards, and the two accounts are usually on different ones. A local transaction can't cover both, so you need a distributed transaction.",
+   "diagram": "transfer"
+  },
+  {
+   "id": "c02",
+   "q": "Two-phase commit: how does it work, and what is its weakness?",
+   "a": "A coordinator asks every participant to prepare (lock and promise), then tells them all to commit. Locks are held across the round trip, and if the coordinator dies mid-way, participants are stuck."
+  },
+  {
+   "id": "c03",
+   "q": "TC/C vs saga?",
+   "a": "TC/C: Try reserves on every side, then Confirm all or Cancel all; parallel, at the business level. Saga: run steps in order; on failure, run compensating steps in reverse. Both avoid long database locks."
+  },
+  {
+   "id": "c04",
+   "q": "What is event sourcing?",
+   "a": "Store the sequence of events that changed state (A→B ₹30) rather than only current values. Commands are validated into events; state is the result of applying them in order.",
+   "diagram": "event-sourcing"
+  },
+  {
+   "id": "c05",
+   "q": "Why does event sourcing suit a wallet?",
+   "a": "Replaying the events always reproduces the same balances, so any past balance can be rebuilt and audited, and bugs can be fixed by replaying.",
+   "diagram": "event-sourcing",
+   "followUp": {
+    "q": "Doesn't replay get slow?",
+    "a": "Take periodic snapshots of state and replay only the events after the latest snapshot."
+   }
+  },
+  {
+   "id": "c06",
+   "q": "What is CQRS?",
+   "a": "Command Query Responsibility Segregation: writes go through one path (commands → events); reads come from separate models built from those events, each shaped for its queries."
+  },
+  {
+   "id": "c07",
+   "q": "How do you make the event list survive a node failure?",
+   "a": "Replicate it with a consensus protocol such as Raft: an event counts as written once a majority of replicas have it."
+  }
+ ],
+ "design": {
+  "prompt": "Design a digital wallet that supports a million balance transfers per second.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What must always be true?",
+    "bullets": [
+     "Transfers between accounts; correct balances; reproducible history for audit.",
+     "1,000,000 transfers/s → ≈ 2,000 shards."
+    ]
+   },
+   {
+    "title": "Data model",
+    "prompt": "What is stored?",
+    "bullets": [
+     "Accounts sharded by ID; or an event list per partition plus derived balances (event sourcing)."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "How does a transfer cross shards?",
+    "bullets": [
+     "Wallet service → coordinator → shards, with 2PC, TC/C or a saga."
+    ],
+    "diagram": "transfer"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Distributed transaction options.",
+     "Event sourcing, CQRS, snapshots.",
+     "Raft replication of the event list."
+    ],
+    "diagram": "event-sourcing"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "transfer",
+   "title": "A transfer across shards",
+   "visual": {
+    "input": "₹30 from A to B",
+    "steps": [
+     {
+      "caption": "At 1,000,000 transfers/s, accounts are spread over ≈ 2,000 database shards, so a transfer usually touches two of them. A local transaction can't cover both.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Wallet service",
+          "x": 70,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "coord",
+          "label": "Transaction coordinator",
+          "x": 262,
+          "y": 40,
+          "w": 148,
+          "shape": "box"
+         },
+         {
+          "id": "sa",
+          "label": "Shard 1 (account A)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "sb",
+          "label": "Shard 2 (account B)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "sa"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "sb"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "move ₹30 from A to B"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The wallet service asks the coordinator to move ₹30 from A to B.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Wallet service",
+          "x": 70,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "coord",
+          "label": "Transaction coordinator",
+          "x": 262,
+          "y": 40,
+          "w": 148,
+          "shape": "box"
+         },
+         {
+          "id": "sa",
+          "label": "Shard 1 (account A)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "sb",
+          "label": "Shard 2 (account B)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "sa"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "sb"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "move ₹30 from A to B"
+       }
+      ]
+     },
+     {
+      "caption": "2 · Try / phase 1: on shard 1, reserve ₹30 from A (A's balance can't drop below zero).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Wallet service",
+          "x": 70,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "coord",
+          "label": "Transaction coordinator",
+          "x": 262,
+          "y": 40,
+          "w": 148,
+          "shape": "box"
+         },
+         {
+          "id": "sa",
+          "label": "Shard 1 (account A)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "sb",
+          "label": "Shard 2 (account B)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "sa"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "sb"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "move ₹30 from A to B"
+       }
+      ]
+     },
+     {
+      "caption": "3 · On shard 2, prepare the ₹30 credit to B. Both phases succeed, so confirm both. If either fails, cancel what was done (compensate).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Wallet service",
+          "x": 70,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "coord",
+          "label": "Transaction coordinator",
+          "x": 262,
+          "y": 40,
+          "w": 148,
+          "shape": "box"
+         },
+         {
+          "id": "sa",
+          "label": "Shard 1 (account A)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "sb",
+          "label": "Shard 2 (account B)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "sa"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "sb"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "move ₹30 from A to B"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The coordinator records the transfer as complete. Options: 2PC (locks held while waiting), TC/C or a saga (compensating steps, no long locks).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 186.0,
+        "nodes": [
+         {
+          "id": "app",
+          "label": "Wallet service",
+          "x": 70,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "coord",
+          "label": "Transaction coordinator",
+          "x": 262,
+          "y": 40,
+          "w": 148,
+          "shape": "box"
+         },
+         {
+          "id": "sa",
+          "label": "Shard 1 (account A)",
+          "x": 70,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "sb",
+          "label": "Shard 2 (account B)",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "app",
+          "to": "coord"
+         },
+         {
+          "n": 2,
+          "from": "coord",
+          "to": "sa"
+         },
+         {
+          "n": 3,
+          "from": "coord",
+          "to": "sb"
+         },
+         {
+          "n": 4,
+          "from": "coord",
+          "to": "app",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "move ₹30 from A to B"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "event-sourcing",
+   "title": "Event sourcing",
+   "visual": {
+    "input": "three transfer commands",
+    "steps": [
+     {
+      "caption": "Event sourcing: keep the list of events that changed the state, not just the current balances. Start: A has ₹100, B ₹0.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "state",
+        "entries": [
+         [
+          "A",
+          "100"
+         ],
+         [
+          "B",
+          "0"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "A command arrives: transfer ₹30 from A to B. Validate it against the current state (A has enough), then record an event.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "A→B 30"
+        ],
+        "marks": {
+         "0": "good"
+        },
+        "label": "event list (append only)",
+        "indices": false
+       },
+       {
+        "kind": "map",
+        "label": "state",
+        "entries": [
+         [
+          "A",
+          "70"
+         ],
+         [
+          "B",
+          "30"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Transfer ₹50: valid, recorded, applied.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "A→B 30",
+         "A→B 50"
+        ],
+        "marks": {
+         "1": "good"
+        },
+        "label": "event list",
+        "indices": false
+       },
+       {
+        "kind": "map",
+        "label": "state",
+        "entries": [
+         [
+          "A",
+          "20"
+         ],
+         [
+          "B",
+          "80"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Transfer ₹40: A only has ₹20, so the command is rejected and no event is written.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "A→B 30",
+         "A→B 50"
+        ],
+        "label": "event list",
+        "indices": false
+       },
+       {
+        "kind": "text",
+        "label": "rejected",
+        "text": "A→B 40: insufficient balance"
+       }
+      ]
+     },
+     {
+      "caption": "Replaying the events from the start always gives the same balances (A 20, B 80): perfect audit history, and state can be rebuilt at any point in time.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "replayed state",
+        "entries": [
+         [
+          "A",
+          "20"
+         ],
+         [
+          "B",
+          "80"
+         ]
+        ],
+        "marks": {
+         "A": "good",
+         "B": "good"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "How many transfers per second?",
+   "why": "At a million, accounts span many shards, so transfers need distributed transactions."
+  },
+  {
+   "q": "Must any past balance be reproducible for auditors?",
+   "why": "Points to event sourcing."
+  },
+  {
+   "q": "Can a balance ever go negative?",
+   "why": "Every transfer must check and reserve funds first."
+  },
+  {
+   "q": "Transfers within the wallet only, or to banks too?",
+   "why": "External transfers add a payment flow with reconciliation."
+  },
+  {
+   "q": "What latency is acceptable?",
+   "why": "Decides between 2PC, TC/C and sagas."
+  }
+ ]
+}

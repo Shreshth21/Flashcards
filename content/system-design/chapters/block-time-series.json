@@ -1,0 +1,145 @@
+{
+ "slug": "block-time-series",
+ "title": "Time-series databases",
+ "kind": "block",
+ "blurb": "Store and query timestamped measurements: heavy appends, range queries, compression.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "A database built for (timestamp, value) points grouped into series by name and labels: InfluxDB, Prometheus, TimescaleDB."
+   ]
+  },
+  {
+   "heading": "Why not a normal database",
+   "bullets": [
+    "Constant high-volume appends.",
+    "Queries by time range and label, aggregated.",
+    "Old data is downsampled and expired."
+   ]
+  },
+  {
+   "heading": "Watch out",
+   "bullets": [
+    "High-cardinality labels (user_id) create millions of series.",
+    "Late points may arrive after data was downsampled."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "What makes a workload a fit for a time-series database?",
+   "a": "Timestamped measurements written continuously and queried by time range and labels, usually aggregated.",
+   "diagram": "tsdb",
+   "id": "c01"
+  },
+  {
+   "q": "How do time-series databases compress data so well?",
+   "a": "Consecutive timestamps and values differ by small amounts, so storing differences (delta encoding) takes a few bits each.",
+   "diagram": "tsdb",
+   "id": "c02"
+  },
+  {
+   "q": "What is downsampling?",
+   "a": "Replacing old fine-grained points with coarser aggregates (1-minute averages instead of 10-second points) to save space.",
+   "id": "c03"
+  },
+  {
+   "q": "Why is label cardinality dangerous?",
+   "a": "Every distinct label combination is a separate series; a label like request_id explodes the series count.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "tsdb",
+   "title": "How a time-series DB stores data",
+   "visual": {
+    "input": "one CPU series",
+    "steps": [
+     {
+      "caption": "A time series is one metric with one set of labels: (timestamp, value) points, appended in time order.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "62",
+         "64",
+         "61",
+         "90",
+         "88",
+         "63"
+        ],
+        "label": "cpu % every 10 s"
+       }
+      ]
+     },
+     {
+      "caption": "Writes are constant appends; queries ask for a range of time, filtered by labels, often aggregated.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "query",
+        "text": "avg(cpu{region=\"ap-south-1\"}) over the last hour, per minute"
+       }
+      ]
+     },
+     {
+      "caption": "Compression: store differences between neighbouring timestamps and values, which are tiny.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "10:00:00",
+         "+10",
+         "+10",
+         "+10"
+        ],
+        "label": "timestamps",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "Downsample old data (10 s → 1 min → 1 h) and delete past retention.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "retention",
+        "entries": [
+         [
+          "7 days",
+          "10 s"
+         ],
+         [
+          "30 days",
+          "1 min"
+         ],
+         [
+          "1 year",
+          "1 h"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "metrics-monitoring",
+   "note": "Every metric point is written to and queried from a time-series DB."
+  },
+  {
+   "chapter": "ad-click-aggregation",
+   "note": "Per-minute click counts per ad are a time series."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "Candlestick charts are price series per symbol per interval."
+  }
+ ]
+}

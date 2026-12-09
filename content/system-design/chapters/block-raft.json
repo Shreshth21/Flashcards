@@ -469,6 +469,14 @@
   {
    "chapter": "scale-from-zero",
    "note": "Consensus-based stores make database failover safe without losing confirmed writes."
+  },
+  {
+   "chapter": "digital-wallet",
+   "note": "The event list is replicated with Raft so a node failure loses nothing."
+  },
+  {
+   "chapter": "message-queue",
+   "note": "A Raft controller (or ZooKeeper) tracks brokers and partition leaders."
   }
  ],
  "credit": {

@@ -333,6 +333,14 @@
   {
    "chapter": "notification-system",
    "note": "Mobile push relies on the platform's persistent connection (APNs, FCM)."
+  },
+  {
+   "chapter": "nearby-friends",
+   "note": "Every phone keeps a WebSocket; updates are pushed to friends."
+  },
+  {
+   "chapter": "email-service",
+   "note": "New mail is pushed to open web clients over WebSocket."
   }
  ]
 }

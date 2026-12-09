@@ -439,6 +439,18 @@
   {
    "chapter": "key-value-store",
    "note": "Writes go to a commit log first, then to the in-memory table."
+  },
+  {
+   "chapter": "message-queue",
+   "note": "Each partition is an append-only log of segment files."
+  },
+  {
+   "chapter": "object-storage",
+   "note": "Small objects are appended into large files, like a log."
+  },
+  {
+   "chapter": "stock-exchange",
+   "note": "Every sequenced event is appended to an event store for replay."
   }
  ],
  "credit": {

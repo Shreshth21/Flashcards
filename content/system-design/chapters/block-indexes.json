@@ -213,6 +213,10 @@
   {
    "chapter": "key-value-store",
    "note": "Bloom filters skip disk files that can't contain a key."
+  },
+  {
+   "chapter": "proximity-service",
+   "note": "A geohash index turns a radius search into a prefix lookup."
   }
  ]
 }

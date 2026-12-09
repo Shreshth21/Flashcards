@@ -1,0 +1,951 @@
+{
+ "slug": "payment-system",
+ "title": "Design a Payment System",
+ "kind": "design",
+ "blurb": "Move money correctly: payment service, executor and PSP, a double-entry ledger, idempotent retries and reconciliation.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "An e-commerce site takes payments from buyers (pay-in) and pays sellers (pay-out). Throughput is modest; correctness is everything: no lost money, no double charges, and every rupee accounted for."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "1M transactions a day ≈ 12 per second. Easy for throughput; the design is about reliability."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Payment service records payment events and orders; the payment executor talks to a PSP; card data stays with the PSP (hosted page).",
+    "A wallet holds merchants' balances; a double-entry ledger records every movement.",
+    "Status machine per payment: NOT_STARTED → EXECUTING → SUCCESS / FAILED."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Exactly-once in practice = retries (at-least-once) + idempotency keys at every hop.",
+    "Synchronous calls for the PSP; asynchronous (Kafka) for wallet, ledger and analytics updates.",
+    "Nightly reconciliation with PSP settlement files catches what slips through."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Handling PSP webhooks that arrive late, twice or out of order.",
+    "Fraud checks before charging.",
+    "Pay-out to sellers through a separate provider; refunds as reverse ledger entries."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Payment system: walk through a checkout.",
+   "a": "Payment service stores the payment with an idempotency key → executor registers it with the PSP → buyer pays on the PSP's hosted page → PSP reports success → update the seller's wallet and record ledger entries.",
+   "diagram": "pay-in"
+  },
+  {
+   "id": "c02",
+   "q": "Why use a PSP's hosted payment page?",
+   "a": "Card details never touch your servers, so you avoid most of the PCI DSS compliance burden and the risk of storing card numbers."
+  },
+  {
+   "id": "c03",
+   "q": "A charge request times out. How do you retry without charging twice?",
+   "a": "Send the same idempotency key on every attempt. The PSP recognises it and returns the original result instead of charging again.",
+   "diagram": "retries"
+  },
+  {
+   "id": "c04",
+   "q": "What is a double-entry ledger, and why use one?",
+   "a": "Every movement is two entries of equal amount: a debit on one account and a credit on another, so the books always sum to zero. Errors show up as imbalances, and history is never edited."
+  },
+  {
+   "id": "c05",
+   "q": "What is reconciliation, and why is it needed?",
+   "a": "Comparing your records with the PSP's and the bank's (daily settlement files). Networks fail, webhooks get lost; reconciliation finds mismatches and fixes or flags them.",
+   "diagram": "retries"
+  },
+  {
+   "id": "c06",
+   "q": "How do you handle a payment that keeps failing?",
+   "a": "Retry transient errors with exponential backoff; send permanent failures (declined card) or exhausted retries to a dead-letter queue for investigation."
+  },
+  {
+   "id": "c07",
+   "q": "How do you get \"exactly once\" in payments?",
+   "a": "You can't guarantee a message is delivered exactly once, so combine at-least-once delivery (retries) with idempotent processing (dedupe by key) at each step."
+  }
+ ],
+ "design": {
+  "prompt": "Design the payment system for an e-commerce site like Amazon.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What flows, and what matters most?",
+    "bullets": [
+     "Pay-in from buyers, pay-out to sellers, via PSPs; refunds.",
+     "≈ 12 tps; reliability, correctness and auditability over speed."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "Which calls and tables?",
+    "bullets": [
+     "POST /payments {checkout_id, orders[], idempotency key}; GET /payments/{id}.",
+     "payment_event, payment_order(id, amount, status, idempotency key), wallet, ledger entries."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch pay-in.",
+    "bullets": [
+     "Payment service → executor → PSP; wallet and ledger updates after success."
+    ],
+    "diagram": "pay-in"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Idempotency and retries.",
+     "Sync vs async between services.",
+     "Reconciliation.",
+     "Webhooks, fraud, refunds."
+    ],
+    "diagram": "retries"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "pay-in",
+   "title": "A checkout (pay-in)",
+   "visual": {
+    "input": "₹2,499 order",
+    "steps": [
+     {
+      "caption": "A buyer pays ₹2,499 for an order. We never handle card numbers: a payment service provider (PSP) does.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 0,
+        "label": "a checkout"
+       }
+      ]
+     },
+     {
+      "caption": "1 · Checkout creates a payment event with an idempotency key (the order's payment ID) and stores it with status NOT_STARTED.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 1,
+        "label": "a checkout"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The payment service sends each payment order to the payment executor, status EXECUTING.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 2,
+        "label": "a checkout"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The executor registers the payment with the PSP using the same idempotency key; the buyer enters card details on the PSP's hosted page.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 3,
+        "label": "a checkout"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The PSP charges the card and reports the result (also later by webhook). Status becomes SUCCESS.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 4,
+        "label": "a checkout"
+       }
+      ]
+     },
+     {
+      "caption": "5 · The seller's wallet balance goes up by ₹2,499.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 5,
+        "label": "a checkout"
+       }
+      ]
+     },
+     {
+      "caption": "6 · The ledger records the movement as two entries that balance (double-entry).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "buyer",
+          "label": "Buyer",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "pay",
+          "label": "Payment service",
+          "x": 262,
+          "y": 40,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "exec",
+          "label": "Payment executor",
+          "x": 262,
+          "y": 150,
+          "w": 136,
+          "shape": "box"
+         },
+         {
+          "id": "psp",
+          "label": "PSP",
+          "x": 262,
+          "y": 260,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "wallet",
+          "label": "Wallet",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         },
+         {
+          "id": "ledger",
+          "label": "Ledger",
+          "x": 70,
+          "y": 260,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "buyer",
+          "to": "pay"
+         },
+         {
+          "n": 2,
+          "from": "pay",
+          "to": "exec"
+         },
+         {
+          "n": 3,
+          "from": "exec",
+          "to": "psp"
+         },
+         {
+          "n": 4,
+          "from": "psp",
+          "to": "exec",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "pay",
+          "to": "wallet"
+         },
+         {
+          "n": 6,
+          "from": "pay",
+          "to": "ledger"
+         }
+        ],
+        "current": 6,
+        "label": "a checkout"
+       },
+       {
+        "kind": "map",
+        "label": "ledger entries",
+        "entries": [
+         [
+          "buyer account",
+          "debit ₹2,499"
+         ],
+         [
+          "seller account",
+          "credit ₹2,499"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "retries",
+   "title": "Retries and reconciliation",
+   "visual": {
+    "input": "a lost response",
+    "steps": [
+     {
+      "caption": "The executor sends \"charge ₹2,499\" with idempotency key pay_8f2. The PSP charges the card, but the response is lost in a timeout.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "PSP records",
+        "entries": [
+         [
+          "pay_8f2",
+          "charged ₹2,499"
+         ]
+        ]
+       },
+       {
+        "kind": "text",
+        "label": "executor",
+        "text": "timeout: did it work?"
+       }
+      ]
+     },
+     {
+      "caption": "The executor retries with the same key. The PSP sees pay_8f2 already done and returns the original result instead of charging again.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "PSP records",
+        "entries": [
+         [
+          "pay_8f2",
+          "charged ₹2,499 (returned again)"
+         ]
+        ],
+        "marks": {
+         "pay_8f2": "good"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Retries use exponential backoff. Errors that won't go away (card declined) go to a dead-letter queue instead of looping forever.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "retry plan",
+        "entries": [
+         [
+          "try 1",
+          "now"
+         ],
+         [
+          "try 2",
+          "+1 s"
+         ],
+         [
+          "try 3",
+          "+2 s"
+         ],
+         [
+          "try 4",
+          "+4 s"
+         ],
+         [
+          "give up",
+          "→ dead-letter queue"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Every night, reconciliation compares our ledger with the PSP's settlement file. Any mismatch is fixed automatically or flagged for finance.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "reconciliation",
+        "entries": [
+         [
+          "pay_8f2",
+          "ledger ✓ PSP ✓"
+         ],
+         [
+          "pay_9a1",
+          "ledger ✓ PSP ✗ → investigate"
+         ]
+        ],
+        "marks": {
+         "pay_9a1": "bad"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Pay-in only, or pay-out to sellers too?",
+   "why": "Pay-out adds a separate flow and provider."
+  },
+  {
+   "q": "Do we store card numbers, or use a PSP's hosted page?",
+   "why": "A hosted page keeps card data, and most compliance work, off our servers."
+  },
+  {
+   "q": "How many transactions per second?",
+   "why": "Usually modest: the design is about correctness, not throughput."
+  },
+  {
+   "q": "What happens when a call to the PSP times out?",
+   "why": "Leads to retries with an idempotency key, never double charges."
+  },
+  {
+   "q": "How do we prove our books match the PSP's?",
+   "why": "Leads to a double-entry ledger and nightly reconciliation."
+  }
+ ]
+}

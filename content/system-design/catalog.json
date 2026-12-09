@@ -5,91 +5,197 @@
    "slug": "scale-from-zero",
    "title": "Scale From Zero to Millions of Users",
    "number": 1,
-   "kind": "concept"
+   "kind": "concept",
+   "group": "Volume 1"
   },
   {
    "slug": "estimation",
    "title": "Back-of-the-envelope Estimation",
    "number": 2,
-   "kind": "concept"
+   "kind": "concept",
+   "group": "Volume 1"
   },
   {
    "slug": "interview-framework",
    "title": "A Framework for System Design Interviews",
    "number": 3,
-   "kind": "concept"
+   "kind": "concept",
+   "group": "Volume 1"
   },
   {
    "slug": "rate-limiter",
    "title": "Design a Rate Limiter",
    "number": 4,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "consistent-hashing",
    "title": "Consistent Hashing",
    "number": 5,
-   "kind": "concept"
+   "kind": "concept",
+   "group": "Volume 1"
   },
   {
    "slug": "key-value-store",
    "title": "Design a Key-Value Store",
    "number": 6,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "unique-id-generator",
    "title": "Design a Unique ID Generator in Distributed Systems",
    "number": 7,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "url-shortener",
    "title": "Design a URL Shortener",
    "number": 8,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "web-crawler",
    "title": "Design a Web Crawler",
    "number": 9,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "notification-system",
    "title": "Design a Notification System",
    "number": 10,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "news-feed",
    "title": "Design a News Feed System",
    "number": 11,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "chat-system",
    "title": "Design a Chat System",
    "number": 12,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "search-autocomplete",
    "title": "Design a Search Autocomplete System",
    "number": 13,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "youtube",
    "title": "Design YouTube",
    "number": 14,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
   },
   {
    "slug": "google-drive",
    "title": "Design Google Drive",
    "number": 15,
-   "kind": "design"
+   "kind": "design",
+   "group": "Volume 1"
+  },
+  {
+   "slug": "proximity-service",
+   "title": "Design a Proximity Service",
+   "number": 16,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "nearby-friends",
+   "title": "Design Nearby Friends",
+   "number": 17,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "google-maps",
+   "title": "Design Google Maps",
+   "number": 18,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "message-queue",
+   "title": "Design a Distributed Message Queue",
+   "number": 19,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "metrics-monitoring",
+   "title": "Design a Metrics Monitoring and Alerting System",
+   "number": 20,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "ad-click-aggregation",
+   "title": "Design Ad Click Event Aggregation",
+   "number": 21,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "hotel-reservation",
+   "title": "Design a Hotel Reservation System",
+   "number": 22,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "email-service",
+   "title": "Design a Distributed Email Service",
+   "number": 23,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "object-storage",
+   "title": "Design S3-like Object Storage",
+   "number": 24,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "leaderboard",
+   "title": "Design a Real-time Gaming Leaderboard",
+   "number": 25,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "payment-system",
+   "title": "Design a Payment System",
+   "number": 26,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "digital-wallet",
+   "title": "Design a Digital Wallet",
+   "number": 27,
+   "kind": "design",
+   "group": "Volume 2"
+  },
+  {
+   "slug": "stock-exchange",
+   "title": "Design a Stock Exchange",
+   "number": 28,
+   "kind": "design",
+   "group": "Volume 2"
   },
   {
    "slug": "block-caching",
@@ -215,6 +321,42 @@
    "slug": "block-authorization",
    "title": "Authorization",
    "number": 121,
+   "kind": "block"
+  },
+  {
+   "slug": "block-geospatial",
+   "title": "Geospatial indexes",
+   "number": 122,
+   "kind": "block"
+  },
+  {
+   "slug": "block-time-series",
+   "title": "Time-series databases",
+   "number": 123,
+   "kind": "block"
+  },
+  {
+   "slug": "block-stream-processing",
+   "title": "Stream processing",
+   "number": 124,
+   "kind": "block"
+  },
+  {
+   "slug": "block-idempotency",
+   "title": "Idempotency",
+   "number": 125,
+   "kind": "block"
+  },
+  {
+   "slug": "block-ledger",
+   "title": "Double-entry ledger",
+   "number": 126,
+   "kind": "block"
+  },
+  {
+   "slug": "block-event-sourcing",
+   "title": "Event sourcing",
+   "number": 127,
    "kind": "block"
   }
  ]

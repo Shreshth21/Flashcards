@@ -1,0 +1,916 @@
+{
+ "slug": "stock-exchange",
+ "title": "Design a Stock Exchange",
+ "kind": "design",
+ "blurb": "Low-latency, fair and deterministic: gateway, risk checks, a sequencer, an in-memory matching engine and market data.",
+ "readMinutes": 4,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Brokers place and cancel limit orders; the exchange matches buyers and sellers, publishes market data in real time, and must be fast, fair, deterministic and never lose an order."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "100 symbols, 1B orders over a 6.5-hour day ≈ 42,735 orders/s, ≈ 213,675/s at peak.",
+    "Latency target: microseconds to low milliseconds on the critical path."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "Client gateway → order manager (risk, funds) → sequencer → matching engine (order book per symbol) → fills back, and to market data.",
+    "The critical path lives on one server, in memory, connected by fast in-process queues (or memory-mapped files) instead of network calls.",
+    "Every event is sequenced and stored, so state can be rebuilt by replay."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Determinism: the matching engine is a pure function of the sequenced input, so a hot backup fed the same events stays identical and can take over.",
+    "Single-threaded loops pinned to CPU cores avoid locks and context switches.",
+    "Fairness: everyone gets market data at the same time (multicast)."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Colocation for brokers, with equal cable lengths.",
+    "Market data: candlestick charts, levels of the order book.",
+    "Circuit breakers that halt trading in extreme moves."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Stock exchange: what is the critical path of an order?",
+   "a": "Client gateway → order manager (risk check, freeze funds) → sequencer → matching engine → fills back to the broker, and to market data.",
+   "diagram": "trading-path"
+  },
+  {
+   "id": "c02",
+   "q": "What does the sequencer do, and why is it essential?",
+   "a": "It gives every incoming order and every outgoing fill a sequence number. That single order makes processing deterministic, lets you replay events exactly, and detects gaps."
+  },
+  {
+   "id": "c03",
+   "q": "How does the matching engine match orders?",
+   "a": "Price-time priority: a buy matches the lowest asks at or below its price, earliest first at each price, trading at the resting order's price; leftovers rest on the book.",
+   "diagram": "matching"
+  },
+  {
+   "id": "c04",
+   "q": "How is the critical path made so fast?",
+   "a": "Everything runs on one server, in memory, without network hops: components talk through in-memory ring buffers or memory-mapped files, and single-threaded loops are pinned to CPU cores."
+  },
+  {
+   "id": "c05",
+   "q": "How does the exchange survive the matching engine's server failing?",
+   "a": "A hot-warm backup receives the same sequenced events and runs the same deterministic engine, so it has identical state and can take over at once. Raft can replicate the event log."
+  },
+  {
+   "id": "c06",
+   "q": "How do you keep the exchange fair to every broker?",
+   "a": "Publish market data to everyone at the same moment (multicast), process orders strictly in sequence, and offer colocation with equal network paths."
+  },
+  {
+   "id": "c07",
+   "q": "Why check funds in the order manager, before matching?",
+   "a": "So the matching engine never produces a trade that can't settle. Funds for an open buy order are frozen, then released or spent as it fills or is cancelled."
+  }
+ ],
+ "design": {
+  "prompt": "Design an electronic stock exchange.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What must it do, and how fast?",
+    "bullets": [
+     "Place and cancel limit orders; match; real-time market data; risk checks.",
+     "≈ 213,675 orders/s at peak; very low, predictable latency; fair; never lose orders."
+    ]
+   },
+   {
+    "title": "Data model",
+    "prompt": "What are the core objects?",
+    "bullets": [
+     "Order (id, side, price, quantity, status), execution/fill, order book per symbol, candlesticks.",
+     "An event store of every sequenced event."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch the trading flow.",
+    "bullets": [
+     "Gateway → order manager → sequencer → matching engine → market data; reporter for settlement."
+    ],
+    "diagram": "trading-path"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Low latency on one server; mmap and ring buffers.",
+     "Determinism and hot-warm failover.",
+     "Fair market data.",
+     "Order book data structures."
+    ],
+    "diagram": "matching"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "trading-path",
+   "title": "The trading path",
+   "visual": {
+    "input": "buy 100 at ₹101",
+    "steps": [
+     {
+      "caption": "A broker sends a buy order. Everything on this path runs on one server per symbol group, in memory, with no network hops between steps.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "an order's path"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The broker sends \"buy 100 TCS at ₹101\" to the client gateway, which authenticates, rate-limits and validates it.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "an order's path"
+       }
+      ]
+     },
+     {
+      "caption": "2 · The order manager runs risk checks (limits) and checks the wallet has the funds, then freezes them.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "an order's path"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The sequencer stamps it with a sequence number, so every order and every fill has one global order that can be replayed exactly.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "an order's path"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The matching engine matches it against the order book (price-time priority) and produces fills.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "an order's path"
+       }
+      ]
+     },
+     {
+      "caption": "5 · Market data builds candlesticks and the order book view from the fills and publishes them to subscribers.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "an order's path"
+       }
+      ]
+     },
+     {
+      "caption": "6 · Fills flow back through the order manager to the broker.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 294.0,
+        "nodes": [
+         {
+          "id": "broker",
+          "label": "Broker",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "gw",
+          "label": "Client gateway",
+          "x": 262,
+          "y": 40,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "om",
+          "label": "Order manager",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "seq",
+          "label": "Sequencer",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "me",
+          "label": "Matching engine",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "md",
+          "label": "Market data",
+          "x": 262,
+          "y": 260,
+          "w": 124,
+          "shape": "box"
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "broker",
+          "to": "gw"
+         },
+         {
+          "n": 2,
+          "from": "gw",
+          "to": "om"
+         },
+         {
+          "n": 3,
+          "from": "om",
+          "to": "seq"
+         },
+         {
+          "n": 4,
+          "from": "seq",
+          "to": "me"
+         },
+         {
+          "n": 5,
+          "from": "me",
+          "to": "md"
+         },
+         {
+          "n": 6,
+          "from": "om",
+          "to": "gw",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "an order's path"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "matching",
+   "title": "Matching an order",
+   "visual": {
+    "input": "buy 100 at ₹101",
+    "steps": [
+     {
+      "caption": "The order book for one symbol: sells (asks) sorted lowest price first, and earliest first at the same price.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "asks",
+        "entries": [
+         [
+          "₹100",
+          "60 (S1)"
+         ],
+         [
+          "₹101",
+          "80 (S2)"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "A buy for 100 at ₹101 arrives. The best ask, ₹100, is at or below its limit, so they trade.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "fills",
+        "entries": [
+         [
+          "S1 @ ₹100",
+          "60"
+         ]
+        ],
+        "marks": {
+         "S1 @ ₹100": "good"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "buy left",
+        "text": "40"
+       }
+      ]
+     },
+     {
+      "caption": "Next best ask, ₹101: take 40 of its 80. The buy is filled. Trades happen at the resting order's price.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "fills",
+        "entries": [
+         [
+          "S1 @ ₹100",
+          "60"
+         ],
+         [
+          "S2 @ ₹101",
+          "40"
+         ]
+        ],
+        "marks": {
+         "S2 @ ₹101": "good"
+        }
+       },
+       {
+        "kind": "text",
+        "label": "buy left",
+        "text": "0"
+       }
+      ]
+     },
+     {
+      "caption": "The book now shows ₹101: 40 left. Matching is deterministic: replaying the same sequenced orders always gives the same fills, which is how a backup takes over.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "asks",
+        "entries": [
+         [
+          "₹101",
+          "40"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Which order types: limit only, or market and stop too?",
+   "why": "Each type changes the matching rules."
+  },
+  {
+   "q": "How many symbols and orders per second?",
+   "why": "Sizes the matching engines per symbol group."
+  },
+  {
+   "q": "What latency is expected on the critical path?",
+   "why": "Microseconds means one server, in memory, no network hops."
+  },
+  {
+   "q": "Must every order be recoverable after a crash?",
+   "why": "Leads to sequencing and an event store that can be replayed."
+  },
+  {
+   "q": "Who gets market data, and how fairly?",
+   "why": "Leads to multicast so all subscribers see it at once."
+  }
+ ]
+}

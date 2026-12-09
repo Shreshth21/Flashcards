@@ -161,6 +161,10 @@
   {
    "chapter": "news-feed",
    "note": "Feeds are eventually consistent: a new post may take a moment to show."
+  },
+  {
+   "chapter": "digital-wallet",
+   "note": "A transfer must be all-or-nothing across two shards (2PC, TC/C, saga)."
   }
  ]
 }

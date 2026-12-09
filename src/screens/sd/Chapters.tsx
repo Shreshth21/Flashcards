@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { BROWSE_STATE, useListParams } from '../../components/browseList'
 import { DeckHeader } from '../../components/DeckSwitcher'
-import { CheckToggle, ChipGroup, ConfirmSheet, IndexTile, ListRow, Page, RowCard, TextTabs } from '../../components/ui'
+import { CheckToggle, ChipGroup, ConfirmSheet, GroupHeader, IndexTile, ListRow, Page, RowCard, TextTabs } from '../../components/ui'
 import { SD_DECK, blocks, cardsOf, chapters, type Chapter } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
@@ -13,6 +13,8 @@ const VIEWS: { value: View; label: string }[] = [
   { value: 'chapters', label: 'Chapters' },
   { value: 'blocks', label: 'Building blocks' },
 ]
+/** The book's two volumes; each chapter's catalog entry names its volume. */
+const VOLUMES = ['Volume 1', 'Volume 2']
 type BlockSort = 'book' | 'used'
 const SORT_KEY = 'sd-block-sort'
 
@@ -24,7 +26,7 @@ function readSort(): BlockSort {
   }
 }
 
-/** HLD browse: the book's chapters and the building blocks they share. */
+/** HLD browse: the book's chapters, grouped by volume, and the building blocks they share. */
 export default function Chapters() {
   const cards = useCards(SD_DECK)
   const [params, setParams] = useListParams()
@@ -58,7 +60,20 @@ export default function Chapters() {
         right={view === 'blocks' ? `${readCount(blocks)}/${blocks.length} read` : `${readCount(chapters)}/${chapters.length} read`}
       />
 
-      {view === 'chapters' && <RowCard>{chapters.map((ch) => row(ch, ch.number, ch.kind === 'design' ? 'Design' : 'Concept'))}</RowCard>}
+      {view === 'chapters' && (
+        <div className="flex flex-col gap-5">
+          {VOLUMES.map((v) => {
+            const items = chapters.filter((c) => (c.group ?? VOLUMES[0]) === v)
+            const read = readCount(items)
+            return (
+              <section key={v} className="flex flex-col gap-2">
+                <GroupHeader title={v} meta={`${read}/${items.length}`} progress={items.length ? read / items.length : 0} progressLabel={`${v}: read`} />
+                <RowCard>{items.map((ch) => row(ch, ch.number, ch.kind === 'design' ? 'Design' : 'Concept'))}</RowCard>
+              </section>
+            )
+          })}
+        </div>
+      )}
 
       {view === 'blocks' && (
         <>

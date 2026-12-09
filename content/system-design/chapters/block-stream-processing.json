@@ -1,0 +1,152 @@
+{
+ "slug": "block-stream-processing",
+ "title": "Stream processing",
+ "kind": "block",
+ "blurb": "Compute results continuously over endless event streams: windows, event time, exactly-once.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "body": [
+    "Jobs (Flink, Kafka Streams, Spark Streaming) that read events from a log such as Kafka and keep running aggregates, joins and alerts up to date."
+   ]
+  },
+  {
+   "heading": "Key ideas",
+   "bullets": [
+    "Windows: tumbling, sliding, session.",
+    "Event time and watermarks for late data.",
+    "Checkpoints of state plus offsets for exactly-once results."
+   ]
+  },
+  {
+   "heading": "Trade-offs",
+   "bullets": [
+    "Longer watermarks: more accurate, slower results.",
+    "Stream-only (Kappa) vs stream plus batch reconciliation (Lambda)."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "q": "Tumbling vs sliding window?",
+   "a": "Tumbling windows are fixed and don't overlap (per minute). Sliding windows overlap and move forward (last 5 minutes, updated every minute).",
+   "diagram": "stream",
+   "id": "c01"
+  },
+  {
+   "q": "Event time vs processing time?",
+   "a": "Event time is when the event happened; processing time is when the job saw it. Event time is correct even when events arrive late.",
+   "diagram": "stream",
+   "id": "c02"
+  },
+  {
+   "q": "What is a watermark?",
+   "a": "A rule for how long to wait for late events before a window is closed and emitted.",
+   "id": "c03"
+  },
+  {
+   "q": "How does a stream job avoid double counting after a crash?",
+   "a": "It checkpoints its state and input offsets together; on restart it rolls back to the checkpoint and resumes from those offsets.",
+   "id": "c04"
+  }
+ ],
+ "diagrams": [
+  {
+   "id": "stream",
+   "title": "Stream processing basics",
+   "visual": {
+    "input": "ad clicks",
+    "steps": [
+     {
+      "caption": "Stream processing computes results continuously over events as they arrive, instead of in nightly batches.",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "ad1",
+         "ad2",
+         "ad1",
+         "ad3",
+         "ad1"
+        ],
+        "label": "clicks arriving",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "Windows group an endless stream into finite chunks. Tumbling: fixed, back-to-back. Sliding: overlapping. Session: split by gaps in activity.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "windows",
+        "entries": [
+         [
+          "tumbling",
+          "clicks per minute"
+         ],
+         [
+          "sliding",
+          "last 5 min, every minute"
+         ],
+         [
+          "session",
+          "a user's visit"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "Use event time (when it happened). A watermark says how long to wait for late events before closing a window.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "late click",
+        "entries": [
+         [
+          "happened",
+          "10:00:50"
+         ],
+         [
+          "arrived",
+          "10:01:20"
+         ],
+         [
+          "counted in",
+          "10:00 window"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "State is checkpointed with input offsets, so after a crash the job resumes with each event counted once.",
+      "panels": [
+       {
+        "kind": "text",
+        "label": "checkpoint",
+        "text": "counts + Kafka offsets, saved together"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "usedIn": [
+  {
+   "chapter": "ad-click-aggregation",
+   "note": "Clicks are counted per ad in one-minute event-time windows."
+  },
+  {
+   "chapter": "metrics-monitoring",
+   "note": "Consumers and alert rules work over the incoming stream of points."
+  },
+  {
+   "chapter": "google-maps",
+   "note": "Traffic and ETA come from processing the stream of location updates."
+  }
+ ]
+}

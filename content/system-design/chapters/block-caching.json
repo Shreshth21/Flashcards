@@ -512,6 +512,18 @@
   {
    "chapter": "google-drive",
    "note": "File metadata is cached in front of the metadata database."
+  },
+  {
+   "chapter": "proximity-service",
+   "note": "The geo index and business details are served from cache."
+  },
+  {
+   "chapter": "hotel-reservation",
+   "note": "Room inventory is cached for searches; bookings re-check the database."
+  },
+  {
+   "chapter": "leaderboard",
+   "note": "The whole leaderboard lives in Redis, an in-memory store."
   }
  ]
 }

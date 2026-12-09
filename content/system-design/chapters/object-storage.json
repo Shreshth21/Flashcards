@@ -1,0 +1,939 @@
+{
+ "slug": "object-storage",
+ "title": "Design S3-like Object Storage",
+ "kind": "design",
+ "blurb": "Buckets and immutable objects: separate metadata from data, pack small objects into big files, and choose replication or erasure coding.",
+ "readMinutes": 5,
+ "recap": [
+  {
+   "heading": "The problem",
+   "body": [
+    "Store and retrieve objects (any bytes, from bytes to terabytes) in buckets by name, with very high durability, versioning and big uploads. Objects are never edited in place, only replaced."
+   ]
+  },
+  {
+   "heading": "Sizing it (our assumptions)",
+   "bullets": [
+    "100 PB of data: 3 copies need 300 PB; erasure coding 8+4 needs ≈ 150 PB.",
+    "Durability target: 11 nines (99.999999999%)."
+   ]
+  },
+  {
+   "heading": "The core design",
+   "bullets": [
+    "API service (stateless) + IAM; a metadata store (bucket, name, version → object ID); a data store of data nodes.",
+    "The data store: a placement service knows the cluster layout; data is spread across nodes, racks and zones.",
+    "Small objects are appended into large files; a per-node table maps object ID → (file, offset, size)."
+   ]
+  },
+  {
+   "heading": "Key decisions",
+   "bullets": [
+    "Separate metadata (small, mutable, queried) from data (large, immutable).",
+    "Replication vs erasure coding: speed and simplicity vs storage cost.",
+    "Write data first, then metadata: a crash leaves an orphan to garbage-collect, never a dangling name."
+   ]
+  },
+  {
+   "heading": "Beyond the basics",
+   "bullets": [
+    "Multipart upload for large files: parts in parallel, then complete.",
+    "Versioning: new versions get new IDs; delete adds a marker.",
+    "Garbage collection and compaction of deleted objects inside data files.",
+    "Checksums on every chunk to catch corruption."
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Object storage: why separate metadata from object data?",
+   "a": "Metadata is small, mutable and queried (list a bucket by prefix); data is large and immutable. They scale and are stored completely differently.",
+   "diagram": "upload"
+  },
+  {
+   "id": "c02",
+   "q": "Walk through uploading an object.",
+   "a": "API service → IAM check → write bytes to the data store, which returns a new object ID → write metadata (bucket, name) → object ID → respond.",
+   "diagram": "upload"
+  },
+  {
+   "id": "c03",
+   "q": "Why store many small objects inside one large file?",
+   "a": "One file per object wastes disk blocks and overwhelms the file system's inode and metadata limits. Appending objects into big files, with a lookup table of offsets, avoids both.",
+   "diagram": "data-store"
+  },
+  {
+   "id": "c04",
+   "q": "Replication vs erasure coding?",
+   "a": "Replication: 3 full copies, simple, fast reads, 3× storage. Erasure coding 8+4: survives 4 lost nodes at 1.5× storage, but reads and repairs touch many nodes.",
+   "diagram": "data-store"
+  },
+  {
+   "id": "c05",
+   "q": "How does a large (5 GB) upload work?",
+   "a": "Multipart upload: start the upload, send parts in parallel (each retried alone if it fails), then complete it, which stitches the parts together. Abandoned parts are cleaned up later."
+  },
+  {
+   "id": "c06",
+   "q": "How does versioning work?",
+   "a": "Each PUT to the same name creates a new version with its own object ID; reads return the latest. Delete adds a delete marker instead of erasing older versions."
+  },
+  {
+   "id": "c07",
+   "q": "How do you detect silently corrupted data?",
+   "a": "Store a checksum (MD5, CRC) with each object or chunk and verify it on read and in background scrubbing; repair from another copy or the parity fragments."
+  },
+  {
+   "id": "c08",
+   "q": "Why write data before metadata?",
+   "a": "If the server crashes between the two, you get unreferenced data (garbage collected later) rather than a name pointing at missing bytes."
+  }
+ ],
+ "design": {
+  "prompt": "Design an object storage service like Amazon S3.",
+  "stages": [
+   {
+    "title": "Requirements and scale",
+    "prompt": "What operations and guarantees?",
+    "bullets": [
+     "Buckets; PUT/GET/DELETE objects; list by prefix; versioning; large uploads.",
+     "Eleven nines of durability, high availability, storage efficiency."
+    ]
+   },
+   {
+    "title": "API and data model",
+    "prompt": "What is stored where?",
+    "bullets": [
+     "PUT/GET/DELETE /{bucket}/{key}; GET /{bucket}?prefix=; multipart endpoints.",
+     "Metadata: bucket table; object table (bucket, name, version → object_id). Data: files of packed objects + lookup tables on nodes."
+    ]
+   },
+   {
+    "title": "High-level design",
+    "prompt": "Sketch the components.",
+    "bullets": [
+     "Load balancer → API service + IAM; metadata store; data store with placement service, data routing and data nodes."
+    ],
+    "diagram": "upload"
+   },
+   {
+    "title": "Deep dives and trade-offs",
+    "prompt": "Where does it get hard?",
+    "bullets": [
+     "Packing small objects; lookup tables.",
+     "Replication vs erasure coding; failure domains.",
+     "Checksums; garbage collection.",
+     "Scaling metadata (shard by bucket + name)."
+    ],
+    "diagram": "data-store"
+   }
+  ]
+ },
+ "diagrams": [
+  {
+   "id": "upload",
+   "title": "Uploading an object",
+   "visual": {
+    "input": "goa.jpg",
+    "steps": [
+     {
+      "caption": "PUT /photos/2026/goa.jpg into bucket \"ana-photos\". Data and metadata are stored separately: data is immutable bytes; metadata is a small, searchable record.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 0,
+        "label": "upload an object"
+       }
+      ]
+     },
+     {
+      "caption": "1 · The client sends PUT with the bytes.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 1,
+        "label": "upload an object"
+       }
+      ]
+     },
+     {
+      "caption": "2 · IAM checks Ana may write to this bucket.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 2,
+        "label": "upload an object"
+       }
+      ]
+     },
+     {
+      "caption": "3 · The API service streams the bytes to the data store, which writes them to several data nodes (replicas or erasure-coded fragments).",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 3,
+        "label": "upload an object"
+       }
+      ]
+     },
+     {
+      "caption": "4 · The data store answers with a new object ID (a UUID). Nothing points at it yet.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 4,
+        "label": "upload an object"
+       },
+       {
+        "kind": "text",
+        "label": "object id",
+        "text": "0d9f…c41a"
+       }
+      ]
+     },
+     {
+      "caption": "5 · Only now is the name linked to the data: metadata row (bucket, name, version) → object ID.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 5,
+        "label": "upload an object"
+       },
+       {
+        "kind": "map",
+        "label": "object metadata",
+        "entries": [
+         [
+          "bucket",
+          "ana-photos"
+         ],
+         [
+          "name",
+          "photos/2026/goa.jpg"
+         ],
+         [
+          "object_id",
+          "0d9f…c41a"
+         ]
+        ]
+       }
+      ]
+     },
+     {
+      "caption": "6 · 200 OK. A reader either sees the old version or the complete new one, never half a file.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 296.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "Client",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "api",
+          "label": "API service",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "iam",
+          "label": "IAM",
+          "x": 70,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "data",
+          "label": "Data store",
+          "x": 262,
+          "y": 150,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "meta",
+          "label": "Metadata store",
+          "x": 70,
+          "y": 260,
+          "w": 124,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "api"
+         },
+         {
+          "n": 2,
+          "from": "api",
+          "to": "iam"
+         },
+         {
+          "n": 3,
+          "from": "api",
+          "to": "data"
+         },
+         {
+          "n": 4,
+          "from": "data",
+          "to": "api",
+          "reply": true
+         },
+         {
+          "n": 5,
+          "from": "api",
+          "to": "meta"
+         },
+         {
+          "n": 6,
+          "from": "api",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 6,
+        "label": "upload an object"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "data-store",
+   "title": "Inside the data store",
+   "visual": {
+    "input": "small files, copies and parity",
+    "steps": [
+     {
+      "caption": "Billions of small objects as separate files would waste disk blocks and overwhelm file-system metadata. So small objects are appended into large files (like a write-ahead log).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "obj A",
+         "obj B",
+         "goa.jpg",
+         "…"
+        ],
+        "marks": {
+         "2": "active"
+        },
+        "label": "data file /data/f-1203 (append only)",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "A small local table records where each object lives inside those files.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "object lookup (per node)",
+        "entries": [
+         [
+          "0d9f…c41a",
+          "file f-1203, offset 52 MB, size 3.1 MB"
+         ]
+        ],
+        "marks": {
+         "0d9f…c41a": "active"
+        }
+       }
+      ]
+     },
+     {
+      "caption": "Durability option 1: 3 full copies in different racks or zones. Simple and fast to read, but 3× the storage (300 PB for 100 PB of data).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "copy 1",
+         "copy 2",
+         "copy 3"
+        ],
+        "label": "replication",
+        "indices": false
+       },
+       {
+        "kind": "text",
+        "label": "losing all 3 disks in a year",
+        "text": "≈ 5.3e-07"
+       }
+      ]
+     },
+     {
+      "caption": "Option 2: erasure coding 8+4. Split into 8 data chunks, compute 4 parity chunks; any 8 of the 12 rebuild the object. Survives 4 lost nodes at 1.5× storage (150 PB).",
+      "panels": [
+       {
+        "kind": "array",
+        "items": [
+         "d1",
+         "d2",
+         "d3",
+         "d4",
+         "d5",
+         "d6",
+         "d7",
+         "d8",
+         "p1",
+         "p2",
+         "p3",
+         "p4"
+        ],
+        "marks": {
+         "0": "done",
+         "1": "done",
+         "2": "done",
+         "3": "done",
+         "4": "done",
+         "5": "done",
+         "6": "done",
+         "7": "done",
+         "8": "compare",
+         "9": "compare",
+         "10": "compare",
+         "11": "compare"
+        },
+        "label": "erasure-coded fragments",
+        "indices": false
+       }
+      ]
+     },
+     {
+      "caption": "The cost of erasure coding: a read touches several nodes, and repairing a lost node means reading many fragments. Hot data often stays replicated; cold data is erasure-coded.",
+      "panels": [
+       {
+        "kind": "map",
+        "label": "replication vs erasure coding",
+        "entries": [
+         [
+          "storage",
+          "3× vs 1.5×"
+         ],
+         [
+          "read",
+          "1 node vs several"
+         ],
+         [
+          "repair",
+          "copy vs compute"
+         ]
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "askFirst": [
+  {
+   "q": "Which features: buckets, versioning, large uploads, listing?",
+   "why": "Versioning and multipart upload shape the metadata model."
+  },
+  {
+   "q": "How durable must data be?",
+   "why": "Eleven nines leads to replication or erasure coding across failure domains."
+  },
+  {
+   "q": "What object sizes: many small, a few huge, or both?",
+   "why": "Small objects get packed into large files; huge ones need multipart upload."
+  },
+  {
+   "q": "How much data, and how fast does it grow?",
+   "why": "Decides whether erasure coding's storage savings are worth its cost."
+  },
+  {
+   "q": "Strong consistency for reads after writes?",
+   "why": "Write data, then metadata, so a reader never sees a half-written object."
+  }
+ ]
+}
