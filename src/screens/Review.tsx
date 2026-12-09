@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { useReviewKeys, useRevealScroll } from '../lib/reviewKeys'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { IconDown, IconEye } from '../components/icons'
-import { ApproachList, CodeToggle, Complexity, NoteEditor, Pattern, ProblemLinks, Statement } from '../components/problem'
-import { Badge, Button, Card, ListRow, Page, SectionLabel, SessionHeader, StatLine } from '../components/ui'
-import { RatingButtons } from '../components/ratings'
+import { ApproachList, CodeSideBySide, Complexity, NoteEditor, Pattern, ProblemLinks, Statement } from '../components/problem'
+import { Badge, Button, Card, Kbd, ListRow, Page, SectionLabel, SessionHeader, StatLine } from '../components/ui'
+import { RatingBar } from '../components/ratings'
 import { DECK, hasWalkthrough, optimalApproach, preloadProblems, problemBySlug, useProblemContent } from '../content'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../data/actions'
 import { useCard } from '../data/hooks'
@@ -110,30 +111,6 @@ export default function Review() {
     window.scrollTo({ top: 0 })
   }, [index, queue])
 
-  // Laptop shortcuts: Space/Enter reveal the next step, 1–4 rate, Esc ends the review.
-  const rateRef = useRef<(r: RatingName) => void>(() => {})
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable)) return
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (!queue || index >= queue.length) return
-      if (e.key === ' ' || e.key === 'Enter') {
-        if (stage < 2) {
-          e.preventDefault()
-          setStage((s) => Math.min(2, s + 1))
-        }
-      } else if (stage >= 1 && ['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault()
-        rateRef.current((['again', 'hard', 'good', 'easy'] as RatingName[])[Number(e.key) - 1])
-      } else if (e.key === 'Escape') {
-        navigate('/')
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [queue, index, stage, navigate])
-
   const rate = async (r: RatingName) => {
     if (!slug || !queue) return
     // Practice modes log the rating separately and never move the card's schedule.
@@ -149,9 +126,9 @@ export default function Review() {
     shownAt.current = Date.now()
   }
 
-  useEffect(() => {
-    rateRef.current = rate
-  })
+  const active = !!queue && index < queue.length
+  useReviewKeys({ enabled: active, stage, steps: 2, canRate: stage >= 1, setStage, onRate: (r) => void rate(r), onExit: () => navigate('/') })
+  useRevealScroll(stage, (s) => `reveal-${s}`)
 
   if (!queue) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
 
@@ -171,11 +148,11 @@ export default function Review() {
   const intervals = previewIntervals(card.fsrs, Date.now())
 
   return (
-    <Page className="min-h-dvh">
+    <Page width="session" className="min-h-dvh">
       <SessionHeader done={offset + index} total={offset + queue.length} onClose={() => navigate('/')} closeLabel="End review" />
       {practice && <ModeBadge label={modeLabel(practice, filterLabel(DECK, { pattern }))} />}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+      {/* One centred column on every screen: the problem, then each revealed step under it. */}
       <Card as="article" className="flex min-w-0 flex-col gap-4">
         <div className="flex items-center justify-between">
           <Badge difficulty={problem.difficulty} />
@@ -186,30 +163,32 @@ export default function Review() {
         <ProblemLinks p={problem} />
       </Card>
 
-      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-8">
+      {/* The revealed steps and the rating bar share one box, so the pinned bar stays with them. */}
+      <div className="flex min-w-0 flex-col gap-4">
       {stage === 0 && (
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 lg:mx-auto lg:w-full lg:max-w-md">
           <p className="text-center text-small text-text-muted">Name the pattern in your head first</p>
           <Button size="lg" block onClick={() => setStage(1)}>
             <IconEye size={20} /> Reveal pattern
-            <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
+            <Kbd tone="onAccent">Space</Kbd>
           </Button>
         </div>
       )}
 
       {stage >= 1 && (
+        <div id="reveal-1" className="scroll-mt-8">
         <Card className="flex flex-col gap-4">
           <Pattern c={c} />
           {stage === 1 ? (
             <Button variant="secondary" block onClick={() => setStage(2)}>
               Show algorithm
-              <kbd className="hidden rounded-inner bg-border-strong px-1.5 font-mono text-micro text-text-muted md:inline">Space</kbd>
+              <Kbd tone="onSecondary">Space</Kbd>
             </Button>
           ) : (
             <>
-              <div className="flex flex-col gap-2">
+              <div id="reveal-2" className="flex scroll-mt-8 flex-col gap-2">
                 <SectionLabel as="p">Algorithm · {best.name}</SectionLabel>
-                <CodeToggle a={best} />
+                <CodeSideBySide a={best} />
               </div>
               <Complexity a={best} />
               <NoteEditor key={slug} slug={slug!} note={card.note} />
@@ -231,22 +210,16 @@ export default function Review() {
             </>
           )}
         </Card>
+        </div>
       )}
 
       {stage >= 1 && (
-        <div className="pb-safe sticky bottom-0 z-sticky -mx-4 flex flex-col gap-2 border-t border-border bg-bg/95 px-4 pt-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2 md:backdrop-blur-none">
-          <p className="text-center text-small text-text-muted">How well did you remember it?</p>
-          <RatingButtons
-            onRate={rate}
-            hint={(r) => (practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r]))}
-          />
-          <p className="hidden text-center text-small text-text-muted md:block">
-            Keys: <kbd className="font-mono">1</kbd> Again · <kbd className="font-mono">2</kbd> Hard · <kbd className="font-mono">3</kbd> Good ·{' '}
-            <kbd className="font-mono">4</kbd> Easy · <kbd className="font-mono">Esc</kbd> end
-          </p>
-        </div>
+        <RatingBar
+          prompt="How well did you remember it?"
+          onRate={rate}
+          hint={(r) => (practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r]))}
+        />
       )}
-      </div>
       </div>
     </Page>
   )

@@ -3,7 +3,7 @@ import type { ChapterContent, ConceptCard, DesignCard, Diagram, RecapSection } f
 import { diagramOf } from '../content/sd'
 import Player from '../visual/Player'
 import { IconEye } from './icons'
-import { Button, Card, CardHeader, Inset, SectionLabel, Segmented } from './ui'
+import { Button, Card, CardHeader, Inset, Kbd, SectionLabel, Segmented } from './ui'
 
 function Bullets({ items }: { items: string[] }) {
   return (
@@ -147,7 +147,9 @@ export function DesignStages({
         const shown = i < revealed
         const d = diagramOf(content, s.diagram)
         return (
-          <Card key={s.title} className="flex flex-col gap-3">
+          // The id lets a laptop review scroll a stage into view as it is revealed.
+          <div key={s.title} id={`reveal-${i + 1}`} className="scroll-mt-8">
+          <Card className="flex flex-col gap-3">
             <div className="flex items-baseline gap-3">
               <span className="text-small text-text-muted tabular-nums">
                 {i + 1}/{design.stages.length}
@@ -159,7 +161,7 @@ export function DesignStages({
                 <p className="text-body text-text-muted">{s.prompt} Say it in your head, then reveal.</p>
                 <Button block onClick={onReveal}>
                   <IconEye size={18} /> Reveal
-                  <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
+                  <Kbd tone="onAccent">Space</Kbd>
                 </Button>
               </>
             ) : (
@@ -174,6 +176,7 @@ export function DesignStages({
               </>
             )}
           </Card>
+          </div>
         )
       })}
       {revealed >= design.stages.length && footer}

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { useReviewKeys, useRevealScroll } from '../../lib/reviewKeys'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
 import { ConceptAnswer, DesignStages } from '../../components/sd'
-import { Badge, Button, ButtonLink, Card, Page, SectionLabel, SessionHeader } from '../../components/ui'
+import { Badge, Button, ButtonLink, Card, Kbd, Page, SectionLabel, SessionHeader } from '../../components/ui'
 import { SD_DECK, chapterLabel, diagramOf, preloadChapters, resolveCard, sdCardBySlug, useChapterContent } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
@@ -13,7 +14,7 @@ import type { RatingName } from '../../data/types'
 import { orderSession } from '../../srs/queue'
 import { formatInterval, previewIntervals } from '../../srs/scheduler'
 import Player from '../../visual/Player'
-import { RatingButtons } from '../../components/ratings'
+import { RatingBar } from '../../components/ratings'
 import { ModeBadge, Summary, type Result } from '../Review'
 import { isReviseMode, modeLabel, recordPractice, type ReviseMode } from '../../data/practice'
 import { buildPracticeQueue, filterLabel } from '../../data/practiceSets'
@@ -107,27 +108,6 @@ export default function ReviewSD() {
     window.scrollTo({ top: 0 })
   }, [index, queue])
 
-  const rateRef = useRef<(r: RatingName) => void>(() => {})
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.isContentEditable)) return
-      if (e.metaKey || e.ctrlKey || e.altKey) return
-      if (!queue || index >= queue.length) return
-      if (e.key === ' ' || e.key === 'Enter') {
-        if (stage < steps) {
-          e.preventDefault()
-          setStage((s) => Math.min(steps, s + 1))
-        }
-      } else if (canRate && ['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault()
-        rateRef.current((['again', 'hard', 'good', 'easy'] as RatingName[])[Number(e.key) - 1])
-      } else if (e.key === 'Escape') navigate('/')
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [queue, index, stage, steps, canRate, navigate])
-
   const rate = async (r: RatingName) => {
     if (!slug || !queue) return
     // Practice modes log the rating separately and never move the card's schedule.
@@ -140,9 +120,8 @@ export default function ReviewSD() {
     setShowDiagram(false)
     shownAt.current = Date.now()
   }
-  useEffect(() => {
-    rateRef.current = rate
-  })
+  useReviewKeys({ enabled: !!queue && index < queue.length, stage, steps, canRate, setStage, onRate: (r) => void rate(r), onExit: () => navigate('/') })
+  useRevealScroll(stage, (s) => `reveal-${s}`)
 
   if (!queue) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
 
@@ -175,26 +154,20 @@ export default function ReviewSD() {
   const diagram = item.kind === 'concept' ? diagramOf(item.content, item.card.diagram) : undefined
 
   const ratingRow = (
-    <div className="pb-safe sticky bottom-0 z-sticky -mx-4 flex flex-col gap-2 border-t border-border bg-bg/95 px-4 pt-3 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pt-0 md:pb-2 md:backdrop-blur-none">
-      <p className="text-center text-small text-text-muted">{item.kind === 'design' ? 'Could you have talked through all of it?' : 'How well did you remember it?'}</p>
-      <RatingButtons
-        onRate={rate}
-        hint={(r) => (practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r]))}
-      />
-      <p className="hidden text-center text-small text-text-muted md:block">
-        Keys: <kbd className="font-mono">1</kbd> Again · <kbd className="font-mono">2</kbd> Hard · <kbd className="font-mono">3</kbd> Good ·{' '}
-        <kbd className="font-mono">4</kbd> Easy · <kbd className="font-mono">Esc</kbd> end
-      </p>
-    </div>
+    <RatingBar
+      prompt={item.kind === 'design' ? 'Could you have talked through all of it?' : 'How well did you remember it?'}
+      onRate={rate}
+      hint={(r) => (practice ? (r === 'again' ? 'again later' : 'practice') : r === 'again' ? 'this session' : formatInterval(intervals[r]))}
+    />
   )
 
   return (
-    <Page className="min-h-dvh">
+    <Page width="session" className="min-h-dvh">
       <SessionHeader done={offset + index} total={offset + queue.length} onClose={() => navigate('/')} closeLabel="End review" />
       {practiceText && <ModeBadge label={practiceText} />}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
-        <Card as="article" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-8">
+      <div className="grid grid-cols-1 gap-4">
+        <Card as="article" className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <Badge tone={item.kind === 'design' ? 'warning' : 'accent'}>{item.kind === 'design' ? 'Design' : 'Concept'}</Badge>
             <Link to={`/sd/${ch.slug}`} className="min-w-0 text-small text-text-muted hover:text-text">
@@ -213,11 +186,14 @@ export default function ReviewSD() {
         <div className="flex min-w-0 flex-col gap-4">
           {item.kind === 'concept' ? (
             stage === 0 ? (
-              <Button size="lg" block onClick={() => setStage(1)}>
-                <IconEye size={20} /> Reveal answer
-                <kbd className="hidden rounded-inner bg-bg/20 px-1.5 font-mono text-micro md:inline">Space</kbd>
-              </Button>
+              <div className="flex flex-col lg:mx-auto lg:w-full lg:max-w-md">
+                <Button size="lg" block onClick={() => setStage(1)}>
+                  <IconEye size={20} /> Reveal answer
+                  <Kbd tone="onAccent">Space</Kbd>
+                </Button>
+              </div>
             ) : (
+              <div id="reveal-1" className="scroll-mt-8">
               <Card className="flex flex-col gap-4">
                 <SectionLabel as="p">Answer</SectionLabel>
                 <ConceptAnswer card={item.card} />
@@ -234,6 +210,7 @@ export default function ReviewSD() {
                   Open the chapter <IconExternal size={16} />
                 </ButtonLink>
               </Card>
+              </div>
             )
           ) : (
             <DesignStages content={item.content} design={item.design} revealed={stage} onReveal={() => setStage((s) => s + 1)} />

@@ -108,6 +108,42 @@ export function CodeToggle({ a }: { a: Approach }) {
   )
 }
 
+/**
+ * An approach's code. Narrow (phones, tablets, side panes): the Pseudocode | Java toggle. Where the
+ * page is wide enough (`@4xl`, laptop review): pseudocode and Java side by side, so the idea and
+ * the real code read together.
+ */
+export function CodeSideBySide({ a }: { a: Approach }) {
+  return (
+    <>
+      <div className="@4xl:hidden">
+        <CodeToggle a={a} />
+      </div>
+      <div className="hidden min-w-0 gap-4 @4xl:grid @4xl:grid-cols-5">
+        {/* Java gets the wider share: its lines are longer. */}
+        <div className="col-span-2 flex min-w-0 flex-col gap-2">
+          <SectionLabel as="p">Pseudocode</SectionLabel>
+          <CodeBlock lang="pseudo" code={a.pseudocode.join('\n')} />
+        </div>
+        <div className="col-span-3 flex min-w-0 flex-col gap-2">
+          <SectionLabel as="p">Java{a.codeBy ? ` · ${a.codeBy === 'you' ? 'your code' : "Claude's code"}` : ''}</SectionLabel>
+          <CodeBlock lang="java" code={a.java} />
+          {a.fixes && a.fixes.length > 0 && (
+            <div className="rounded-control bg-warning-soft px-3 py-2 text-small text-on-warning-soft">
+              <span className="font-semibold">Fixed from your notes:</span>
+              <ul className="mt-1 list-disc pl-4">
+                {a.fixes.map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
 export function Complexity({ a }: { a: Approach }) {
   return (
     <div className="flex gap-2">
