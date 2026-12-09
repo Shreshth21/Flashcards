@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { BROWSE_STATE } from '../components/browseList'
 import { ProgressBar } from '../components/ui'
 import { patternGroups, patterns, slugsForPattern } from '../content/patterns'
 import { useCards } from '../data/hooks'
@@ -6,6 +7,7 @@ import { useCards } from '../data/hooks'
 /** Browse → Patterns: every interview pattern, grouped, with how many of its problems are solved. */
 export default function PatternList() {
   const cards = useCards()
+  const { pathname } = useLocation()
   const solved = (s: string) => !!cards?.get(s)?.solved
   return (
     <div className="flex flex-col">
@@ -26,15 +28,18 @@ export default function PatternList() {
                 {inGroup.length} {inGroup.length === 1 ? 'pattern' : 'patterns'} · {groupDone}/{groupTotal}
               </span>
             </div>
-            <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-10">
+            <div className="grid grid-cols-1 border-t border-border @xl:grid-cols-2 @xl:gap-x-10">
               {inGroup.map((p) => {
                 const { primary, secondary } = slugsForPattern(p.id)
                 const done = primary.filter(solved).length
+                const open = pathname === `/pattern/${p.id}`
                 return (
                   <Link
                     key={p.id}
                     to={`/pattern/${p.id}`}
-                    className="flex min-h-12 items-center gap-3 border-b border-border transition-colors hover:bg-surface/60"
+                    state={BROWSE_STATE}
+                    aria-current={open ? 'page' : undefined}
+                    className={`flex min-h-12 items-center gap-3 border-b border-border transition-colors ${open ? 'bg-surface-2' : 'hover:bg-surface/60'}`}
                   >
                     <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
                       <span className="min-w-0 truncate text-body text-text">{p.name}</span>

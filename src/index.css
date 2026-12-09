@@ -160,11 +160,11 @@
 }
 
 /* A tab page that fills the visible height between the top and the tab bar (phone) or the
-   window (md+, where the sidebar replaces the tab bar). Use on a page root that must not leave
+   window (lg+, where the sidebar replaces the tab bar). Use on a page root that must not leave
    the bottom of the screen empty; its children decide how to use the space (flex-1, justify). */
 @utility min-h-tab-page {
   min-height: calc(100dvh - 6rem);
-  @media (width >= 48rem) {
+  @media (width >= 64rem) {
     min-height: 100dvh;
   }
 }

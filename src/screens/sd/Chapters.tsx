@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { BROWSE_STATE, useListParams } from '../../components/browseList'
 import { DeckHeader } from '../../components/DeckSwitcher'
 import { Button, CheckMark, ChipGroup, Page, ProgressBar, TextTabs } from '../../components/ui'
 import { SD_DECK, blocks, cardsOf, chapters, type Chapter } from '../../content/sd'
@@ -26,7 +27,7 @@ function readSort(): BlockSort {
 /** System Design browse: the book's chapters and the building blocks they share. */
 export default function Chapters() {
   const cards = useCards(SD_DECK)
-  const [params, setParams] = useSearchParams()
+  const [params, setParams] = useListParams()
   const p = params.get('view')
   // The old "grid" view now lives inside Building blocks ("Used in N chapters", sortable).
   const view: View = p === 'blocks' || p === 'grid' ? 'blocks' : 'chapters'
@@ -40,7 +41,7 @@ export default function Chapters() {
     }
   }
   const sortedBlocks = sort === 'used' ? [...blocks].sort((a, b) => b.usedIn.length - a.usedIn.length) : blocks
-  const setView = (v: View) => setParams(v === 'chapters' ? {} : { view: v }, { replace: true })
+  const setView = (v: View) => setParams(v === 'chapters' ? {} : { view: v })
 
   return (
     <Page>
@@ -71,7 +72,7 @@ export default function Chapters() {
             <p className="min-w-0 flex-1 basis-60 text-body text-text-muted">The components that come back in chapter after chapter. Mark one read to add its cards to your reviews.</p>
             <ChipGroup label="Sort blocks" value={sort} onChange={setSort} options={[{ value: 'book', label: 'Book order' }, { value: 'used', label: 'Most used' }]} />
           </div>
-          <div className="grid grid-cols-1 border-t border-border md:grid-cols-2 md:gap-x-10">
+          <div className="grid grid-cols-1 border-t border-border @xl:grid-cols-2 @xl:gap-x-10">
             {sortedBlocks.map((b) => (
               <Row key={b.slug} ch={b} cards={cards} tag={b.usedIn.length ? `Used in ${b.usedIn.length} chapter${b.usedIn.length === 1 ? '' : 's'}` : 'General'} />
             ))}
@@ -85,14 +86,15 @@ export default function Chapters() {
 
 function Row({ ch, cards, tag }: { ch: Chapter; cards: Map<string, CardState> | undefined; tag: string }) {
   const own = cardsOf(ch)
+  const open = useLocation().pathname === `/sd/${ch.slug}`
   const read = !!cards?.get(ch.slug)?.solved
   const learned = own.filter((k) => {
     const r = cards?.get(k.slug)?.lastRating
     return r && r !== 'again'
   }).length
   return (
-    <div className="flex items-center gap-3 border-b border-border py-3">
-      <Link to={`/sd/${ch.slug}`} className="flex min-w-0 flex-1 flex-col gap-1">
+    <div className={`flex items-center gap-3 border-b border-border py-3 ${open ? '-mx-3 bg-surface-2 px-3' : ''}`}>
+      <Link to={`/sd/${ch.slug}`} state={BROWSE_STATE} aria-current={open ? 'page' : undefined} className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="text-small text-text-muted">{tag}</span>
         <span className="text-body font-semibold text-text">{ch.title}</span>
         {ch.blurb && <span className="text-small text-text-2">{ch.blurb}</span>}

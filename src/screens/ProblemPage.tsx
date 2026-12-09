@@ -90,7 +90,7 @@ export default function ProblemPage() {
         </Card>
       ) : (
         <>
-          <div className="lg:hidden">
+          <div className="@4xl:hidden">
             <Segmented
               label="Section"
               value={tab}
@@ -102,21 +102,21 @@ export default function ProblemPage() {
               ]}
             />
           </div>
-          {/* Phone: one tab at a time. Laptop: statement on the left, approaches on the right. */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
-            <div className={`${tab === 'algorithm' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 lg:flex`}>
-            <Card as="article" className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 lg:flex`}>
+          {/* Narrow (phone, tablet, beside the Browse list): one tab at a time. Wide page: statement on the left, approaches on the right. */}
+          <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-6">
+            <div className={`${tab === 'algorithm' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 @4xl:flex`}>
+            <Card as="article" className={`${tab === 'problem' ? 'flex' : 'hidden'} flex-col gap-4 @4xl:flex`}>
               <MetaChips d={p.difficulty} tags={c.tags} />
               <Statement c={c} />
               <ProblemLinks p={p} />
             </Card>
             {hasWalkthrough(c) && (
-              <div className={`${tab === 'visual' ? 'block' : 'hidden'} lg:block`}>
+              <div className={`${tab === 'visual' ? 'block' : 'hidden'} @4xl:block`}>
                 {hidden ? <HiddenSolution onShow={() => setPeek(true)} /> : <Walkthroughs key={slug} c={c} />}
               </div>
             )}
             </div>
-            <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 lg:flex`}>
+            <div className={`${tab === 'algorithm' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 @4xl:flex`}>
               {hidden ? (
                 <HiddenSolution onShow={() => setPeek(true)} />
               ) : (

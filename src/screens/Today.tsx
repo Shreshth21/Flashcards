@@ -60,7 +60,7 @@ function TodayDSA() {
     <Page className="min-h-tab-page">
       <DeckHeader title="Revise" overline={reviseDate()} />
       {sync.ready && !sync.user && (
-        <div className="md:hidden">
+        <div className="lg:hidden">
           <RowGroup>
             <ListRow wrap to="/settings" leading={<IconDevice size={18} className="text-warning" />} title="Progress is saved on this device. Sign in from Settings to sync it." />
           </RowGroup>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconBack } from '../icons'
 import { IconButton } from './Button'
+import { usePane } from './pane'
 
 /**
  * Page header in two modes.
@@ -31,13 +32,17 @@ export function PageHeader({
   backLabel?: string
 }) {
   const navigate = useNavigate()
+  // Beside the Browse list (laptop split) the list is the way back, so there is no back button.
+  const inPane = usePane() === 'detail'
   if (mode === 'detail') {
     return (
       <header className="flex items-start gap-3">
-        <IconButton label={backLabel} onClick={onBack ?? (() => navigate(-1))}>
-          <IconBack size={20} />
-        </IconButton>
-        <div className="flex min-w-0 flex-1 flex-col gap-1 pt-2">
+        {!inPane && (
+          <IconButton label={backLabel} onClick={onBack ?? (() => navigate(-1))}>
+            <IconBack size={20} />
+          </IconButton>
+        )}
+        <div className={`flex min-w-0 flex-1 flex-col gap-1 ${inPane ? 'pt-1' : 'pt-2'}`}>
           <h1 className="text-title text-text">{title}</h1>
           {subtitle && <p className="text-small text-text-muted">{subtitle}</p>}
         </div>

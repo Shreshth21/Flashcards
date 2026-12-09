@@ -98,30 +98,30 @@ export default function ChapterPage() {
         </Button>
       )}
 
-      <div className="lg:hidden">
+      <div className="@4xl:hidden">
         <Segmented label="Section" value={tab} onChange={setTab} options={tabs.map((t) => ({ ...t, label: t.value === 'cards' ? 'Cards' : t.label }))} />
       </div>
 
-      {/* Phone: one tab at a time. Laptop: recap, diagrams and notes on the left; cards and the design walkthrough on the right. */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
-        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 lg:flex`}>
-          <div className={`${show('recap')} flex-col lg:flex`}>
+      {/* Narrow (phone, tablet, beside the Browse list): one tab at a time. Wide page: recap, diagrams and notes on the left; cards and the design walkthrough on the right. */}
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-6">
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 @4xl:flex`}>
+          <div className={`${show('recap')} flex-col @4xl:flex`}>
             <Recap sections={c.recap} minutes={c.readMinutes} />
           </div>
-          <div className={`${show('recap')} flex-col lg:flex`}>
+          <div className={`${show('recap')} flex-col @4xl:flex`}>
             <Related slug={slug} usedIn={ch.usedIn} />
           </div>
           {c.credit && (
-            <p className={`${show('recap')} px-1 text-small text-text-muted lg:flex`}>
+            <p className={`${show('recap')} px-1 text-small text-text-muted @4xl:flex`}>
               <a href={c.credit.url} target="_blank" rel="noreferrer" className="underline decoration-border-strong underline-offset-2 hover:text-text">
                 {c.credit.text}
               </a>
             </p>
           )}
-          <div className={`${show('diagrams')} flex-col lg:flex`}>
+          <div className={`${show('diagrams')} flex-col @4xl:flex`}>
             <Diagrams diagrams={c.diagrams} selected={diagram} onSelect={setDiagram} />
           </div>
-          <Card className={`${show('notes')} flex-col gap-3 lg:flex`}>
+          <Card className={`${show('notes')} flex-col gap-3 @4xl:flex`}>
             <CardHeader title="My notes" />
             <NoteEditor
               key={row?.note ?? ''}
@@ -135,9 +135,9 @@ export default function ChapterPage() {
           </Card>
         </div>
 
-        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 lg:flex`}>
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 @4xl:flex`}>
           {c.design && (
-            <section className={`${show('design')} flex-col gap-3 lg:order-3 lg:flex`}>
+            <section className={`${show('design')} flex-col gap-3 @4xl:order-3 @4xl:flex`}>
               <div className="flex flex-col gap-1">
                 <h2 className="text-heading text-text">Design walkthrough</h2>
                 <p className="text-body text-text-muted">"{c.design.prompt}" Talk through each stage before revealing it.</p>
@@ -155,7 +155,7 @@ export default function ChapterPage() {
               />
             </section>
           )}
-          <div className={`${show('cards')} flex-col lg:order-1 lg:flex`}>
+          <div className={`${show('cards')} flex-col @4xl:order-1 @4xl:flex`}>
             <CardList content={c} onDiagram={openDiagram} />
           </div>
         </div>

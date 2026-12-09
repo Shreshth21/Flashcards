@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { BROWSE_STATE, useListParams } from '../components/browseList'
 import { IconChevron, IconFilter, IconSearch } from '../components/icons'
 import { SolveSheet } from '../components/problem'
 import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import PatternList from './PatternList'
-import { Button, Card, CardHeader, CheckMark, Chip, ChipGroup, ConfirmSheet, DifficultyDot, EmptyState, IconButton, Page, SectionLabel, Sheet, TextField, TextTabs } from '../components/ui'
+import { Button, CheckMark, Chip, ChipGroup, ConfirmSheet, DifficultyDot, EmptyState, IconButton, Page, SectionLabel, Sheet, TextField, TextTabs } from '../components/ui'
 import { allTags, categories, problems } from '../content'
 import { patternName, patternOf } from '../content/patterns'
 import type { Difficulty, Problem } from '../content/types'
@@ -64,7 +65,8 @@ export default function Browse() {
 }
 
 function BrowseDSA() {
-  const [params, setParams] = useSearchParams()
+  const [params, setParams] = useListParams()
+  const { pathname } = useLocation()
   const [f, setF] = useState<Filters>(() => {
     const base = loadFilters()
     const cat = params.get('cat')
@@ -87,7 +89,7 @@ function BrowseDSA() {
     } catch {
       /* storage unavailable: filters just won't persist */
     }
-    if (params.get('cat')) setParams({}, { replace: true })
+    if (params.get('cat')) setParams({})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [f])
 
@@ -98,7 +100,7 @@ function BrowseDSA() {
     <TextTabs
       label="View"
       value={view}
-      onChange={(v) => setParams(v === 'patterns' ? { view: 'patterns' } : {}, { replace: true })}
+      onChange={(v) => setParams(v === 'patterns' ? { view: 'patterns' } : {})}
       options={[
         { value: 'problems', label: 'Problems' },
         { value: 'patterns', label: 'Patterns' },
@@ -151,9 +153,11 @@ function BrowseDSA() {
     if (isOpen(id)) {
       // Collapsing a section scrolled past its top: bring its header back to where it sticks,
       // so the rows below don't jump up under the finger.
+      // On laptops the list scrolls inside its own pane rather than the window.
       const section = e.currentTarget.closest('section')
-      const top = section?.getBoundingClientRect().top ?? 0
-      if (top < 0) window.scrollBy(0, top)
+      const pane = e.currentTarget.closest('[data-scroll-pane]')
+      const top = (section?.getBoundingClientRect().top ?? 0) - (pane?.getBoundingClientRect().top ?? 0)
+      if (top < 0) (pane ?? window).scrollBy(0, top)
       setCollapsed([...collapsed, id])
     } else setCollapsed(collapsed.filter((x) => x !== id))
   }
@@ -220,22 +224,7 @@ function BrowseDSA() {
       <DeckHeader title="Browse" />
       {viewTabs}
 
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:gap-8">
-        <aside aria-label="Filters" className="hidden lg:sticky lg:top-8 lg:block lg:w-64 lg:flex-none">
-          <Card className="flex max-h-sticky-panel flex-col gap-5 overflow-y-auto">
-            <CardHeader
-              title="Filters"
-              right={
-                filterCount > 0 && (
-                  <Button variant="ghost" muted size="sm" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })} className="-my-2 -mr-3">
-                    Clear
-                  </Button>
-                )
-              }
-            />
-            {filterGroups}
-          </Card>
-        </aside>
+      <div className="flex flex-col gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <div className="flex gap-2">
             <div className="min-w-0 flex-1">
@@ -247,7 +236,7 @@ function BrowseDSA() {
                 aria-label="Search problems"
               />
             </div>
-            <IconButton label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'} onClick={() => setMoreOpen(true)} className="relative lg:hidden">
+            <IconButton label={filterCount > 0 ? `Filters, ${filterCount} on` : 'Filters'} onClick={() => setMoreOpen(true)} className="relative">
               <IconFilter size={19} />
               {filterCount > 0 && (
                 <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-micro text-on-accent">{filterCount}</span>
@@ -334,8 +323,9 @@ function BrowseDSA() {
                     <div className="min-h-0 overflow-hidden">
                       {items.map((p) => {
                         const isSolved = solved(p)
+                        const open = pathname === `/p/${p.slug}`
                         return (
-                          <div key={p.slug} className="flex items-center border-b border-border pr-3 pl-1 transition-colors hover:bg-surface/60">
+                          <div key={p.slug} className={`flex items-center border-b border-border pr-3 pl-1 transition-colors ${open ? 'bg-surface-2' : 'hover:bg-surface/60'}`}>
                             <button
                               type="button"
                               onClick={() => (isSolved ? setUnmarkFor(p) : setSolveFor(p))}
@@ -344,12 +334,17 @@ function BrowseDSA() {
                             >
                               <CheckMark done={isSolved} />
                             </button>
-                            <Link to={`/p/${p.slug}`} className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 md:flex-row md:items-center md:gap-4">
-                              <span className="flex min-w-0 items-center gap-2 md:flex-1">
+                            <Link
+                              to={`/p/${p.slug}`}
+                              state={BROWSE_STATE}
+                              aria-current={open ? 'page' : undefined}
+                              className="flex min-w-0 flex-1 flex-col gap-0.5 py-2 @xl:flex-row @xl:items-center @xl:gap-4"
+                            >
+                              <span className="flex min-w-0 items-center gap-2 @xl:flex-1">
                                 <DifficultyDot d={p.difficulty} />
                                 <span className={`min-w-0 truncate text-body ${isSolved ? 'text-text-2' : 'text-text'}`}>{p.title}</span>
                               </span>
-                              <span className="truncate pl-4 text-small text-text-muted md:flex-none md:pl-0 md:text-right">
+                              <span className="truncate pl-4 text-small text-text-muted @xl:flex-none @xl:pl-0 @xl:text-right">
                                 {patternName(patternOf(p.slug)?.primary) || (p.hasContent ? '' : 'write-up coming')}
                               </span>
                             </Link>

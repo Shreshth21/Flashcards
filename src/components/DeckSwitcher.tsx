@@ -3,9 +3,9 @@ import { DECKS, setDeck, useDeck } from '../data/deck'
 import { PageHeader, Segmented } from './ui'
 
 /** Small DSA / System Design pill that sits next to the page title. Remembered per device. */
-export function DeckSwitcher() {
+export function DeckSwitcher({ block = false }: { block?: boolean }) {
   const deck = useDeck()
-  return <Segmented size="sm" label="Deck" value={deck} onChange={setDeck} options={DECKS.map((d) => ({ value: d.id, label: d.short }))} />
+  return <Segmented size="sm" block={block} label="Deck" value={deck} onChange={setDeck} options={DECKS.map((d) => ({ value: d.id, label: d.short }))} />
 }
 
 /**
@@ -21,7 +21,10 @@ export function DeckHeader({ title, overline, aside }: { title: string; overline
       aside={
         <>
           {aside}
-          <DeckSwitcher />
+          {/* Laptops switch decks from the sidebar. */}
+          <span className="flex lg:hidden">
+            <DeckSwitcher />
+          </span>
         </>
       }
     />

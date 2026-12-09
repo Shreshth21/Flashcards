@@ -77,7 +77,7 @@ export default function PatternPage() {
     <Page>
       <PageHeader mode="detail" onBack={back} title={info.name} subtitle={info.group} />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-6">
         <div className="flex min-w-0 flex-col gap-4">
           {!t ? (
             <p className="text-body text-text-muted">{t === undefined ? 'Loading…' : 'No template yet.'}</p>
@@ -118,7 +118,7 @@ export default function PatternPage() {
           )}
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-8">
+        <div className="flex min-w-0 flex-col gap-4 @4xl:sticky @4xl:top-8">
           <Card className="flex flex-col gap-4">
             <CardHeader title="Problems" right={`${solvedHere} of ${prim.length + sec.length} solved`} />
             <div className="flex flex-col gap-2">

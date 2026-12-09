@@ -5,6 +5,7 @@ import { IconCards, IconList, IconSettings, IconStats, IconTarget } from './comp
 import { ResetPassword } from './screens/Account'
 import { useSyncLabel } from './sync/useSyncLabel'
 import Today from './screens/Today'
+import { BrowseSplit } from './components/BrowseSplit'
 
 // Everything but the start screen loads in its own chunk (precached, so it still works offline).
 const loadBrowse = () => import('./screens/Browse')
@@ -35,7 +36,9 @@ import { DECKS, useDeck } from './data/deck'
 import { prefetchCommon, prefetchPace } from './data/hooks'
 import { SD_DECK } from './content/sd'
 import { useScrollRestoration } from './lib/scroll'
-import { Button, buttonClass, Toast } from './components/ui'
+import { Button, buttonClass, KeyHints, Toast } from './components/ui'
+import { DeckSwitcher } from './components/DeckSwitcher'
+import { usePlan } from './data/usePlan'
 
 const tabs = [
   { to: '/', label: 'Revise', Icon: IconCards },
@@ -47,7 +50,7 @@ const tabs = [
 
 function TabBar() {
   return (
-    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-nav border-t border-border bg-surface/95 backdrop-blur md:hidden">
+    <nav aria-label="Main" className="pb-safe fixed inset-x-0 bottom-0 z-nav border-t border-border bg-surface/95 backdrop-blur lg:hidden">
       <div className="mx-auto flex max-w-phone">
         {tabs.map(({ to, label, Icon }) => (
           <NavLink
@@ -67,50 +70,73 @@ function TabBar() {
   )
 }
 
-/** Left sidebar on tablets and laptops (md and up). */
+/** Left sidebar on laptops (lg and up): the app, the deck, the five sections and Start review. */
 function SideNav() {
   const deck = useDeck()
+  const plan = usePlan(deck)
+  const { pathname } = useLocation()
+  // Problem, chapter and pattern pages belong to Browse.
+  const inBrowse = /^\/(p|sd|pattern)\//.test(pathname)
+  const left = plan?.remaining.length
+  const today =
+    plan === undefined ? '\u00a0' : left ? (
+      <>
+        <span className="font-semibold text-text tabular-nums">{left}</span> {left === 1 ? 'card' : 'cards'} left today
+      </>
+    ) : plan.slugs.length ? (
+      'All done for today'
+    ) : (
+      'Nothing due today'
+    )
   return (
-    <nav aria-label="Main" className="fixed inset-y-0 left-0 z-nav hidden w-56 flex-col gap-1 border-r border-border bg-surface px-3 py-6 md:flex">
-      <div className="mb-6 flex items-center gap-3 px-3">
+    <nav aria-label="Main" className="fixed inset-y-0 left-0 z-nav hidden w-60 flex-col border-r border-border bg-surface px-3 py-6 lg:flex">
+      <div className="mb-5 flex items-center gap-3 px-3">
         <img src="/favicon.svg" alt="" className="h-8 w-8" />
-        <div className="flex flex-col">
-          <span className="text-body font-bold text-text">Flashcards</span>
-          <span className="text-small text-text-muted">{DECKS.find((d) => d.id === deck)?.label}</span>
+        <span className="text-heading text-text">Flashcards</span>
+      </div>
+      <div className="mb-5 px-1">
+        <DeckSwitcher block />
+      </div>
+      <div className="flex flex-col gap-1">
+        {tabs.map(({ to, label, Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={to === '/'}
+            className={({ isActive }) =>
+              `flex h-11 items-center gap-3 rounded-control px-3 text-body transition-colors ${
+                isActive || (to === '/browse' && inBrowse) ? 'bg-surface-2 font-semibold text-text' : 'text-text-muted hover:bg-surface-2 hover:text-text'
+              }`
+            }
+          >
+            <Icon size={20} />
+            {label}
+          </NavLink>
+        ))}
+      </div>
+      <div className="mt-5 flex flex-col gap-2">
+        <NavLink to={deck === SD_DECK ? '/review/sd' : '/review'} end className={buttonClass({ block: true })}>
+          Start review
+        </NavLink>
+        <p className="px-3 text-small text-text-muted">{today}</p>
+      </div>
+      <div className="mt-auto flex flex-col gap-3 px-3 text-small text-text-muted">
+        <p>{useSyncLabel()}</p>
+        <div className="flex flex-col gap-2">
+          <p>In a review</p>
+          <KeyHints
+            align="start"
+            keys={[
+              ['Space', 'reveal'],
+              ['1–4', 'rate'],
+              ['←→', 'step'],
+              ['Esc', 'end'],
+            ]}
+          />
         </div>
       </div>
-      {tabs.map(({ to, label, Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          end={to === '/'}
-          className={({ isActive }) =>
-            `flex h-11 items-center gap-3 rounded-control px-3 text-body transition-colors ${
-              isActive ? 'bg-surface-2 font-semibold text-text' : 'text-text-muted hover:bg-surface-2 hover:text-text'
-            }`
-          }
-        >
-          <Icon size={20} />
-          {label}
-        </NavLink>
-      ))}
-      <NavLink
-        to={deck === SD_DECK ? '/review/sd' : '/review'}
-        end
-        className={buttonClass({ block: true, className: 'mt-4' })}
-      >
-        Start review
-      </NavLink>
-      <p className="mt-auto px-3 text-small text-text-muted">
-        <SyncNote /> Shortcuts in review: <kbd className="font-mono">Space</kbd> reveal,{' '}
-        <kbd className="font-mono">1</kbd>–<kbd className="font-mono">4</kbd> rate.
-      </p>
     </nav>
   )
-}
-
-function SyncNote() {
-  return <span className="block pb-2">{useSyncLabel()}</span>
 }
 
 function UpdateBar() {
@@ -154,12 +180,17 @@ function Shell() {
   const inReview = pathname.startsWith('/review') || pathname.startsWith('/practice/')
   const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
   return (
-    <div className={`${showTabs ? 'pb-24 md:pb-0' : ''} ${inReview ? '' : 'md:pl-56'}`}>
+    <div className={`${showTabs ? 'pb-24 lg:pb-0' : ''} ${inReview ? '' : 'lg:pl-60'}`}>
       <UpdateBar />
       <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Today />} />
-        <Route path="/browse" element={<Browse />} />
+        <Route element={<BrowseSplit list={<Browse />} />}>
+          <Route path="/browse" element={<Browse />} />
+          <Route path="/pattern/:id" element={<PatternPage />} />
+          <Route path="/sd/:slug" element={<ChapterPage />} />
+          <Route path="/p/:slug" element={<ProblemPage />} />
+        </Route>
         <Route path="/stats" element={<Stats />} />
         <Route path="/settings" element={<SettingsScreen />} />
         <Route path="/import" element={<Import />} />
@@ -169,10 +200,7 @@ function Shell() {
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/patterns" element={<PatternDrill />} />
         <Route path="/practice/estimation" element={<EstimationDrill />} />
-        <Route path="/pattern/:id" element={<PatternPage />} />
-        <Route path="/sd/:slug" element={<ChapterPage />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-        <Route path="/p/:slug" element={<ProblemPage />} />
         <Route path="*" element={<Today />} />
       </Routes>
       </Suspense>
