@@ -21,7 +21,7 @@ export function RatingButtons({ hint, onRate }: { hint: (r: RatingName) => strin
           type="button"
           onClick={() => onRate(r)}
           aria-keyshortcuts={String(i + 1)}
-          className={`flex h-14 flex-col items-center justify-center rounded-control transition hover:brightness-125 focus-visible:outline-offset-2 lg:h-16 ${ratingSoft[r]}`}
+          className={`flex min-h-14 flex-col items-center justify-center rounded-control px-1 py-1 text-center transition hover:brightness-125 lg:min-h-16 ${ratingSoft[r]}`}
         >
           <span className="text-body font-bold">{label}</span>
           <span className="text-micro font-normal opacity-85">{hint(r)}</span>

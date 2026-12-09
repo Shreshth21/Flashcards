@@ -60,7 +60,7 @@ export function Segmented<T extends string>({
 }) {
   const box = size === 'sm' ? (block ? 'flex w-full rounded-full' : 'inline-flex rounded-full') : columns === 2 ? 'grid w-full grid-cols-2 gap-1 rounded-control' : 'flex w-full rounded-control'
   const item =
-    size === 'sm' ? `h-8 rounded-full px-3.5 whitespace-nowrap ${block ? 'flex-1' : ''}` : wrap ? 'min-h-8 flex-1 rounded-inner px-2 py-1' : 'h-8 flex-1 rounded-inner'
+    size === 'sm' ? `h-8 rounded-full px-3.5 whitespace-nowrap ${block ? 'flex-1' : ''}` : wrap ? 'min-h-8 flex-1 rounded-inner px-2 py-1' : 'min-h-8 flex-1 rounded-inner py-1'
   return (
     <div role="radiogroup" aria-label={label} className={`${box} flex-none border border-border bg-surface p-1`}>
       {options.map((o) => (

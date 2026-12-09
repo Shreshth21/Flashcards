@@ -28,7 +28,7 @@ export function Chip({ children, selected = false, onClick, role }: { children: 
       role={role}
       aria-pressed={role ? undefined : selected}
       aria-checked={role ? selected : undefined}
-      className={`inline-flex h-8 flex-none items-center gap-1.5 rounded-full border px-3 text-small font-semibold transition-colors ${
+      className={`inline-flex min-h-8 max-w-full flex-none items-center gap-1.5 rounded-full border px-3 py-1 text-left text-small font-semibold transition-colors ${
         selected ? 'border-text-muted bg-surface-2 text-text' : 'border-border-strong text-text-muted hover:text-text'
       }`}
     >

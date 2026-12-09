@@ -306,7 +306,7 @@ function BrowseDSA() {
                           size={16}
                           className={`flex-none text-text-muted transition-transform duration-200 motion-reduce:transition-none ${open ? 'rotate-90' : ''}`}
                         />
-                        <span className="min-w-0 flex-1 truncate text-heading text-text">{cat.name}</span>
+                        <span className="min-w-0 flex-1 break-words text-heading text-text">{cat.name}</span>
                         <span className="flex-none text-small text-text-muted tabular-nums">
                           {problems.filter((p) => p.category === cat.id && solved(p)).length}/{cat.count}
                         </span>
@@ -342,9 +342,9 @@ function BrowseDSA() {
                             >
                               <span className="flex min-w-0 items-center gap-2 @xl:flex-1">
                                 <DifficultyDot d={p.difficulty} />
-                                <span className={`min-w-0 truncate text-body ${isSolved ? 'text-text-2' : 'text-text'}`}>{p.title}</span>
+                                <span className={`min-w-0 break-words text-body ${isSolved ? 'text-text-2' : 'text-text'}`}>{p.title}</span>
                               </span>
-                              <span className="truncate pl-4 text-small text-text-muted @xl:flex-none @xl:pl-0 @xl:text-right">
+                              <span className="min-w-0 break-words pl-4 text-small text-text-muted @xl:flex-none @xl:pl-0 @xl:text-right">
                                 {patternName(patternOf(p.slug)?.primary) || (p.hasContent ? '' : 'write-up coming')}
                               </span>
                             </Link>

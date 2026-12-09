@@ -21,7 +21,7 @@ export function Group({ label, footer, children }: { label: string; footer?: Rea
 function RowText({ label, hint }: { label: ReactNode; hint?: ReactNode }) {
   return (
     <span className="flex min-w-0 flex-1 flex-col">
-      <span className="truncate text-body text-text">{label}</span>
+      <span className="min-w-0 break-words text-body text-text">{label}</span>
       {hint && <span className="text-small text-text-muted">{hint}</span>}
     </span>
   )

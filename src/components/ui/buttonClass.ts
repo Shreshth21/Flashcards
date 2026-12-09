@@ -9,11 +9,13 @@ export interface ButtonLook {
   block?: boolean
   /** `ghost` only: muted text for quiet actions (Later, Unmark, Clear) instead of accent. */
   muted?: boolean
-  /** Let a long label wrap onto more lines (left-aligned, height grows from the size's minimum). */
+  /** Left-align a long label (for list-like buttons). Every button wraps a label that doesn't fit: never cut off. */
   wrap?: boolean
   className?: string
 }
 
+// whitespace-normal (no nowrap): a label that doesn't fit wraps onto the next line inside the button
+// (the height grows from the size's minimum) instead of running past its edges.
 const base =
   'inline-flex flex-none items-center gap-2 rounded-control transition select-none disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40'
 
@@ -22,7 +24,6 @@ const sizes: Record<ButtonSize, string> = {
   md: 'px-4 text-body font-semibold',
   sm: 'px-3 text-small font-semibold',
 }
-const heights: Record<ButtonSize, string> = { lg: 'h-13', md: 'h-11', sm: 'h-9' }
 const minHeights: Record<ButtonSize, string> = { lg: 'min-h-13', md: 'min-h-11', sm: 'min-h-9' }
 
 const variants: Record<ButtonVariant, string> = {
@@ -35,7 +36,7 @@ const variants: Record<ButtonVariant, string> = {
 /** The class string for a button look. Exported for the rare element that must look like a button but isn't one. */
 export function buttonClass({ variant = 'primary', size = 'md', block, muted, wrap, className = '' }: ButtonLook) {
   const v = variant === 'ghost' && muted ? 'text-text-muted hover:bg-surface-2 hover:text-text' : variants[variant]
-  const shape = wrap ? `${minHeights[size]} justify-start py-2 text-left` : `${heights[size]} justify-center whitespace-nowrap`
+  const shape = wrap ? `${minHeights[size]} justify-start py-2 text-left` : `${minHeights[size]} justify-center py-1 text-center text-balance`
   return `${base} ${sizes[size]} ${shape} ${v} ${block ? 'w-full' : ''} ${className}`
 }
 

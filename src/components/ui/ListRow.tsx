@@ -19,7 +19,6 @@ export function ListRow({
   compact = false,
   chevron,
   tone = 'default',
-  wrap = false,
   flush = false,
 }: {
   title: ReactNode
@@ -33,7 +32,7 @@ export function ListRow({
   chevron?: boolean
   /** `danger` for a destructive row (Reset progress); `accent` for an action row. */
   tone?: 'default' | 'accent' | 'danger'
-  /** Let a long title wrap instead of truncating (sheets, option lists). */
+  /** Kept for callers; titles always wrap now (text is never cut off with an ellipsis). */
   wrap?: boolean
   /** A row inside a padded Card (not a RowGroup): text lines up with the card's content and the hover fill bleeds 8px. The parent must be a flex column. */
   flush?: boolean
@@ -45,7 +44,7 @@ export function ListRow({
     <>
       {leading && <span className="flex flex-none items-center">{leading}</span>}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`${wrap ? '' : 'truncate'} text-body ${titleColor}`}>{title}</span>
+        <span className={`break-words text-body ${titleColor}`}>{title}</span>
         {subtitle && <span className="text-small text-text-muted">{subtitle}</span>}
       </span>
       {trailing && <span className="flex flex-none items-center gap-2 text-small text-text-muted tabular-nums">{trailing}</span>}
