@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint && node scripts/check-design.mjs",
+    "lint:design": "node scripts/check-design.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "check:java": "python3 scripts/java/run_tests.py && python3 scripts/java/check_templates.py",
