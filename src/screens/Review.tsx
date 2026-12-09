@@ -290,7 +290,7 @@ export function Summary({
           <div className="flex flex-col">
             <SectionLabel as="p">Worth another look</SectionLabel>
             {missed.map((s) => (
-              <ListRow key={s} compact flush wrap to={linkOf(s)} title={titleOf(s)} />
+              <ListRow key={s} compact flush to={linkOf(s)} title={titleOf(s)} />
             ))}
           </div>
         )}

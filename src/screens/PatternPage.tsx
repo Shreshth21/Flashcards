@@ -51,7 +51,6 @@ export default function PatternPage() {
     <ListRow
       key={p.slug}
       flush
-      wrap
       to={`/p/${p.slug}`}
       chevron={false}
       leading={

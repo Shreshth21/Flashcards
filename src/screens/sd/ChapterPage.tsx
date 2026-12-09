@@ -195,7 +195,6 @@ function Related({ slug, usedIn }: { slug: string; usedIn: { chapter: string; no
           <ListRow
             key={r.to}
             flush
-            wrap
             chevron={false}
             to={`/sd/${r.to}`}
             title={

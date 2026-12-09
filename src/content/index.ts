@@ -29,9 +29,6 @@ export function loadProblem(slug: string): Promise<ProblemContent | undefined> {
   return p
 }
 
-/** Synchronous access to an already-loaded write-up. */
-export const cachedProblem = (slug: string) => cache.get(slug)
-
 /** Start loading write-ups in the background (e.g. today's cards) so they open instantly. */
 export function preloadProblems(slugs: Iterable<string>) {
   for (const s of slugs) void loadProblem(s).catch(() => undefined)

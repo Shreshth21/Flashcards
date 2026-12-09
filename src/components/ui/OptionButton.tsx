@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { IconCheck } from '../icons'
 
-export type OptionState = 'idle' | 'right' | 'wrong' | 'dim'
+type OptionState = 'idle' | 'right' | 'wrong' | 'dim'
 
 /**
  * One answer in a multiple-choice question (the pattern drill). Before answering: a bordered row

@@ -12,8 +12,9 @@
  * migrated to zero) has any violation. Counts going down never fail; run --update to lock in
  * the lower number. When every file is migrated the baseline is empty and every rule is absolute.
  *
- * Not scanned: src/components/ui/ (the primitives own the few raw values, e.g. safe-area padding),
- * tests, and ALLOWLIST below.
+ * src/components/ui/ (the primitives own the few raw values, e.g. safe-area padding) and CSS files
+ * (src/index.css defines the tokens) are checked only by the rules marked `everywhere`: removed
+ * colour names and deleted primitives. Not scanned: tests and ALLOWLIST below.
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
@@ -23,7 +24,7 @@ const ROOT = join(fileURLToPath(import.meta.url), '..', '..')
 const SRC = join(ROOT, 'src')
 const BASELINE = join(ROOT, 'scripts', 'design-baseline.json')
 
-/** Never scanned. */
+/** Only the `everywhere` rules apply here. */
 const EXCLUDE_DIRS = ['src/components/ui/']
 /** Files skipped entirely, with the reason. Empty: keep it that way. */
 const ALLOWLIST = {}
@@ -32,6 +33,8 @@ const PALETTE = 'slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|gree
 const COLOR_UTIL = 'text|bg|border(?:-[trblxy])?|ring|ring-offset|fill|stroke|from|via|to|divide|outline|decoration|shadow|accent|caret|placeholder'
 const VARIANTS = '(?:[a-z0-9@/-]+:)*' // md:, hover:, enabled:, data-x: …
 const START = '(?<![\\w-])' // a class starts at a word boundary that is not a dash
+/** Colour names from before the design system (removed from the theme). */
+const OLD_COLORS = 'line-2|line|ink-2|ink|muted|easy|medium|hard'
 
 /** Each rule: an id, a regex (global), and the fix to suggest. */
 const RULES = [
@@ -83,11 +86,15 @@ const RULES = [
   },
   {
     id: 'old-token',
-    re: new RegExp(`${START}${VARIANTS}(?:${COLOR_UTIL})-(?:line-2|line|ink-2|ink|muted|easy|medium|hard)(?:\\/\\d+)?(?![\\w-])`, 'g'),
-    fix: 'deprecated colour alias: line->border, line-2->border-strong, ink->text, ink-2->text-2, muted->text-muted, easy/medium/hard->success/warning/danger (or diff-*)',
+    // The pre-design-system colour names. Their tokens are deleted from src/index.css, so a class or
+    // var() using one would silently render nothing: banned everywhere, CSS and src/components/ui included.
+    everywhere: true,
+    re: new RegExp(`(?:${START}${VARIANTS}(?:${COLOR_UTIL})-(?:${OLD_COLORS})(?:\\/\\d+)?|--color-(?:${OLD_COLORS}))(?![\\w-])`, 'g'),
+    fix: 'removed colour name: line->border, line-2->border-strong, ink->text, ink-2->text-2, muted->text-muted, easy/medium/hard->success/warning/danger (or diff-*)',
   },
   {
     id: 'legacy-ui',
+    everywhere: true,
     re: /\/ui\/legacy['"]|<(?:DifficultyBadge|PatternChip|PillChoice)\b/g,
     fix: 'deprecated primitive: use the canonical component from components/ui (Card, Badge, Chip, ChipGroup, Segmented)',
   },
@@ -97,15 +104,19 @@ function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name)
     if (statSync(p).isDirectory()) walk(p, out)
-    else if (/\.(tsx?|jsx?)$/.test(name) && !/\.test\.|\.d\.ts$/.test(name)) out.push(p)
+    else if (/\.(tsx?|jsx?|css)$/.test(name) && !/\.test\.|\.d\.ts$/.test(name)) out.push(p)
   }
   return out
 }
 
 const STRING_LITERAL = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g
 
-/** All violations in one file: [{ rule, line, col, text }]. */
-export function scan(source) {
+/**
+ * All violations in one file: [{ rule, line, col, text }]. `everywhereOnly` runs just the rules
+ * marked `everywhere` (for CSS and src/components/ui/, which own the raw values but must never use
+ * a removed colour name or a deleted primitive).
+ */
+export function scan(source, { everywhereOnly = false } = {}) {
   const found = []
   const lineStarts = [0]
   for (let i = 0; i < source.length; i++) if (source[i] === '\n') lineStarts.push(i + 1)
@@ -120,6 +131,7 @@ export function scan(source) {
     return { line: lo + 1, col: idx - lineStarts[lo] + 1 }
   }
   for (const rule of RULES) {
+    if (everywhereOnly && !rule.everywhere) continue
     if (rule.literal) {
       for (const m of source.matchAll(STRING_LITERAL)) if (rule.literal(m[0])) found.push({ rule: rule.id, ...pos(m.index), text: m[0].slice(0, 60) })
       continue
@@ -139,13 +151,14 @@ function main() {
   const args = new Set(process.argv.slice(2))
   const files = walk(SRC)
     .map((p) => relative(ROOT, p).split('\\').join('/'))
-    .filter((f) => !EXCLUDE_DIRS.some((d) => f.startsWith(d)) && !(f in ALLOWLIST))
+    .filter((f) => !(f in ALLOWLIST))
     .sort()
 
   const current = {}
   const details = {}
   for (const f of files) {
-    const v = scan(readFileSync(join(ROOT, f), 'utf8'))
+    const everywhereOnly = f.endsWith('.css') || EXCLUDE_DIRS.some((d) => f.startsWith(d))
+    const v = scan(readFileSync(join(ROOT, f), 'utf8'), { everywhereOnly })
     if (v.length) {
       current[f] = countByRule(v)
       details[f] = v

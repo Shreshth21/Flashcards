@@ -373,7 +373,6 @@ function DrillEnd({ answers, onAgain, onDone }: { answers: Answer[]; onAgain: ()
               <ListRow
                 key={a.q.slug}
                 flush
-                wrap
                 chevron={false}
                 onClick={() => setPeek({ kind: 'pattern', id: a.q.correct })}
                 title={problemBySlug.get(a.q.slug)?.title}

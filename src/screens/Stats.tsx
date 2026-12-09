@@ -149,7 +149,6 @@ export default function Stats() {
                   key={c.id}
                   compact
                   flush
-                  wrap
                   title={c.name}
                   trailing={
                     <>
@@ -242,7 +241,6 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
                   key={m.id}
                   compact
                   flush
-                  wrap
                   title={patternName(m.id)}
                   trailing={
                     <span className="text-danger">
@@ -256,7 +254,7 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
           {s.slowest.length > 1 && (
             <MiniList label="Slowest to spot">
               {s.slowest.slice(0, 3).map((m) => (
-                <ListRow key={m.id} compact flush wrap title={patternName(m.id)} trailing={`${(m.avgMs / 1000).toFixed(1)} s`} />
+                <ListRow key={m.id} compact flush title={patternName(m.id)} trailing={`${(m.avgMs / 1000).toFixed(1)} s`} />
               ))}
             </MiniList>
           )}
@@ -275,7 +273,7 @@ function PracticeStats({ deck, sd, since30 }: { deck: string; sd: boolean; since
           <DrillBars label="Recent drills (within 2×)" items={estRecent.map((x) => ({ id: x.id, ok: x.green, total: x.total }))} />
           <MiniList label="Weakest question types">
             {est.types.slice(0, 4).map((t) => (
-              <ListRow key={t.id} compact flush wrap title={t.title} trailing={`${t.green}/${t.answers} within 2×`} />
+              <ListRow key={t.id} compact flush title={t.title} trailing={`${t.green}/${t.answers} within 2×`} />
             ))}
           </MiniList>
         </Card>

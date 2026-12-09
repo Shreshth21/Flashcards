@@ -207,17 +207,3 @@ export function useChapterContent(slug: string | undefined): ChapterContent | nu
 export function chapterLabel(ch: Pick<ChapterEntry, 'kind' | 'number'>): string {
   return ch.kind === 'block' ? 'Building block' : `Ch. ${ch.number}`
 }
-
-const SHORT: Record<string, string> = {
-  'scale-from-zero': 'Scaling up',
-  'unique-id-generator': 'Unique ID generator',
-  'search-autocomplete': 'Auto\u00adcomplete',
-  'notification-system': 'Notifi\u00adcations',
-  'news-feed': 'News feed',
-  'chat-system': 'Chat',
-}
-
-/** A short chapter name for tight spaces (grid headers): drops "Design a …". */
-export function shortTitle(ch: Pick<ChapterEntry, 'slug' | 'title'>): string {
-  return SHORT[ch.slug] ?? ch.title.replace(/^Design (a |an )?/, '')
-}

@@ -25,6 +25,12 @@ describe('design lint', () => {
   it('flags off-scale type, weight and radius, and deprecated aliases', () => {
     expect(rules(`"text-xs font-medium rounded-xl text-ink border-line-2"`)).toEqual(['off-scale-radius', 'off-scale-text', 'off-scale-weight', 'old-token', 'old-token'])
   })
+  it('flags the removed colour names as var() and in CSS, and keeps them banned in ui/ and CSS', () => {
+    expect(rules(`stroke="var(--color-ink)" style={{ color: 'var(--color-muted)' }}`)).toEqual(['old-token', 'old-token'])
+    const css = `@theme {\n  --color-line: var(--color-border);\n  --color-hard: #ff8a8d;\n}\n.x { color: var(--color-text-muted); }`
+    expect((scan(css, { everywhereOnly: true }) as { rule: string }[]).map((v) => v.rule)).toEqual(['old-token', 'old-token'])
+    expect((scan(`"text-ink p-[3px] #123456"`, { everywhereOnly: true }) as { rule: string }[]).map((v) => v.rule)).toEqual(['old-token'])
+  })
   it('does not confuse new tokens with old aliases', () => {
     expect(rules(`"text-text-muted bg-diff-hard text-on-success-soft border-border-strong"`)).toEqual([])
   })

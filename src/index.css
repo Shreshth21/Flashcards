@@ -95,17 +95,6 @@
   --color-viz-future: #262b36; /* hops not reached yet */
   --color-viz-violet: #c792ea; /* fifth series colour on the hash ring */
 
-  /* ---- Deprecated aliases (old names). Same values, so unmigrated screens look identical.
-     Remove each once `grep -r "<name>" src` is empty. ---- */
-  --color-line: var(--color-border);
-  --color-line-2: var(--color-border-strong);
-  --color-ink: var(--color-text);
-  --color-ink-2: var(--color-text-2);
-  --color-muted: var(--color-text-muted);
-  --color-easy: var(--color-success);
-  --color-medium: var(--color-warning);
-  --color-hard: var(--color-danger);
-
   /* ---- Type: Inter for everything, JetBrains Mono for code only ---- */
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;

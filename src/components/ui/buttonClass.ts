@@ -1,6 +1,6 @@
-export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 /** lg 52px: the one main action of a screen. md 44px: default (sheets, cards, sidebar). sm 36px: inline row actions. */
-export type ButtonSize = 'lg' | 'md' | 'sm'
+type ButtonSize = 'lg' | 'md' | 'sm'
 
 export interface ButtonLook {
   variant?: ButtonVariant

@@ -88,7 +88,6 @@ export function ModeChooser() {
               <ListRow
                 key={g.id}
                 title={g.name}
-                wrap
                 onClick={() => go('weak', sd ? { chapter: g.id } : { pattern: g.id })}
                 trailing={g.slugs.length}
                 chevron

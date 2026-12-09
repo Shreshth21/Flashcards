@@ -87,16 +87,12 @@ drawing-only colours: `text-faint` (`#5a6070`, indices and "empty" placeholders)
 (tree, graph and flow lines), `viz-done` / `viz-future` (hops walked and not yet reached) and `viz-violet` (fifth
 hash-ring series). Use them for diagrams only.
 
-### Deprecated aliases
+### Removed names
 
-`line`, `line-2`, `ink`, `ink-2`, `muted`, `easy`, `medium`, `hard` still exist with the same values so unmigrated
-screens look the same. Don't use them in new code; the lint counts them.
-
-| Old | New |
-|---|---|
-| `line` / `line-2` | `border` / `border-strong` |
-| `ink` / `ink-2` / `muted` | `text` / `text-2` / `text-muted` (classes `text-text`, `text-text-2`, `text-text-muted`) |
-| `easy` / `medium` / `hard` | `success` / `warning` / `danger` for status, `diff-*` for difficulty |
+The colour names from before the design system (`line`, `line-2`, `ink`, `ink-2`, `muted`, `easy`, `medium`,
+`hard`) are gone from the theme. The `old-token` lint rule keeps them out everywhere, including CSS and
+`src/components/ui/`: use `border` / `border-strong`, `text` / `text-2` / `text-muted` (classes `text-text`,
+`text-text-2`, `text-text-muted`), and `success` / `warning` / `danger` for status or `diff-*` for difficulty.
 
 ## Colour rules
 
@@ -223,7 +219,7 @@ title, use `CardHeader` or a `text-heading` heading. Never uppercase.
 
 ### ListRow
 
-`<ListRow title subtitle leading trailing to|onClick compact tone wrap flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis; `wrap` is kept for old callers); `flush` is for rows inside a padded `Card` (text lines up with the card's
+`<ListRow title subtitle leading trailing to|onClick compact tone flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis); `flush` is for rows inside a padded `Card` (text lines up with the card's
 content, the hover fill bleeds 8 px; the parent must be a flex column). `leading` is a
 `CheckMark`, `DifficultyDot` or icon; `trailing` is small muted tabular text or a `sm` Button. Link rows get a
 chevron. Rows live in a `RowGroup`, or in a flat list with `divide-y divide-border` (Browse).
@@ -322,7 +318,8 @@ lift to full text. Focus is the global 2 px accent outline; rows inside clipped 
 ## Enforcement
 
 `npm run lint:design` ([`scripts/check-design.mjs`](../scripts/check-design.mjs)) runs as part of `npm run lint`.
-It scans `src/` (except `src/components/ui/` and tests) and flags, per file:
+It scans `src/` (except tests) and flags, per file. `src/components/ui/` and CSS files own the raw values, so only
+the rules marked *everywhere* apply to them:
 
 | Rule | Catches |
 |---|---|
@@ -334,8 +331,8 @@ It scans `src/` (except `src/components/ui/` and tests) and flags, per file:
 | `off-scale-text` | `text-xs` … `text-9xl` instead of the type scale. |
 | `off-scale-weight` | `font-medium`, `font-light`, `font-extrabold` … |
 | `off-scale-radius` | `rounded-sm` … `rounded-3xl` instead of inner/control/card/full. |
-| `old-token` | Deprecated colour aliases (`text-ink`, `border-line`, `text-muted`, `bg-easy` …). |
-| `legacy-ui` | Imports from `ui/legacy` and the old `DifficultyBadge`, `PatternChip`, `PillChoice`. |
+| `old-token` (everywhere) | The removed colour names, as classes (`text-ink`, `border-line`, `text-muted`, `bg-easy` …) or variables (`var(--color-ink)`, a `--color-line` definition). |
+| `legacy-ui` (everywhere) | Imports from `ui/legacy` and the old `DifficultyBadge`, `PatternChip`, `PillChoice`. |
 
 **The baseline.** Screens written before the design system break these rules. Their counts are recorded per file
 and per rule in [`scripts/design-baseline.json`](../scripts/design-baseline.json) (1,339 at the start, in 32 files).
@@ -349,21 +346,17 @@ baseline; a file that reaches zero drops out of the baseline and from then on mu
 current violation with its line. Never raise the baseline by hand: if the scale is missing something, add a token
 or extend a component instead.
 
-The baseline is empty: every screen is migrated, so every rule is absolute in every file. `ui/legacy.tsx` is gone
-(the `legacy-ui` rule still stops the old primitives from coming back), and nothing uses the deprecated colour
-aliases any more, so they can be deleted. Nothing is allowlisted: the walkthrough player draws with
-`var(--color-*)` and the diagram type scale.
+The baseline is empty: every screen is migrated, so every rule is absolute in every file. `ui/legacy.tsx` and the
+old colour aliases are deleted; `legacy-ui` and `old-token` stop them from coming back. Nothing is allowlisted: the
+walkthrough player draws with `var(--color-*)` and the diagram type scale.
 
 ## Migration
 
-Status: every screen is migrated; Revise was redesigned last, as the card stack. Order (from the audit): Revise, then top-level headers on all tabs, Practice, Stats, Browse + Patterns + Chapters,
-detail pages, Settings and Account, review and drill sessions, and finally sheets, DrillPeek, the update bar, nav
-chrome and the walkthrough player. For each screen:
+Done: every screen is on the system and the legacy primitives and colour aliases are deleted. The audit that
+started it is [DESIGN-AUDIT.md](DESIGN-AUDIT.md) (a snapshot; its class names predate the migration). When changing
+a screen, screenshot it at 390×844 and 1280×800 before and after (mobile only changes where intended) and update
+FEATURES.md where it describes visuals.
 
-1. Swap `ui/legacy` and inline recipes for the components above; swap old colour names and arbitrary values for tokens.
-2. Screenshot the screen at 390×844 and 1280×800 before and after; mobile should only change where intended.
-3. `npm run lint:design -- --update`, check the baseline only went down, and update FEATURES.md where it describes visuals.
-
-Things that must keep working through every step: `DeckPanes` (both decks mounted, title at the same y),
-`useCachedLiveQuery` keys, scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet
-scroll lock, `ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys. See DESIGN-AUDIT.md §8.
+Things that must keep working: `DeckPanes` (both decks mounted, title at the same y), `useCachedLiveQuery` keys,
+scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet scroll lock,
+`ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys. See DESIGN-AUDIT.md §8.

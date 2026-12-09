@@ -32,8 +32,6 @@ export function ListRow({
   chevron?: boolean
   /** `danger` for a destructive row (Reset progress); `accent` for an action row. */
   tone?: 'default' | 'accent' | 'danger'
-  /** Kept for callers; titles always wrap now (text is never cut off with an ellipsis). */
-  wrap?: boolean
   /** A row inside a padded Card (not a RowGroup): text lines up with the card's content and the hover fill bleeds 8px. The parent must be a flex column. */
   flush?: boolean
 }) {

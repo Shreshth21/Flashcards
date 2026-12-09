@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { accuracyTone, toneText, type Tone } from '../../lib/tone'
 
-export interface Stat {
+interface Stat {
   value: ReactNode
   label: string
   /** Colour of the value. Default: text (no judgement). */

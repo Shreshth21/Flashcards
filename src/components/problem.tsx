@@ -348,7 +348,7 @@ export function SolveSheet({
       <div className="flex flex-col gap-4 pb-2">
         <RowGroup>
           {options.map((o) => (
-            <ListRow key={o.q} title={o.label} subtitle={o.hint} onClick={() => onPick(o.q)} wrap />
+            <ListRow key={o.q} title={o.label} subtitle={o.hint} onClick={() => onPick(o.q)} />
           ))}
         </RowGroup>
         <Button variant="secondary" block onClick={onClose}>
