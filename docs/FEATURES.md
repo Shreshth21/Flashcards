@@ -132,7 +132,7 @@ Follows the deck pill:
   | HLD | 8 | 4 |
   | LLD | 6 | 3 |
 
-  Plus **Catch up on imports** for DSA, and while it runs, **New while catching up**.
+  Plus **Catch up on imports** for DSA. While it runs, the DSA line shows the catch-up number instead ("At least 3 of these are new cards while you catch up on 42 imports, then 1"), and **Change** edits that number.
 - **Reviews:** session order, hide solutions until solved, default code view, day start hour.
 - **Goals:** an optional goal date per deck.
 - **Account:** sign in, sync status, **Sync now**.
