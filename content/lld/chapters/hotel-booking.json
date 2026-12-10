@@ -86,7 +86,7 @@
   {
    "id": "c04",
    "q": "Hotel booking: how do you check overlaps fast for a room with many bookings?",
-   "a": "Keep its bookings in a TreeMap keyed by check-in. Only the booking starting just before your check-out (floorEntry) can clash, so it is one lookup."
+   "a": "Keep its bookings in a TreeMap keyed by check-in. Only the last booking starting before your check-out (lowerEntry(checkOut), not floorEntry, which would return one starting on your check-out day and hide the one before it) can clash, so it is one lookup."
   },
   {
    "id": "c05",

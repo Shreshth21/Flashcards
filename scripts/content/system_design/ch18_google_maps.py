@@ -5,6 +5,7 @@ from sdlib import Steps, H, arr, diagram, mp, node, play_flow, text, save_chapte
 # ---------------------------------------------------------------- sizing (our own assumptions)
 DAU = 1_000_000_000
 NAV_MIN_WEEK = 35
+PEAK = 5
 PING_S = 15                # batch: phones record every second, send every 15 s
 nav_user_s = DAU * NAV_MIN_WEEK * 60 / 7 / 86_400   # users navigating at any moment
 loc_qps = nav_user_s / PING_S
@@ -67,7 +68,7 @@ chapter = {
         {'heading': 'The problem', 'body': ['Show the map, give directions with an ETA, and reroute when traffic changes, for a billion users. Location updates from phones also feed traffic data.']},
         {'heading': 'Sizing it (our assumptions)',
          'bullets': [f'{DAU / 1e9:.0f}B daily users navigating {NAV_MIN_WEEK} min a week ≈ {nav_user_s / 1e6:.1f}M navigating at once.',
-                     f'Phones batch GPS points and send every {PING_S} s ≈ {loc_qps / 1e6:.1f}M location writes/s at peak.',
+                     f'Phones batch GPS points and send every {PING_S} s ≈ {loc_qps / 1e6:.1f}M location writes/s on average, ≈ {loc_qps * PEAK / 1e6:.0f}M/s at a {PEAK}× peak.',
                      f'Zoom 21 alone has 4^21 ≈ {tiles_z21 / 1e12:.1f} trillion tiles; most are ocean or empty and compress to almost nothing.']},
         {'heading': 'The core design',
          'bullets': ['Map rendering: tiles pre-rendered per zoom level, served as static files from object storage through a CDN.',
@@ -103,7 +104,7 @@ chapter = {
         'stages': [
             {'title': 'Requirements and scale', 'prompt': 'Which features, and how big?',
              'bullets': ['Show the map; directions with ETA; live location updates; reroute on traffic.',
-                         f'{DAU / 1e9:.0f}B daily users; ≈ {loc_qps / 1e6:.1f}M location writes/s with batching; trillions of tiles.']},
+                         f'{DAU / 1e9:.0f}B daily users; ≈ {loc_qps / 1e6:.1f}M location writes/s with batching (≈ {loc_qps * PEAK / 1e6:.0f}M/s at peak); trillions of tiles.']},
             {'title': 'API and data', 'prompt': 'What are the main calls and stores?',
              'bullets': ['GET /tiles/{z}/{x}/{y} (static, CDN).', 'GET /directions?from&to&mode → routes with ETA.', 'POST /locations (batch of GPS points).',
                          'Routing tiles (graph) in object storage; user locations in a write-heavy DB; geocoding table in a key-value store.']},

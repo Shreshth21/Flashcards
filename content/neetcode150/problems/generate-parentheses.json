@@ -44,7 +44,7 @@
     {
       "name": "Backtracking with open/close counts",
       "idea": "Only make valid moves: \"(\" if open < n, \")\" if close < open. Add the string when open == close == n.",
-      "time": "O(4ⁿ / √n)",
+      "time": "O(n · 4ⁿ / √n)",
       "space": "O(n) recursion",
       "pseudocode": [
         "backtrack(cur, open, close):",
@@ -265,8 +265,8 @@
     {
       "name": "Dynamic programming",
       "idea": "Every valid string is \"(\" + A + \")\" + B where A has i pairs and B has n−1−i pairs. Build dp[k] from smaller answers.",
-      "time": "O(4ⁿ / √n)",
-      "space": "O(4ⁿ / √n)",
+      "time": "O(n · 4ⁿ / √n)",
+      "space": "O(n · 4ⁿ / √n)",
       "pseudocode": [
         "dp[0] = [\"\"]",
         "for k in 1..n:",
@@ -282,6 +282,6 @@
   ],
   "pitfalls": [
     "The condition for \")\" is close < open, not close < n.",
-    "The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from."
+    "The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from; building each string adds a factor of n."
   ]
 }

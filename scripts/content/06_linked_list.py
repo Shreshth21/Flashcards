@@ -362,7 +362,7 @@ P('find-the-duplicate-number', ['fast-slow-pointers', 'binary-search', 'linked-l
                   if (nums[i] == nums[j]) return nums[i];
           return -1;
       }'''),
-    A('Sorting', 'Sort, then the duplicate sits next to itself. Modifies the array.', 'O(n log n)', 'O(1)', '''
+    A('Sorting', 'Sort, then the duplicate sits next to itself. Modifies the array.', 'O(n log n)', 'O(log n) sort stack', '''
       sort(nums)
       for i in 1..n: if nums[i] == nums[i-1]: return nums[i]''', '''
       public int findDuplicate(int[] nums) {

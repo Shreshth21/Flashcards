@@ -52,7 +52,7 @@
   {
    "id": "c02",
    "q": "Which Redis commands run the leaderboard?",
-   "a": "ZINCRBY to add points; ZREVRANGE 0 9 WITHSCORES for the top 10; ZREVRANK for a player's rank; ZREVRANGE around that rank for the neighbours.",
+   "a": "ZINCRBY to add points; ZREVRANGE 0 9 WITHSCORES for the top 10; ZREVRANK for a player's rank; ZREVRANGE around that rank for the neighbours. (Since Redis 6.2, ZRANGE … REV is the preferred spelling of ZREVRANGE.)",
    "diagram": "sorted-set"
   },
   {

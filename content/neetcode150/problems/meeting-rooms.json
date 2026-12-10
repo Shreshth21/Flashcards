@@ -42,7 +42,7 @@
       "name": "Sort, check neighbours",
       "idea": "Sort by start; fail if any meeting starts before the previous one ends.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(1) extra (sort aside)",
       "pseudocode": [
         "sort by start",
         "for i in 1..n-1: if a[i].start < a[i-1].end: return false",

@@ -46,7 +46,7 @@
       "name": "Sorting",
       "idea": "Sort, then duplicates sit next to each other: check nums[i] == nums[i-1].",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(log n) sort stack",
       "pseudocode": [
         "sort(nums)",
         "for i in 1..n-1:",

@@ -44,7 +44,7 @@
       "name": "Sorting",
       "idea": "Sort, then the duplicate sits next to itself. Modifies the array.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(log n) sort stack",
       "pseudocode": [
         "sort(nums)",
         "for i in 1..n: if nums[i] == nums[i-1]: return nums[i]"

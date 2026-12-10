@@ -11,7 +11,7 @@
   },
   {
    "q": "Which notes does it hold, and how does it choose them?",
-   "why": "Note dispensing is a chain of handlers: 2000, then 500, then 100."
+   "why": "Note dispensing is a chain of handlers: 2000, then 500, then 200, then 100."
   },
   {
    "q": "How many wrong PINs before the card is kept?",
@@ -73,7 +73,7 @@
   {
    "id": "c02",
    "q": "ATM: how does it decide which notes to give for ₹3700?",
-   "a": "A chain of handlers: ₹2000 gives one (1700 left), ₹500 gives three (200 left), ₹200 gives one. If anything remained at the end, the amount couldn't be dispensed.",
+   "a": "A chain of handlers: ₹2000 gives one (1700 left), ₹500 gives three (200 left), ₹200 gives one. If anything remains at the end, the greedy chain can't pay it, though another mix sometimes could (₹600 from one ₹500 and three ₹200, with no ₹100): retry with one fewer large note (backtracking) if asked.",
    "bullets": [
     "Chain of responsibility: a new note is one more handler.",
     "Check first, using the notes actually in the box, before debiting anything."

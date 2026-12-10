@@ -32,7 +32,7 @@
       "name": "Sort",
       "idea": "Sort and return nums[n − k].",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(log n) sort stack",
       "pseudocode": [
         "sort(nums)",
         "return nums[n - k]"

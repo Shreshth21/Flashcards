@@ -29,7 +29,7 @@
   {
    "id": "c01",
    "q": "Chain of responsibility: how does an ATM use it to pay out ₹3700?",
-   "a": "Handlers for ₹2000, ₹500, ₹200 and ₹100 in a chain. Each gives as many of its notes as fit and passes the remainder on; anything left at the end means it can't be paid."
+   "a": "Handlers for ₹2000, ₹500, ₹200 and ₹100 in a chain. Each gives as many of its notes as fit and passes the remainder on; anything left at the end means the greedy chain can't pay it (another mix of notes might, so backtrack if that matters)."
   },
   {
    "id": "c02",

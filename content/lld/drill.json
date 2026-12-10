@@ -385,7 +385,7 @@
     "isp",
     "dip"
    ],
-   "why": "The caller reaches through the order into the customer's wallet. Tell the nearest object to do it: order.customer().pay(total).",
+   "why": "The caller reaches through the order into the customer's wallet. Tell the nearest object to do it: order.pay(), and Order calls customer.pay(total()) itself.",
    "code": "order.getCustomer().getWallet().debit(order.getTotal());"
   },
   {

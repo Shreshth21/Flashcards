@@ -32,7 +32,7 @@
     {
       "name": "Brute force",
       "idea": "For every window of length |s1| in s2, count its letters and compare with s1's counts.",
-      "time": "O(26 · n)",
+      "time": "O(n · m), m = |s1|",
       "space": "O(26)",
       "pseudocode": [
         "need = counts of s1",

@@ -77,7 +77,7 @@ chapter = {
         {'id': 'c01', 'q': 'Leaderboard: why not compute ranks with SQL ORDER BY score?',
          'a': 'Every rank lookup would sort or scan millions of rows, which is too slow to do continuously. A sorted set keeps the order as scores change, with O(log n) updates and rank queries.', 'diagram': 'sorted-set'},
         {'id': 'c02', 'q': 'Which Redis commands run the leaderboard?',
-         'a': 'ZINCRBY to add points; ZREVRANGE 0 9 WITHSCORES for the top 10; ZREVRANK for a player\'s rank; ZREVRANGE around that rank for the neighbours.', 'diagram': 'sorted-set'},
+         'a': 'ZINCRBY to add points; ZREVRANGE 0 9 WITHSCORES for the top 10; ZREVRANK for a player\'s rank; ZREVRANGE around that rank for the neighbours. (Since Redis 6.2, ZRANGE … REV is the preferred spelling of ZREVRANGE.)', 'diagram': 'sorted-set'},
         {'id': 'c03', 'q': 'Who updates a player\'s score, and why?',
          'a': 'The game service on the server, after the match result is verified. If clients sent scores, players could cheat.', 'diagram': 'update'},
         {'id': 'c04', 'q': 'How do you handle a new month?',

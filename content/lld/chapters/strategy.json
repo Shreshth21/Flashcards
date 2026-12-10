@@ -37,7 +37,7 @@
   {
    "id": "c02",
    "q": "Strategy vs State: how do you tell them apart?",
-   "a": "Strategy is chosen by the caller and usually stays put. State objects replace each other as the object moves through its states (a vending machine going from Idle to HasCoin)."
+   "a": "Strategy is chosen by the caller and usually stays put. State objects replace each other as the object moves through its states (a vending machine going from Idle to HasMoney)."
   },
   {
    "id": "c03",

@@ -164,7 +164,7 @@ P('permutation-in-string', ['sliding-window', 'hashing', 'string'],
   ['1 ≤ s1.length, s2.length ≤ 10⁴', 'Lowercase English letters'],
   ['Sliding window', 'Counting'], 'A permutation has the same letter counts. Slide a window of length |s1| over s2 and compare counts, or keep one count map and never let any count go negative.',
   [
-    A('Brute force', 'For every window of length |s1| in s2, count its letters and compare with s1\'s counts.', 'O(26 · n)', 'O(26)', '''
+    A('Brute force', 'For every window of length |s1| in s2, count its letters and compare with s1\'s counts.', 'O(n · m), m = |s1|', 'O(26)', '''
       need = counts of s1
       for i in 0..len(s2)-len(s1):
         if counts of s2[i .. i+len(s1)) == need: return true

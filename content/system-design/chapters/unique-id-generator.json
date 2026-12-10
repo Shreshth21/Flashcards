@@ -22,7 +22,7 @@
    "heading": "Options",
    "bullets": [
     "Multi-master auto-increment (step k): simple, but hard to add servers and not time-ordered.",
-    "UUID: generated locally, no coordination, but 128 bits, not numeric-friendly, not ordered.",
+    "UUID: generated locally, no coordination, but 128 bits, not numeric-friendly; v4 is random (v7 is time-ordered, still 128 bits).",
     "Ticket server: one counter service; simple, but a bottleneck and single point of failure.",
     "Snowflake: timestamp + datacenter + machine + sequence. Fits all requirements; the usual answer."
    ]
@@ -51,7 +51,7 @@
   {
    "id": "c03",
    "q": "What is good and bad about UUIDs here?",
-   "a": "Good: generated anywhere with no coordination; collisions are practically impossible. Bad: 128 bits (too long for a 64-bit requirement), may contain letters, not time-ordered, poor for B-tree indexes."
+   "a": "Good: generated anywhere with no coordination; collisions are practically impossible. Bad: 128 bits (too long for a 64-bit requirement), may contain letters; the usual v4 is random, so not time-ordered and poor for B-tree indexes (UUIDv7 fixes the ordering, not the size)."
   },
   {
    "id": "c04",
