@@ -26,7 +26,6 @@ const CODE_VIEWS: { value: CodeView; label: string }[] = [
 const hourLabel = (h: number) => (h === 0 ? '12:00 am' : `${h}:00 am`)
 const goalLabel = (d: string | null) =>
   d ? new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set'
-const perDay = (n: number) => `${n}/day`
 
 /** Date picker with Clear, shown when a goal row is expanded. */
 function GoalPicker({ value, onChange, label }: { value: string | null; onChange: (v: string | null) => void; label: string }) {
@@ -60,7 +59,41 @@ function StepperBody({ note, ...p }: { note: string; value: number; min: number;
   )
 }
 
+/** One deck's daily load: the total up front, the new-card cap tucked behind "Change". */
+function LoadRow(p: {
+  id: string
+  open: boolean
+  onToggle: (id: string) => void
+  deck: string
+  total: number
+  fresh: number
+  max: number
+  freshNote: string
+  onTotal: (v: number) => void
+  onFresh: (v: number) => void
+}) {
+  const [editFresh, setEditFresh] = useState(false)
+  return (
+    <ValueRow id={p.id} open={p.open} onToggle={p.onToggle} label={p.deck} value={`${p.total} a day`}>
+      <div className="flex flex-col gap-3">
+        <StepperBody note="Cards a day, reviews and new together." label={`${p.deck} cards per day`} value={p.total} min={1} max={p.max} onChange={p.onTotal} />
+        {editFresh ? (
+          <StepperBody note={`New cards, at least. ${p.freshNote}`} label={`${p.deck} new cards per day`} value={p.fresh} min={0} max={p.total} onChange={p.onFresh} />
+        ) : (
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-small text-text-muted">{p.fresh === 0 ? 'No slots are kept for new cards.' : p.fresh === 1 ? 'At least 1 of these is a new card.' : `At least ${p.fresh} of these are new cards.`}</span>
+            <Button variant="ghost" size="sm" onClick={() => setEditFresh(true)}>
+              Change
+            </Button>
+          </div>
+        )}
+      </div>
+    </ValueRow>
+  )
+}
+
 export default function SettingsScreen() {
+
   const s = useSettings()
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -115,27 +148,17 @@ export default function SettingsScreen() {
       <PageHeader title="Settings" />
       <div className="grid w-full max-w-2xl gap-6 lg:max-w-none lg:grid-cols-2 lg:items-start lg:gap-x-8">
         <div className="flex flex-col gap-6">
-          <Group label="Daily load" footer="Totals include new cards. An HLD design card takes about 5 min.">
-            <ValueRow {...row('dsa-total')} label="DSA cards" value={perDay(s.cardsPerDay)}>
-              <StepperBody
-                note="Total per day, new cards included (1–50)."
-                label="cards per day"
-                value={s.cardsPerDay}
-                min={1}
-                max={50}
-                onChange={(v) => saveSettings({ cardsPerDay: v, newPerDay: Math.min(s.newPerDay, v) })}
-              />
-            </ValueRow>
-            <ValueRow {...row('dsa-new')} label="DSA new cards" value={perDay(s.newPerDay)}>
-              <StepperBody
-                note="Newly solved problems, within the total."
-                label="new cards per day"
-                value={s.newPerDay}
-                min={0}
-                max={s.cardsPerDay}
-                onChange={(v) => saveSettings({ newPerDay: v })}
-              />
-            </ValueRow>
+          <Group label="Daily load" footer="Each number is everything you do that day: reviews and new cards together, with spare slots going to new cards. An HLD design card takes about 5 min.">
+            <LoadRow
+              {...row('dsa')}
+              deck="DSA"
+              total={s.cardsPerDay}
+              fresh={s.newPerDay}
+              max={50}
+              freshNote="Newly solved problems."
+              onTotal={(v) => saveSettings({ cardsPerDay: v, newPerDay: Math.min(s.newPerDay, v) })}
+              onFresh={(v) => saveSettings({ newPerDay: v })}
+            />
             {(backlog > 0 || s.catchUp) && (
               <ToggleRow
                 label="Catch up on imports"
@@ -149,9 +172,9 @@ export default function SettingsScreen() {
               />
             )}
             {s.catchUp && (
-              <ValueRow {...row('catchup')} label="New cards while catching up" value={perDay(s.catchUpNewPerDay)}>
+              <ValueRow {...row('catchup')} label="New while catching up" value={`up to ${s.catchUpNewPerDay}`}>
                 <StepperBody
-                  note="Used instead of DSA new cards until the imports are reviewed."
+                  note="Imported problems that start each day, until all have had a first review."
                   label="catch-up new cards per day"
                   value={s.catchUpNewPerDay}
                   min={Math.min(s.newPerDay + 1, s.cardsPerDay)}
@@ -160,46 +183,26 @@ export default function SettingsScreen() {
                 />
               </ValueRow>
             )}
-            <ValueRow {...row('sd-total')} label="HLD cards" value={perDay(s.sdCardsPerDay)}>
-              <StepperBody
-                note="Total per day, new cards included (1–30)."
-                label="HLD cards per day"
-                value={s.sdCardsPerDay}
-                min={1}
-                max={30}
-                onChange={(v) => saveSettings({ sdCardsPerDay: v, sdNewPerDay: Math.min(s.sdNewPerDay, v) })}
-              />
-            </ValueRow>
-            <ValueRow {...row('sd-new')} label="HLD new cards" value={perDay(s.sdNewPerDay)}>
-              <StepperBody
-                note="Cards from chapters marked read, within the total."
-                label="new HLD cards per day"
-                value={s.sdNewPerDay}
-                min={0}
-                max={s.sdCardsPerDay}
-                onChange={(v) => saveSettings({ sdNewPerDay: v })}
-              />
-            </ValueRow>
-            <ValueRow {...row('lld-total')} label="LLD cards" value={perDay(s.lldCardsPerDay)}>
-              <StepperBody
-                note="Total per day, new cards included (1–30)."
-                label="LLD cards per day"
-                value={s.lldCardsPerDay}
-                min={1}
-                max={30}
-                onChange={(v) => saveSettings({ lldCardsPerDay: v, lldNewPerDay: Math.min(s.lldNewPerDay, v) })}
-              />
-            </ValueRow>
-            <ValueRow {...row('lld-new')} label="LLD new cards" value={perDay(s.lldNewPerDay)}>
-              <StepperBody
-                note="Cards from problems marked solved and patterns marked read, within the total."
-                label="new LLD cards per day"
-                value={s.lldNewPerDay}
-                min={0}
-                max={s.lldCardsPerDay}
-                onChange={(v) => saveSettings({ lldNewPerDay: v })}
-              />
-            </ValueRow>
+            <LoadRow
+              {...row('sd')}
+              deck="HLD"
+              total={s.sdCardsPerDay}
+              fresh={s.sdNewPerDay}
+              max={30}
+              freshNote="Cards from chapters you mark read."
+              onTotal={(v) => saveSettings({ sdCardsPerDay: v, sdNewPerDay: Math.min(s.sdNewPerDay, v) })}
+              onFresh={(v) => saveSettings({ sdNewPerDay: v })}
+            />
+            <LoadRow
+              {...row('lld')}
+              deck="LLD"
+              total={s.lldCardsPerDay}
+              fresh={s.lldNewPerDay}
+              max={30}
+              freshNote="Cards from problems and patterns you mark done."
+              onTotal={(v) => saveSettings({ lldCardsPerDay: v, lldNewPerDay: Math.min(s.lldNewPerDay, v) })}
+              onFresh={(v) => saveSettings({ lldNewPerDay: v })}
+            />
           </Group>
 
           <Group label="Reviews">

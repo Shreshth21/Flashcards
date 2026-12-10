@@ -123,7 +123,8 @@ Follows the deck pill:
 
 ## Settings
 
-- **Daily load,** per deck:
+- **Daily load:** one row per deck (DSA, HLD, LLD) showing its daily total. Opening a row shows the total stepper and "At least N of these is a new card" with **Change**, which reveals the new-card stepper.
+  - The new-card number is a guaranteed minimum when new cards exist; slots that reviews don't fill also go to new cards.
 
   | Deck | Cards per day (default) | New per day (default) |
   |---|---|---|
@@ -131,7 +132,7 @@ Follows the deck pill:
   | HLD | 8 | 4 |
   | LLD | 6 | 3 |
 
-  Plus **Catch up on imports** for DSA.
+  Plus **Catch up on imports** for DSA, and while it runs, **New while catching up**.
 - **Reviews:** session order, hide solutions until solved, default code view, day start hour.
 - **Goals:** an optional goal date per deck.
 - **Account:** sign in, sync status, **Sync now**.
