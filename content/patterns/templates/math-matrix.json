@@ -16,7 +16,7 @@
  "traps": [
   "Check overflow before multiplying by 10.",
   "Spiral: re-check the bounds before the bottom and left passes.",
-  "Fast power halves the exponent: x^n = (x^2)^(n/2)."
+  "Fast power halves the exponent: x^n = (x^2)^(n/2) for even n, x \u00b7 (x^2)^((n\u22121)/2) for odd n; negative n means 1 / x^(\u2212n) (use a long for n)."
  ],
  "complexity": "O(n\u00b2) for matrices, O(log n) for fast power"
 }

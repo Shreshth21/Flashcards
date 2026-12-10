@@ -43,7 +43,7 @@
       "name": "Sort and compare pairs",
       "idea": "After sorting, pairs sit together; the first index where nums[i] != nums[i + 1] (stepping by 2) is the answer.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(log n) sort stack",
       "pseudocode": [
         "sort",
         "for i = 0, 2, 4, ...: if i == n-1 or nums[i] != nums[i+1]: return nums[i]"

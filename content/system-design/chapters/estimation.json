@@ -318,7 +318,7 @@
     "input": "nanoseconds → milliseconds",
     "steps": [
      {
-      "caption": "Rough costs, each roughly 10× slower than the line above. Learn the order of magnitude, not exact numbers.",
+      "caption": "Rough costs, fastest first; neighbouring lines are anywhere from 2× to 100× apart. Learn the order of magnitude, not exact numbers.",
       "panels": [
        {
         "kind": "text",

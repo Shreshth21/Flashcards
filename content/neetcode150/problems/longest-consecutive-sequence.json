@@ -46,8 +46,9 @@
       "name": "Sorting",
       "idea": "Sort, then walk once: extend the run when next == prev + 1, skip duplicates, reset otherwise.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(log n) sort stack",
       "pseudocode": [
+        "if n == 0: return 0",
         "sort(nums); best = cur = 1",
         "for i in 1..n-1:",
         "  if nums[i] == nums[i-1]: continue",

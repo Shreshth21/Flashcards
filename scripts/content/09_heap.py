@@ -211,7 +211,7 @@ P('kth-largest-element-in-an-array', ['heap', 'sorting', 'quickselect'],
   ['1 ≤ k ≤ nums.length ≤ 10⁵', '-10⁴ ≤ nums[i] ≤ 10⁴'],
   ['Quickselect', 'Min-heap'], 'The k-th largest is the element at index n − k after sorting. Quickselect finds that index by partitioning only the side that contains it.',
   [
-    A('Sort', 'Sort and return nums[n − k].', 'O(n log n)', 'O(1)', '''
+    A('Sort', 'Sort and return nums[n − k].', 'O(n log n)', 'O(log n) sort stack', '''
       sort(nums)
       return nums[n - k]''', '''
       public int findKthLargest(int[] nums, int k) {
@@ -279,7 +279,7 @@ P('task-scheduler', ['heap', 'greedy', 'counting'],
   ['1 ≤ tasks.length ≤ 10⁴', '0 ≤ n ≤ 100', 'Uppercase letters'],
   ['Greedy', 'Counting'], 'The most frequent task dictates the shape: (maxFreq − 1) blocks of size n + 1, plus one slot for every task tied at maxFreq. If tasks are plentiful there is no idle time, so the answer is max(that, tasks.length).',
   [
-    A('Max-heap simulation', 'Each time unit, run the most frequent available task; put it in a cooldown queue with the time it becomes available again.', 'O(T · log 26)', 'O(26)', '''
+    A('Max-heap simulation', 'Each time unit, run the most frequent available task; put it in a cooldown queue with the time it becomes available again.', 'O(answer · log 26)', 'O(26)', '''
       heap = max-heap of counts; queue = (count, readyTime)
       time = 0
       while heap or queue:

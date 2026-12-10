@@ -172,7 +172,7 @@ P('non-overlapping-intervals', ['intervals', 'greedy', 'sorting'],
           }
           return n - best;
       }''', source=S_),
-    A('Sort by start, drop the longer end', 'Sort by start. On an overlap, count a removal and keep the smaller of the two ends.', 'O(n log n)', 'O(1)', '''
+    A('Sort by start, drop the longer end', 'Sort by start. On an overlap, count a removal and keep the smaller of the two ends.', 'O(n log n)', 'O(1) extra (sort aside)', '''
       sort by start; prevEnd = iv[0].end
       for iv in rest:
         if iv.start >= prevEnd: prevEnd = iv.end
@@ -189,7 +189,7 @@ P('non-overlapping-intervals', ['intervals', 'greedy', 'sorting'],
           }
           return removed;
       }''', source=S_),
-    A('Sort by end, keep greedily', 'Sort by end. Keep an interval if it starts at or after the last kept end; otherwise remove it.', 'O(n log n)', 'O(1)', '''
+    A('Sort by end, keep greedily', 'Sort by end. Keep an interval if it starts at or after the last kept end; otherwise remove it.', 'O(n log n)', 'O(1) extra (sort aside)', '''
       sort by end; lastEnd = -∞; kept = 0
       for iv: if iv.start >= lastEnd: kept += 1; lastEnd = iv.end
       return n - kept''', '''
@@ -235,7 +235,7 @@ P('meeting-rooms', ['intervals', 'sorting'],
                   if (intervals[i][0] < intervals[j][1] && intervals[j][0] < intervals[i][1]) return false;
           return true;
       }''', source=S_),
-    A('Sort, check neighbours', 'Sort by start; fail if any meeting starts before the previous one ends.', 'O(n log n)', 'O(1)', '''
+    A('Sort, check neighbours', 'Sort by start; fail if any meeting starts before the previous one ends.', 'O(n log n)', 'O(1) extra (sort aside)', '''
       sort by start
       for i in 1..n-1: if a[i].start < a[i-1].end: return false
       return true''', '''

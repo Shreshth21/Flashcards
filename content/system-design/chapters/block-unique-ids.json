@@ -9,7 +9,7 @@
    "heading": "Options",
    "bullets": [
     "Database auto-increment: simple, but one database and not shared across shards.",
-    "UUID: generated anywhere, but 128 bits and not time-ordered.",
+    "UUID: generated anywhere, but 128 bits; the usual v4 is random, not time-ordered (v7 adds a timestamp prefix, still 128 bits).",
     "Ticket server: a central counter, a bottleneck and single point of failure.",
     "Time-ordered (Snowflake-style): timestamp + machine + sequence, 64 bits, local."
    ]
@@ -25,7 +25,7 @@
  "cards": [
   {
    "q": "Why not use UUIDs everywhere?",
-   "a": "They are 128 bits, not numeric-friendly in some systems, and random, so they don't sort by time and scatter index writes.",
+   "a": "They are 128 bits, not numeric-friendly in some systems, and the usual v4 is random, so it doesn't sort by time and scatters index writes. UUIDv7 puts a timestamp first, which fixes the ordering but not the size.",
    "id": "c01"
   },
   {

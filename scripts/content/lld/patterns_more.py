@@ -154,7 +154,7 @@ pattern('chain-of-responsibility', 'Chain of responsibility', 'Pass a request al
     ('Reach for it when', ['Several checks run in order: authentication, then rate limiting, then validation.', 'ATM note dispensing, support escalation, log levels.']),
     ('Watch out', ['A request can fall off the end unhandled: decide what happens then.']),
 ), cards_of(
-    ('Chain of responsibility: how does an ATM use it to pay out ₹3700?', 'Handlers for ₹2000, ₹500, ₹200 and ₹100 in a chain. Each gives as many of its notes as fit and passes the remainder on; anything left at the end means it can\'t be paid.'),
+    ('Chain of responsibility: how does an ATM use it to pay out ₹3700?', 'Handlers for ₹2000, ₹500, ₹200 and ₹100 in a chain. Each gives as many of its notes as fit and passes the remainder on; anything left at the end means the greedy chain can\'t pay it (another mix of notes might, so backtrack if that matters).'),
     ('Chain of responsibility: why a chain instead of one method full of if-else?', 'Each handler is its own class, so handlers can be added, removed or reordered without editing the others (open/closed).'),
 ))
 

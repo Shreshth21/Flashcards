@@ -288,10 +288,10 @@ S.add('Datacenter and machine bits mean two machines can never produce the same 
 S.add('The sequence counts IDs made in the same millisecond on this machine: 4,096 per ms.', mp('one ID', parts, {'sequence': 'active'}))
 chapters.append(block(
     'unique-ids', 'Unique IDs', 'Generate IDs across many machines without a central counter.',
-    [R('Options', bullets=['Database auto-increment: simple, but one database and not shared across shards.', 'UUID: generated anywhere, but 128 bits and not time-ordered.',
+    [R('Options', bullets=['Database auto-increment: simple, but one database and not shared across shards.', 'UUID: generated anywhere, but 128 bits; the usual v4 is random, not time-ordered (v7 adds a timestamp prefix, still 128 bits).',
                            'Ticket server: a central counter, a bottleneck and single point of failure.', 'Time-ordered (Snowflake-style): timestamp + machine + sequence, 64 bits, local.']),
      R('Trade-offs', bullets=['Time-ordered IDs depend on reasonably synced clocks.', 'Sequential IDs are guessable: don\'t use them alone where secrecy matters.'])],
-    [C('Why not use UUIDs everywhere?', 'They are 128 bits, not numeric-friendly in some systems, and random, so they don\'t sort by time and scatter index writes.'),
+    [C('Why not use UUIDs everywhere?', 'They are 128 bits, not numeric-friendly in some systems, and the usual v4 is random, so it doesn\'t sort by time and scatters index writes. UUIDv7 puts a timestamp first, which fixes the ordering but not the size.'),
      C('What does each part of a Snowflake-style ID guarantee?', 'Timestamp: ordering by time; datacenter + machine: no collisions between machines; sequence: many IDs per millisecond on one machine.', diagram='id-layout'),
      C('Why are time-sortable IDs handy?', 'Sorting by ID equals sorting by time (feeds, messages), and new rows append to the end of the index.'),
      C('What can a clock problem do to time-based IDs?', 'A clock moving backwards could repeat timestamps and create duplicates; generators refuse to issue IDs until time passes the last one.')],

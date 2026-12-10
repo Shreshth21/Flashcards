@@ -217,7 +217,7 @@ problem(
     'Card, PIN, cash: a State machine, notes dispensed by a chain of handlers, and a reversal if the cash jams.',
     [
         ('Which transactions: withdraw, deposit, balance, transfer?', 'Each becomes a Transaction class.'),
-        ('Which notes does it hold, and how does it choose them?', 'Note dispensing is a chain of handlers: 2000, then 500, then 100.'),
+        ('Which notes does it hold, and how does it choose them?', 'Note dispensing is a chain of handlers: 2000, then 500, then 200, then 100.'),
         ('How many wrong PINs before the card is kept?', 'A rule inside the card-inserted state.'),
         ('Does the ATM call the bank for each step?', 'A BankService interface, which tests can fake.'),
         ('What if cash fails to come out after the account was debited?', 'You need a reversal, and the order of debit and dispense matters.'),
@@ -241,7 +241,7 @@ problem(
     [
         ('ATM: which states are there, and what can you do in each?', 'Idle (insert card), HasCard (enter PIN, cancel), Authenticated (choose a transaction, cancel), Dispensing (wait). Each state refuses the other actions.',
          {'diagram': 'classes'}),
-        ('ATM: how does it decide which notes to give for ₹3700?', 'A chain of handlers: ₹2000 gives one (1700 left), ₹500 gives three (200 left), ₹200 gives one. If anything remained at the end, the amount couldn\'t be dispensed.',
+        ('ATM: how does it decide which notes to give for ₹3700?', 'A chain of handlers: ₹2000 gives one (1700 left), ₹500 gives three (200 left), ₹200 gives one. If anything remains at the end, the greedy chain can\'t pay it, though another mix sometimes could (₹600 from one ₹500 and three ₹200, with no ₹100): retry with one fewer large note (backtracking) if asked.',
          {'bullets': ['Chain of responsibility: a new note is one more handler.', 'Check first, using the notes actually in the box, before debiting anything.']}),
         ('ATM: in what order do you debit and dispense, and what if dispensing fails?', 'Check the cash box can make the amount, then debit at the bank, then dispense. If the hardware fails, ask the bank to reverse the debit.'),
         ('ATM: why is the bank an interface?', 'The ATM depends on BankService, not on a network client. Tests pass a fake bank.'),
@@ -295,7 +295,7 @@ problem(
         ('Hotel booking: when do two bookings of a room overlap?', 'When a.checkIn < b.checkOut and b.checkIn < a.checkOut. Touching dates, where one guest checks out the day the next checks in, do not overlap.'),
         ('Hotel booking: how do you stop two guests booking the same room for overlapping dates?', 'Check for overlap and add the booking in one step under the room\'s lock (in a database: a unique row per room per night).',
          {'bullets': ['Lock per room, so bookings of other rooms don\'t wait.']}),
-        ('Hotel booking: how do you check overlaps fast for a room with many bookings?', 'Keep its bookings in a TreeMap keyed by check-in. Only the booking starting just before your check-out (floorEntry) can clash, so it is one lookup.'),
+        ('Hotel booking: how do you check overlaps fast for a room with many bookings?', 'Keep its bookings in a TreeMap keyed by check-in. Only the last booking starting before your check-out (lowerEntry(checkOut), not floorEntry, which would return one starting on your check-out day and hide the one before it) can clash, so it is one lookup.'),
         ('Hotel booking: how do you price weekends and peak season?', 'A PricingStrategy gives the price of each night and the total sums the nights. Weekend and seasonal rules are new strategies, or decorators over a base price.'),
     ],
     [diagram('classes', 'Classes', 'Each room keeps its own bookings, so the overlap check and the lock are per room.', classes('hotel booking', [

@@ -188,7 +188,7 @@ problem(
         ('Vending machine: where does the "choose before paying" check live?', 'In Idle.select(): it refuses and asks for money first. Each state guards its own actions.'),
         ('Vending machine: why keep money as a long in paise?', 'A double can\'t hold 0.1 exactly, so totals drift. Whole paise are exact.'),
         ('Vending machine: how do you give change, and what if you can\'t?', 'Greedy: hand out the largest coin that fits from the coins in the machine, again and again. If anything is left over, cancel the sale and refund before dispensing.',
-         {'bullets': ['Greedy is right for ₹1, 2, 5, 10. For odd coin sets, use dynamic programming.']}),
+         {'bullets': ['Greedy always works for ₹1, 2, 5, 10 when every coin is in stock. With the machine\'s real counts it can miss: ₹6 from one ₹5 and three ₹2 (no ₹1) fails greedily, but 2 + 2 + 2 works. Fall back to a small search over the counts (or DP for odd coin sets).']}),
         ('Vending machine: is this State or Strategy, and why?', 'State: the machine changes its own behaviour as it moves through the steps. Nobody outside picks the behaviour.'),
     ],
     [diagram('classes', 'Classes', 'The machine holds its current state; each state class decides what insert, select and cancel mean right now.', classes('vending machine', [

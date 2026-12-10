@@ -35,7 +35,7 @@
       "name": "Sort",
       "idea": "After sorting, the first i with nums[i] != i is missing; if none, n is missing.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(log n) sort stack",
       "pseudocode": [
         "sort",
         "for i: if nums[i] != i: return i",

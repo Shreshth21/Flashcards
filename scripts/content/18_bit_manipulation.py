@@ -23,7 +23,7 @@ P('single-number', ['bit-manipulation', 'array'],
           for (int x : nums) if (!set.remove(x)) set.add(x);
           return set.iterator().next();
       }''', source=S_),
-    A('Sort and compare pairs', 'After sorting, pairs sit together; the first index where nums[i] != nums[i + 1] (stepping by 2) is the answer.', 'O(n log n)', 'O(1)', '''
+    A('Sort and compare pairs', 'After sorting, pairs sit together; the first index where nums[i] != nums[i + 1] (stepping by 2) is the answer.', 'O(n log n)', 'O(log n) sort stack', '''
       sort
       for i = 0, 2, 4, ...: if i == n-1 or nums[i] != nums[i+1]: return nums[i]''', '''
       public int singleNumber(int[] nums) {
@@ -186,7 +186,7 @@ P('missing-number', ['bit-manipulation', 'math', 'array'],
   ['1 ≤ n ≤ 10⁴', 'All numbers distinct'],
   ['XOR (or Gauss sum)'], 'XOR all indices 0..n with all values: every present number cancels with its index, leaving the missing one.',
   [
-    A('Sort', 'After sorting, the first i with nums[i] != i is missing; if none, n is missing.', 'O(n log n)', 'O(1)', '''
+    A('Sort', 'After sorting, the first i with nums[i] != i is missing; if none, n is missing.', 'O(n log n)', 'O(log n) sort stack', '''
       sort
       for i: if nums[i] != i: return i
       return n''', '''

@@ -2,7 +2,7 @@
 from sdlib import Steps, diagram, intervals, mp, text, save_chapter, write_catalog
 
 # ---------------------------------------------------------------- diagram 1: the four steps on a 45-minute clock
-PHASES = [(0, 8, '1 scope'), (8, 20, '2 design'), (20, 38, '3 deep dive'), (38, 45, '4 wrap')]
+PHASES = [(0, 8, '1 scope'), (8, 20, '2 design'), (20, 40, '3 deep dive'), (40, 45, '4 wrap')]
 NOTES = [
     'Understand the problem and agree on scope: users, features, scale, constraints. Ask, do not assume.',
     'Propose a high-level design: APIs, main components, data flow, rough numbers. Get the interviewer to agree before going deeper.',

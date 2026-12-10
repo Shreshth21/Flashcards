@@ -116,11 +116,11 @@
          },
          {
           "start": 20,
-          "end": 38,
+          "end": 40,
           "label": "3 deep dive"
          },
          {
-          "start": 38,
+          "start": 40,
           "end": 45,
           "label": "4 wrap"
          }
@@ -147,11 +147,11 @@
          },
          {
           "start": 20,
-          "end": 38,
+          "end": 40,
           "label": "3 deep dive"
          },
          {
-          "start": 38,
+          "start": 40,
           "end": 45,
           "label": "4 wrap"
          }
@@ -185,11 +185,11 @@
          },
          {
           "start": 20,
-          "end": 38,
+          "end": 40,
           "label": "3 deep dive"
          },
          {
-          "start": 38,
+          "start": 40,
           "end": 45,
           "label": "4 wrap"
          }
@@ -207,7 +207,7 @@
       }
      },
      {
-      "caption": "Step 3, about 18 min: Deep dive into the 2–3 parts that matter most for this problem (or that the interviewer points at): bottlenecks, data model, trade-offs.",
+      "caption": "Step 3, about 20 min: Deep dive into the 2–3 parts that matter most for this problem (or that the interviewer points at): bottlenecks, data model, trade-offs.",
       "panels": [
        {
         "kind": "intervals",
@@ -224,11 +224,11 @@
          },
          {
           "start": 20,
-          "end": 38,
+          "end": 40,
           "label": "3 deep dive"
          },
          {
-          "start": 38,
+          "start": 40,
           "end": 45,
           "label": "4 wrap"
          }
@@ -243,11 +243,11 @@
        }
       ],
       "vars": {
-       "minutes": "20–38"
+       "minutes": "20–40"
       }
      },
      {
-      "caption": "Step 4, about 7 min: Wrap up: recap the design, name the weak spots and what you would do next (monitoring, failure cases, scaling the next 10×).",
+      "caption": "Step 4, about 5 min: Wrap up: recap the design, name the weak spots and what you would do next (monitoring, failure cases, scaling the next 10×).",
       "panels": [
        {
         "kind": "intervals",
@@ -264,11 +264,11 @@
          },
          {
           "start": 20,
-          "end": 38,
+          "end": 40,
           "label": "3 deep dive"
          },
          {
-          "start": 38,
+          "start": 40,
           "end": 45,
           "label": "4 wrap"
          }
@@ -279,12 +279,12 @@
          "1": "done",
          "2": "done"
         },
-        "cursor": 38,
+        "cursor": 40,
         "label": "minutes"
        }
       ],
       "vars": {
-       "minutes": "38–45"
+       "minutes": "40–45"
       }
      }
     ]

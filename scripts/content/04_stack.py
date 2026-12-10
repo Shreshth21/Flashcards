@@ -155,7 +155,7 @@ P('generate-parentheses', ['backtracking', 'recursion'],
           }
           return bal == 0;
       }''', source='added'),
-    A('Backtracking with open/close counts', 'Only make valid moves: "(" if open < n, ")" if close < open. Add the string when open == close == n.', 'O(4ⁿ / √n)', 'O(n) recursion', '''
+    A('Backtracking with open/close counts', 'Only make valid moves: "(" if open < n, ")" if close < open. Add the string when open == close == n.', 'O(n · 4ⁿ / √n)', 'O(n) recursion', '''
       backtrack(cur, open, close):
         if open == n and close == n: res.add(cur); return
         if open < n:     backtrack(cur + "(", open + 1, close)
@@ -182,7 +182,7 @@ P('generate-parentheses', ['backtracking', 'recursion'],
               cur.deleteCharAt(cur.length() - 1);
           }
       }''', optimal=True),
-    A('Dynamic programming', 'Every valid string is "(" + A + ")" + B where A has i pairs and B has n−1−i pairs. Build dp[k] from smaller answers.', 'O(4ⁿ / √n)', 'O(4ⁿ / √n)', '''
+    A('Dynamic programming', 'Every valid string is "(" + A + ")" + B where A has i pairs and B has n−1−i pairs. Build dp[k] from smaller answers.', 'O(n · 4ⁿ / √n)', 'O(n · 4ⁿ / √n)', '''
       dp[0] = [""]
       for k in 1..n:
         for i in 0..k-1:
@@ -203,7 +203,7 @@ P('generate-parentheses', ['backtracking', 'recursion'],
           return dp.get(n);
       }''', source='added'),
   ],
-  ['The condition for ")" is close < open, not close < n.', 'The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from.'])
+  ['The condition for ")" is close < open, not close < n.', 'The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from; building each string adds a factor of n.'])
 
 P('daily-temperatures', ['stack', 'monotonic-stack'],
   """Given daily temperatures, return an array where answer[i] is how many days you wait after day i for a warmer temperature, or 0 if none comes.""",

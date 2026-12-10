@@ -18,7 +18,7 @@ ladder = [('CPU cache hit', '~1 ns'), ('main memory read', '~100 ns'), ('send 1 
           ('read 1 MB from memory', '~10s of µs'), ('SSD random read', '~100 µs'), ('round trip in one data centre', '~0.5 ms'),
           ('read 1 MB from SSD', '~1 ms'), ('disk seek (spinning)', '~10 ms'), ('round trip across a continent', '~100 ms')]
 S2 = Steps()
-S2.add('Rough costs, each roughly 10× slower than the line above. Learn the order of magnitude, not exact numbers.', text('scale', '1 ns → 1 µs → 1 ms: each step is 1,000×'))
+S2.add('Rough costs, fastest first; neighbouring lines are anywhere from 2× to 100× apart. Learn the order of magnitude, not exact numbers.', text('scale', '1 ns → 1 µs → 1 ms: each step is 1,000×'))
 shown = []
 for name, t in ladder:
     shown.append((name, t))

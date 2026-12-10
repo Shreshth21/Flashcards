@@ -796,7 +796,7 @@ TEMPLATES = [
                   row[r] = t;
               }
       }''',
-      ['Check overflow before multiplying by 10.', 'Spiral: re-check the bounds before the bottom and left passes.', 'Fast power halves the exponent: x^n = (x^2)^(n/2).'],
+      ['Check overflow before multiplying by 10.', 'Spiral: re-check the bounds before the bottom and left passes.', 'Fast power halves the exponent: x^n = (x^2)^(n/2) for even n, x · (x^2)^((n−1)/2) for odd n; negative n means 1 / x^(−n) (use a long for n).'],
       'O(n²) for matrices, O(log n) for fast power'),
     T('design',
       ['Build a class whose operations must all hit a target complexity (often O(1) or O(log n)).', 'Combine two structures so each covers the other\'s weakness.'],

@@ -17,7 +17,7 @@ P('contains-duplicate', ['hashing', 'sorting'],
                   if (nums[i] == nums[j]) return true;
           return false;
       }'''),
-    A('Sorting', 'Sort, then duplicates sit next to each other: check nums[i] == nums[i-1].', 'O(n log n)', 'O(1)', '''
+    A('Sorting', 'Sort, then duplicates sit next to each other: check nums[i] == nums[i-1].', 'O(n log n)', 'O(log n) sort stack', '''
       sort(nums)
       for i in 1..n-1:
         if nums[i] == nums[i-1]: return true
@@ -96,7 +96,7 @@ P('valid-anagram', ['hashing', 'sorting', 'string'],
           return true;
       }''', optimal=True),
   ],
-  ['Check lengths first; otherwise "ab" vs "abc" can slip through the decrement loop.', 'The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap.'])
+  ['Check lengths first; otherwise s = "abc", t = "ab" slips through: every letter of t is found in s.', 'The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap.'])
 
 P('two-sum', ['hashing'],
   """Given an integer array nums and a target, return the indices of the two numbers that add up to target. Exactly one answer exists, and you can't use the same element twice. Return the indices in any order.""",
@@ -483,7 +483,8 @@ P('longest-consecutive-sequence', ['hashing'],
           for (int x : nums) if (x == v) return true;
           return false;
       }'''),
-    A('Sorting', 'Sort, then walk once: extend the run when next == prev + 1, skip duplicates, reset otherwise.', 'O(n log n)', 'O(1)', '''
+    A('Sorting', 'Sort, then walk once: extend the run when next == prev + 1, skip duplicates, reset otherwise.', 'O(n log n)', 'O(log n) sort stack', '''
+      if n == 0: return 0
       sort(nums); best = cur = 1
       for i in 1..n-1:
         if nums[i] == nums[i-1]: continue

@@ -710,7 +710,7 @@
     }
   ],
   "pitfalls": [
-    "Check lengths first; otherwise \"ab\" vs \"abc\" can slip through the decrement loop.",
+    "Check lengths first; otherwise s = \"abc\", t = \"ab\" slips through: every letter of t is found in s.",
     "The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap."
   ]
 }

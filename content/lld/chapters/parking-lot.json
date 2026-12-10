@@ -36,7 +36,7 @@
   {
    "heading": "Core classes",
    "bullets": [
-    "Vehicle (abstract) with Car, Bike, Truck: each says which spot size it needs.",
+    "Vehicle (abstract) with Car, Bike, Truck; each has a VehicleType, which says which spot size it needs.",
     "Spot: id, size, floor; occupy and free.",
     "ParkingFloor: its free spots by size, and the lock that hands them out.",
     "Ticket: vehicle, spot and entry time.",
@@ -70,7 +70,7 @@
    "q": "Parking lot: which classes do you start with, and why those?",
    "a": "Vehicle (with Car, Bike, Truck), Spot, ParkingFloor, Ticket, ParkingLot and Gate. Each is a noun from the requirements with its own data and job.",
    "bullets": [
-    "Vehicle and Spot carry the size rule.",
+    "VehicleType and Spot carry the size rule.",
     "ParkingFloor owns which spots are free.",
     "Ticket is the record that links entry to exit.",
     "ParkingLot coordinates; Gate is the caller."

@@ -156,7 +156,7 @@ write('parking-lot', {
     'recap': [
         {'heading': 'The problem', 'body': ['A lot with several floors. Bikes, cars and trucks each need a spot of their size. A ticket is issued at entry; at exit the stay is charged by the hour and the spot is freed. Several gates run at once.']},
         {'heading': 'Core classes', 'bullets': [
-            'Vehicle (abstract) with Car, Bike, Truck: each says which spot size it needs.',
+            'Vehicle (abstract) with Car, Bike, Truck; each has a VehicleType, which says which spot size it needs.',
             'Spot: id, size, floor; occupy and free.',
             'ParkingFloor: its free spots by size, and the lock that hands them out.',
             'Ticket: vehicle, spot and entry time.',
@@ -174,7 +174,7 @@ write('parking-lot', {
     ],
     'cards': [
         {'id': 'c01', 'q': 'Parking lot: which classes do you start with, and why those?', 'a': 'Vehicle (with Car, Bike, Truck), Spot, ParkingFloor, Ticket, ParkingLot and Gate. Each is a noun from the requirements with its own data and job.',
-         'bullets': ['Vehicle and Spot carry the size rule.', 'ParkingFloor owns which spots are free.', 'Ticket is the record that links entry to exit.', 'ParkingLot coordinates; Gate is the caller.'], 'diagram': 'classes-lot'},
+         'bullets': ['VehicleType and Spot carry the size rule.', 'ParkingFloor owns which spots are free.', 'Ticket is the record that links entry to exit.', 'ParkingLot coordinates; Gate is the caller.'], 'diagram': 'classes-lot'},
         {'id': 'c02', 'q': 'Where does the rule for which spot a car gets live, and why there?', 'a': 'In a SpotAllocationStrategy that ParkingLot is given. Changing the rule (nearest, by floor, EV first) means a new class, not an edit to ParkingLot.',
          'bullets': ['That is the Strategy pattern and the open/closed principle.'], 'diagram': 'classes-strategies'},
         {'id': 'c03', 'q': 'Two gates try to take the last spot at the same moment. How do you stop a double booking?', 'a': 'Make "find a free spot and occupy it" one atomic step: poll it from the floor\'s free queue and mark it taken inside the floor\'s lock.',
@@ -229,7 +229,7 @@ pattern('strategy', 'Strategy', 'Put each version of a rule behind one interface
          {'heading': 'Reach for it when', 'bullets': ['A rule has several versions (pricing, spot choice, discounts, routing).', 'You hear "and later we may add…" about a rule.', 'You are about to write a switch on a type to pick behaviour.']},
          {'heading': 'Look-alikes', 'bullets': ['State: the object swaps its own behaviour as it changes state; Strategy is picked from outside.', 'Factory: decides which object to create; Strategy is about the behaviour once you have it.', 'Template method: varies steps through inheritance; Strategy through composition.']}],
         [{'id': 'c01', 'q': 'Strategy: what problem does it solve, in one sentence?', 'a': 'It lets a rule vary without editing the class that uses it: each version is its own class behind one interface.'},
-         {'id': 'c02', 'q': 'Strategy vs State: how do you tell them apart?', 'a': 'Strategy is chosen by the caller and usually stays put. State objects replace each other as the object moves through its states (a vending machine going from Idle to HasCoin).'},
+         {'id': 'c02', 'q': 'Strategy vs State: how do you tell them apart?', 'a': 'Strategy is chosen by the caller and usually stays put. State objects replace each other as the object moves through its states (a vending machine going from Idle to HasMoney).'},
          {'id': 'c03', 'q': 'What smell in code tells you a Strategy is missing?', 'a': 'A switch or if-chain on a type that decides behaviour, repeated wherever the behaviour is needed.'}],
         ('PricingStrategy.java', '''
 interface PricingStrategy {
@@ -473,7 +473,7 @@ int sum = c.execute(new AddOperation(2, 3)).getValue();""")
 q('s11', 'principle', 'Splitwise only needs rupees, but someone added a CurrencyConverter, an exchange-rate cache and a plugin loader "for later". What does this ignore?', 'yagni', ['ocp', 'dry', 'srp'],
   'Features nobody asked for, built ahead of time, which must now be maintained: YAGNI.')
 q('s12', 'principle', 'What does this line break?', 'law-of-demeter', ['srp', 'isp', 'dip'],
-  'The caller reaches through the order into the customer\'s wallet. Tell the nearest object to do it: order.customer().pay(total).',
+  'The caller reaches through the order into the customer\'s wallet. Tell the nearest object to do it: order.pay(), and Order calls customer.pay(total()) itself.',
   """
 order.getCustomer().getWallet().debit(order.getTotal());""")
 q('s13', 'principle', 'Shapes come in colours, and the classes keep multiplying. What would fix this?', 'composition-over-inheritance', ['lsp', 'ocp', 'dry'],

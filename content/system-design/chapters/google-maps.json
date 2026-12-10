@@ -15,7 +15,7 @@
    "heading": "Sizing it (our assumptions)",
    "bullets": [
     "1B daily users navigating 35 min a week ≈ 3.5M navigating at once.",
-    "Phones batch GPS points and send every 15 s ≈ 0.2M location writes/s at peak.",
+    "Phones batch GPS points and send every 15 s ≈ 0.2M location writes/s on average, ≈ 1M/s at a 5× peak.",
     "Zoom 21 alone has 4^21 ≈ 4.4 trillion tiles; most are ocean or empty and compress to almost nothing."
    ]
   },
@@ -95,7 +95,7 @@
     "prompt": "Which features, and how big?",
     "bullets": [
      "Show the map; directions with ETA; live location updates; reroute on traffic.",
-     "1B daily users; ≈ 0.2M location writes/s with batching; trillions of tiles."
+     "1B daily users; ≈ 0.2M location writes/s with batching (≈ 1M/s at peak); trillions of tiles."
     ]
    },
    {

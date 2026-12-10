@@ -48,7 +48,7 @@
       "name": "Sort by start, drop the longer end",
       "idea": "Sort by start. On an overlap, count a removal and keep the smaller of the two ends.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(1) extra (sort aside)",
       "pseudocode": [
         "sort by start; prevEnd = iv[0].end",
         "for iv in rest:",
@@ -234,7 +234,7 @@
       "name": "Sort by end, keep greedily",
       "idea": "Sort by end. Keep an interval if it starts at or after the last kept end; otherwise remove it.",
       "time": "O(n log n)",
-      "space": "O(1)",
+      "space": "O(1) extra (sort aside)",
       "pseudocode": [
         "sort by end; lastEnd = -∞; kept = 0",
         "for iv: if iv.start >= lastEnd: kept += 1; lastEnd = iv.end",

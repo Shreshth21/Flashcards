@@ -33,7 +33,7 @@
     {
       "name": "Max-heap simulation",
       "idea": "Each time unit, run the most frequent available task; put it in a cooldown queue with the time it becomes available again.",
-      "time": "O(T · log 26)",
+      "time": "O(answer · log 26)",
       "space": "O(26)",
       "pseudocode": [
         "heap = max-heap of counts; queue = (count, readyTime)",
