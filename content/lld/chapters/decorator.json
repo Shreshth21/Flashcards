@@ -49,5 +49,16 @@
    "chapter": "food-delivery",
    "note": "Coupon, delivery fee and tax wrap the items' total."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Price.java",
+    "code": "interface Price { long total(); }\n\nrecord ItemsTotal(long amount) implements Price {\n    public long total() { return amount; }\n}\n\nrecord Coupon(Price inner, int percent) implements Price {     // same interface, wraps one\n    public long total() { return inner.total() * (100 - percent) / 100; }\n}\n\nrecord Tax(Price inner, int percent) implements Price {\n    public long total() { long t = inner.total(); return t + t * percent / 100; }\n}\n\n// Stack in the order the rule says: coupon first, then tax\nPrice bill = new Tax(new Coupon(new ItemsTotal(56_000), 20), 5);",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

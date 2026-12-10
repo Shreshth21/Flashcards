@@ -39,5 +39,16 @@
    "a": "In build(): every field is known then, so rules across fields (end after start) are checked once and an invalid object is never created."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "HttpRequest.java",
+    "code": "final class HttpRequest {\n    private final String url;\n    private final Map<String, String> headers;\n    private final Duration timeout;\n    private final int retries;\n\n    private HttpRequest(Builder b) { url = b.url; headers = Map.copyOf(b.headers); timeout = b.timeout; retries = b.retries; }\n\n    static Builder to(String url) { return new Builder(url); }\n\n    static final class Builder {\n        private final String url;\n        private final Map<String, String> headers = new HashMap<>();\n        private Duration timeout = Duration.ofSeconds(10);\n        private int retries;\n\n        private Builder(String url) { this.url = url; }\n        Builder header(String k, String v) { headers.put(k, v); return this; }\n        Builder timeout(Duration t) { timeout = t; return this; }\n        Builder retries(int n) { retries = n; return this; }\n\n        HttpRequest build() {                       // validate once, all fields known\n            if (retries < 0) throw new IllegalArgumentException(\"retries\");\n            return new HttpRequest(this);\n        }\n    }\n}\n\nHttpRequest r = HttpRequest.to(\"https://api.example.com\").header(\"Auth\", \"…\").retries(3).build();",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

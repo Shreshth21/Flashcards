@@ -61,5 +61,16 @@
    "chapter": "task-scheduler",
    "note": "The dispatcher hands due tasks to a worker pool."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Mailer.java",
+    "code": "class Mailer {\n    private static final Email POISON = new Email(null, null);\n    private final BlockingQueue<Email> queue = new ArrayBlockingQueue<>(10_000);   // bounded\n\n    // Producer: the request thread returns at once\n    boolean send(Email e) {\n        return queue.offer(e);            // false when full: reject (or put() to wait)\n    }\n\n    // Consumer: a worker thread does the slow part\n    void workerLoop() throws InterruptedException {\n        while (true) {\n            Email e = queue.take();       // waits while empty\n            if (e == POISON) return;      // clean shutdown\n            smtp.deliver(e);\n        }\n    }\n\n    void shutdown() throws InterruptedException { queue.put(POISON); }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

@@ -40,5 +40,16 @@
    "a": "Make the parts the requirements and follow-ups point at swappable; keep everything else plain. Name the other extension points aloud instead of building them."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Greeting.java",
+    "code": "// Over-built for a one-line job\nGreeter g = new GreeterFactoryProvider().factory(\"default\")\n        .create(new GreeterConfig.Builder().build());\ng.greet(new GreetRequest(\"Ana\"));\n\n// Simple until a real need appears\nstatic String greet(String name) { return \"Hi \" + name; }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

@@ -36,5 +36,16 @@
    "a": "Often: OrderService.place() coordinates several parts behind one call. Keep it thin; the rules stay in the parts."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "CheckoutFacade.java",
+    "code": "// Callers used to do all of this, in this order, every time\nclass CheckoutFacade {\n    private final Inventory inventory;\n    private final Payments payments;\n    private final Shipping shipping;\n    private final Notifier notifier;\n\n    CheckoutFacade(Inventory i, Payments p, Shipping s, Notifier n) { inventory = i; payments = p; shipping = s; notifier = n; }\n\n    OrderId checkout(Cart cart, Card card) {\n        inventory.reserve(cart.items());\n        payments.charge(card, cart.total());\n        OrderId id = shipping.schedule(cart);\n        notifier.orderPlaced(id);\n        return id;\n    }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

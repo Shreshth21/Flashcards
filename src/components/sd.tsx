@@ -217,10 +217,12 @@ export function AskFirstCard({ items }: { items: AskFirst[] }) {
  * the code viewer, and the rest grouped by folder. Picking a file opens it in place.
  */
 export function CodeFiles({ code }: { code: NonNullable<ChapterContent['code']> }) {
-  const key = code.files.filter((f) => f.key)
+  // A one-file sketch needs no file lists: they would only repeat the file shown below them.
+  const single = code.files.length === 1
+  const key = single ? [] : code.files.filter((f) => f.key)
   const [open, setOpen] = useState((key[0] ?? code.files[0])?.path)
   const file = code.files.find((f) => f.path === open)
-  const folders = [...new Set(code.files.map((f) => (f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '')))]
+  const folders = single ? [] : [...new Set(code.files.map((f) => (f.path.includes('/') ? f.path.slice(0, f.path.lastIndexOf('/')) : '')))]
   const pick = (path: string) => {
     setOpen(path)
     document.getElementById('code-open')?.scrollIntoView({ block: 'start', behavior: 'smooth' })
@@ -245,6 +247,7 @@ export function CodeFiles({ code }: { code: NonNullable<ChapterContent['code']> 
             <h3 className="min-w-0 font-mono text-small font-semibold break-all text-text">{file.path}</h3>
             <span className="flex-none text-small text-text-muted">{code.language}</span>
           </div>
+          {single && file.about && <p className="text-small text-text-muted">{file.about}</p>}
           <CodeBlock code={file.code} lang="java" />
         </section>
       )}

@@ -38,5 +38,16 @@
    "a": "Overloading: same name, different parameters, chosen at compile time. Overriding: a subclass redefines a parent's method, chosen at runtime."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Account.java",
+    "code": "abstract class Account {                         // abstraction: what, not how\n    private long balance;                        // encapsulation: only methods change it\n\n    void deposit(long amt) {\n        if (amt <= 0) throw new IllegalArgumentException();\n        balance += amt;\n    }\n    long balance() { return balance; }\n    abstract long monthlyFee();                  // each kind decides\n}\n\nclass Savings extends Account {                  // inheritance\n    @Override long monthlyFee() { return 0; }\n}\nclass Current extends Account {\n    @Override long monthlyFee() { return 50_000; }\n}\n\nAccount a = new Current();\na.monthlyFee();                                  // polymorphism: Current's version runs",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

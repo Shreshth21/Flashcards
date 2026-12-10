@@ -31,5 +31,16 @@
    "a": "Split it by what callers actually use (Printer, Scanner), and let a class implement the ones it supports."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Printer.java",
+    "code": "// Before: a fat interface forces stubs\ninterface Machine { void print(Doc d); void scan(Doc d); void fax(Doc d); }\nclass SimplePrinter implements Machine {\n    public void scan(Doc d) { throw new UnsupportedOperationException(); }   // forced\n    /* … */\n}\n\n// After: small interfaces; take only what you need\ninterface Printer { void print(Doc d); }\ninterface Scanner { void scan(Doc d); }\nclass SimplePrinter implements Printer { public void print(Doc d) { /* … */ } }\nclass OfficeMachine implements Printer, Scanner { /* … */ }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

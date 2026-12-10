@@ -74,5 +74,16 @@
    "chapter": "stock-exchange",
    "note": "One thread or lock per order book."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Account.java",
+    "code": "class Account {\n    private final long id;\n    private final ReentrantLock lock = new ReentrantLock();\n    private long balance;\n    /* … */\n}\n\n// Check-then-act as one atomic step; locks always taken in id order, so no deadlock\nstatic void transfer(Account a, Account b, long amt) {\n    Account first = a.id < b.id ? a : b, second = first == a ? b : a;\n    first.lock.lock();\n    try {\n        second.lock.lock();\n        try {\n            if (a.balance < amt) throw new IllegalStateException(\"Insufficient funds\");\n            a.balance -= amt;\n            b.balance += amt;\n        } finally {\n            second.lock.unlock();\n        }\n    } finally {\n        first.lock.unlock();\n    }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

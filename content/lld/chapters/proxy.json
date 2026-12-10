@@ -39,5 +39,16 @@
    "a": "Same structure. A proxy manages access to one real object, often creating it itself; a decorator adds features and is stacked by the caller."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "LazyImage.java",
+    "code": "interface Image { void draw(); }\n\nclass DiskImage implements Image {                   // costly to create\n    DiskImage(Path file) { /* reads megabytes from disk */ }\n    public void draw() { /* … */ }\n}\n\nclass LazyImage implements Image {                   // virtual proxy: same interface\n    private final Path file;\n    private DiskImage real;\n    LazyImage(Path file) { this.file = file; }\n\n    public void draw() {\n        if (real == null) real = new DiskImage(file);   // created on first use\n        real.draw();\n    }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

@@ -52,5 +52,16 @@
    "chapter": "task-scheduler",
    "note": "A task is an object with run(), queued and run later."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Editor.java",
+    "code": "interface Command { void execute(); void undo(); }\n\nclass InsertText implements Command {\n    private final Document doc;\n    private final int at;\n    private final String text;\n    InsertText(Document doc, int at, String text) { this.doc = doc; this.at = at; this.text = text; }\n    public void execute() { doc.insert(at, text); }\n    public void undo() { doc.delete(at, text.length()); }      // knows how to reverse itself\n}\n\nclass Editor {\n    private final Deque<Command> done = new ArrayDeque<>();\n    private final Deque<Command> undone = new ArrayDeque<>();\n\n    void run(Command c) { c.execute(); done.push(c); undone.clear(); }\n    void undo() { Command c = done.pop(); c.undo(); undone.push(c); }\n    void redo() { Command c = undone.pop(); c.execute(); done.push(c); }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

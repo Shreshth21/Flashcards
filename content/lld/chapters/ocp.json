@@ -51,5 +51,16 @@
    "chapter": "chess",
    "note": "A new piece is a new subclass; Board doesn't change."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Discount.java",
+    "code": "// Before: every new discount edits checkout\nlong apply(String type, long amt) {\n    switch (type) { case \"FLAT\": … case \"PERCENT\": … }\n}\n\n// After: a new discount is a new class\ninterface Discount { long apply(long amount); }\nclass Flat implements Discount { public long apply(long a) { return a - 5_000; } }\nclass Percent implements Discount { public long apply(long a) { return a * 90 / 100; } }\n\nclass Checkout {\n    long total(long amount, Discount d) { return d.apply(amount); }   // never edited\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

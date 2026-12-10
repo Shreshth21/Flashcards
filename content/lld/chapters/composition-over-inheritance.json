@@ -38,5 +38,16 @@
    "a": "For a true is-a relation with a stable parent, where every subclass can stand in for it, like Shape → Circle."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Button.java",
+    "code": "// Inheritance: one subclass per combination\nclass RedSmallButton extends Button { }\nclass RedLargeButton extends Button { }\nclass BlueSmallButton extends Button { }   // … and so on\n\n// Composition: hold the parts, combine freely, even swap at runtime\nclass Button {\n    private Color color;\n    private Size size;\n    Button(Color color, Size size) { this.color = color; this.size = size; }\n    void setColor(Color c) { this.color = c; }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

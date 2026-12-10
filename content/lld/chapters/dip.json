@@ -49,5 +49,16 @@
    "chapter": "atm",
    "note": "The ATM is given a BankService, so tests use a fake bank."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "OrderService.java",
+    "code": "// Before: business logic tied to one database\nclass OrderService {\n    private final MySqlOrderRepo repo = new MySqlOrderRepo();\n}\n\n// After: depend on an interface; the concrete class is passed in\ninterface OrderRepository { void save(Order o); }\n\nclass OrderService {\n    private final OrderRepository repo;\n    OrderService(OrderRepository repo) { this.repo = repo; }   // MySQL in prod, in-memory in tests\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

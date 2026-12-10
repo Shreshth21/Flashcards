@@ -36,5 +36,16 @@
    "a": "Template method varies steps through inheritance, fixed when compiled. Strategy swaps a whole algorithm through composition, at runtime. Prefer Strategy if it must change while running."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Exporter.java",
+    "code": "abstract class Exporter {\n    // The skeleton is fixed (final): subclasses can't reorder the steps\n    final void export(Query q) {\n        List<Row> rows = fetch(q);\n        rows = filter(rows);\n        byte[] out = format(rows);       // the step that varies\n        save(out);\n    }\n\n    private List<Row> fetch(Query q) { /* … */ }\n    protected List<Row> filter(List<Row> rows) { return rows; }   // a hook with a default\n    protected abstract byte[] format(List<Row> rows);\n    private void save(byte[] out) { /* … */ }\n}\n\nclass CsvExporter extends Exporter { protected byte[] format(List<Row> rows) { /* commas */ } }\nclass PdfExporter extends Exporter { protected byte[] format(List<Row> rows) { /* pages */ } }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

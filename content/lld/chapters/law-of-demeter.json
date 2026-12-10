@@ -37,5 +37,16 @@
    "a": "No. Builders and streams return the same object or plain values by design. The rule is about reaching into other objects' internals."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Checkout.java",
+    "code": "// Reaches through strangers: depends on how Customer and Wallet are built\norder.getCustomer().getWallet().debit(order.getTotal());\n\n// Tell, don't ask: the nearest object does the work\norder.pay();\n\nclass Order {\n    void pay() { customer.pay(total()); }\n}\nclass Customer {\n    void pay(long amount) { wallet.debit(amount); }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

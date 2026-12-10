@@ -38,5 +38,16 @@
    "a": "Dependency inversion (depend on interfaces), the Law of Demeter, Observer (the subject doesn't know its listeners) and Facade (one entry point)."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Notifier.java",
+    "code": "// Tight coupling, low cohesion: one class knows SMTP details and also does billing\nclass OrderManager {\n    void place(Order o) {\n        /* pricing … stock … */\n        new SmtpClient(\"smtp.example.com\", 587).send(o.email(), \"Placed\");\n    }\n}\n\n// Loose coupling: talk through a small interface. High cohesion: each class does one job.\ninterface Notifier { void orderPlaced(Order o); }\n\nclass OrderService {\n    private final Notifier notifier;\n    OrderService(Notifier notifier) { this.notifier = notifier; }\n    void place(Order o) { /* pricing … stock … */ notifier.orderPlaced(o); }\n}\nclass EmailNotifier implements Notifier { /* SMTP lives only here */ }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }
