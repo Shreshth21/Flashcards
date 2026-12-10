@@ -38,5 +38,16 @@
    "a": "An Adapter converts one interface into another that callers already expect. A Facade offers a new, simpler interface over a whole subsystem."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "RazorpayAdapter.java",
+    "code": "// What our code expects\ninterface PaymentGateway { boolean charge(String orderId, long paise); }\n\n// The vendor SDK we can't change (different shape)\nclass RazorpayClient { PaymentResult makePayment(Money m, String ref) { /* … */ } }\n\n// The adapter: implements ours, translates to theirs\nclass RazorpayAdapter implements PaymentGateway {\n    private final RazorpayClient client;\n    RazorpayAdapter(RazorpayClient client) { this.client = client; }\n\n    public boolean charge(String orderId, long paise) {\n        PaymentResult r = client.makePayment(Money.ofPaise(paise, \"INR\"), orderId);\n        return r.status() == PaymentResult.Status.CAPTURED;\n    }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

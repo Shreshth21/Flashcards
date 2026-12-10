@@ -38,5 +38,16 @@
    "a": "When two pieces only look alike but change for different reasons. Merging them would tie unrelated features together."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Tax.java",
+    "code": "// Before: the same rule in two places, waiting to drift apart\nclass Cart { long total() { return sub + sub * 18 / 100; } }\nclass Invoice { long total() { return amt + amt * 18 / 100; } }\n\n// After: the rule has one home\nfinal class Tax {\n    static final int GST_PERCENT = 18;\n    static long withGst(long amount) { return amount + amount * GST_PERCENT / 100; }\n}\nclass Cart { long total() { return Tax.withGst(sub); } }\nclass Invoice { long total() { return Tax.withGst(amt); } }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

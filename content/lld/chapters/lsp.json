@@ -42,5 +42,16 @@
    "chapter": "chess",
    "note": "Every Piece must answer moves(), even with an empty list."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Bird.java",
+    "code": "// Breaks Liskov: callers of Bird.fly() blow up on a Penguin\nclass Bird { void fly() { /* … */ } }\nclass Penguin extends Bird {\n    @Override void fly() { throw new UnsupportedOperationException(); }\n}\n\n// Fix: only promise what every subclass can do\nabstract class Bird { abstract void move(); }\ninterface Flying { void fly(); }\nclass Sparrow extends Bird implements Flying { /* … */ }\nclass Penguin extends Bird { void move() { /* swim */ } }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

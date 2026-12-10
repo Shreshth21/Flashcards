@@ -58,5 +58,16 @@
    "chapter": "library-management",
    "note": "Entities hold data; the service holds rules that span them."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Invoice.java",
+    "code": "// Before: three reasons to change in one class\nclass Invoice {\n    long total() { /* sum lines, tax */ }\n    String print() { /* layout */ }\n    void save() { /* SQL */ }\n}\n\n// After: one job each\nclass Invoice { long total() { /* sum lines, tax */ } }\nclass InvoicePrinter { String print(Invoice i) { /* layout */ } }\nclass InvoiceRepository { void save(Invoice i) { /* SQL */ } }",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

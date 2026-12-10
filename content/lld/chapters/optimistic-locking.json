@@ -46,5 +46,16 @@
    "chapter": "ride-sharing",
    "note": "Compare-and-set on the driver's status assigns them once."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Seat.java",
+    "code": "// In the database: update only if nobody changed the row since we read it\n//   UPDATE show_seat SET status = 'HELD', version = version + 1\n//   WHERE id = ? AND version = ?          -- 0 rows updated → someone else won\n\n// In memory: compare-and-set does the same\nclass Seat {\n    private final AtomicReference<Status> status = new AtomicReference<>(Status.FREE);\n\n    boolean tryHold() {\n        return status.compareAndSet(Status.FREE, Status.HELD);   // no lock held, one winner\n    }\n}\n\n// On a lost race: reload and retry, or tell the user it's taken\nif (!seat.tryHold()) return Result.taken();",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

@@ -51,13 +51,14 @@ N1 = [node('client', 'App', L, 40, 'client'), node('lb', 'Load balancer', R, 40)
 S1 = Steps()
 play_flow(S1, N1, [
     H(1, 'client', 'lb'), H(2, 'lb', 'lbs'), H(3, 'lbs', 'geo'),
-    H(4, 'lbs', 'biz'), H(5, 'lbs', 'lb', reply=True), H(6, 'lb', 'client', reply=True),
+    H(4, 'lbs', 'biz'), H(5, 'biz', 'db'), H(6, 'lbs', 'lb', reply=True), H(7, 'lb', 'client', reply=True),
 ], 'search nearby',
     f'Someone near MG Road searches for restaurants within 500 m. The location service is read-only and stateless; the geo index and business details are cached.',
     ['GET /search/nearby?lat=12.9756&lon=77.6066&radius=500.',
      'The load balancer routes /search to the location service (LBS). Business edits go to a separate business service.',
      f'The LBS picks a precision whose cells are about the radius (6 → {CELL_KM[6]}), computes the user\'s geohash ({G6}) and its 8 neighbours, and reads the business IDs stored under those 9 cells.',
-     'Fetch name, address and rating for those IDs from the business cache (database replicas on a miss).',
+     'Fetch name, address and rating for those IDs from the business cache.',
+     'Any IDs missing from the cache are read from a database replica and cached for next time.',
      'Drop the ones farther than 500 m (exact distance), sort by distance and rating, and return a page.',
      'The app shows the pins.'],
     extras={3: ([text('geohash', G6), mp('geo index', [(G6, '[b12, b87, b301]'), ('…8 neighbours', '[b44, …]')])], {})})

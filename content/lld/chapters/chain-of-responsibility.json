@@ -47,5 +47,16 @@
    "chapter": "atm",
    "note": "Note handlers for each value pass the remainder on."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Handler.java",
+    "code": "abstract class Handler {\n    private Handler next;\n    Handler then(Handler n) { next = n; return n; }\n\n    void handle(Request r) {\n        if (check(r) && next != null) next.handle(r);   // pass on, or stop here\n    }\n    protected abstract boolean check(Request r);\n}\n\nclass Auth extends Handler { protected boolean check(Request r) { return r.hasValidToken(); } }\nclass RateLimit extends Handler { protected boolean check(Request r) { return limiter.allow(r.client()); } }\nclass Validate extends Handler { protected boolean check(Request r) { return r.body() != null; } }\n\nHandler chain = new Auth();\nchain.then(new RateLimit()).then(new Validate());   // reorder or add without editing the others\nchain.handle(request);",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

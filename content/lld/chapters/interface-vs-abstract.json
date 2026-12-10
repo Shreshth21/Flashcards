@@ -40,5 +40,16 @@
    "a": "Yes: default and static methods (and private ones since Java 9), but no instance fields, so it still can't hold state."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Vehicle.java",
+    "code": "// Interface: a capability unrelated classes can share; a class may have many\ninterface Chargeable { void charge(long paise); }\n\n// Abstract class: shared state and code for one family; a class extends only one\nabstract class Vehicle {\n    protected final String plate;                // state\n    Vehicle(String plate) { this.plate = plate; }\n    String plate() { return plate; }             // shared code\n    abstract SpotType spotType();                // each subclass decides\n}\n\nclass ElectricCar extends Vehicle implements Chargeable {\n    ElectricCar(String plate) { super(plate); }\n    SpotType spotType() { return SpotType.COMPACT; }\n    public void charge(long paise) { /* … */ }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

@@ -227,12 +227,17 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
@@ -324,12 +329,17 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
@@ -421,12 +431,17 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
@@ -518,12 +533,17 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
@@ -554,7 +574,7 @@
       ]
      },
      {
-      "caption": "4 · Fetch name, address and rating for those IDs from the business cache (database replicas on a miss).",
+      "caption": "4 · Fetch name, address and rating for those IDs from the business cache.",
       "panels": [
        {
         "kind": "flow",
@@ -634,12 +654,17 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
@@ -651,7 +676,7 @@
       ]
      },
      {
-      "caption": "5 · Drop the ones farther than 500 m (exact distance), sort by distance and rating, and return a page.",
+      "caption": "5 · Any IDs missing from the cache are read from a database replica and cached for next time.",
       "panels": [
        {
         "kind": "flow",
@@ -731,12 +756,17 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
@@ -748,7 +778,7 @@
       ]
      },
      {
-      "caption": "6 · The app shows the pins.",
+      "caption": "6 · Drop the ones farther than 500 m (exact distance), sort by distance and rating, and return a page.",
       "panels": [
        {
         "kind": "flow",
@@ -828,18 +858,125 @@
          },
          {
           "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
           "from": "lbs",
           "to": "lb",
           "reply": true
          },
          {
-          "n": 6,
+          "n": 7,
           "from": "lb",
           "to": "client",
           "reply": true
          }
         ],
         "current": 6,
+        "label": "search nearby"
+       }
+      ]
+     },
+     {
+      "caption": "7 · The app shows the pins.",
+      "panels": [
+       {
+        "kind": "flow",
+        "width": 340,
+        "height": 326.0,
+        "nodes": [
+         {
+          "id": "client",
+          "label": "App",
+          "x": 70,
+          "y": 40,
+          "w": 112,
+          "shape": "client"
+         },
+         {
+          "id": "lb",
+          "label": "Load balancer",
+          "x": 262,
+          "y": 40,
+          "w": 112,
+          "shape": "box"
+         },
+         {
+          "id": "lbs",
+          "label": "Location service",
+          "x": 262,
+          "y": 150,
+          "w": 124,
+          "shape": "box"
+         },
+         {
+          "id": "geo",
+          "label": "Geo index cache",
+          "x": 70,
+          "y": 150,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "biz",
+          "label": "Business cache",
+          "x": 262,
+          "y": 290,
+          "w": 124,
+          "shape": "cache"
+         },
+         {
+          "id": "db",
+          "label": "DB replicas",
+          "x": 70,
+          "y": 290,
+          "w": 112,
+          "shape": "db",
+          "h": 44
+         }
+        ],
+        "hops": [
+         {
+          "n": 1,
+          "from": "client",
+          "to": "lb"
+         },
+         {
+          "n": 2,
+          "from": "lb",
+          "to": "lbs"
+         },
+         {
+          "n": 3,
+          "from": "lbs",
+          "to": "geo"
+         },
+         {
+          "n": 4,
+          "from": "lbs",
+          "to": "biz"
+         },
+         {
+          "n": 5,
+          "from": "biz",
+          "to": "db"
+         },
+         {
+          "n": 6,
+          "from": "lbs",
+          "to": "lb",
+          "reply": true
+         },
+         {
+          "n": 7,
+          "from": "lb",
+          "to": "client",
+          "reply": true
+         }
+        ],
+        "current": 7,
         "label": "search nearby"
        }
       ]

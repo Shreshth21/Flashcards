@@ -144,6 +144,9 @@ def pattern(slug, title, blurb, recap, cards, code=None, used_note=None):
     u = used_in(slug)
     if u:
         d['usedIn'] = u
+    if code is None:
+        from sketches import SKETCHES
+        code = SKETCHES.get(slug)
     if code:
         d['code'] = {'language': 'Java', 'files': [{'path': code[0], 'code': code[1].strip('\n'), 'key': True, 'about': 'A minimal sketch'}]}
     write(slug, d)

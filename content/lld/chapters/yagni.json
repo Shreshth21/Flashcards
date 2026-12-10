@@ -38,5 +38,16 @@
    "a": "Adding several currencies, a plugin loader and a persistence layer to Splitwise when you were asked for equal and exact splits in rupees."
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "Split.java",
+    "code": "// Built \"for later\": nobody asked for currencies or plugins\nclass ExpenseService {\n    private final CurrencyConverter converter;      // only rupees today\n    private final PluginLoader plugins;             // zero plugins\n    private final RateCache rates;                  // caching rates nobody fetches\n}\n\n// What today's requirement needs\nclass ExpenseService {\n    void add(Expense e) { /* equal and exact splits, in paise */ }\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }

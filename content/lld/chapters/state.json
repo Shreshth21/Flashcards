@@ -72,5 +72,16 @@
    "chapter": "food-delivery",
    "note": "An order moves placed → accepted → preparing → ready → picked up → delivered."
   }
- ]
+ ],
+ "code": {
+  "language": "Java",
+  "files": [
+   {
+    "path": "VendingMachine.java",
+    "code": "interface State { void insert(Coin c); void select(String slot); }\n\nclass Idle implements State {\n    private final VendingMachine m;\n    Idle(VendingMachine m) { this.m = m; }\n    public void insert(Coin c) { m.add(c); m.setState(m.hasMoney()); }\n    public void select(String slot) { m.show(\"Insert money first\"); }\n}\n\nclass HasMoney implements State {\n    private final VendingMachine m;\n    HasMoney(VendingMachine m) { this.m = m; }\n    public void insert(Coin c) { m.add(c); }\n    public void select(String slot) { m.dispense(slot); m.setState(m.idle()); }\n}\n\nclass VendingMachine {\n    private State state = new Idle(this);\n    void insert(Coin c) { state.insert(c); }          // no switch on a status field\n    void select(String slot) { state.select(slot); }\n    /* setState, idle(), hasMoney(), add, dispense, show … */\n}",
+    "key": true,
+    "about": "A minimal sketch"
+   }
+  ]
+ }
 }
