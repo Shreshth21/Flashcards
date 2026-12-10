@@ -3,8 +3,8 @@ import { useReviewKeys, useRevealScroll } from '../../lib/reviewKeys'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
-import { AskFirstList, ConceptAnswer, DesignStages } from '../../components/sd'
-import { Badge, Button, ButtonLink, Card, Kbd, Page, SectionLabel, SessionHeader } from '../../components/ui'
+import { AskFirstList, CardKindBadge, ConceptAnswer, DesignStages } from '../../components/sd'
+import { Button, ButtonLink, Card, Kbd, Page, SectionLabel, SessionHeader } from '../../components/ui'
 import { diagramOf, resolveCard, sd, type ChapterDeck } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
 import { useCard } from '../../data/hooks'
@@ -170,7 +170,7 @@ export default function ReviewSD({ deck = sd }: { deck?: ChapterDeck }) {
       <div className="grid grid-cols-1 gap-4">
         <Card as="article" className="flex min-w-0 flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
-            <Badge tone={item.kind === 'design' ? 'warning' : item.kind === 'ask' ? 'success' : 'accent'}>{item.kind === 'design' ? 'Design' : item.kind === 'ask' ? 'Ask first' : 'Concept'}</Badge>
+            <CardKindBadge kind={item.kind} />
             <Link to={deck.chapterPath(ch.slug)} className="min-w-0 text-small text-text-muted hover:text-text">
               {chapterLabel(ch)} · {ch.title}
             </Link>

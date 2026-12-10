@@ -7,7 +7,9 @@ import { ButtonLink, Page } from '../../components/ui'
 import { sd, type ChapterDeck } from '../../content/sd'
 import { extendPlan, limitsFor } from '../../data/actions'
 import { useCards, useSettings } from '../../data/hooks'
-import { reviseDate, tomorrowCount, stackMix } from '../../data/revise'
+import { nextCard, reviseDate, tomorrowCount, stackMix } from '../../data/revise'
+import { loadSession } from '../../data/session'
+import { CardKindBadge } from '../../components/sd'
 import { usePlan } from '../../data/usePlan'
 import { dayKey } from '../../srs/day'
 import { isNew } from '../../srs/queue'
@@ -33,6 +35,9 @@ export default function TodaySD({ deck = sd }: { deck?: ChapterDeck }) {
   const designs = remaining.filter((s) => sdCardBySlug.get(s)?.kind === 'design').length
   const today = plan?.day ?? dayKey(Date.now(), settings.dayStartHour)
   const reviewable = [...(cards?.values() ?? [])].filter((c) => c.solved && c.fsrs && sdCardBySlug.has(c.slug))
+  // The next card's kind (Concept, Design, Ask first), never its chapter or question.
+  const next = cards && remaining.length ? nextCard(remaining, cards, settings.order, Date.now(), loadSession(SD_DECK, today, 'plan')) : null
+  const nextKind = next ? sdCardBySlug.get(next)?.kind : undefined
   const tomorrow =
     plan && remaining.length === 0 ? tomorrowCount(reviewable, today, settings.dayStartHour, limitsFor(settings, SD_DECK)) : undefined
 
@@ -69,6 +74,7 @@ export default function TodaySD({ deck = sd }: { deck?: ChapterDeck }) {
               remaining={remaining.length}
               minutes={Math.max(1, remaining.length - designs + designs * 5)}
               reviewTo={deck.reviewPath}
+              badge={nextKind && <CardKindBadge kind={nextKind} />}
               mix={stackMix(remaining.filter((k) => { const c = cards?.get(k); return !c || isNew(c) }).length, remaining.length)}
               tomorrow={tomorrow}
               emptyHint={lld ? 'New cards from solved problems come in a few at a time.' : 'New cards from read chapters come in a few at a time.'}

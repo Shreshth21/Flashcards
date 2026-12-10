@@ -45,7 +45,7 @@ What the app does today, one short section per area. How cards are scheduled is 
 
 - **Today's stack:** a face-down card showing the count in large type ("5 cards today", "3 left of 5").
   - Under it: the time estimate, "1 new · 4 due", and **Start** / **Continue**.
-  - The next card's difficulty shows as a badge (DSA only). The stack never shows titles, patterns or chapters.
+  - A badge shows what the next card is: its difficulty for DSA, its type (Concept, Design, Ask first) for HLD and LLD. The stack never shows titles, patterns or chapters.
 - **Done for the day:** a tick, tomorrow's stack size, and **Keep going** (5 more for DSA, 3 for HLD and LLD).
 - **Behind your goal:** one line with a **Use X/day** suggestion, shown only when a goal date is set and you're behind.
 - **Last 7 days:** a dot per day you reviewed, with the streak.

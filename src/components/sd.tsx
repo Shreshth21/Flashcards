@@ -4,7 +4,7 @@ import { diagramOf } from '../content/sd'
 import Player from '../visual/Player'
 import { IconEye } from './icons'
 import { CodeBlock } from './code'
-import { Button, Card, CardHeader, Inset, Kbd, ListRow, RowGroup, SectionLabel, Segmented } from './ui'
+import { Badge, Button, Card, CardHeader, Inset, Kbd, ListRow, RowGroup, SectionLabel, Segmented } from './ui'
 
 function Bullets({ items }: { items: string[] }) {
   return (
@@ -264,4 +264,9 @@ export function CodeFiles({ code }: { code: NonNullable<ChapterContent['code']> 
       )}
     </div>
   )
+}
+
+/** A chapter-deck card's kind as a badge: the same look on the Revise stack and the review card. */
+export function CardKindBadge({ kind }: { kind: 'concept' | 'design' | 'ask' }) {
+  return <Badge tone={kind === 'design' ? 'warning' : kind === 'ask' ? 'success' : 'accent'}>{kind === 'design' ? 'Design' : kind === 'ask' ? 'Ask first' : 'Concept'}</Badge>
 }
