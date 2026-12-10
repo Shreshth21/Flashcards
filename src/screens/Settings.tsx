@@ -71,17 +71,27 @@ function LoadRow(p: {
   freshNote: string
   onTotal: (v: number) => void
   onFresh: (v: number) => void
+  /** While catching up on imports, this number replaces `fresh` and is the one shown and edited. */
+  catchUp?: { backlog: number; value: number; min: number; onChange: (v: number) => void }
 }) {
   const [editFresh, setEditFresh] = useState(false)
+  const c = p.catchUp
+  const n = c ? c.value : p.fresh
+  const atLeast = n === 0 ? 'No slots are kept for new cards' : n === 1 ? 'At least 1 of these is a new card' : `At least ${n} of these are new cards`
+  const line = c ? `${atLeast} while you catch up on ${c.backlog} imports, then ${p.fresh}.` : `${atLeast}.`
   return (
     <ValueRow id={p.id} open={p.open} onToggle={p.onToggle} label={p.deck} value={`${p.total} a day`}>
       <div className="flex flex-col gap-3">
         <StepperBody note="Cards a day, reviews and new together." label={`${p.deck} cards per day`} value={p.total} min={1} max={p.max} onChange={p.onTotal} />
         {editFresh ? (
-          <StepperBody note={`New cards, at least. ${p.freshNote}`} label={`${p.deck} new cards per day`} value={p.fresh} min={0} max={p.total} onChange={p.onFresh} />
+          c ? (
+            <StepperBody note={`New cards while catching up, at least. Goes back to ${p.fresh} when the imports are done.`} label={`${p.deck} catch-up new cards per day`} value={c.value} min={c.min} max={p.total} onChange={c.onChange} />
+          ) : (
+            <StepperBody note={`New cards, at least. ${p.freshNote}`} label={`${p.deck} new cards per day`} value={p.fresh} min={0} max={p.total} onChange={p.onFresh} />
+          )
         ) : (
           <div className="flex items-center justify-between gap-3">
-            <span className="text-small text-text-muted">{p.fresh === 0 ? 'No slots are kept for new cards.' : p.fresh === 1 ? 'At least 1 of these is a new card.' : `At least ${p.fresh} of these are new cards.`}</span>
+            <span className="text-small text-text-muted">{line}</span>
             <Button variant="ghost" size="sm" onClick={() => setEditFresh(true)}>
               Change
             </Button>
@@ -158,6 +168,16 @@ export default function SettingsScreen() {
               freshNote="Newly solved problems."
               onTotal={(v) => saveSettings({ cardsPerDay: v, newPerDay: Math.min(s.newPerDay, v) })}
               onFresh={(v) => saveSettings({ newPerDay: v })}
+              catchUp={
+                s.catchUp && backlog > 0
+                  ? {
+                      backlog,
+                      value: Math.max(s.catchUpNewPerDay, s.newPerDay),
+                      min: Math.min(s.newPerDay + 1, s.cardsPerDay),
+                      onChange: (v) => saveSettings({ catchUpNewPerDay: v }),
+                    }
+                  : undefined
+              }
             />
             {(backlog > 0 || s.catchUp) && (
               <ToggleRow
@@ -170,18 +190,6 @@ export default function SettingsScreen() {
                 checked={s.catchUp}
                 onChange={(catchUp) => saveSettings({ catchUp, catchUpOffer: false })}
               />
-            )}
-            {s.catchUp && (
-              <ValueRow {...row('catchup')} label="New while catching up" value={`up to ${s.catchUpNewPerDay}`}>
-                <StepperBody
-                  note="Imported problems that start each day, until all have had a first review."
-                  label="catch-up new cards per day"
-                  value={s.catchUpNewPerDay}
-                  min={Math.min(s.newPerDay + 1, s.cardsPerDay)}
-                  max={s.cardsPerDay}
-                  onChange={(v) => saveSettings({ catchUpNewPerDay: v })}
-                />
-              </ValueRow>
             )}
             <LoadRow
               {...row('sd')}
