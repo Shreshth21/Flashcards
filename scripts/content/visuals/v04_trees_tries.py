@@ -6,14 +6,22 @@ V = lambda N, i: N[i]['val']
 # ---------- Invert Binary Tree ----------
 N, root = tree_from_level([4, 2, 7, 1, 3, 6, 9])
 S = Steps()
-S.add('At every node, swap its left and right children.', tree(N, root))
+S.add('Post-order: invert both subtrees first, then swap them at the node. Leaves come first.', tree(N, root))
+done = {}
 def inv(i):
     if not i: return
-    N[i]['left'], N[i]['right'] = N[i]['right'], N[i]['left']
-    S.add(f'Swap the children of {V(N, i)}.', tree(N, root, marks={i: 'active'}))
     inv(N[i]['left']); inv(N[i]['right'])
+    l, r = N[i]['left'], N[i]['right']
+    if not l and not r:
+        done[i] = 'good'
+        S.add(f'{V(N, i)} is a leaf: both children are null, so it comes back as it is.', tree(N, root, marks={**done, i: 'active'}))
+        return
+    S.add(f'{V(N, i)}: both subtrees are inverted. Left is {V(N, l)}, right is {V(N, r)}; swap them next.', tree(N, root, marks={**done, i: 'active'}))
+    N[i]['left'], N[i]['right'] = r, l
+    done[i] = 'good'
+    S.add(f'{V(N, i)}: swapped. Left is now {V(N, r)}, right is {V(N, l)}.', tree(N, root, marks={**done, i: 'active'}))
 inv(root)
-S.add('Every node swapped: the tree is mirrored.', tree(N, root, marks={k: 'good' for k in N}))
+S.add('Back at the root: every node swapped, so the tree is mirrored ([4,7,2,9,6,3,1]).', tree(N, root, marks={k: 'good' for k in N}))
 save('invert-binary-tree', 'root = [4,2,7,1,3,6,9]', S)
 
 # ---------- Maximum Depth ----------

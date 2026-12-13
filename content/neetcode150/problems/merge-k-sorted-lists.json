@@ -487,6 +487,52 @@
           }
         ],
         "label": "lists[2]"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "o0",
+            "val": "1",
+            "next": "o1"
+          },
+          {
+            "id": "o1",
+            "val": "1",
+            "next": "o2"
+          },
+          {
+            "id": "o2",
+            "val": "2",
+            "next": "o3"
+          },
+          {
+            "id": "o3",
+            "val": "3",
+            "next": "o4"
+          },
+          {
+            "id": "o4",
+            "val": "4",
+            "next": "o5"
+          },
+          {
+            "id": "o5",
+            "val": "4",
+            "next": "o6"
+          },
+          {
+            "id": "o6",
+            "val": "5",
+            "next": "o7"
+          },
+          {
+            "id": "o7",
+            "val": "6",
+            "next": null
+          }
+        ],
+        "label": "output"
       }
     ]
   }

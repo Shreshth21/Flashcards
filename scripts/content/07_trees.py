@@ -22,11 +22,12 @@ P('invert-binary-tree', ['tree', 'dfs', 'bfs'],
           }
           return root;
       }''', source=S),
-    A('Recursive DFS', 'Swap the children, then invert each subtree.', 'O(n)', 'O(h)', '''
+    A('Recursive DFS', 'Invert both subtrees first, then swap them (post-order).', 'O(n)', 'O(h)', '''
       invert(node):
         if node is null: return null
-        swap(node.left, node.right)
-        invert(node.left); invert(node.right)
+        left = invert(node.left)
+        right = invert(node.right)
+        node.left = right; node.right = left
         return node''', '''
       public TreeNode invertTree(TreeNode root) {
           if (root == null) return null;
@@ -36,7 +37,7 @@ P('invert-binary-tree', ['tree', 'dfs', 'bfs'],
           return root;
       }''', source=S, optimal=True),
   ],
-  ['Save one child in a temp before overwriting it.'])
+  ['Keep both inverted subtrees in variables before reassigning, or you overwrite one child before using it.'])
 
 P('maximum-depth-of-binary-tree', ['tree', 'dfs', 'bfs'],
   """Return the maximum depth of a binary tree: the number of nodes on the longest path from the root down to a leaf.""",

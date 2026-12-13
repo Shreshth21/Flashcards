@@ -1637,6 +1637,23 @@ class Node{
 # Approaches in the notes that the app did not have: slug -> list of (insert before this approach name, A(...) kwargs)
 EXTRA = {}
 
+# Sent in chat (not in Dsa.pdf).
+YOURS['invert-binary-tree'] = {
+  'Recursive DFS': dict(java='''
+public TreeNode invertTree(TreeNode root) {
+
+    if(root == null) return null;
+
+    TreeNode left = invertTree(root.left);
+    TreeNode right = invertTree(root.right);
+
+    root.left = right;
+    root.right = left;
+
+    return root;
+}'''),
+}
+
 # Approaches your notes list (with no code) that the app already had as Claude's additions.
 NOTES_LISTED = {
     'generate-parentheses': ['Dynamic programming'],

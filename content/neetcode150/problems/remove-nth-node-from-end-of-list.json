@@ -481,6 +481,32 @@
           }
         ],
         "label": "head"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "o0",
+            "val": "1",
+            "next": "o1"
+          },
+          {
+            "id": "o1",
+            "val": "2",
+            "next": "o2"
+          },
+          {
+            "id": "o2",
+            "val": "3",
+            "next": "o3"
+          },
+          {
+            "id": "o3",
+            "val": "5",
+            "next": null
+          }
+        ],
+        "label": "output"
       }
     ]
   }
