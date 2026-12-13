@@ -41,25 +41,26 @@
     },
     {
       "name": "Recursive DFS",
-      "idea": "Swap the children, then invert each subtree.",
+      "idea": "Invert both subtrees first, then swap them (post-order).",
       "time": "O(n)",
       "space": "O(h)",
       "pseudocode": [
         "invert(node):",
         "  if node is null: return null",
-        "  swap(node.left, node.right)",
-        "  invert(node.left); invert(node.right)",
+        "  left = invert(node.left)",
+        "  right = invert(node.right)",
+        "  node.left = right; node.right = left",
         "  return node"
       ],
-      "java": "public TreeNode invertTree(TreeNode root) {\n    if (root == null) return null;\n    TreeNode t = root.left;\n    root.left = invertTree(root.right);\n    root.right = invertTree(t);\n    return root;\n}",
+      "java": "public TreeNode invertTree(TreeNode root) {\n\n    if(root == null) return null;\n\n    TreeNode left = invertTree(root.left);\n    TreeNode right = invertTree(root.right);\n\n    root.left = right;\n    root.right = left;\n\n    return root;\n}",
       "source": "added",
       "optimal": true,
-      "codeBy": "claude",
+      "codeBy": "you",
       "visual": {
         "input": "root = [4,2,7,1,3,6,9]",
         "steps": [
           {
-            "caption": "At every node, swap its left and right children.",
+            "caption": "Post-order: invert both subtrees first, then swap them at the node. Leaves come first.",
             "panels": [
               {
                 "kind": "tree",
@@ -112,7 +113,7 @@
             ]
           },
           {
-            "caption": "Swap the children of 4.",
+            "caption": "1 is a leaf: both children are null, so it comes back as it is.",
             "panels": [
               {
                 "kind": "tree",
@@ -121,8 +122,8 @@
                   {
                     "id": "t0",
                     "val": "4",
-                    "left": "t2",
-                    "right": "t1"
+                    "left": "t1",
+                    "right": "t2"
                   },
                   {
                     "id": "t1",
@@ -162,349 +163,551 @@
                   }
                 ],
                 "marks": {
-                  "t0": "active"
-                }
-              }
-            ]
-          },
-          {
-            "caption": "Swap the children of 7.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "4",
-                    "left": "t2",
-                    "right": "t1"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "2",
-                    "left": "t3",
-                    "right": "t4"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "7",
-                    "left": "t6",
-                    "right": "t5"
-                  },
-                  {
-                    "id": "t3",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "3",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t5",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t6",
-                    "val": "9",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t2": "active"
-                }
-              }
-            ]
-          },
-          {
-            "caption": "Swap the children of 9.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "4",
-                    "left": "t2",
-                    "right": "t1"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "2",
-                    "left": "t3",
-                    "right": "t4"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "7",
-                    "left": "t6",
-                    "right": "t5"
-                  },
-                  {
-                    "id": "t3",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "3",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t5",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t6",
-                    "val": "9",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t6": "active"
-                }
-              }
-            ]
-          },
-          {
-            "caption": "Swap the children of 6.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "4",
-                    "left": "t2",
-                    "right": "t1"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "2",
-                    "left": "t3",
-                    "right": "t4"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "7",
-                    "left": "t6",
-                    "right": "t5"
-                  },
-                  {
-                    "id": "t3",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "3",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t5",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t6",
-                    "val": "9",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t5": "active"
-                }
-              }
-            ]
-          },
-          {
-            "caption": "Swap the children of 2.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "4",
-                    "left": "t2",
-                    "right": "t1"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "2",
-                    "left": "t4",
-                    "right": "t3"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "7",
-                    "left": "t6",
-                    "right": "t5"
-                  },
-                  {
-                    "id": "t3",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "3",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t5",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t6",
-                    "val": "9",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t1": "active"
-                }
-              }
-            ]
-          },
-          {
-            "caption": "Swap the children of 3.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "4",
-                    "left": "t2",
-                    "right": "t1"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "2",
-                    "left": "t4",
-                    "right": "t3"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "7",
-                    "left": "t6",
-                    "right": "t5"
-                  },
-                  {
-                    "id": "t3",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "3",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t5",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t6",
-                    "val": "9",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t4": "active"
-                }
-              }
-            ]
-          },
-          {
-            "caption": "Swap the children of 1.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "4",
-                    "left": "t2",
-                    "right": "t1"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "2",
-                    "left": "t4",
-                    "right": "t3"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "7",
-                    "left": "t6",
-                    "right": "t5"
-                  },
-                  {
-                    "id": "t3",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "3",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t5",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t6",
-                    "val": "9",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
                   "t3": "active"
                 }
               }
             ]
           },
           {
-            "caption": "Every node swapped: the tree is mirrored.",
+            "caption": "3 is a leaf: both children are null, so it comes back as it is.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "2: both subtrees are inverted. Left is 1, right is 3; swap them next.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "2: swapped. Left is now 3, right is 1.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "6 is a leaf: both children are null, so it comes back as it is.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "good",
+                  "t5": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "9 is a leaf: both children are null, so it comes back as it is.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "good",
+                  "t5": "good",
+                  "t6": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "7: both subtrees are inverted. Left is 6, right is 9; swap them next.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t5",
+                    "right": "t6"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "good",
+                  "t5": "good",
+                  "t6": "good",
+                  "t2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "7: swapped. Left is now 9, right is 6.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t6",
+                    "right": "t5"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "good",
+                  "t5": "good",
+                  "t6": "good",
+                  "t2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "4: both subtrees are inverted. Left is 2, right is 7; swap them next.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t6",
+                    "right": "t5"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "good",
+                  "t5": "good",
+                  "t6": "good",
+                  "t2": "good",
+                  "t0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "4: swapped. Left is now 7, right is 2.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "4",
+                    "left": "t2",
+                    "right": "t1"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "2",
+                    "left": "t4",
+                    "right": "t3"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "7",
+                    "left": "t6",
+                    "right": "t5"
+                  },
+                  {
+                    "id": "t3",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "3",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t5",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t6",
+                    "val": "9",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t3": "good",
+                  "t4": "good",
+                  "t1": "good",
+                  "t5": "good",
+                  "t6": "good",
+                  "t2": "good",
+                  "t0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Back at the root: every node swapped, so the tree is mirrored ([4,7,2,9,6,3,1]).",
             "panels": [
               {
                 "kind": "tree",
@@ -570,7 +773,7 @@
     }
   ],
   "pitfalls": [
-    "Save one child in a temp before overwriting it."
+    "Keep both inverted subtrees in variables before reassigning, or you overwrite one child before using it."
   ],
   "exampleDiagram": {
     "panels": [
@@ -622,6 +825,55 @@
           }
         ],
         "label": "root"
+      },
+      {
+        "kind": "tree",
+        "root": "t0",
+        "nodes": [
+          {
+            "id": "t0",
+            "val": "4",
+            "left": "t1",
+            "right": "t2"
+          },
+          {
+            "id": "t1",
+            "val": "7",
+            "left": "t3",
+            "right": "t4"
+          },
+          {
+            "id": "t2",
+            "val": "2",
+            "left": "t5",
+            "right": "t6"
+          },
+          {
+            "id": "t3",
+            "val": "9",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t4",
+            "val": "6",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t5",
+            "val": "3",
+            "left": null,
+            "right": null
+          },
+          {
+            "id": "t6",
+            "val": "1",
+            "left": null,
+            "right": null
+          }
+        ],
+        "label": "output"
       }
     ]
   }

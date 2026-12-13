@@ -1,7 +1,9 @@
 """Static example diagrams shown under the problem statement.
 
 Each one draws the FIRST example's input (a tree, list, graph, grid or set of
-intervals) so the question is easy to picture. They never show the answer.
+intervals) so the question is easy to picture. When the expected output is
+itself a list or a tree (reverse a list, invert a tree), it is drawn too, as
+LeetCode does; otherwise the answer is never shown.
 Run: python3 scripts/content/visuals/examples.py
 """
 import json
@@ -55,19 +57,19 @@ def rows(strs):
 
 
 # ---------------------------------------------------------------- Linked lists
-save_example('reverse-linked-list', [l([1, 2, 3, 4, 5], 'head')])
-save_example('merge-two-sorted-lists', [l([1, 2, 4], 'list1', 'a'), l([1, 3, 4], 'list2', 'b')])
-save_example('reorder-list', [l([1, 2, 3, 4], 'head')])
-save_example('remove-nth-node-from-end-of-list', [l([1, 2, 3, 4, 5], 'head')], 'n = 2: remove the 2nd node from the end.')
+save_example('reverse-linked-list', [l([1, 2, 3, 4, 5], 'head'), l([5, 4, 3, 2, 1], 'output', 'o')])
+save_example('merge-two-sorted-lists', [l([1, 2, 4], 'list1', 'a'), l([1, 3, 4], 'list2', 'b'), l([1, 1, 2, 3, 4, 4], 'output', 'o')])
+save_example('reorder-list', [l([1, 2, 3, 4], 'head'), l([1, 4, 2, 3], 'output', 'o')])
+save_example('remove-nth-node-from-end-of-list', [l([1, 2, 3, 4, 5], 'head'), l([1, 2, 3, 5], 'output', 'o')], 'n = 2: remove the 2nd node from the end.')
 save_example('copy-list-with-random-pointer', [l([7, 13, 11, 10, 1], 'next pointers'), text('random pointers', '7→∅   13→7   11→1   10→11   1→7')])
-save_example('add-two-numbers', [l([2, 4, 3], 'l1 (342, digits reversed)', 'a'), l([5, 6, 4], 'l2 (465, digits reversed)', 'b')])
+save_example('add-two-numbers', [l([2, 4, 3], 'l1 (342, digits reversed)', 'a'), l([5, 6, 4], 'l2 (465, digits reversed)', 'b'), l([7, 0, 8], 'output (807, digits reversed)', 'o')])
 save_example('linked-list-cycle', [l([3, 2, 0, -4], 'head', cycle_to=1)], 'The last node (−4) points back to the node holding 2.')
-save_example('merge-k-sorted-lists', [l([1, 4, 5], 'lists[0]', 'a'), l([1, 3, 4], 'lists[1]', 'b'), l([2, 6], 'lists[2]', 'c')])
-save_example('reverse-nodes-in-k-group', [l([1, 2, 3, 4, 5], 'head')], 'k = 2')
+save_example('merge-k-sorted-lists', [l([1, 4, 5], 'lists[0]', 'a'), l([1, 3, 4], 'lists[1]', 'b'), l([2, 6], 'lists[2]', 'c'), l([1, 1, 2, 3, 4, 4, 5, 6], 'output', 'o')])
+save_example('reverse-nodes-in-k-group', [l([1, 2, 3, 4, 5], 'head'), l([2, 1, 4, 3, 5], 'output', 'o')], 'k = 2')
 
 # ---------------------------------------------------------------- Trees
 N = None
-save_example('invert-binary-tree', [t([4, 2, 7, 1, 3, 6, 9], 'root')])
+save_example('invert-binary-tree', [t([4, 2, 7, 1, 3, 6, 9], 'root'), t([4, 7, 2, 9, 6, 3, 1], 'output')])
 save_example('maximum-depth-of-binary-tree', [t([3, 9, 20, N, N, 15, 7], 'root')])
 save_example('diameter-of-binary-tree', [t([1, 2, 3, 4, 5], 'root')])
 save_example('balanced-binary-tree', [t([3, 9, 20, N, N, 15, 7], 'root')])

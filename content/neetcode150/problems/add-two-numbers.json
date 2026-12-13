@@ -457,6 +457,27 @@
           }
         ],
         "label": "l2 (465, digits reversed)"
+      },
+      {
+        "kind": "list",
+        "nodes": [
+          {
+            "id": "o0",
+            "val": "7",
+            "next": "o1"
+          },
+          {
+            "id": "o1",
+            "val": "0",
+            "next": "o2"
+          },
+          {
+            "id": "o2",
+            "val": "8",
+            "next": null
+          }
+        ],
+        "label": "output (807, digits reversed)"
       }
     ]
   }
