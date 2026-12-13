@@ -33,6 +33,7 @@ def apply_your_code(slug, approaches):
         if y:
             a['java'] = textwrap.dedent(y['java']).strip('\n')
             a['codeBy'] = 'you'
+            a['source'] = 'notes'  # your own code counts as yours, even if the app added the approach first
             if y.get('fixes'):
                 a['fixes'] = list(y['fixes'])
         else:
