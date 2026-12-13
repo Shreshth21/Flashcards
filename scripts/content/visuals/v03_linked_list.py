@@ -51,7 +51,10 @@ second = nxt[slow]; nxt[slow] = None
 S.add(f'Step 2: cut after the middle ({val[slow]}) and reverse the second half.', lst(nodes_view(val, nxt, ids), pointers={'slow': slow}, marks={slow: 'compare'}))
 prev, cur = None, second
 while cur:
-    ahead = nxt[cur]; nxt[cur] = prev; prev, cur = cur, ahead
+    ahead = nxt[cur]; nxt[cur] = prev
+    S.add(f'Reverse: {val[cur]}.next = {val[prev] if prev else "null"}' + (f', then move on to {val[ahead]}.' if ahead else '.'),
+          lst(nodes_view(val, nxt, ids), pointers={'prev': cur, 'curr': ahead}, marks={cur: 'active'}))
+    prev, cur = cur, ahead
 second = prev
 order2 = ids[:3] + ['n4', 'n3']
 S.add('Second half reversed: 5 → 4. First half: 1 → 2 → 3.', lst(nodes_view(val, nxt, ids), order=order2, pointers={'first': ids[0], 'second': second}, marks={'n4': 'window', 'n3': 'window'}))
@@ -92,15 +95,39 @@ val = {**{ids[i]: vals[i] for i in range(5)}, **{cids[i]: f"{vals[i]}'" for i in
 S = Steps()
 nxt = {ids[i]: ids[i + 1] if i + 1 < 5 else None for i in range(5)}
 rand = lambda i: 'null' if rnd[i] is None else vals[rnd[i]]
-S.add('Original list. Each node also has a random pointer (shown on the right).', lst(nodes_view(val, nxt, ids)), mp('random', [(vals[i], rand(i)) for i in range(5)]))
-woven = []
+def walk(start):
+    out = []; c = start
+    while c: out.append(c); c = nxt[c]
+    return out
+def view(start, **kw):
+    o = walk(start)
+    return lst({k: (val[k], nxt[k]) for k in o}, order=o, **kw)
+orig_random = lambda: mp('random', [(vals[i], rand(i)) for i in range(5)])
+S.add('Original list. Each node also has a random pointer (table on the right). Three passes, no map.', view('n0'), orig_random())
 for i in range(5):
-    woven += [ids[i], cids[i]]
-wnxt = {woven[k]: woven[k + 1] if k + 1 < len(woven) else None for k in range(len(woven))}
-S.add("1) Insert a copy right after each original: 7 → 7' → 13 → 13' → …", lst(nodes_view(val, wnxt, woven), marks={c: 'active' for c in cids}), mp('random', [(vals[i], rand(i)) for i in range(5)]))
-S.add("2) copy.random = original.random.next, because the copy of any node sits right after it.", lst(nodes_view(val, wnxt, woven), marks={c: 'active' for c in cids}), mp("copy's random", [(f"{vals[i]}'", 'null' if rnd[i] is None else f"{vals[rnd[i]]}'") for i in range(5)], {f"{vals[i]}'": 'good' for i in range(5)}))
-cnxt = {cids[i]: cids[i + 1] if i + 1 < 5 else None for i in range(5)}
-S.add('3) Split: restore the original next pointers and chain the copies together.', lst(nodes_view(val, nxt, ids), label='original'), lst(nodes_view(val, cnxt, cids), label='copy', marks={c: 'good' for c in cids}))
+    nxt[cids[i]] = nxt[ids[i]]; nxt[ids[i]] = cids[i]
+    S.add(f"Pass 1: new node {vals[i]}' goes right after {vals[i]}: {vals[i]}.next = {vals[i]}', {vals[i]}'.next = {('the old ' + str(vals[i + 1])) if i + 1 < 5 else 'null'}.",
+          view('n0', pointers={'itr': ids[i]}, marks={cids[i]: 'active'}), orig_random())
+copy_rand = []
+for i in range(5):
+    if rnd[i] is None:
+        cap = f"Pass 2: {vals[i]}.random is null, so {vals[i]}' keeps null."
+        copy_rand.append((f"{vals[i]}'", 'null'))
+    else:
+        r = vals[rnd[i]]
+        cap = f"Pass 2: {vals[i]}.random = {r}, so {vals[i]}'.random = {r}.next = {r}' (each copy sits right after its original)."
+        copy_rand.append((f"{vals[i]}'", f"{r}'"))
+    S.add(cap, view('n0', pointers={'itr': ids[i]}, marks={ids[i]: 'compare', cids[i]: 'active'}),
+          mp("copy's random", copy_rand + [(f"{vals[j]}'", '?') for j in range(i + 1, 5)], {f"{vals[i]}'": 'good'}))
+for i in range(5):
+    nxt[ids[i]] = nxt[cids[i]]
+    if nxt[cids[i]] is not None: nxt[cids[i]] = nxt[nxt[cids[i]]]
+    last = i == 4
+    S.add(f"Pass 3: {vals[i]}.next skips its copy{' (back to ' + str(vals[i + 1]) + ')' if not last else ' (null)'}, and {vals[i]}'.next skips the next original{' (to ' + str(vals[i + 1]) + chr(39) + ')' if not last else ' (null)'}.",
+          view('n0', label='original', marks={ids[j]: 'good' for j in range(i + 1)}),
+          view('c0', label='copy', marks={**{cids[j]: 'good' for j in range(i)}, cids[i]: 'active'}))
+S.add("Two separate lists: the original is back as it was, and res (7') heads a deep copy with the same random pointers.",
+      view('n0', label='original'), view('c0', label='copy', marks={c: 'good' for c in cids}), mp("copy's random", copy_rand))
 save('copy-list-with-random-pointer', 'head = [[7,null],[13,0],[11,4],[10,2],[1,0]]', S)
 
 # ---------- Add Two Numbers ----------
