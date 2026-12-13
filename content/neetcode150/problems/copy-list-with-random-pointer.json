@@ -796,7 +796,7 @@
         "input": "head = [[7,null],[13,0],[11,4],[10,2],[1,0]]",
         "steps": [
           {
-            "caption": "Original list. Each node also has a random pointer (shown on the right).",
+            "caption": "Original list. Each node also has a random pointer (table on the right). Three passes, no map.",
             "panels": [
               {
                 "kind": "list",
@@ -826,6 +826,13 @@
                     "val": "1",
                     "next": null
                   }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3",
+                  "n4"
                 ]
               },
               {
@@ -857,7 +864,375 @@
             ]
           },
           {
-            "caption": "1) Insert a copy right after each original: 7 → 7' → 13 → 13' → …",
+            "caption": "Pass 1: new node 7' goes right after 7: 7.next = 7', 7'.next = the old 13.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "n2",
+                  "n3",
+                  "n4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n0"
+                  }
+                ],
+                "marks": {
+                  "c0": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "random",
+                "entries": [
+                  [
+                    "7",
+                    "null"
+                  ],
+                  [
+                    "13",
+                    "7"
+                  ],
+                  [
+                    "11",
+                    "1"
+                  ],
+                  [
+                    "10",
+                    "11"
+                  ],
+                  [
+                    "1",
+                    "7"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pass 1: new node 13' goes right after 13: 13.next = 13', 13'.next = the old 11.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "n3",
+                  "n4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n1"
+                  }
+                ],
+                "marks": {
+                  "c1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "random",
+                "entries": [
+                  [
+                    "7",
+                    "null"
+                  ],
+                  [
+                    "13",
+                    "7"
+                  ],
+                  [
+                    "11",
+                    "1"
+                  ],
+                  [
+                    "10",
+                    "11"
+                  ],
+                  [
+                    "1",
+                    "7"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pass 1: new node 11' goes right after 11: 11.next = 11', 11'.next = the old 10.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "n4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n2"
+                  }
+                ],
+                "marks": {
+                  "c2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "random",
+                "entries": [
+                  [
+                    "7",
+                    "null"
+                  ],
+                  [
+                    "13",
+                    "7"
+                  ],
+                  [
+                    "11",
+                    "1"
+                  ],
+                  [
+                    "10",
+                    "11"
+                  ],
+                  [
+                    "1",
+                    "7"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pass 1: new node 10' goes right after 10: 10.next = 10', 10'.next = the old 1.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n3"
+                  }
+                ],
+                "marks": {
+                  "c3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "random",
+                "entries": [
+                  [
+                    "7",
+                    "null"
+                  ],
+                  [
+                    "13",
+                    "7"
+                  ],
+                  [
+                    "11",
+                    "1"
+                  ],
+                  [
+                    "10",
+                    "11"
+                  ],
+                  [
+                    "1",
+                    "7"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "caption": "Pass 1: new node 1' goes right after 1: 1.next = 1', 1'.next = null.",
             "panels": [
               {
                 "kind": "list",
@@ -913,11 +1288,25 @@
                     "next": null
                   }
                 ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n4"
+                  }
+                ],
                 "marks": {
-                  "c0": "active",
-                  "c1": "active",
-                  "c2": "active",
-                  "c3": "active",
                   "c4": "active"
                 }
               },
@@ -950,7 +1339,7 @@
             ]
           },
           {
-            "caption": "2) copy.random = original.random.next, because the copy of any node sits right after it.",
+            "caption": "Pass 2: 7.random is null, so 7' keeps null.",
             "panels": [
               {
                 "kind": "list",
@@ -1006,11 +1395,470 @@
                     "next": null
                   }
                 ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n0"
+                  }
+                ],
                 "marks": {
-                  "c0": "active",
-                  "c1": "active",
-                  "c2": "active",
-                  "c3": "active",
+                  "n0": "compare",
+                  "c0": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "copy's random",
+                "entries": [
+                  [
+                    "7'",
+                    "null"
+                  ],
+                  [
+                    "13'",
+                    "?"
+                  ],
+                  [
+                    "11'",
+                    "?"
+                  ],
+                  [
+                    "10'",
+                    "?"
+                  ],
+                  [
+                    "1'",
+                    "?"
+                  ]
+                ],
+                "marks": {
+                  "7'": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 2: 13.random = 7, so 13'.random = 7.next = 7' (each copy sits right after its original).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n1"
+                  }
+                ],
+                "marks": {
+                  "n1": "compare",
+                  "c1": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "copy's random",
+                "entries": [
+                  [
+                    "7'",
+                    "null"
+                  ],
+                  [
+                    "13'",
+                    "7'"
+                  ],
+                  [
+                    "11'",
+                    "?"
+                  ],
+                  [
+                    "10'",
+                    "?"
+                  ],
+                  [
+                    "1'",
+                    "?"
+                  ]
+                ],
+                "marks": {
+                  "13'": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 2: 11.random = 1, so 11'.random = 1.next = 1' (each copy sits right after its original).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n2"
+                  }
+                ],
+                "marks": {
+                  "n2": "compare",
+                  "c2": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "copy's random",
+                "entries": [
+                  [
+                    "7'",
+                    "null"
+                  ],
+                  [
+                    "13'",
+                    "7'"
+                  ],
+                  [
+                    "11'",
+                    "1'"
+                  ],
+                  [
+                    "10'",
+                    "?"
+                  ],
+                  [
+                    "1'",
+                    "?"
+                  ]
+                ],
+                "marks": {
+                  "11'": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 2: 10.random = 11, so 10'.random = 11.next = 11' (each copy sits right after its original).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n3"
+                  }
+                ],
+                "marks": {
+                  "n3": "compare",
+                  "c3": "active"
+                }
+              },
+              {
+                "kind": "map",
+                "label": "copy's random",
+                "entries": [
+                  [
+                    "7'",
+                    "null"
+                  ],
+                  [
+                    "13'",
+                    "7'"
+                  ],
+                  [
+                    "11'",
+                    "1'"
+                  ],
+                  [
+                    "10'",
+                    "11'"
+                  ],
+                  [
+                    "1'",
+                    "?"
+                  ]
+                ],
+                "marks": {
+                  "10'": "good"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 2: 1.random = 7, so 1'.random = 7.next = 7' (each copy sits right after its original).",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "c0"
+                  },
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "c0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "pointers": [
+                  {
+                    "name": "itr",
+                    "node": "n4"
+                  }
+                ],
+                "marks": {
+                  "n4": "compare",
                   "c4": "active"
                 }
               },
@@ -1040,17 +1888,469 @@
                   ]
                 ],
                 "marks": {
-                  "7'": "good",
-                  "13'": "good",
-                  "11'": "good",
-                  "10'": "good",
                   "1'": "good"
                 }
               }
             ]
           },
           {
-            "caption": "3) Split: restore the original next pointers and chain the copies together.",
+            "caption": "Pass 3: 7.next skips its copy (back to 13), and 7'.next skips the next original (to 13').",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "original",
+                "marks": {
+                  "n0": "good"
+                }
+              },
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "copy",
+                "marks": {
+                  "c0": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 3: 13.next skips its copy (back to 11), and 13'.next skips the next original (to 11').",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "original",
+                "marks": {
+                  "n0": "good",
+                  "n1": "good"
+                }
+              },
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "copy",
+                "marks": {
+                  "c0": "good",
+                  "c1": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 3: 11.next skips its copy (back to 10), and 11'.next skips the next original (to 10').",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "original",
+                "marks": {
+                  "n0": "good",
+                  "n1": "good",
+                  "n2": "good"
+                }
+              },
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "copy",
+                "marks": {
+                  "c0": "good",
+                  "c1": "good",
+                  "c2": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 3: 10.next skips its copy (back to 1), and 10'.next skips the next original (to 1').",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3",
+                  "n4",
+                  "c4"
+                ],
+                "label": "original",
+                "marks": {
+                  "n0": "good",
+                  "n1": "good",
+                  "n2": "good",
+                  "n3": "good"
+                }
+              },
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copy",
+                "marks": {
+                  "c0": "good",
+                  "c1": "good",
+                  "c2": "good",
+                  "c3": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Pass 3: 1.next skips its copy (null), and 1'.next skips the next original (null).",
             "panels": [
               {
                 "kind": "list",
@@ -1080,6 +2380,108 @@
                     "val": "1",
                     "next": null
                   }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3",
+                  "n4"
+                ],
+                "label": "original",
+                "marks": {
+                  "n0": "good",
+                  "n1": "good",
+                  "n2": "good",
+                  "n3": "good",
+                  "n4": "good"
+                }
+              },
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "c0",
+                    "val": "7'",
+                    "next": "c1"
+                  },
+                  {
+                    "id": "c1",
+                    "val": "13'",
+                    "next": "c2"
+                  },
+                  {
+                    "id": "c2",
+                    "val": "11'",
+                    "next": "c3"
+                  },
+                  {
+                    "id": "c3",
+                    "val": "10'",
+                    "next": "c4"
+                  },
+                  {
+                    "id": "c4",
+                    "val": "1'",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
+                "label": "copy",
+                "marks": {
+                  "c0": "good",
+                  "c1": "good",
+                  "c2": "good",
+                  "c3": "good",
+                  "c4": "active"
+                }
+              }
+            ]
+          },
+          {
+            "caption": "Two separate lists: the original is back as it was, and res (7') heads a deep copy with the same random pointers.",
+            "panels": [
+              {
+                "kind": "list",
+                "nodes": [
+                  {
+                    "id": "n0",
+                    "val": "7",
+                    "next": "n1"
+                  },
+                  {
+                    "id": "n1",
+                    "val": "13",
+                    "next": "n2"
+                  },
+                  {
+                    "id": "n2",
+                    "val": "11",
+                    "next": "n3"
+                  },
+                  {
+                    "id": "n3",
+                    "val": "10",
+                    "next": "n4"
+                  },
+                  {
+                    "id": "n4",
+                    "val": "1",
+                    "next": null
+                  }
+                ],
+                "order": [
+                  "n0",
+                  "n1",
+                  "n2",
+                  "n3",
+                  "n4"
                 ],
                 "label": "original"
               },
@@ -1112,6 +2514,13 @@
                     "next": null
                   }
                 ],
+                "order": [
+                  "c0",
+                  "c1",
+                  "c2",
+                  "c3",
+                  "c4"
+                ],
                 "label": "copy",
                 "marks": {
                   "c0": "good",
@@ -1120,6 +2529,32 @@
                   "c3": "good",
                   "c4": "good"
                 }
+              },
+              {
+                "kind": "map",
+                "label": "copy's random",
+                "entries": [
+                  [
+                    "7'",
+                    "null"
+                  ],
+                  [
+                    "13'",
+                    "7'"
+                  ],
+                  [
+                    "11'",
+                    "1'"
+                  ],
+                  [
+                    "10'",
+                    "11'"
+                  ],
+                  [
+                    "1'",
+                    "7'"
+                  ]
+                ]
               }
             ]
           }
