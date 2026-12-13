@@ -53,7 +53,7 @@
         "  return node"
       ],
       "java": "public TreeNode invertTree(TreeNode root) {\n\n    if(root == null) return null;\n\n    TreeNode left = invertTree(root.left);\n    TreeNode right = invertTree(root.right);\n\n    root.left = right;\n    root.right = left;\n\n    return root;\n}",
-      "source": "added",
+      "source": "notes",
       "optimal": true,
       "codeBy": "you",
       "visual": {
