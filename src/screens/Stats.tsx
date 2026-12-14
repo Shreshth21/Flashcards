@@ -30,6 +30,9 @@ export default function Stats() {
   const reviews = useReviews(deck)
   const settings = useSettings()
   const today = dayKey(Date.now(), settings.dayStartHour)
+  // Tapped day, shared by the calendar and the bar chart (phones can't hover). Defaults to today.
+  const [picked, setPicked] = useState<string | null>(null)
+  const sel = picked ?? today
 
   if (!reviews) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
 
@@ -77,6 +80,9 @@ export default function Stats() {
     .slice(0, 4)
 
   const fmt = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  const dayLabel = (day: string) =>
+    day === today ? 'Today' : new Date(`${day}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+  const reviewCount = (n: number) => `${n} review${n === 1 ? '' : 's'}`
 
   return (
     <Page>
@@ -90,7 +96,7 @@ export default function Stats() {
           ]}
         />
 
-      {reviews.length === 0 && <p className="text-body text-text-muted">Your stats fill in as you review. Finish a session and come back.</p>}
+      {reviews.length === 0 && <p className="text-body text-text-muted">Your stats fill in as you review. Rate a card and come back.</p>}
 
       {/* Laptops: one three-column grid (Pace and Progress span two). The inner pairs dissolve into it. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-3 lg:gap-6">
@@ -101,11 +107,25 @@ export default function Stats() {
           <CardHeader title="Days you showed up" right={`last ${weeks} weeks`} />
           <div className="grid grid-flow-col grid-rows-7 gap-1" style={{ gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))` }}>
             {cells.map((c) => (
-              <span key={c.day} title={`${fmt(c.day)}: ${c.n}`} className={`aspect-square rounded-chart ${c.shade}`} />
+              <button
+                key={c.day}
+                type="button"
+                disabled={c.day > today}
+                onClick={() => setPicked(c.day)}
+                aria-pressed={c.day === sel}
+                aria-label={`${fmt(c.day)}: ${reviewCount(c.n)}`}
+                title={`${fmt(c.day)}: ${c.n}`}
+                className={`aspect-square rounded-chart ${c.shade} ${c.day === sel ? 'ring-2 ring-accent ring-offset-1 ring-offset-surface' : ''}`}
+              />
             ))}
           </div>
-          <div className="flex items-center justify-end gap-1 text-micro text-text-muted">
-            Less {SHADES.map((s) => <span key={s} className={`h-2.5 w-2.5 rounded-chart ${s}`} />)} More
+          <div className="flex items-center justify-between gap-2 text-micro text-text-muted">
+            <span aria-live="polite">
+              <span className="text-text">{dayLabel(sel)}</span> · {reviewCount(byDay.get(sel)?.length ?? 0)}
+            </span>
+            <span className="flex items-center gap-1">
+              Less {SHADES.map((s) => <span key={s} className={`h-2.5 w-2.5 rounded-chart ${s}`} />)} More
+            </span>
           </div>
         </Card>
 
@@ -125,19 +145,38 @@ export default function Stats() {
               </span>
             }
           />
-          <div className="flex h-28 items-end gap-1" role="img" aria-label="Reviews per day for the last 14 days">
-            {bars.map((b) => (
-              <div key={b.day} className="flex h-full flex-1 flex-col justify-end gap-0.5">
-                {b.miss > 0 && <div className="rounded-t-chart bg-danger" style={{ height: `${(b.miss / maxBar) * 100}%` }} />}
-                {b.got > 0 && <div className={`bg-success ${b.miss ? '' : 'rounded-t-chart'}`} style={{ height: `${(b.got / maxBar) * 100}%` }} />}
-                {b.got + b.miss === 0 && <div className="h-0.5 bg-border" />}
-              </div>
-            ))}
+          <div className="flex h-28 items-end gap-1">
+            {bars.map((b) => {
+              const on = b.day === sel
+              const dim = last14.includes(sel) && !on ? 'opacity-40' : ''
+              return (
+                <button
+                  key={b.day}
+                  type="button"
+                  onClick={() => setPicked(b.day)}
+                  aria-pressed={on}
+                  aria-label={`${fmt(b.day)}: ${b.got} recalled, ${b.miss} missed`}
+                  title={`${fmt(b.day)}: ${b.got} recalled, ${b.miss} missed`}
+                  className={`flex h-full flex-1 flex-col justify-end gap-0.5 ${dim}`}
+                >
+                  {b.miss > 0 && <span className="block rounded-t-chart bg-danger" style={{ height: `${(b.miss / maxBar) * 100}%` }} />}
+                  {b.got > 0 && <span className={`block bg-success ${b.miss ? '' : 'rounded-t-chart'}`} style={{ height: `${(b.got / maxBar) * 100}%` }} />}
+                  {b.got + b.miss === 0 && <span className={`block h-0.5 ${on ? 'bg-accent' : 'bg-border'}`} />}
+                </button>
+              )
+            })}
           </div>
           <div className="flex justify-between text-micro text-text-muted">
             <span>{fmt(last14[0])}</span>
             <span>Today</span>
           </div>
+          {last14.includes(sel) && (
+            <p className="text-micro text-text-muted" aria-live="polite">
+              <span className="text-text">{dayLabel(sel)}</span> · <span className="text-success">{bars.find((b) => b.day === sel)?.got ?? 0} recalled</span>
+              {' · '}
+              <span className="text-danger">{bars.find((b) => b.day === sel)?.miss ?? 0} missed</span>
+            </p>
+          )}
         </Card>
       </div>
 
