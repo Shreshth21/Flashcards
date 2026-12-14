@@ -354,6 +354,8 @@ function ProgressCard({ deck }: { deck?: ChapterDeck }) {
   const sd = !!deck
   const cards = useCards(deck?.id)
   const done = (slug: string) => !!cards?.get(slug)?.solved
+  const reviewed = new Set((useReviews(deck?.id) ?? []).map((r) => r.slug))
+  const revised = (slug: string) => done(slug) && reviewed.has(slug)
   const rows = deck === lld
     ? [
         ...DIFFICULTIES.map((d) => {
@@ -369,7 +371,7 @@ function ProgressCard({ deck }: { deck?: ChapterDeck }) {
       ]
     : categories.map((c) => {
         const inCat = problems.filter((p) => p.category === c.id)
-        return { id: c.id, name: c.name, done: inCat.filter((p) => done(p.slug)).length, total: inCat.length }
+        return { id: c.id, name: c.name, done: inCat.filter((p) => done(p.slug)).length, total: inCat.length, rev: inCat.filter((p) => revised(p.slug)).length }
       })
   const total = sd ? undefined : problems.filter((p) => done(p.slug)).length
   const [all, setAll] = useState(false)
@@ -385,6 +387,7 @@ function ProgressCard({ deck }: { deck?: ChapterDeck }) {
               compact
               flush
               title={r.name}
+              subtitle={'rev' in r && r.done > 0 ? `${r.rev} of ${r.done} revised` : undefined}
               trailing={
                 <>
                   <span className="w-18">

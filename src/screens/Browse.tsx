@@ -12,10 +12,11 @@ import { Badge, Button, CheckToggle, Chip, ChipGroup, ConfirmSheet, EmptyState, 
 import { allTags, categories, problems } from '../content'
 import type { Difficulty, Problem } from '../content/types'
 import { markSolved, markSolvedBulk, unmarkSolved } from '../data/actions'
-import { useCards } from '../data/hooks'
+import { useCards, useReviews } from '../data/hooks'
 import type { CardState } from '../data/types'
 
 type Status = 'all' | 'solved' | 'todo'
+type Rev = 'any' | 'not' | 'done' | 'shaky'
 type Sort = 'roadmap' | 'difficulty' | 'due' | 'weakest'
 interface Filters {
   q: string
@@ -25,9 +26,13 @@ interface Filters {
   tagMode: 'any' | 'all'
   diffs: Difficulty[]
   sort: Sort
+  rev: Rev
 }
-const DEFAULT: Filters = { q: '', status: 'all', cats: [], tags: [], tagMode: 'any', diffs: [], sort: 'roadmap' }
+const DEFAULT: Filters = { q: '', status: 'all', cats: [], tags: [], tagMode: 'any', diffs: [], sort: 'roadmap', rev: 'any' }
 const STORE = 'browse-filters'
+
+const revLine = (l?: { at: number; missed: boolean }) =>
+  !l ? 'Not revised yet' : l.missed ? <span className="text-danger">Missed last time</span> : `Revised ${new Date(l.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
 
 function loadFilters(): Filters {
   try {
@@ -108,12 +113,27 @@ function BrowseDSA() {
     />
   )
 
+  const reviews = useReviews()
+  const lastRating = useMemo(() => {
+    const m = new Map<string, { at: number; missed: boolean }>()
+    for (const r of reviews ?? []) {
+      const cur = m.get(r.slug)
+      if (!cur || r.reviewedAt > cur.at) m.set(r.slug, { at: r.reviewedAt, missed: r.rating === 'again' })
+    }
+    return m
+  }, [reviews])
+  const revOf = (slug: string): Rev => {
+    const l = lastRating.get(slug)
+    return !l ? 'not' : l.missed ? 'shaky' : 'done'
+  }
+
   const list = useMemo(() => {
     const q = f.q.trim().toLowerCase()
     const out = problems.filter((p) => {
       const isSolved = !!cards?.get(p.slug)?.solved
       if (f.status === 'solved' && !isSolved) return false
       if (f.status === 'todo' && isSolved) return false
+      if (f.rev !== 'any' && (!isSolved || revOf(p.slug) !== f.rev)) return false
       if (q && !p.title.toLowerCase().includes(q) && String(p.id) !== q) return false
       if (f.cats.length && !f.cats.includes(p.category)) return false
       if (f.diffs.length && !f.diffs.includes(p.difficulty)) return false
@@ -142,7 +162,7 @@ function BrowseDSA() {
     ? categories.map((c) => ({ cat: c, items: list.filter((p) => p.category === c.id) })).filter((g) => g.items.length)
     : [{ cat: null, items: list }]
 
-  const filterCount = f.cats.length + f.tags.length + f.diffs.length + (f.sort !== 'roadmap' ? 1 : 0)
+  const filterCount = f.cats.length + f.tags.length + f.diffs.length + (f.sort !== 'roadmap' ? 1 : 0) + (f.rev !== 'any' ? 1 : 0)
   // While searching or filtering, every section with a match is shown open.
   const forceOpen = f.q.trim() !== '' || f.cats.length + f.tags.length + f.diffs.length > 0
   const isOpen = (id: string) => forceOpen || !collapsed.includes(id)
@@ -173,6 +193,19 @@ function BrowseDSA() {
           ] as [Sort, string][]
         ).map(([v, l]) => (
           <Chip key={v} selected={f.sort === v} onClick={() => setF({ ...f, sort: v })}>
+            {l}
+          </Chip>
+        ))}
+      </FilterGroup>
+      <FilterGroup title="Revision">
+        {(
+          [
+            ['not', 'Not revised yet'],
+            ['done', 'Revised'],
+            ['shaky', 'Missed last time'],
+          ] as [Rev, string][]
+        ).map(([v, l]) => (
+          <Chip key={v} selected={f.rev === v} onClick={() => setF({ ...f, rev: f.rev === v ? 'any' : v })}>
             {l}
           </Chip>
         ))}
@@ -278,6 +311,11 @@ function BrowseDSA() {
                   {d} ×
                 </Chip>
               ))}
+              {f.rev !== 'any' && (
+                <Chip selected onClick={() => setF({ ...f, rev: 'any' })}>
+                  {f.rev === 'not' ? 'Not revised yet' : f.rev === 'done' ? 'Revised' : 'Missed last time'} ×
+                </Chip>
+              )}
               <Button variant="ghost" muted size="sm" onClick={() => setF({ ...DEFAULT, q: f.q, status: f.status })}>
                 Clear
               </Button>
@@ -330,7 +368,7 @@ function BrowseDSA() {
                                 />
                               }
                               title={p.title}
-                              subtitle={p.hasContent ? undefined : 'Write-up coming'}
+                              subtitle={!p.hasContent ? 'Write-up coming' : isSolved ? revLine(lastRating.get(p.slug)) : undefined}
                               trailing={<Badge difficulty={p.difficulty} />}
                             />
                           )
@@ -362,7 +400,7 @@ function BrowseDSA() {
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Filters">
         <div className="flex max-h-sheet-body flex-col gap-5 overflow-y-auto pb-4">{filterGroups}</div>
         <Button block onClick={() => setMoreOpen(false)} className="mb-2">
-          Show {list.length} problems
+          Show {list.length} {list.length === 1 ? "problem" : "problems"}
         </Button>
       </Sheet>
 
