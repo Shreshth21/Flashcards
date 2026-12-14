@@ -14,6 +14,7 @@ import { categories, problemBySlug, problems } from '../content'
 import { SD_DECK } from '../content/sd'
 import { chapterDeckOf } from '../content/chapterDecks'
 import { DIFFICULTIES, lld } from '../content/lld'
+import { TECH_GROUPS, tech } from '../content/tech'
 import type { ChapterDeck } from '../content/chapterDeck'
 import { useDeck } from '../data/deck'
 import { useCards, useReviews, useSettings } from '../data/hooks'
@@ -197,7 +198,7 @@ export default function Stats() {
       <div className="grid gap-4 md:grid-cols-2 md:items-start md:gap-6 lg:contents">
         {catStats.length > 0 && (
           <Card className="flex flex-col gap-1">
-            <CardHeader title={cd === lld ? 'Weakest problems and patterns' : sd ? 'Weakest chapters' : 'Weakest categories'} />
+            <CardHeader title={cd === lld ? 'Weakest problems and patterns' : cd === tech ? 'Weakest topics' : sd ? 'Weakest chapters' : 'Weakest categories'} />
             <div className="flex flex-col">
               {catStats.map(({ c, rate }) => (
                 <ListRow
@@ -354,7 +355,12 @@ function ProgressCard({ deck }: { deck?: ChapterDeck }) {
   const sd = !!deck
   const cards = useCards(deck?.id)
   const done = (slug: string) => !!cards?.get(slug)?.solved
-  const rows = deck === lld
+  const rows = deck === tech
+    ? TECH_GROUPS.map((g) => {
+        const items = tech.chapters.filter((c) => c.group === g)
+        return { id: g, name: `${g} topics read`, done: items.filter((c) => done(c.slug)).length, total: items.length }
+      })
+    : deck === lld
     ? [
         ...DIFFICULTIES.map((d) => {
           const items = lld.chapters.filter((c) => c.difficulty === d.id)

@@ -1,0 +1,136 @@
+{
+ "slug": "spring-security",
+ "title": "Spring Security",
+ "kind": "concept",
+ "group": "Spring",
+ "blurb": "The filter chain, JWT flow, BCrypt, authentication vs authorization, CORS vs CSRF.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Architecture",
+   "bullets": [
+    "A servlet filter (DelegatingFilterProxy → FilterChainProxy) runs a SecurityFilterChain of filters before your controllers.",
+    "Authentication: who you are (AuthenticationManager, UserDetailsService, PasswordEncoder). Authorization: what you may do (authorizeHttpRequests, @PreAuthorize).",
+    "The result lives in the SecurityContext (per thread / request)."
+   ]
+  },
+  {
+   "heading": "Tokens and passwords",
+   "bullets": [
+    "JWT: signed claims (sub, roles, exp); the server verifies the signature, no session lookup. Short-lived access token + refresh token.",
+    "Hash passwords with BCrypt (salted, slow, cost factor); never encrypt or plain-hash them."
+   ]
+  },
+  {
+   "heading": "Browser rules",
+   "bullets": [
+    "CORS: the browser's rule for cross-origin reads; the server opts origins in with headers.",
+    "CSRF: forged requests riding on cookies; needed for cookie sessions, usually disabled for stateless bearer-token APIs."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Config",
+   "v": "A SecurityFilterChain @Bean (WebSecurityConfigurerAdapter is gone in Security 6)."
+  },
+  {
+   "k": "401 vs 403",
+   "v": "Not authenticated · authenticated but not allowed."
+  },
+  {
+   "k": "JWT parts",
+   "v": "header.payload.signature, Base64URL; signed, not encrypted."
+  },
+  {
+   "k": "JWT revocation",
+   "v": "Short expiry, refresh tokens, a deny-list for logouts."
+  },
+  {
+   "k": "BCrypt",
+   "v": "Random salt + work factor (default 10); built-in salt in the hash."
+  },
+  {
+   "k": "CORS",
+   "v": "Access-Control-Allow-Origin; preflight OPTIONS for non-simple requests."
+  },
+  {
+   "k": "CSRF",
+   "v": "Synchronizer token or SameSite cookies; off for stateless JWT APIs."
+  },
+  {
+   "k": "Method security",
+   "v": "@EnableMethodSecurity + @PreAuthorize(\"hasRole('ADMIN')\")."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does the Spring Security filter chain work?",
+   "a": "A DelegatingFilterProxy registered with the servlet container hands requests to FilterChainProxy, which picks the matching SecurityFilterChain and runs its filters in order: CORS, CSRF, authentication (form, basic, bearer token), exception translation, then authorization. Since Spring Security 6 you configure it with a SecurityFilterChain bean.",
+   "code": {
+    "lang": "java",
+    "code": "@Bean\nSecurityFilterChain api(HttpSecurity http) throws Exception {\n    return http\n        .csrf(csrf -> csrf.disable())\n        .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))\n        .authorizeHttpRequests(a -> a\n            .requestMatchers(\"/auth/**\").permitAll()\n            .requestMatchers(\"/admin/**\").hasRole(\"ADMIN\")\n            .anyRequest().authenticated())\n        .oauth2ResourceServer(o -> o.jwt(Customizer.withDefaults()))\n        .build();\n}"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Authentication vs authorization (and 401 vs 403)?",
+   "a": "Authentication proves who you are (password, token); failing it returns 401 Unauthorized. Authorization decides what an authenticated user may do (roles, ownership); failing it returns 403 Forbidden.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Walk through a JWT authentication flow.",
+   "a": "The user logs in with credentials; the server checks them and returns a signed JWT (claims such as sub, roles, exp). The client sends it as Authorization: Bearer <token> on each request. A filter verifies the signature and expiry, builds an Authentication and puts it in the SecurityContext; no server-side session is needed.",
+   "bullets": [
+    "A JWT is signed, not encrypted: never put secrets in it.",
+    "You can't revoke one before it expires, so keep access tokens short (minutes) with a refresh token, and keep a deny-list if you need instant logout."
+   ],
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How should passwords be stored? Why BCrypt?",
+   "a": "Never in plain text, encrypted, or with a fast hash like SHA-256. Use a slow, salted password hash: BCrypt (or Argon2, PBKDF2). The random salt defeats rainbow tables, and the work factor makes brute force expensive and can be raised over time. In Spring: BCryptPasswordEncoder or the DelegatingPasswordEncoder, which records the algorithm in the hash ({bcrypt}…).",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "CORS vs CSRF?",
+   "a": "CORS is a browser rule about which other origins may read your responses; the server allows them with Access-Control-Allow-* headers (with a preflight OPTIONS for non-simple requests). It is not a security control for the server. CSRF is an attack: another site makes the victim's browser send a request that carries the victim's cookies. Defend with CSRF tokens or SameSite cookies; stateless APIs authenticated by a bearer header aren't exposed, so CSRF protection is usually disabled there.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How do you secure individual methods?",
+   "a": "Enable method security with @EnableMethodSecurity, then annotate service methods with @PreAuthorize expressions: roles, authorities or checks on arguments, such as only the account owner.",
+   "code": {
+    "lang": "java",
+    "code": "@PreAuthorize(\"hasRole('ADMIN') or #accountId == authentication.name\")\npublic Statement statement(String accountId) { ... }"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

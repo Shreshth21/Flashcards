@@ -1,0 +1,86 @@
+{
+ "slug": "postgres",
+ "title": "Postgres essentials",
+ "kind": "concept",
+ "group": "Postgres",
+ "blurb": "MVCC and VACUUM, JSONB vs JSON, B-tree vs GIN indexes, EXPLAIN ANALYZE.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Concurrency",
+   "bullets": [
+    "MVCC: an UPDATE writes a new row version; readers see the version valid for their snapshot, so reads never block writes.",
+    "Dead versions are cleaned by VACUUM (autovacuum); long transactions stop it and the table bloats."
+   ]
+  },
+  {
+   "heading": "Types and indexes",
+   "bullets": [
+    "JSONB: binary, indexable, keys deduplicated. JSON: the exact text.",
+    "B-tree for equality and ranges; GIN for JSONB, arrays and full-text; also GiST, BRIN, hash, partial and expression indexes.",
+    "EXPLAIN ANALYZE runs the query and shows actual times and rows per node."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "MVCC",
+   "v": "New row version per update; snapshots for readers."
+  },
+  {
+   "k": "VACUUM",
+   "v": "Reclaims dead tuples; ANALYZE updates statistics."
+  },
+  {
+   "k": "JSONB",
+   "v": "Use it; GIN index for @> and ? queries."
+  },
+  {
+   "k": "Partial index",
+   "v": "CREATE INDEX … WHERE status = 'PENDING'."
+  },
+  {
+   "k": "EXPLAIN (ANALYZE, BUFFERS)",
+   "v": "Actual time, rows, and pages read per node."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is MVCC in Postgres, and why does it need VACUUM?",
+   "a": "Multi-version concurrency control: an UPDATE doesn't overwrite the row but writes a new version, and DELETE marks the old one dead. Each transaction reads the versions visible in its snapshot, so readers never block writers. Dead versions stay on disk until VACUUM (run automatically by autovacuum) marks the space reusable. Long-running transactions keep old versions alive and cause bloat.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "JSONB vs JSON in Postgres?",
+   "a": "JSON stores the exact input text (whitespace, key order, duplicate keys) and re-parses it on every access. JSONB stores a parsed binary form: slightly slower to write, much faster to query, supports containment operators (@>, ?) and GIN indexes. Use JSONB unless you must keep the original text.",
+   "code": {
+    "lang": "sql",
+    "code": "CREATE INDEX idx_events_payload ON events USING GIN (payload);\nSELECT * FROM events WHERE payload @> '{\"type\": \"refund\"}';"
+   },
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "B-tree vs GIN (and other Postgres index types)?",
+   "a": "B-tree (default): equality, ranges, sorting and prefix LIKE on scalar columns. GIN: an inverted index for values that contain many keys (JSONB, arrays, full-text tsvector). Also GiST (geometry, ranges, nearest-neighbour), BRIN (tiny indexes for huge, naturally ordered tables like logs by time), and partial or expression indexes.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How do you use EXPLAIN ANALYZE in Postgres?",
+   "a": "EXPLAIN shows the planned tree with estimated cost and rows; EXPLAIN ANALYZE actually runs it and adds real time and rows per node (BUFFERS adds pages read). Look for Seq Scans on big tables, estimates far off from actual rows (run ANALYZE), nested loops over many rows, and sorts spilling to disk. Wrap writes in BEGIN … ROLLBACK, since it really executes.",
+   "companies": [
+    "product"
+   ]
+  }
+ ],
+ "diagrams": []
+}

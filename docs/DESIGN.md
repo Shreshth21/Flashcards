@@ -285,18 +285,20 @@ only things on the card back are the count and the next card's difficulty `Badge
 ### TextTabs, Segmented
 
 - `<TextTabs>`: page-level view switch with an underline (Problems / Patterns, Chapters / Building blocks).
-- The deck switcher (**DSA / HLD / LLD**) sits beside the title on Revise, Practice, Browse and Stats (in the sidebar on laptops).
+- The deck switcher (**DSA / HLD / LLD / Tech**) sits beside the title on Revise, Practice, Browse and Stats (in the sidebar on laptops).
 - `<Segmented>`: one of 2–4 equal options inside a page (problem sections, code language, drill length).
   `size="sm"` is the compact full-radius pill used as the deck switcher (`block` fills the width: the sidebar's switcher). `wrap` (and `columns={2}`) for pickers
   with long names: the walkthrough approach picker and the chapter diagram picker.
 - Don't build a third kind of switch.
 
-### Chapter-deck pieces (HLD and LLD)
+### Chapter-deck pieces (HLD, LLD and Tech)
 
 In `src/components/sd.tsx`, shared by chapter and problem pages and their reviews:
 
 - `AskFirstCard`: the questions to ask first, one per row, each with its question in semibold and a muted
   **Why:** line (the label in `on-accent-soft`).
+- `CardTags`: a Tech card's chips, `Badge`s toned by `cardTagTone` in `tone.ts`: the Java version accent-soft, the company types neutral. Never status colours.
+- `CheatSheet`: a Tech topic's cheat sheet, a `Card` of term / line rows split by hairlines (side by side from `@xl`).
 - `CodeFiles`: an LLD solution's files. The key files are a `RowGroup` (name in mono plus what each is for), the
   open file is a `CodeBlock`, and the other files are grouped by folder.
 
@@ -392,6 +394,6 @@ walkthrough player draws with `var(--color-*)` and the diagram type scale.
 Every screen is on the system. When changing one, screenshot it at 390×844 and 1280×800 before and after (mobile
 only changes where intended) and update FEATURES.md where it describes visuals.
 
-Things that must keep working: `DeckPanes` (all three decks mounted, title at the same y), `useCachedLiveQuery`
+Things that must keep working: `DeckPanes` (all four decks mounted, title at the same y), `useCachedLiveQuery`
 keys, scroll restoration (no entrance animations, keep reserved heights), the ref-counted sheet scroll lock,
 `ConfirmSheet`'s props, `DrillPeek`, and the `tabSession` keys.

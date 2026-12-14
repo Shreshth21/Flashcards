@@ -1,0 +1,194 @@
+{
+ "slug": "react-core",
+ "title": "Rendering and hooks",
+ "kind": "concept",
+ "group": "React",
+ "blurb": "Reconciliation and keys, hook rules, useState, useEffect deps and cleanup, stale closures, useRef, forms, custom hooks.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Rendering",
+   "bullets": [
+    "A render is React calling your component to get JSX; it then diffs the new tree against the old (reconciliation) and commits only the DOM changes.",
+    "Same element type at the same position → update in place; different type → unmount and remount. In lists, keys say which item is which.",
+    "A component re-renders when its state changes, its parent re-renders, or a context it reads changes."
+   ]
+  },
+  {
+   "heading": "Hooks",
+   "bullets": [
+    "Call hooks at the top level of components or custom hooks, never in conditions or loops: React tracks them by call order.",
+    "useState updates are queued and batched; use the function form (setN(n => n + 1)) when the next value depends on the previous.",
+    "useEffect runs after paint; list every reactive value in its deps; return a cleanup for subscriptions, timers and requests.",
+    "useRef holds a mutable value that survives renders without causing one (DOM nodes, timer ids, previous values)."
+   ]
+  },
+  {
+   "heading": "State design",
+   "bullets": [
+    "Controlled inputs: React state is the source of truth. Uncontrolled: the DOM holds it, read via a ref or FormData.",
+    "Lift shared state to the closest common parent; pass it down with callbacks.",
+    "Custom hooks (useSomething) share stateful logic, not state."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Reconciliation",
+   "v": "Diff by type and position; keys identify list items."
+  },
+  {
+   "k": "Keys",
+   "v": "Stable unique ids; index keys break on reorder, insert, delete."
+  },
+  {
+   "k": "Rules of hooks",
+   "v": "Top level only, only from components or hooks."
+  },
+  {
+   "k": "Functional update",
+   "v": "setCount(c => c + 1) avoids stale values."
+  },
+  {
+   "k": "useEffect deps",
+   "v": "[] once on mount · [a, b] when they change · none: every render."
+  },
+  {
+   "k": "Cleanup",
+   "v": "Runs before the next effect and on unmount."
+  },
+  {
+   "k": "Stale closure",
+   "v": "A callback sees the values from the render it was created in."
+  },
+  {
+   "k": "useRef",
+   "v": "Mutable .current, no re-render on change."
+  },
+  {
+   "k": "useLayoutEffect",
+   "v": "Runs before paint: measure DOM, avoid flicker."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is the virtual DOM and how does reconciliation work?",
+   "a": "Rendering produces a tree of React elements (plain objects). On an update React renders a new tree, compares it with the previous one, and applies only the differences to the real DOM. Heuristics keep it O(n): elements of a different type replace the whole subtree; the same type updates props in place; children in lists are matched by key.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Why do lists need keys, and why not use the index?",
+   "a": "Keys tell React which item is which between renders, so it can move, insert and delete items instead of re-creating them. With index keys, inserting or reordering shifts every key, so React reuses the wrong component instance: input values, focus and local state end up on the wrong row. Use a stable id from the data.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What are the rules of hooks, and why do they exist?",
+   "a": "Only call hooks at the top level (not in conditions, loops or after an early return) and only from function components or custom hooks. React stores hook state in a list per component and matches each call by its order; a conditional hook shifts the order and mixes up state.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Why doesn't state update immediately, and when do you use a functional update?",
+   "a": "setState schedules a re-render; the variable in this render keeps its old value, and updates are batched. When the new value depends on the old one, pass a function so each update gets the latest value.",
+   "code": {
+    "lang": "ts",
+    "code": "// Adds 1, not 3: all three read the same `count`\nsetCount(count + 1); setCount(count + 1); setCount(count + 1);\n\n// Adds 3\nsetCount(c => c + 1); setCount(c => c + 1); setCount(c => c + 1);"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How do useEffect dependencies and cleanup work?",
+   "a": "The effect runs after render when any dependency changed (empty array: only after mount; no array: after every render). Include every prop, state or function from the component that it uses. The cleanup function runs before the effect runs again and on unmount: unsubscribe, clear timers, abort requests.",
+   "code": {
+    "lang": "ts",
+    "code": "useEffect(() => {\n  const ctrl = new AbortController();\n  fetch(`/api/users/${id}`, { signal: ctrl.signal })\n    .then(r => r.json()).then(setUser).catch(() => {});\n  return () => ctrl.abort();      // stale request can't overwrite newer data\n}, [id]);"
+   },
+   "followUp": {
+    "q": "Why does my effect run twice in development?",
+    "a": "StrictMode mounts, unmounts and remounts components in dev to catch missing cleanups. It doesn't happen in production."
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What is a stale closure in React?",
+   "a": "A function created during a render captures that render's props and state. If it lives on (an interval, a listener, an effect with missing deps) it keeps seeing the old values. Fix by listing the values as dependencies, using a functional state update, or reading the latest value from a ref.",
+   "code": {
+    "lang": "ts",
+    "code": "useEffect(() => {\n  const t = setInterval(() => setCount(c => c + 1), 1000); // not count + 1\n  return () => clearInterval(t);\n}, []);"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "What is useRef for?",
+   "a": "A box (.current) that persists across renders and doesn't trigger a re-render when changed. Uses: a DOM node (focus, measure, scroll), timer or request ids, the previous value of a prop, or any mutable value the UI doesn't display.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "Controlled vs uncontrolled components?",
+   "a": "Controlled: the input's value comes from React state and onChange updates it; easy validation, formatting and conditional UI. Uncontrolled: the DOM keeps the value (defaultValue) and you read it via a ref or FormData on submit; less code and fewer re-renders for simple forms. Libraries like React Hook Form lean uncontrolled for performance.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "What does \"lifting state up\" mean, and what about prop drilling?",
+   "a": "When two siblings need the same data, move the state to their closest common parent and pass it down as props with callbacks to change it; one source of truth. If that means threading props through many layers that don't use them (prop drilling), use composition (pass children), Context, or a state library.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "What is a custom hook?",
+   "a": "A function whose name starts with use and that calls other hooks, to reuse stateful logic between components. Each component calling it gets its own independent state; it shares logic, not state.",
+   "code": {
+    "lang": "ts",
+    "code": "function useDebounced<T>(value: T, ms = 300) {\n  const [v, setV] = useState(value);\n  useEffect(() => {\n    const t = setTimeout(() => setV(value), ms);\n    return () => clearTimeout(t);\n  }, [value, ms]);\n  return v;\n}"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "useEffect vs useLayoutEffect?",
+   "a": "useEffect runs after the browser paints, so it doesn't block the screen: data fetching, subscriptions, logging. useLayoutEffect runs synchronously after DOM changes but before paint: use it only to measure layout and adjust (tooltip position) without a visible flicker.",
+   "companies": [
+    "product"
+   ]
+  }
+ ],
+ "diagrams": []
+}

@@ -1,0 +1,266 @@
+{
+ "slug": "java-collections",
+ "title": "Collections internals",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "HashMap and ConcurrentHashMap inside, fail-fast vs fail-safe, Comparable vs Comparator.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "HashMap",
+   "bullets": [
+    "An array of buckets; index = hash & (n - 1), where hash = h ^ (h >>> 16) spreads the high bits.",
+    "Collisions chain in a linked list; since Java 8 a bucket that grows past 8 nodes becomes a red-black tree (if the table has 64+ buckets), O(log n) worst case.",
+    "Default capacity 16, load factor 0.75: resize (double) when size > capacity × 0.75. One null key allowed."
+   ]
+  },
+  {
+   "heading": "Concurrency",
+   "bullets": [
+    "Hashtable and Collections.synchronizedMap lock the whole map. ConcurrentHashMap locks one bucket at a time.",
+    "ConcurrentHashMap (Java 8+): CAS into an empty bucket, synchronized on the bucket's first node otherwise; reads take no lock. No null keys or values.",
+    "Iterators: fail-fast (ArrayList, HashMap) throw ConcurrentModificationException; fail-safe/weakly consistent (CopyOnWriteArrayList, ConcurrentHashMap) don't."
+   ]
+  },
+  {
+   "heading": "Lists and ordering",
+   "bullets": [
+    "ArrayList: array, O(1) get, amortised O(1) add, grows by 1.5×. LinkedList: O(n) get, rarely the right choice.",
+    "HashMap: no order. LinkedHashMap: insertion (or access) order. TreeMap: sorted, O(log n).",
+    "Comparable = the natural order inside the class (compareTo). Comparator = any order from outside (comparing().thenComparing())."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "HashMap index",
+   "v": "hash ^ (hash >>> 16), then & (capacity − 1)."
+  },
+  {
+   "k": "Treeify",
+   "v": "Bucket past 8 nodes and table ≥ 64 → red-black tree; back to a list at ≤ 6 on resize."
+  },
+  {
+   "k": "Resize",
+   "v": "Load factor 0.75; capacity doubles; each bucket splits into \"stay\" and \"move by old capacity\"."
+  },
+  {
+   "k": "Null keys",
+   "v": "HashMap: one null key. Hashtable, ConcurrentHashMap: none."
+  },
+  {
+   "k": "ConcurrentHashMap",
+   "v": "CAS on empty bin, lock on bin head, lock-free reads."
+  },
+  {
+   "k": "Fail-fast",
+   "v": "modCount check → ConcurrentModificationException."
+  },
+  {
+   "k": "Fail-safe",
+   "v": "Snapshot (CopyOnWrite) or weakly consistent (concurrent maps)."
+  },
+  {
+   "k": "ArrayList growth",
+   "v": "Starts empty, 10 on first add, grows ~1.5×."
+  },
+  {
+   "k": "LRU cache",
+   "v": "LinkedHashMap(cap, 0.75f, true) + removeEldestEntry."
+  },
+  {
+   "k": "List.of vs Arrays.asList",
+   "v": "Fully immutable, no nulls · fixed size, set() allowed, backed by the array."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does HashMap put and get work?",
+   "a": "It hashes the key (h ^ h >>> 16), picks the bucket with hash & (n − 1), then walks that bucket comparing hash and equals. put replaces the value of an equal key or appends a new node; get returns the matching node's value or null.",
+   "bullets": [
+    "A good hashCode spreads keys across buckets; a constant hashCode turns the map into one long chain."
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How does HashMap handle collisions, and what is treeification?",
+   "a": "Keys that land in the same bucket are chained in a linked list. Since Java 8, when a bucket grows past 8 nodes (TREEIFY_THRESHOLD) and the table has at least 64 buckets, the chain becomes a red-black tree, so a worst-case lookup is O(log n) instead of O(n). A resize that shrinks a tree bucket to 6 or fewer turns it back into a list.",
+   "bullets": [
+    "With fewer than 64 buckets the map resizes instead of treeifying."
+   ],
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What are load factor and rehashing in HashMap?",
+   "a": "Load factor (default 0.75) is how full the table may get. When size exceeds capacity × load factor, the table doubles and every entry moves; because capacity is a power of two, each node either stays at its index or moves by exactly the old capacity.",
+   "bullets": [
+    "Pre-size with new HashMap<>(expected / 0.75 + 1), or HashMap.newHashMap(n) in Java 19+, to avoid repeated resizes."
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Why should HashMap keys be immutable?",
+   "a": "If a key's fields change after insertion, its hashCode changes, and get() looks in a different bucket: the entry is lost (still taking memory). String, Integer and records make good keys.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "HashMap vs Hashtable vs ConcurrentHashMap?",
+   "a": "HashMap: not thread-safe, one null key and null values. Hashtable: legacy, every method synchronized on the whole table, no nulls. ConcurrentHashMap: thread-safe with fine-grained locking and lock-free reads, no nulls.",
+   "followUp": {
+    "q": "Why does ConcurrentHashMap forbid null?",
+    "a": "get() returning null must mean \"absent\". With nulls allowed you'd need containsKey + get, which is a race between threads."
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How does ConcurrentHashMap work in Java 8+?",
+   "a": "Same bucket array as HashMap. Inserting into an empty bucket is a lock-free CAS; otherwise it synchronizes only on that bucket's first node. Reads use volatile reads and never lock. Resizing is shared by the threads that write during it, and size() sums striped counters.",
+   "bullets": [
+    "Java 7 used 16 Segments (each a ReentrantLock); Java 8 dropped them."
+   ],
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Fail-fast vs fail-safe iterators?",
+   "a": "Fail-fast iterators (ArrayList, HashMap) check a modCount and throw ConcurrentModificationException if the collection changed structurally outside the iterator. Fail-safe ones never throw: CopyOnWriteArrayList iterates a snapshot; ConcurrentHashMap's iterator is weakly consistent and may or may not see later changes.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "How do you remove elements while iterating a list?",
+   "a": "Use the iterator's own remove(), or removeIf. Calling list.remove() inside a for-each throws ConcurrentModificationException.",
+   "code": {
+    "lang": "java",
+    "code": "list.removeIf(x -> x < 0);\n\nfor (var it = list.iterator(); it.hasNext(); ) {\n    if (it.next() < 0) it.remove();\n}"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "Comparable vs Comparator?",
+   "a": "Comparable is the class's natural order, written once inside it (compareTo). Comparator is an external order you can define many of, e.g. for classes you don't own or other sort keys.",
+   "code": {
+    "lang": "java",
+    "code": "employees.sort(Comparator.comparing(Employee::dept)\n        .thenComparing(Employee::salary, Comparator.reverseOrder()));"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "ArrayList vs LinkedList?",
+   "a": "ArrayList is a resizable array: O(1) random access, cache-friendly, amortised O(1) add at the end, O(n) insert in the middle. LinkedList is a doubly linked list: O(n) get, O(1) insert only once you are at the node, more memory per element. ArrayList (or ArrayDeque for queues) wins almost always.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "How does ArrayList grow?",
+   "a": "new ArrayList<>() starts with an empty array and allocates 10 on the first add. When full, it grows to about 1.5× (old + old >> 1) and copies the elements over with Arrays.copyOf.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c12",
+   "q": "How is HashSet implemented?",
+   "a": "A HashSet is a HashMap whose keys are the elements and whose values are one shared dummy object. So add, contains and remove are O(1) on average and rely on the elements' equals and hashCode.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c13",
+   "q": "HashMap vs LinkedHashMap vs TreeMap?",
+   "a": "HashMap: no order, O(1). LinkedHashMap: keeps insertion order (or access order) with a linked list through the entries, O(1). TreeMap: sorted by key (red-black tree), O(log n), plus navigation like floorKey, ceilingKey and subMap.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c14",
+   "q": "Build an LRU cache with LinkedHashMap.",
+   "a": "Use access order (third constructor argument true) and override removeEldestEntry to evict when over capacity.",
+   "code": {
+    "lang": "java",
+    "code": "class Lru<K, V> extends LinkedHashMap<K, V> {\n    private final int cap;\n    Lru(int cap) { super(16, 0.75f, true); this.cap = cap; }\n    @Override protected boolean removeEldestEntry(Map.Entry<K, V> e) {\n        return size() > cap;\n    }\n}"
+   },
+   "followUp": {
+    "q": "Is it thread-safe?",
+    "a": "No. Wrap it with Collections.synchronizedMap or put the get/put behind a lock; for real caches use Caffeine."
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c15",
+   "q": "List.of vs Arrays.asList vs Collections.unmodifiableList?",
+   "a": "List.of (Java 9+) is truly immutable and rejects nulls. Arrays.asList is a fixed-size view of the array: set() works and writes through, add/remove throw. Collections.unmodifiableList is a read-only view: changes to the original still show through.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c16",
+   "q": "Collections.synchronizedList vs CopyOnWriteArrayList?",
+   "a": "synchronizedList locks every call, and you must still lock manually while iterating. CopyOnWriteArrayList copies the array on every write, so reads and iteration need no lock and never throw: great for read-mostly lists like listeners, bad for frequent writes.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

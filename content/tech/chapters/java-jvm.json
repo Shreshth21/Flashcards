@@ -1,0 +1,162 @@
+{
+ "slug": "java-jvm",
+ "title": "JVM and GC",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "Memory areas, class loading, how GC works, G1 vs ZGC, OOM and memory leaks.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Memory areas",
+   "bullets": [
+    "Heap (shared): objects; split into young (Eden + survivors) and old generations.",
+    "Metaspace (native memory, Java 8+; replaced PermGen): class metadata.",
+    "Per thread: stack (frames, locals, references) and program counter."
+   ]
+  },
+  {
+   "heading": "Class loading",
+   "bullets": [
+    "Bootstrap → Platform (Java 9+, was Extension) → Application class loader.",
+    "Parent delegation: ask the parent first, so core classes can't be replaced.",
+    "Load → link (verify, prepare, resolve) → initialize (static blocks) on first active use."
+   ]
+  },
+  {
+   "heading": "Garbage collection",
+   "bullets": [
+    "Reachability from GC roots (stack locals, static fields, JNI, active threads), not reference counting.",
+    "Most objects die young: minor GCs clean Eden cheaply; survivors are promoted to old gen.",
+    "G1 (default since Java 9): regions, pause-time goal (200 ms default). ZGC: almost all work concurrent, sub-millisecond pauses; generational ZGC in Java 21."
+   ]
+  },
+  {
+   "heading": "When memory goes wrong",
+   "bullets": [
+    "Leaks: static collections, caches with no eviction, ThreadLocals in pools, unremoved listeners, unclosed resources.",
+    "OOM kinds: Java heap space, Metaspace, GC overhead limit exceeded, unable to create native thread.",
+    "Debug: -XX:+HeapDumpOnOutOfMemoryError, jcmd GC.heap_dump, Eclipse MAT dominator tree."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Heap",
+   "v": "Objects; young (Eden, S0, S1) + old."
+  },
+  {
+   "k": "Stack",
+   "v": "Per thread; StackOverflowError on deep recursion."
+  },
+  {
+   "k": "Metaspace",
+   "v": "Class metadata in native memory (Java 8+)."
+  },
+  {
+   "k": "Class loaders",
+   "v": "Bootstrap → Platform → Application, parent first."
+  },
+  {
+   "k": "GC roots",
+   "v": "Thread stacks, statics, JNI refs."
+  },
+  {
+   "k": "G1",
+   "v": "Default; regions; -XX:MaxGCPauseMillis=200."
+  },
+  {
+   "k": "ZGC",
+   "v": "-XX:+UseZGC; sub-ms pauses; generational from Java 21."
+  },
+  {
+   "k": "-Xms / -Xmx",
+   "v": "Initial / max heap; often set equal in containers."
+  },
+  {
+   "k": "Reference types",
+   "v": "Strong · Soft (cleared under memory pressure) · Weak (next GC) · Phantom."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What are the JVM memory areas?",
+   "a": "Heap: all objects, shared by threads, managed by the GC (young and old generations). Metaspace: class metadata, in native memory since Java 8 (PermGen is gone). Per thread: the stack (a frame per call with locals and references) and the program counter. Plus the code cache for JIT-compiled code.",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Stack vs heap, and StackOverflowError vs OutOfMemoryError?",
+   "a": "The stack is per thread and holds method frames, primitives and references; it is freed when methods return. The heap holds objects and is cleaned by the GC. StackOverflowError: the call stack is too deep (usually unbounded recursion). OutOfMemoryError: the heap (or Metaspace, or native threads) is exhausted.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "How does class loading work?",
+   "a": "Three built-in loaders: Bootstrap (core java.*), Platform (Java 9+, formerly Extension) and Application (your classpath). Each asks its parent first (parent delegation), so java.lang.String always comes from Bootstrap. A class is loaded, linked (verified, static fields given defaults, references resolved) and initialized (static initializers run) on first active use.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does generational garbage collection work?",
+   "a": "The GC marks everything reachable from GC roots (thread stacks, static fields, JNI handles); the rest is garbage. New objects go to Eden; a minor GC copies the survivors to a survivor space and, after enough GCs, promotes them to the old generation. Old gen is collected less often by a major or mixed collection, with marking, sweeping and compaction.",
+   "bullets": [
+    "It works because most objects die young, so minor GCs are cheap."
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "G1 vs ZGC?",
+   "a": "G1 (default since Java 9) splits the heap into regions, collects the ones with the most garbage first and aims for a pause goal (200 ms by default): a balanced default. ZGC does marking, relocation and compaction concurrently with the app, keeping pauses under a millisecond even on huge heaps, for a bit more CPU. Generational ZGC arrived in Java 21.",
+   "bullets": [
+    "Pick G1 unless latency spikes matter (trading, payments APIs); then try ZGC."
+   ],
+   "tags": [
+    "Java 21"
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What causes memory leaks in Java?",
+   "a": "Objects that are still reachable but no longer needed: static maps or caches that only grow, ThreadLocals not removed in pooled threads, listeners or callbacks never unregistered, unclosed streams and connections, mutable keys lost in a HashMap, and inner classes holding a reference to a big outer object.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "How do you investigate an OutOfMemoryError?",
+   "a": "Read which kind it is (Java heap space, Metaspace, GC overhead limit exceeded, unable to create native thread). Run with -XX:+HeapDumpOnOutOfMemoryError (or take one with jcmd <pid> GC.heap_dump), open it in Eclipse MAT and look at the dominator tree for what holds the memory. Watch GC logs (-Xlog:gc) or jstat for a heap that never drops after full GCs.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "Strong, soft, weak and phantom references?",
+   "a": "Strong: normal references, never collected while reachable. Soft: cleared only when memory runs low (memory-sensitive caches). Weak: cleared at the next GC once only weakly reachable (WeakHashMap keys, canonicalising maps). Phantom: get() always returns null; it is enqueued once the object is unreachable, to run cleanup (what Cleaner uses).",
+   "companies": [
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

@@ -2,6 +2,7 @@ import { DECK, problemBySlug } from '../content'
 import { chapterDeckOf } from '../content/chapterDecks'
 import { LLD_DECK } from '../content/lld'
 import { SD_DECK } from '../content/sd'
+import { TECH_DECK, inFocus, tech } from '../content/tech'
 import { addDays, dayKey, endOfDay, startOfDay } from '../srs/day'
 import { buildPlan, spreadDays } from '../srs/queue'
 import { applyRating, initialState } from '../srs/scheduler'
@@ -17,6 +18,7 @@ const key = (slug: string, deck = DECK) => `${deck}:${slug}`
 export function limitsFor(settings: Settings, deck: string) {
   if (deck === SD_DECK) return { cardsPerDay: settings.sdCardsPerDay, newPerDay: settings.sdNewPerDay }
   if (deck === LLD_DECK) return { cardsPerDay: settings.lldCardsPerDay, newPerDay: settings.lldNewPerDay }
+  if (deck === TECH_DECK) return { cardsPerDay: settings.techCardsPerDay, newPerDay: settings.techNewPerDay }
   return { cardsPerDay: settings.cardsPerDay, newPerDay: settings.newPerDay }
 }
 
@@ -24,12 +26,23 @@ export function limitsFor(settings: Settings, deck: string) {
 export function limitsPatch(deck: string, l: { cardsPerDay: number; newPerDay: number }): Partial<Settings> {
   if (deck === SD_DECK) return { sdCardsPerDay: l.cardsPerDay, sdNewPerDay: l.newPerDay }
   if (deck === LLD_DECK) return { lldCardsPerDay: l.cardsPerDay, lldNewPerDay: l.newPerDay }
+  if (deck === TECH_DECK) return { techCardsPerDay: l.cardsPerDay, techNewPerDay: l.newPerDay }
   return { cardsPerDay: l.cardsPerDay, newPerDay: l.newPerDay }
 }
 
 /** A deck's goal date, if set. */
 export function goalFor(settings: Settings, deck: string): string | null {
-  return deck === SD_DECK ? settings.sdGoalDate : deck === LLD_DECK ? settings.lldGoalDate : settings.goalDate
+  return deck === SD_DECK ? settings.sdGoalDate : deck === LLD_DECK ? settings.lldGoalDate : deck === TECH_DECK ? settings.techGoalDate : settings.goalDate
+}
+
+/**
+ * The cards a deck's daily plan draws from. Tech: only cards tagged with the Settings focus
+ * (company type); every other deck, all of them. Cards outside the focus keep their schedule
+ * and come back when the focus is cleared.
+ */
+export function planCards(settings: Settings, deck: string, cards: CardState[]): CardState[] {
+  if (deck !== TECH_DECK || settings.techFocus === 'all') return cards
+  return cards.filter((c) => inFocus(tech.cardBySlug.get(c.slug), settings.techFocus))
 }
 
 export async function getSettings(): Promise<Settings> {
@@ -64,6 +77,9 @@ export async function saveSettings(patch: Partial<Settings>) {
     patch.sdNewPerDay !== undefined ||
     patch.lldCardsPerDay !== undefined ||
     patch.lldNewPerDay !== undefined ||
+    patch.techCardsPerDay !== undefined ||
+    patch.techNewPerDay !== undefined ||
+    patch.techFocus !== undefined ||
     patch.dayStartHour !== undefined
   ) {
     await db.plans.clear()
@@ -214,7 +230,7 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
   const done = new Set(reviewedToday.map((r) => r.slug))
   const planKey = `${deck}:${day}`
   const existing = await db.plans.get(planKey)
-  const cards = await reviewableCards(deck)
+  const cards = planCards(settings, deck, await reviewableCards(deck))
   const { limits, newOrder } = await planContext(settings, deck, cards, day)
   if (existing) {
     // Top up if the plan is short of the daily size and more cards have become due
@@ -254,7 +270,7 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
 export async function extendPlan(n: number, now = Date.now(), deck = DECK) {
   const settings = await getSettings()
   const { day, slugs } = await todaysPlan(now, deck)
-  const cards = await reviewableCards(deck)
+  const cards = planCards(settings, deck, await reviewableCards(deck))
   const exclude = new Set(slugs)
   let more = buildPlan({
     cards,

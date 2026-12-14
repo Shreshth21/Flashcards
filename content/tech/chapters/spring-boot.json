@@ -1,0 +1,115 @@
+{
+ "slug": "spring-boot",
+ "title": "Spring Boot",
+ "kind": "concept",
+ "group": "Spring",
+ "blurb": "Auto-configuration, @SpringBootApplication, starters, profiles and configuration, Actuator.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What Boot adds",
+   "bullets": [
+    "Auto-configuration: beans configured for you based on the classpath and properties, backing off when you define your own.",
+    "Starters: one dependency per feature with compatible versions (spring-boot-starter-web, -data-jpa, -security).",
+    "An embedded server (Tomcat by default) and an executable jar."
+   ]
+  },
+  {
+   "heading": "Configuration",
+   "bullets": [
+    "application.yml plus application-{profile}.yml; activate with spring.profiles.active.",
+    "Later sources override earlier: command-line args and environment variables beat the files in the jar.",
+    "@ConfigurationProperties binds a typed, validated group of settings; @Value injects one."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "@SpringBootApplication",
+   "v": "@SpringBootConfiguration + @EnableAutoConfiguration + @ComponentScan."
+  },
+  {
+   "k": "Auto-config list",
+   "v": "META-INF/spring/…AutoConfiguration.imports (Boot 2.7+; spring.factories before)."
+  },
+  {
+   "k": "Conditions",
+   "v": "@ConditionalOnClass, @ConditionalOnMissingBean, @ConditionalOnProperty."
+  },
+  {
+   "k": "Why did it apply?",
+   "v": "Run with --debug for the conditions report."
+  },
+  {
+   "k": "Exclude",
+   "v": "@SpringBootApplication(exclude = DataSourceAutoConfiguration.class)."
+  },
+  {
+   "k": "Profiles",
+   "v": "application-prod.yml, spring.profiles.active=prod, @Profile(\"prod\")."
+  },
+  {
+   "k": "Actuator",
+   "v": "/actuator/health, /metrics, /info; expose with management.endpoints.web.exposure.include."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does Spring Boot auto-configuration work?",
+   "a": "@EnableAutoConfiguration loads the auto-configuration classes listed by every jar (in META-INF/spring/…AutoConfiguration.imports since Boot 2.7). Each is guarded by conditions: @ConditionalOnClass (is the library on the classpath?), @ConditionalOnMissingBean (did you define your own?), @ConditionalOnProperty. So adding a driver gives you a DataSource, and your own bean replaces Boot's.",
+   "bullets": [
+    "Run with --debug to print the conditions report: what matched and why."
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What does @SpringBootApplication do?",
+   "a": "It combines three annotations: @SpringBootConfiguration (a @Configuration), @EnableAutoConfiguration, and @ComponentScan of the class's package and below. Put it in the root package so scanning finds everything.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is a starter?",
+   "a": "A dependency bundle for one feature, such as spring-boot-starter-web (Spring MVC, Jackson, embedded Tomcat) or spring-boot-starter-data-jpa. Its versions are managed by Boot's dependency BOM, so they work together, and it brings in the auto-configuration that sets the feature up.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How do profiles and externalized configuration work?",
+   "a": "Put shared settings in application.yml and overrides in application-{profile}.yml; activate with spring.profiles.active (property, env var SPRING_PROFILES_ACTIVE or command line). @Profile(\"prod\") makes a bean exist only in that profile. Command-line args and environment variables override packaged files, so the same jar runs everywhere.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "@Value vs @ConfigurationProperties?",
+   "a": "@Value(\"${app.timeout}\") injects one value, fine for one-offs. @ConfigurationProperties(prefix = \"app.payment\") binds a whole group to a typed class (or record), supports relaxed binding, lists and maps, and JSR-303 validation with @Validated.",
+   "code": {
+    "lang": "java",
+    "code": "@ConfigurationProperties(prefix = \"app.payment\")\n@Validated\nrecord PaymentProps(@NotBlank String gatewayUrl, Duration timeout, int retries) {}"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What is Spring Boot Actuator?",
+   "a": "Production endpoints for monitoring and management: /actuator/health (used by load balancers and Kubernetes probes), /metrics (Micrometer), /info, /env, /loggers. Only health is exposed over HTTP by default; expose others deliberately and secure them.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

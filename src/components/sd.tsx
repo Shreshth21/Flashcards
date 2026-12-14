@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import type { AskFirst, ChapterContent, CodeFile, ConceptCard, DesignCard, Diagram, RecapSection } from '../content/sd'
+import type { AskFirst, ChapterContent, CheatRow, CodeFile, ConceptCard, DesignCard, Diagram, RecapSection } from '../content/sd'
+import { companyLabel } from '../content/tech'
+import { cardTagTone } from '../lib/tone'
 import { diagramOf } from '../content/sd'
 import Player from '../visual/Player'
 import { IconEye } from './icons'
@@ -45,6 +47,7 @@ export function ConceptAnswer({ card, followUp = 'reveal' }: { card: ConceptCard
     <div className="flex flex-col gap-3">
       <p className="text-body text-text">{card.a}</p>
       {card.bullets && <Bullets items={card.bullets} />}
+      {card.code && <CodeBlock code={card.code.code} lang={card.code.lang} />}
       {card.followUp && <FollowUp key={card.id} q={card.followUp.q} a={card.followUp.a} open={followUp === 'open'} />}
     </div>
   )
@@ -87,7 +90,10 @@ export function CardList({ content, onDiagram }: { content: ChapterContent; onDi
           <Card key={c.id} as="div" className="flex flex-col gap-3">
             <div className="flex gap-3">
               <span className="text-small text-text-muted tabular-nums">{i + 1}</span>
-              <p className="flex-1 text-body font-semibold text-text">{c.q}</p>
+              <div className="flex flex-1 flex-col gap-2">
+                <p className="text-body font-semibold text-text">{c.q}</p>
+                <CardTags tags={c.tags} companies={c.companies} />
+              </div>
             </div>
             {shown ? (
               <div className="flex flex-col gap-2 border-t border-border pt-3">
@@ -269,4 +275,40 @@ export function CodeFiles({ code }: { code: NonNullable<ChapterContent['code']> 
 /** A chapter-deck card's kind as a badge: the same look on the Revise stack and the review card. */
 export function CardKindBadge({ kind }: { kind: 'concept' | 'design' | 'ask' }) {
   return <Badge tone={kind === 'design' ? 'warning' : kind === 'ask' ? 'success' : 'accent'}>{kind === 'design' ? 'Design' : kind === 'ask' ? 'Ask first' : 'Concept'}</Badge>
+}
+
+/** A Tech card's chips: its Java version, then the kinds of company that ask it. Nothing when it has none. */
+export function CardTags({ tags, companies }: { tags?: string[]; companies?: string[] }) {
+  if (!tags?.length && !companies?.length) return null
+  return (
+    <div className="flex flex-wrap gap-1">
+      {tags?.map((t) => (
+        <Badge key={t} tone={cardTagTone('version')}>
+          {t}
+        </Badge>
+      ))}
+      {companies?.map((c) => (
+        <Badge key={c} tone={cardTagTone('company')}>
+          {companyLabel(c)}
+        </Badge>
+      ))}
+    </div>
+  )
+}
+
+/** A Tech topic's cheat sheet: one term per row and the one thing to remember about it. */
+export function CheatSheet({ rows }: { rows: CheatRow[] }) {
+  return (
+    <Card as="section" className="flex flex-col gap-3">
+      <CardHeader title="Cheat sheet" right={`${rows.length} lines`} />
+      <dl className="flex flex-col divide-y divide-border">
+        {rows.map((r) => (
+          <div key={r.k} className="flex flex-col gap-1 py-2 first:pt-0 last:pb-0 @xl:flex-row @xl:gap-4">
+            <dt className="text-body font-semibold text-text @xl:w-2/5 @xl:flex-none">{r.k}</dt>
+            <dd className="text-body text-text-2">{r.v}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  )
 }

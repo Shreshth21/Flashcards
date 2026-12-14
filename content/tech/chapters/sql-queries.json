@@ -1,0 +1,225 @@
+{
+ "slug": "sql-queries",
+ "title": "Query writing",
+ "kind": "concept",
+ "group": "SQL",
+ "blurb": "Joins, GROUP BY and HAVING, nth highest salary, duplicates, top-N per group, employee vs manager.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Logical order",
+   "bullets": [
+    "FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT.",
+    "So WHERE can't use aggregates or SELECT aliases; HAVING filters groups; ORDER BY can use aliases."
+   ]
+  },
+  {
+   "heading": "Joins",
+   "bullets": [
+    "INNER: matches only. LEFT: every left row, NULLs where no match. FULL: both sides. CROSS: every pair. Self join: a table with itself (employee → manager).",
+    "Anti-join (\"rows with no match\"): LEFT JOIN … WHERE right.id IS NULL, or NOT EXISTS. Beware NOT IN with NULLs."
+   ]
+  },
+  {
+   "heading": "Patterns to know cold",
+   "bullets": [
+    "Nth highest: DENSE_RANK() = N, or DISTINCT … ORDER BY … LIMIT 1 OFFSET N-1.",
+    "Duplicates: GROUP BY cols HAVING COUNT(*) > 1. Delete them: keep MIN(id) or ROW_NUMBER() = 1.",
+    "Top-N per group: ROW_NUMBER() OVER (PARTITION BY group ORDER BY value DESC) <= N."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "WHERE vs HAVING",
+   "v": "Rows before grouping · groups after."
+  },
+  {
+   "k": "COUNT(*) vs COUNT(col)",
+   "v": "All rows · non-NULL values of col."
+  },
+  {
+   "k": "UNION vs UNION ALL",
+   "v": "Removes duplicates (sorts) · keeps all (faster)."
+  },
+  {
+   "k": "NOT IN trap",
+   "v": "A NULL in the subquery makes NOT IN return no rows; use NOT EXISTS."
+  },
+  {
+   "k": "EXISTS vs IN",
+   "v": "EXISTS stops at the first match; both usually optimise to a semi-join."
+  },
+  {
+   "k": "Nth highest",
+   "v": "DENSE_RANK() OVER (ORDER BY salary DESC) = N."
+  },
+  {
+   "k": "Self join",
+   "v": "FROM employee e JOIN employee m ON e.manager_id = m.id."
+  },
+  {
+   "k": "GROUP BY rule",
+   "v": "Every selected column is grouped or aggregated."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Explain the join types.",
+   "a": "INNER JOIN: rows that match in both tables. LEFT (OUTER) JOIN: every row from the left, with NULLs for right columns where nothing matches; RIGHT is the mirror. FULL OUTER: all rows from both. CROSS JOIN: every combination. A self join joins a table to itself under two aliases.",
+   "bullets": [
+    "A condition on the right table in WHERE turns a LEFT JOIN into an INNER one; put it in the ON clause instead."
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "WHERE vs HAVING?",
+   "a": "WHERE filters rows before grouping and can't use aggregates. HAVING filters groups after GROUP BY and can. Filter rows in WHERE whenever possible: less to group.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT dept_id, AVG(salary) AS avg_sal\nFROM employee\nWHERE active = true\nGROUP BY dept_id\nHAVING AVG(salary) > 100000;"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "In what order does SQL evaluate a SELECT?",
+   "a": "FROM and JOINs, WHERE, GROUP BY, HAVING, SELECT (expressions and aliases), DISTINCT, ORDER BY, then LIMIT / OFFSET. That is why a SELECT alias can be used in ORDER BY but not in WHERE.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Find the Nth highest salary.",
+   "a": "DENSE_RANK handles ties (two people on the top salary are both rank 1). Without window functions, use DISTINCT with OFFSET.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT DISTINCT salary\nFROM (SELECT salary, DENSE_RANK() OVER (ORDER BY salary DESC) AS rnk\n      FROM employee) t\nWHERE rnk = 3;\n\nSELECT DISTINCT salary FROM employee\nORDER BY salary DESC\nLIMIT 1 OFFSET 2;          -- 3rd highest (MySQL, Postgres)"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Find the second-highest salary without window functions or LIMIT.",
+   "a": "Take the maximum of everything below the maximum. It returns NULL if there is no second salary, which is usually what the question wants.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT MAX(salary) AS second_highest\nFROM employee\nWHERE salary < (SELECT MAX(salary) FROM employee);"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Find duplicate rows (e.g. duplicate emails).",
+   "a": "Group by the columns that define a duplicate and keep groups with more than one row.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT email, COUNT(*) AS n\nFROM users\nGROUP BY email\nHAVING COUNT(*) > 1;"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Delete duplicate rows, keeping one of each.",
+   "a": "Number the rows in each duplicate group and delete all but the first; or keep the smallest id per group.",
+   "code": {
+    "lang": "sql",
+    "code": "-- Postgres / SQL Server / MySQL 8 (via a derived table in MySQL)\nDELETE FROM users WHERE id IN (\n  SELECT id FROM (\n    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS rn\n    FROM users) t\n  WHERE rn > 1);\n\n-- MySQL self-join form\nDELETE u1 FROM users u1\nJOIN users u2 ON u1.email = u2.email AND u1.id > u2.id;"
+   },
+   "followUp": {
+    "q": "How do you stop it happening again?",
+    "a": "Add a UNIQUE constraint on the column after cleaning up."
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "Get the top 3 earners in each department.",
+   "a": "ROW_NUMBER (or DENSE_RANK to include ties) partitioned by department, then filter in an outer query: window functions can't be used in WHERE directly.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT dept_id, name, salary\nFROM (SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id\n                                     ORDER BY salary DESC) AS rnk\n      FROM employee e) t\nWHERE rnk <= 3;"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "Find employees who earn more than their manager.",
+   "a": "Self join: the employee row to the manager row through manager_id.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT e.name AS employee\nFROM employee e\nJOIN employee m ON e.manager_id = m.id\nWHERE e.salary > m.salary;"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "Find departments with no employees (rows with no match).",
+   "a": "An anti-join: LEFT JOIN and keep the rows where the right side is NULL, or NOT EXISTS. Avoid NOT IN on a nullable column: one NULL in the subquery makes it return nothing.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT d.name\nFROM department d\nLEFT JOIN employee e ON e.dept_id = d.id\nWHERE e.id IS NULL;\n\nSELECT d.name FROM department d\nWHERE NOT EXISTS (SELECT 1 FROM employee e WHERE e.dept_id = d.id);"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "UNION vs UNION ALL?",
+   "a": "UNION removes duplicate rows, which needs a sort or hash step. UNION ALL keeps everything and is faster; use it whenever duplicates are impossible or wanted. Both need the same number of columns with compatible types.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c12",
+   "q": "COUNT(*) vs COUNT(column) vs COUNT(DISTINCT column)?",
+   "a": "COUNT(*) counts rows. COUNT(col) counts rows where col is not NULL. COUNT(DISTINCT col) counts distinct non-NULL values. COUNT(1) is the same as COUNT(*).",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c13",
+   "q": "Subquery vs correlated subquery vs join, and EXISTS vs IN?",
+   "a": "A plain subquery runs once and its result is used by the outer query. A correlated subquery refers to the outer row, so logically it runs per row (optimisers often rewrite it as a join). EXISTS returns true at the first matching row; IN compares against a list. Modern optimisers turn both into semi-joins, but NOT IN behaves badly with NULLs.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c14",
+   "q": "What can you SELECT in a GROUP BY query?",
+   "a": "Only the grouped columns, aggregates (COUNT, SUM, AVG, MIN, MAX) and expressions over them. Selecting another column is an error in standard SQL and Postgres (MySQL used to pick an arbitrary value; ONLY_FULL_GROUP_BY now rejects it). If you need the row with the max, use a window function or a join back.",
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

@@ -1,0 +1,186 @@
+{
+ "slug": "spring-rest",
+ "title": "REST and web",
+ "kind": "concept",
+ "group": "Spring",
+ "blurb": "@RestControllerAdvice, validation, PUT vs POST vs PATCH, idempotency, status codes, pagination.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Request flow",
+   "bullets": [
+    "DispatcherServlet → HandlerMapping finds the controller method → arguments bound and validated → method runs → HttpMessageConverter (Jackson) writes JSON.",
+    "@RestController = @Controller + @ResponseBody on every method."
+   ]
+  },
+  {
+   "heading": "HTTP semantics",
+   "bullets": [
+    "GET, PUT, DELETE are idempotent; POST is not; PATCH isn't guaranteed to be.",
+    "POST creates (201 + Location), PUT replaces the whole resource, PATCH changes some fields.",
+    "Non-idempotent writes (payments) take an Idempotency-Key so retries don't double-charge."
+   ]
+  },
+  {
+   "heading": "Errors and input",
+   "bullets": [
+    "One @RestControllerAdvice maps exceptions to status codes and a consistent error body (ProblemDetail in Spring 6).",
+    "@Valid on the body triggers Bean Validation; failures raise MethodArgumentNotValidException → 400.",
+    "Paginate with Pageable (page, size, sort); keyset (cursor) pagination for deep pages."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "@PathVariable",
+   "v": "Identifies the resource: /orders/{id}."
+  },
+  {
+   "k": "@RequestParam",
+   "v": "Filters and options: ?status=PAID&page=2."
+  },
+  {
+   "k": "@RequestBody",
+   "v": "JSON body → object via Jackson."
+  },
+  {
+   "k": "200 / 201 / 204",
+   "v": "OK · created (+ Location) · no content."
+  },
+  {
+   "k": "400 / 401 / 403",
+   "v": "Bad input · not authenticated · authenticated but not allowed."
+  },
+  {
+   "k": "404 / 409 / 422",
+   "v": "Not found · conflict (version, duplicate) · valid JSON but breaks rules."
+  },
+  {
+   "k": "500 / 503",
+   "v": "Our bug · temporarily unavailable (retry later)."
+  },
+  {
+   "k": "Idempotent",
+   "v": "GET, PUT, DELETE (and HEAD, OPTIONS)."
+  },
+  {
+   "k": "Page vs Slice",
+   "v": "Page runs a COUNT query; Slice only knows if there is a next."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "@Controller vs @RestController?",
+   "a": "@Controller methods return view names by default (server-rendered pages). @RestController adds @ResponseBody to every method, so return values are written to the response body as JSON by a message converter.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How do you handle exceptions globally in Spring MVC?",
+   "a": "A @RestControllerAdvice class with @ExceptionHandler methods: each maps an exception type to a status and a consistent error body, so controllers just throw. Spring 6 can return ProblemDetail (RFC 7807/9457) bodies.",
+   "code": {
+    "lang": "java",
+    "code": "@RestControllerAdvice\nclass ApiErrors {\n    @ExceptionHandler(OrderNotFoundException.class)\n    ProblemDetail notFound(OrderNotFoundException e) {\n        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());\n    }\n\n    @ExceptionHandler(MethodArgumentNotValidException.class)\n    ProblemDetail invalid(MethodArgumentNotValidException e) {\n        var pd = ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);\n        pd.setProperty(\"errors\", e.getFieldErrors().stream()\n                .map(f -> f.getField() + \": \" + f.getDefaultMessage()).toList());\n        return pd;\n    }\n}"
+   },
+   "followUp": {
+    "q": "@ControllerAdvice vs @RestControllerAdvice?",
+    "a": "Same thing, but @RestControllerAdvice adds @ResponseBody so handler return values become the JSON body."
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "How does request validation work?",
+   "a": "Annotate the DTO with Bean Validation constraints (@NotBlank, @Positive, @Email, @Size) and put @Valid on the @RequestBody parameter. Failures throw MethodArgumentNotValidException, which becomes a 400. For @RequestParam and @PathVariable constraints, or validation groups, annotate the class with @Validated.",
+   "code": {
+    "lang": "java",
+    "code": "record TransferRequest(@NotBlank String fromAccount,\n                       @NotBlank String toAccount,\n                       @Positive BigDecimal amount) {}\n\n@PostMapping(\"/transfers\")\nResponseEntity<Transfer> create(@Valid @RequestBody TransferRequest req) { ... }"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "PUT vs POST vs PATCH?",
+   "a": "POST creates a new resource (the server picks the id) or runs an action; it is not idempotent. PUT replaces the whole resource at a known URI, creating it if absent; repeating it gives the same result. PATCH applies a partial update (some fields); it may or may not be idempotent depending on the operation.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What does idempotent mean for an API, and how do you make POST safe to retry?",
+   "a": "Repeating the request has the same effect as sending it once. GET, PUT and DELETE are idempotent by definition; POST is not, so a client retry after a timeout could create two payments. Fix: the client sends an Idempotency-Key header; the server stores key → result (with a unique constraint) and returns the stored result for a repeat.",
+   "bullets": [
+    "Store the key in the same transaction as the write, so a crash can't record one without the other."
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Which HTTP status codes should a REST API return?",
+   "a": "200 OK (read or update), 201 Created (with a Location header), 204 No Content (delete), 400 Bad Request (invalid input), 401 Unauthorized (not authenticated), 403 Forbidden (authenticated but not allowed), 404 Not Found, 409 Conflict (duplicate or version clash), 422 Unprocessable Entity (valid syntax, breaks business rules), 429 Too Many Requests, 500 server error, 503 Service Unavailable.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "How do you paginate in Spring, and what is keyset pagination?",
+   "a": "Take a Pageable parameter (?page=0&size=20&sort=createdAt,desc) and return a Page from a Spring Data repository; Page also runs a COUNT query, Slice skips it. OFFSET gets slow on deep pages and can skip or repeat rows while data changes; keyset (cursor) pagination asks for rows after the last seen key instead.",
+   "code": {
+    "lang": "java",
+    "code": "@GetMapping(\"/orders\")\nPage<OrderDto> list(@RequestParam String status, Pageable pageable) {\n    return repo.findByStatus(status, pageable).map(OrderDto::from);\n}\n// keyset: WHERE created_at < :lastSeen ORDER BY created_at DESC LIMIT 20"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "@PathVariable vs @RequestParam vs @RequestBody?",
+   "a": "@PathVariable reads a segment of the URL that identifies the resource (/orders/{id}). @RequestParam reads query parameters for filters, sorting and paging (?status=PAID). @RequestBody deserializes the JSON body into an object, for creates and updates.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "How do you return 201 Created with a Location header?",
+   "a": "Return a ResponseEntity built with created(uri).",
+   "code": {
+    "lang": "java",
+    "code": "@PostMapping(\"/orders\")\nResponseEntity<OrderDto> create(@Valid @RequestBody NewOrder req) {\n    Order o = service.create(req);\n    URI uri = URI.create(\"/orders/\" + o.getId());\n    return ResponseEntity.created(uri).body(OrderDto.from(o));\n}"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "What happens inside Spring MVC when a request arrives?",
+   "a": "The DispatcherServlet (front controller) asks the HandlerMappings which controller method matches the path and method, then a HandlerAdapter calls it: filters and interceptors run around it, arguments are resolved, converted and validated, and the return value is written by an HttpMessageConverter (Jackson for JSON). Exceptions go to the HandlerExceptionResolvers, i.e. your @ControllerAdvice.",
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

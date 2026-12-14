@@ -1,6 +1,6 @@
 import { remember, useCachedLiveQuery } from './cache'
 import { DECK } from '../content'
-import { getSettings } from './actions'
+import { getSettings, goalFor } from './actions'
 import { db } from './db'
 import { computeForecast, computePacing } from './forecast'
 import { DRILL_DECK, ESTIMATE_DECK, practiceDeck } from './practice'
@@ -47,7 +47,7 @@ export async function prefetchPace(decks: string[]) {
   const settings = await getSettings()
   for (const deck of decks) {
     remember(`forecast:${deck}`, await computeForecast(deck))
-    const goal = deck === DECK ? settings.goalDate : settings.sdGoalDate
+    const goal = goalFor(settings, deck)
     if (goal) remember(`pacing:${deck}`, await computePacing(deck, goal))
   }
 }

@@ -91,3 +91,11 @@ export const ratingSoft: Record<RatingName, string> = {
   good: 'bg-rate-good-soft text-on-rate-good-soft',
   easy: 'bg-rate-easy-soft text-on-rate-easy-soft',
 }
+
+/**
+ * Tech card chips. The Java version is a fact about the code (accent-soft, like pattern chips);
+ * the company type is a hint about who asks it (neutral). Neither is a status, so never green, amber or red.
+ */
+export function cardTagTone(kind: 'version' | 'company'): Tone {
+  return kind === 'version' ? 'accent' : 'neutral'
+}

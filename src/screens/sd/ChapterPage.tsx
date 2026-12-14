@@ -2,19 +2,20 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { IconCheck } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
-import { AskFirstCard, CardList, CodeFiles, DesignStages, Diagrams, Recap } from '../../components/sd'
+import { AskFirstCard, CardList, CheatSheet, CodeFiles, DesignStages, Diagrams, Recap } from '../../components/sd'
 import { Button, ButtonLink, Card, CardHeader, CheckMark, ConfirmSheet, EmptyState, ListRow, Page, PageHeader, RowGroup, Segmented } from '../../components/ui'
 import { sd, type ChapterDeck } from '../../content/sd'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
 import { formatInterval } from '../../srs/scheduler'
 
-type Tab = 'recap' | 'cards' | 'diagrams' | 'code' | 'design' | 'notes'
+type Tab = 'recap' | 'cards' | 'cheat' | 'diagrams' | 'code' | 'design' | 'notes'
 
-/** A chapter-deck page: an HLD chapter or building block, or an LLD problem or pattern. */
+/** A chapter-deck page: an HLD chapter or building block, an LLD problem or pattern, or a Tech topic. */
 export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
   const { id: SD_DECK, cardsOf, chapterBySlug, useChapterContent } = deck
   const lld = deck.route === 'lld'
+  const tech = deck.route === 'tech'
   const { slug = '' } = useParams()
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
@@ -51,10 +52,11 @@ export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
 
   const c = content
   const tabs: { value: Tab; label: string }[] = [
-    { value: 'recap', label: lld ? 'Overview' : 'Recap' },
-    // HLD: Recap, Cards, Diagrams, Design, Notes. LLD: Overview, Diagrams, Code, Cards, Notes.
+    { value: 'recap', label: lld || tech ? 'Overview' : 'Recap' },
+    // HLD: Recap, Cards, Diagrams, Design, Notes. LLD: Overview, Diagrams, Code, Cards, Notes. Tech: Overview, Cards, Cheat sheet, Notes.
     ...(lld ? [] : [{ value: 'cards' as const, label: `Cards · ${cardsOf(ch).length}` }]),
-    ...(c.diagrams.length || !lld ? [{ value: 'diagrams' as const, label: 'Diagrams' }] : []),
+    ...(c.cheat?.length ? [{ value: 'cheat' as const, label: 'Cheat sheet' }] : []),
+    ...(c.diagrams.length || deck.route === 'sd' ? [{ value: 'diagrams' as const, label: 'Diagrams' }] : []),
     ...(c.code ? [{ value: 'code' as const, label: 'Code' }] : []),
     ...(lld ? [{ value: 'cards' as const, label: `Cards · ${cardsOf(ch).length}` }] : []),
     ...(c.design ? [{ value: 'design' as const, label: 'Design' }] : []),
@@ -86,7 +88,9 @@ export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
         onBack={back}
         title={ch.title}
         subtitle={
-          lld
+          tech
+            ? `${deck.chapterLabel(ch)} · ${cardsOf(ch).length} cards`
+            : lld
             ? isProblem
               ? `${deck.chapterLabel(ch)} · Machine coding`
               : deck.chapterLabel(ch)
@@ -121,15 +125,20 @@ export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
 
       {/* Narrow (phone, tablet, beside the Browse list): one tab at a time. Wide page: recap, diagrams and notes on the left; cards and the design walkthrough on the right. */}
       <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-2 @4xl:items-start @4xl:gap-6">
-        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 @4xl:flex`}>
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' || tab === 'cheat' ? 'flex' : 'hidden'} min-w-0 flex-col gap-4 @4xl:flex`}>
           {c.askFirst && c.askFirst.length > 0 && (
             <div className={`${show('recap')} flex-col @4xl:flex`}>
               <AskFirstCard items={c.askFirst} />
             </div>
           )}
           <div className={`${show('recap')} flex-col @4xl:flex`}>
-            <Recap sections={c.recap} minutes={c.readMinutes} title={lld ? 'Overview' : 'Recap'} />
+            <Recap sections={c.recap} minutes={c.readMinutes} title={lld || tech ? 'Overview' : 'Recap'} />
           </div>
+          {c.cheat && c.cheat.length > 0 && (
+            <div className={`${show('cheat')} flex-col @4xl:flex`}>
+              <CheatSheet rows={c.cheat} />
+            </div>
+          )}
           <div className={`${show('recap')} flex-col @4xl:flex`}>
             <Related deck={deck} slug={slug} usedIn={ch.usedIn} />
           </div>
@@ -151,13 +160,13 @@ export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
               note={row?.note}
               deck={SD_DECK}
               label="My note"
-              placeholder="Anything worth remembering from the book or your own reading"
-              empty={lld ? 'Add a note: what you would do differently next time' : 'Add a note: something worth remembering from this chapter'}
+              placeholder={tech ? 'Anything worth remembering: your own project examples, gotchas' : 'Anything worth remembering from the book or your own reading'}
+              empty={lld ? 'Add a note: what you would do differently next time' : tech ? 'Add a note: where you used this in your own work' : 'Add a note: something worth remembering from this chapter'}
             />
           </Card>
         </div>
 
-        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 @4xl:flex`}>
+        <div className={`${tab === 'recap' || tab === 'notes' || tab === 'diagrams' || tab === 'cheat' ? 'hidden' : 'flex'} min-w-0 flex-col gap-4 @4xl:flex`}>
           {c.code && (
             <section className={`${show('code')} flex-col gap-3 @4xl:order-2 @4xl:flex`}>
               <h2 className="hidden text-heading text-text @4xl:block">Code</h2>

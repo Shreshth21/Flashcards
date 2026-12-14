@@ -1,0 +1,166 @@
+{
+ "deck": "tech",
+ "chapters": [
+  {
+   "slug": "java-basics",
+   "title": "Language basics",
+   "number": 1,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "java-collections",
+   "title": "Collections internals",
+   "number": 2,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "java-concurrency",
+   "title": "Concurrency",
+   "number": 3,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "java-streams",
+   "title": "Streams and functional",
+   "number": 4,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "java-jvm",
+   "title": "JVM and GC",
+   "number": 5,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "java-modern",
+   "title": "Modern Java (9–21)",
+   "number": 6,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "java-generics",
+   "title": "Generics and type erasure",
+   "number": 7,
+   "kind": "concept",
+   "group": "Java"
+  },
+  {
+   "slug": "spring-core",
+   "title": "Spring core",
+   "number": 8,
+   "kind": "concept",
+   "group": "Spring"
+  },
+  {
+   "slug": "spring-boot",
+   "title": "Spring Boot",
+   "number": 9,
+   "kind": "concept",
+   "group": "Spring"
+  },
+  {
+   "slug": "spring-rest",
+   "title": "REST and web",
+   "number": 10,
+   "kind": "concept",
+   "group": "Spring"
+  },
+  {
+   "slug": "spring-jpa",
+   "title": "JPA and Hibernate",
+   "number": 11,
+   "kind": "concept",
+   "group": "Spring"
+  },
+  {
+   "slug": "spring-transactions",
+   "title": "Transactions and AOP",
+   "number": 12,
+   "kind": "concept",
+   "group": "Spring"
+  },
+  {
+   "slug": "spring-security",
+   "title": "Spring Security",
+   "number": 13,
+   "kind": "concept",
+   "group": "Spring"
+  },
+  {
+   "slug": "sql-queries",
+   "title": "Query writing",
+   "number": 14,
+   "kind": "concept",
+   "group": "SQL"
+  },
+  {
+   "slug": "sql-windows",
+   "title": "Window functions and CTEs",
+   "number": 15,
+   "kind": "concept",
+   "group": "SQL"
+  },
+  {
+   "slug": "sql-indexes",
+   "title": "Indexes and tuning",
+   "number": 16,
+   "kind": "concept",
+   "group": "SQL"
+  },
+  {
+   "slug": "sql-transactions",
+   "title": "Transactions and locking",
+   "number": 17,
+   "kind": "concept",
+   "group": "SQL"
+  },
+  {
+   "slug": "sql-design",
+   "title": "Schema design basics",
+   "number": 18,
+   "kind": "concept",
+   "group": "SQL"
+  },
+  {
+   "slug": "react-core",
+   "title": "Rendering and hooks",
+   "number": 19,
+   "kind": "concept",
+   "group": "React"
+  },
+  {
+   "slug": "react-advanced",
+   "title": "Performance and modern React",
+   "number": 20,
+   "kind": "concept",
+   "group": "React"
+  },
+  {
+   "slug": "nextjs",
+   "title": "Next.js essentials",
+   "number": 21,
+   "kind": "concept",
+   "group": "Next.js"
+  },
+  {
+   "slug": "postgres",
+   "title": "Postgres essentials",
+   "number": 22,
+   "kind": "concept",
+   "group": "Postgres"
+  },
+  {
+   "slug": "mongodb",
+   "title": "MongoDB essentials",
+   "number": 23,
+   "kind": "concept",
+   "group": "MongoDB"
+  }
+ ]
+}

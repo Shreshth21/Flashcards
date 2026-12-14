@@ -60,6 +60,20 @@ beforeEach(() => {
 })
 
 describe('syncOnce', () => {
+  it('syncs Tech deck cards, reviews and its settings like any other deck', async () => {
+    await phone.cards.put({ key: 'tech:java-jvm', deck: 'tech', slug: 'java-jvm', solved: true, updatedAt: 100 })
+    await phone.cards.put({ key: 'tech:java-jvm/c01', deck: 'tech', slug: 'java-jvm/c01', solved: true, updatedAt: 100 })
+    await phone.reviews.put({ ...review('t1', 'java-jvm/c01', 100), deck: 'tech' })
+    await phone.settings.put({ id: 'settings', ...DEFAULT_SETTINGS, techCardsPerDay: 5, techFocus: 'fintech', updatedAt: 100 })
+    await syncOnce(phone, server, 'u1', 200)
+    await syncOnce(laptop, server, 'u1', 300)
+    expect((await laptop.cards.get('tech:java-jvm/c01'))?.solved).toBe(true)
+    expect((await laptop.reviews.get('t1'))?.deck).toBe('tech')
+    const s = await laptop.settings.get('settings')
+    expect(s?.techCardsPerDay).toBe(5)
+    expect(s?.techFocus).toBe('fintech')
+  })
+
   it('copies local progress up and down to a second device', async () => {
     await phone.cards.put(card('two-sum', 100))
     await phone.reviews.put(review('r1', 'two-sum', 100))

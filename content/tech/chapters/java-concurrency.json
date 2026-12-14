@@ -1,0 +1,318 @@
+{
+ "slug": "java-concurrency",
+ "title": "Concurrency",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "volatile and the JMM, locks, executors, CompletableFuture, producer-consumer, deadlock, CAS.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Memory model",
+   "bullets": [
+    "Without synchronization a thread may never see another thread's write (caches, reordering).",
+    "happens-before: unlock → later lock of the same monitor, volatile write → later read, thread start/join.",
+    "volatile = visibility and ordering, not atomicity: count++ on a volatile still races."
+   ]
+  },
+  {
+   "heading": "Locks",
+   "bullets": [
+    "synchronized: reentrant monitor, released automatically, one wait set.",
+    "ReentrantLock: tryLock, timeouts, interruptible waits, fairness, many Conditions; unlock in finally.",
+    "Atomic* classes use CAS (compare-and-set) loops: lock-free counters and flags."
+   ]
+  },
+  {
+   "heading": "Executors and futures",
+   "bullets": [
+    "Prefer an ExecutorService over new Thread(): pooled threads, bounded queues, clean shutdown.",
+    "ThreadPoolExecutor: core threads → queue → extra threads up to max → rejection policy.",
+    "Callable returns a value via Future (get blocks); CompletableFuture chains async steps without blocking."
+   ]
+  },
+  {
+   "heading": "Coordination",
+   "bullets": [
+    "BlockingQueue solves producer-consumer: put blocks when full, take blocks when empty.",
+    "CountDownLatch (wait for N events, one-shot), CyclicBarrier (N threads meet, reusable), Semaphore (N permits).",
+    "Deadlock needs mutual exclusion, hold-and-wait, no preemption and a circular wait; break it with a global lock order or tryLock with timeout.",
+    "ThreadLocal gives each thread its own value; always remove() in pooled threads."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "volatile",
+   "v": "Visibility + no reordering; not atomic."
+  },
+  {
+   "k": "synchronized",
+   "v": "Mutual exclusion + visibility; static methods lock the Class object."
+  },
+  {
+   "k": "ReentrantLock",
+   "v": "lock() then try { … } finally { unlock(); }; tryLock, fair, Conditions."
+  },
+  {
+   "k": "wait vs sleep",
+   "v": "wait releases the monitor (call in a while loop); sleep keeps it."
+  },
+  {
+   "k": "Pool flow",
+   "v": "core → queue → max → RejectedExecutionHandler."
+  },
+  {
+   "k": "Future.get()",
+   "v": "Blocks; use a timeout. CompletableFuture.join() throws unchecked."
+  },
+  {
+   "k": "thenApply / thenCompose",
+   "v": "map a value · flatMap a future."
+  },
+  {
+   "k": "CAS",
+   "v": "Compare-and-set in a retry loop; ABA fixed with AtomicStampedReference."
+  },
+  {
+   "k": "Latch / barrier / semaphore",
+   "v": "Wait for N · N meet, reusable · N permits."
+  },
+  {
+   "k": "ThreadLocal",
+   "v": "Per-thread value; remove() in finally on pools."
+  },
+  {
+   "k": "Thread states",
+   "v": "NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What are the ways to create and run a thread?",
+   "a": "Extend Thread, pass a Runnable to a Thread, or (the usual answer) submit a Runnable or Callable to an ExecutorService. Since Java 21 there are also virtual threads (Thread.ofVirtual(), Executors.newVirtualThreadPerTaskExecutor()).",
+   "bullets": [
+    "start() runs run() on a new thread; calling run() directly just runs it on the current thread."
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What does volatile guarantee, and what does it not?",
+   "a": "A volatile write is visible to every later read of that variable, and reads and writes around it are not reordered across it (a happens-before edge). It does not make compound actions atomic: count++ is read, add, write, and two threads can lose an update.",
+   "bullets": [
+    "Good for a stop flag or publishing an immutable object; use AtomicInteger or a lock for counters."
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is the Java Memory Model's happens-before?",
+   "a": "A rule for when one thread's writes are guaranteed visible to another. Main edges: unlocking a monitor happens-before later locking it; a volatile write happens-before later reads of it; Thread.start() happens-before the thread's actions; a thread's actions happen-before another thread's join() on it returns. Without such an edge, the JIT and CPU caches may hide or reorder writes.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does synchronized work?",
+   "a": "Every object has a monitor. A synchronized method or block acquires it (reentrant: the same thread can take it again), so only one thread runs the code at a time, and it gives visibility on exit and entry. Instance methods lock this, static methods lock the Class object, a block locks the object you name.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "synchronized vs ReentrantLock?",
+   "a": "Both are reentrant mutual-exclusion locks with the same visibility guarantees. ReentrantLock adds tryLock (with timeout), lockInterruptibly, optional fairness and several Condition queues, but you must unlock in finally. Use synchronized by default; ReentrantLock when you need those features.",
+   "code": {
+    "lang": "java",
+    "code": "lock.lock();\ntry {\n    balance -= amount;\n} finally {\n    lock.unlock();\n}"
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "wait/notify vs sleep?",
+   "a": "wait() must be called while holding the object's monitor; it releases the monitor and sleeps until notify/notifyAll (or a spurious wakeup), so always wait in a while loop that re-checks the condition. sleep() pauses the thread and keeps any locks it holds.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Why use an ExecutorService, and which pool should you pick?",
+   "a": "It reuses threads, bounds concurrency, queues work and shuts down cleanly. In production build a ThreadPoolExecutor with a bounded queue and a rejection policy: Executors.newFixedThreadPool uses an unbounded queue (can run out of memory) and newCachedThreadPool can create unbounded threads.",
+   "bullets": [
+    "CPU-bound work: about one thread per core. Blocking I/O: more threads, or virtual threads (Java 21).",
+    "Always shutdown() then awaitTermination()."
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "How does ThreadPoolExecutor decide what to do with a new task?",
+   "a": "Fewer than core threads running: start a new thread. Otherwise queue it. Queue full: start threads up to max. At max with a full queue: reject (default AbortPolicy throws; CallerRunsPolicy runs it on the caller, which slows producers down).",
+   "code": {
+    "lang": "java",
+    "code": "new ThreadPoolExecutor(8, 16, 60, TimeUnit.SECONDS,\n        new ArrayBlockingQueue<>(1_000),\n        new ThreadPoolExecutor.CallerRunsPolicy());"
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "Runnable vs Callable, and what is a Future?",
+   "a": "Runnable.run() returns nothing and can't throw checked exceptions; Callable.call() returns a value and can. submit() returns a Future: get() blocks until the result is ready (use the timeout version), cancel() tries to interrupt, and an exception in the task comes back wrapped in ExecutionException.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "What is CompletableFuture and how do you chain it?",
+   "a": "A Future you can compose without blocking: start async work, transform results, combine futures and handle errors in a pipeline. Pass your own executor; the default is the common ForkJoinPool, a bad place for blocking I/O.",
+   "code": {
+    "lang": "java",
+    "code": "CompletableFuture<User> user = supplyAsync(() -> users.find(id), pool);\nCompletableFuture<List<Order>> orders = supplyAsync(() -> orderApi.list(id), pool);\n\nuser.thenCombine(orders, Profile::new)\n    .orTimeout(2, TimeUnit.SECONDS)\n    .exceptionally(ex -> Profile.empty())\n    .thenAccept(this::render);"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "thenApply vs thenCompose (and thenCombine)?",
+   "a": "thenApply maps the result with a plain function (like map). thenCompose takes a function that returns another CompletableFuture and flattens it (like flatMap), so async calls run in sequence without nesting. thenCombine waits for two independent futures and merges their results.",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c12",
+   "q": "Write producer-consumer with a BlockingQueue.",
+   "a": "The queue does the waiting: put blocks while full, take blocks while empty. No wait/notify needed.",
+   "code": {
+    "lang": "java",
+    "code": "BlockingQueue<Integer> q = new ArrayBlockingQueue<>(10);\n\nThread producer = new Thread(() -> {\n    try {\n        for (int i = 0; i < 100; i++) q.put(i);\n        q.put(-1);                       // poison pill: tells the consumer to stop\n    } catch (InterruptedException e) { Thread.currentThread().interrupt(); }\n});\nThread consumer = new Thread(() -> {\n    try {\n        for (int x; (x = q.take()) != -1; ) System.out.println(x);\n    } catch (InterruptedException e) { Thread.currentThread().interrupt(); }\n});\nproducer.start(); consumer.start();"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c13",
+   "q": "Print even and odd numbers alternately with two threads.",
+   "a": "Share one lock and a counter; each thread waits (in a while loop) until it is its turn, prints, increments and notifies the other.",
+   "code": {
+    "lang": "java",
+    "code": "class EvenOdd {\n    private int n = 1;\n    private final int max = 10;\n\n    synchronized void print(boolean odd) throws InterruptedException {\n        while (n <= max) {\n            while (n <= max && (n % 2 == 1) != odd) wait();\n            if (n <= max) System.out.println(Thread.currentThread().getName() + \" \" + n++);\n            notifyAll();\n        }\n    }\n}\nvar p = new EvenOdd();\nnew Thread(() -> { try { p.print(true); } catch (InterruptedException ignored) {} }, \"odd\").start();\nnew Thread(() -> { try { p.print(false); } catch (InterruptedException ignored) {} }, \"even\").start();"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c14",
+   "q": "What causes a deadlock and how do you prevent it?",
+   "a": "Two or more threads each hold a lock the other needs. It needs all four: mutual exclusion, hold-and-wait, no preemption and a circular wait. Prevent it by always taking locks in one global order (e.g. by account id), using tryLock with a timeout and backing off, and keeping lock scopes small.",
+   "bullets": [
+    "Find it with a thread dump (jstack or jcmd Thread.print): the JVM reports \"Found one Java-level deadlock\"."
+   ],
+   "followUp": {
+    "q": "How do you lock two accounts for a transfer without deadlock?",
+    "a": "Lock the account with the smaller id first, then the other, whichever direction the money moves."
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c15",
+   "q": "What is ThreadLocal and what is the trap with thread pools?",
+   "a": "A variable with a separate value per thread: request context, a user id for logging (MDC), a non-thread-safe formatter. Pool threads live forever, so a value left behind leaks memory and bleeds into the next request; set it and remove() it in finally.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c16",
+   "q": "How do Atomic classes work (CAS), and what is the ABA problem?",
+   "a": "AtomicInteger and friends use a CPU compare-and-set: read the value, compute the new one, and swap only if it is still the old value; otherwise retry. No locks, so no blocking. ABA: the value changes A → B → A between your read and CAS, so the CAS wrongly succeeds; AtomicStampedReference adds a version to catch it.",
+   "bullets": [
+    "Under heavy contention LongAdder beats AtomicLong for counters."
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c17",
+   "q": "CountDownLatch vs CyclicBarrier vs Semaphore?",
+   "a": "CountDownLatch: one or more threads wait until a count reaches zero (e.g. wait for N services to start); one-shot. CyclicBarrier: N threads wait for each other at a point, then all continue; reusable. Semaphore: N permits limit how many threads use a resource at once (e.g. 10 DB calls).",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c18",
+   "q": "What are the thread states?",
+   "a": "NEW (created), RUNNABLE (running or ready), BLOCKED (waiting for a monitor), WAITING (wait/join/park with no timeout), TIMED_WAITING (sleep or a timed wait), TERMINATED.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c19",
+   "q": "Write a thread-safe lazy singleton.",
+   "a": "Double-checked locking needs volatile, or another thread can see a half-constructed object. The holder idiom (or an enum) is simpler and lazy for free.",
+   "code": {
+    "lang": "java",
+    "code": "class Config {\n    private static volatile Config instance;\n    static Config get() {\n        if (instance == null) {\n            synchronized (Config.class) {\n                if (instance == null) instance = new Config();\n            }\n        }\n        return instance;\n    }\n}\n// Simpler: class Holder { static final Config INSTANCE = new Config(); }"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c20",
+   "q": "Is \"if (!map.containsKey(k)) map.put(k, v)\" safe on a ConcurrentHashMap?",
+   "a": "No: each call is thread-safe but the check-then-act pair isn't, so two threads can both put. Use the atomic methods: putIfAbsent, computeIfAbsent, compute or merge.",
+   "code": {
+    "lang": "java",
+    "code": "counts.merge(word, 1, Integer::sum);\ncache.computeIfAbsent(key, k -> load(k));"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

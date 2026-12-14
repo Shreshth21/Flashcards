@@ -3,7 +3,7 @@ import { useReviewKeys, useRevealScroll } from '../../lib/reviewKeys'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { IconExternal, IconEye } from '../../components/icons'
 import { NoteEditor } from '../../components/problem'
-import { AskFirstList, CardKindBadge, ConceptAnswer, DesignStages } from '../../components/sd'
+import { AskFirstList, CardKindBadge, CardTags, ConceptAnswer, DesignStages } from '../../components/sd'
 import { Button, ButtonLink, Card, Kbd, Page, SectionLabel, SessionHeader } from '../../components/ui'
 import { diagramOf, resolveCard, sd, type ChapterDeck } from '../../content/sd'
 import { extendPlan, getSettings, recordReview, reviewableCards, todaysPlan } from '../../data/actions'
@@ -20,7 +20,7 @@ import { isReviseMode, modeLabel, recordPractice, type ReviseMode } from '../../
 import { buildPracticeQueue, filterLabel } from '../../data/practiceSets'
 
 /**
- * Chapter-deck review (HLD and LLD). Concept and "ask first" cards: question → reveal answer → rate.
+ * Chapter-deck review (HLD, LLD and Tech). Concept and "ask first" cards: question → reveal answer → rate.
  * Design cards: the prompt, then each stage revealed in turn → rate.
  */
 export default function ReviewSD({ deck = sd }: { deck?: ChapterDeck }) {
@@ -176,6 +176,7 @@ export default function ReviewSD({ deck = sd }: { deck?: ChapterDeck }) {
             </Link>
           </div>
           <h1 className="text-title text-text">{item.kind === 'design' ? item.design.prompt : item.kind === 'ask' ? `${ch.title}: what do you ask before designing?` : item.card.q}</h1>
+          {item.kind === 'concept' && <CardTags tags={item.card.tags} companies={item.card.companies} />}
           {item.kind === 'design' && (
             <p className="text-body text-text-muted">
               Talk through it like an interview: requirements, API and data, the boxes, then the hard parts. Reveal one stage at a time.
@@ -209,7 +210,7 @@ export default function ReviewSD({ deck = sd }: { deck?: ChapterDeck }) {
                   </>
                 )}
                 <ButtonLink to={deck.chapterPath(ch.slug)} variant="ghost" size="sm" className="-ml-3 self-start">
-                  {deck.route === 'lld' ? 'Open the problem' : 'Open the chapter'} <IconExternal size={16} />
+                  {deck.route === 'lld' ? 'Open the problem' : deck.route === 'tech' ? 'Open the topic' : 'Open the chapter'} <IconExternal size={16} />
                 </ButtonLink>
               </Card>
               </div>
