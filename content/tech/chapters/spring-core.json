@@ -1,0 +1,180 @@
+{
+ "slug": "spring-core",
+ "title": "Spring core",
+ "kind": "concept",
+ "group": "Spring",
+ "blurb": "IoC and DI, constructor injection, bean lifecycle and scopes, @Qualifier vs @Primary, circular dependencies.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "IoC and DI",
+   "bullets": [
+    "The container creates objects (beans), wires their dependencies and manages their lifecycle; your code just declares what it needs.",
+    "Prefer constructor injection: final fields, required dependencies explicit, easy to unit test, no Spring needed in tests."
+   ]
+  },
+  {
+   "heading": "Beans",
+   "bullets": [
+    "Default scope is singleton (one per container). Also prototype, and web scopes request, session, application.",
+    "Lifecycle: instantiate → inject → Aware callbacks → BeanPostProcessor before → @PostConstruct → BeanPostProcessor after (proxies made here) → in use → @PreDestroy.",
+    "Several candidates of one type: @Primary picks the default, @Qualifier picks one by name at the injection point."
+   ]
+  },
+  {
+   "heading": "Gotchas",
+   "bullets": [
+    "A prototype injected into a singleton is created once; use ObjectProvider or @Lookup for a fresh one each time.",
+    "Singleton beans are shared across threads: keep them stateless.",
+    "Circular dependencies fail by default since Boot 2.6; fix the design, or @Lazy one side."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "IoC",
+   "v": "The container creates and wires objects, not your code."
+  },
+  {
+   "k": "Constructor injection",
+   "v": "Final fields, explicit deps, testable; @Autowired optional for one constructor."
+  },
+  {
+   "k": "Scopes",
+   "v": "singleton (default), prototype, request, session, application."
+  },
+  {
+   "k": "Lifecycle hooks",
+   "v": "@PostConstruct / @PreDestroy; InitializingBean, DisposableBean."
+  },
+  {
+   "k": "BeanPostProcessor",
+   "v": "Wraps beans after init: where AOP proxies come from."
+  },
+  {
+   "k": "@Primary vs @Qualifier",
+   "v": "Default candidate · explicit choice (wins)."
+  },
+  {
+   "k": "Stereotypes",
+   "v": "@Component, @Service, @Repository (exception translation), @Controller."
+  },
+  {
+   "k": "@Bean vs @Component",
+   "v": "Factory method in @Configuration (third-party classes) · class scanning."
+  },
+  {
+   "k": "Circular deps",
+   "v": "Off by default (Boot 2.6+); redesign or @Lazy."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What are IoC and dependency injection?",
+   "a": "Inversion of control: the framework, not your code, creates objects and calls into them. Dependency injection is how Spring does it: a class declares what it needs (constructor parameters) and the container supplies those beans. Classes stay loosely coupled and easy to test with fakes.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Constructor vs setter vs field injection: which and why?",
+   "a": "Constructor injection: dependencies are final and required, the object is never half-built, circular dependencies show up at startup, and tests can just call new. Setter injection only for optional dependencies. Field injection (@Autowired on a field) hides dependencies and needs reflection to test.",
+   "code": {
+    "lang": "java",
+    "code": "@Service\nclass PaymentService {\n    private final LedgerRepository ledger;\n    private final FraudClient fraud;\n\n    PaymentService(LedgerRepository ledger, FraudClient fraud) { // @Autowired not needed\n        this.ledger = ledger;\n        this.fraud = fraud;\n    }\n}"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Walk through the Spring bean lifecycle.",
+   "a": "Instantiate → inject dependencies → Aware callbacks (BeanNameAware, ApplicationContextAware) → BeanPostProcessor.postProcessBeforeInitialization → @PostConstruct, then afterPropertiesSet, then a custom init-method → postProcessAfterInitialization (AOP proxies are created here) → bean in use → on shutdown @PreDestroy, destroy(), destroy-method.",
+   "bullets": [
+    "Prototype beans are not destroyed by the container: no @PreDestroy for them."
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What bean scopes are there?",
+   "a": "singleton (default: one instance per container), prototype (a new instance every time it is requested), and in web apps request, session and application (one per ServletContext), plus websocket.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What happens when you inject a prototype bean into a singleton?",
+   "a": "The singleton is created once, so it gets one prototype instance and keeps it forever: no new instance per use. To get a fresh one each time, inject ObjectProvider<T> and call getObject(), use a @Lookup method, or make the prototype a scoped proxy.",
+   "code": {
+    "lang": "java",
+    "code": "@Service\nclass ReportService {\n    private final ObjectProvider<ReportBuilder> builders; // prototype\n    ReportService(ObjectProvider<ReportBuilder> b) { this.builders = b; }\n    Report run() { return builders.getObject().build(); } // new each call\n}"
+   },
+   "followUp": {
+    "q": "And a request-scoped bean in a singleton?",
+    "a": "@RequestScope beans are scoped proxies by default: the singleton holds the proxy, which finds the current request's instance on every call."
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "@Qualifier vs @Primary?",
+   "a": "With several beans of one type, @Primary marks the default to inject when nothing else is said. @Qualifier(\"name\") at the injection point picks a specific bean and wins over @Primary.",
+   "code": {
+    "lang": "java",
+    "code": "@Bean @Primary PaymentGateway razorpay() { ... }\n@Bean PaymentGateway stripe() { ... }\n\nCheckoutService(@Qualifier(\"stripe\") PaymentGateway gateway) { ... }"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "How does Spring handle circular dependencies?",
+   "a": "With constructor injection a cycle can't be built: startup fails with BeanCurrentlyInCreationException. Since Spring Boot 2.6 cycles are rejected even for field and setter injection unless spring.main.allow-circular-references=true. The right fix is the design (extract a third bean, use events); a quick fix is @Lazy on one constructor parameter, which injects a proxy.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "@Component vs @Service vs @Repository vs @Controller?",
+   "a": "All are @Component, picked up by component scanning. @Service and @Controller mainly document the layer (@Controller also marks request handlers). @Repository adds exception translation: persistence exceptions are turned into Spring's DataAccessException hierarchy.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "@Bean vs @Component, and what does @Configuration add?",
+   "a": "@Component goes on your own class and is found by scanning. @Bean goes on a factory method inside a @Configuration class: for third-party classes or when creation needs logic. A @Configuration class is CGLIB-proxied, so calling one @Bean method from another returns the same singleton; in a plain @Component (lite mode) it would create a new object.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "Are Spring singleton beans thread-safe?",
+   "a": "No, Spring does nothing for thread safety. A singleton bean is shared by every request thread, so keep it stateless: only final injected dependencies and no mutable fields. Per-request data goes in method locals or request-scoped beans; shared mutable state needs concurrent structures.",
+   "followUp": {
+    "q": "Spring singleton vs the GoF Singleton pattern?",
+    "a": "GoF: one instance per class loader, enforced by the class. Spring: one instance per container per bean definition; you can still define two beans of the same class."
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

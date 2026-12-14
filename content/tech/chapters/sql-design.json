@@ -1,0 +1,75 @@
+{
+ "slug": "sql-design",
+ "title": "Schema design basics",
+ "kind": "concept",
+ "group": "SQL",
+ "blurb": "Normalization 1NF–3NF, when to denormalize, DELETE vs TRUNCATE vs DROP.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Normal forms",
+   "bullets": [
+    "1NF: atomic values, no repeating groups. 2NF: no column depends on part of a composite key. 3NF: no column depends on another non-key column.",
+    "Normalize to avoid update anomalies; denormalize deliberately for read speed."
+   ]
+  },
+  {
+   "heading": "Removing data",
+   "bullets": [
+    "DELETE: row by row, WHERE allowed, triggers fire, can roll back.",
+    "TRUNCATE: empties the table fast, resets identity, no WHERE.",
+    "DROP: removes the table and its definition."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "1NF",
+   "v": "One value per cell; no lists or repeating columns."
+  },
+  {
+   "k": "2NF",
+   "v": "1NF + every non-key column depends on the whole key."
+  },
+  {
+   "k": "3NF",
+   "v": "2NF + no transitive dependencies (non-key → non-key)."
+  },
+  {
+   "k": "Denormalize",
+   "v": "Copies or aggregates for read-heavy paths; keep them in sync."
+  },
+  {
+   "k": "DELETE / TRUNCATE / DROP",
+   "v": "Rows (DML) · all rows (DDL) · the table itself."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Explain 1NF, 2NF and 3NF.",
+   "a": "1NF: each column holds one atomic value and there are no repeating groups (no \"phones\" column with a list). 2NF: 1NF and every non-key column depends on the whole primary key, not part of a composite one. 3NF: 2NF and no non-key column depends on another non-key column (store dept_id, not dept_id and dept_name). The point is to store each fact once, so updates can't leave copies disagreeing.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "When would you denormalize?",
+   "a": "When a read path is hot and joins or aggregations are too slow: storing an order's total, a post's comment count, or a customer name on an invoice (which should not change later anyway). The price is keeping copies in sync (in the same transaction, triggers or events) and more storage. Measure first; an index often solves it.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "DELETE vs TRUNCATE vs DROP?",
+   "a": "DELETE removes rows one by one (DML): it takes a WHERE, fires triggers, is logged per row and can be rolled back. TRUNCATE removes all rows at once (DDL): much faster, resets identity counters, no WHERE, no row triggers, and fails if foreign keys reference the table; in MySQL it can't be rolled back (Postgres can). DROP removes the table itself, with its indexes and data.",
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

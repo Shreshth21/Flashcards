@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { DECK } from '../content'
 import { LLD_DECK } from '../content/lld'
 import { SD_DECK } from '../content/sd'
+import { TECH_DECK } from '../content/tech'
 import { useDeck } from '../data/deck'
 
 /**
@@ -12,7 +13,7 @@ import { useDeck } from '../data/deck'
 /** After the first warm-up, later visits mount every deck straight away. */
 let warmedOnce = false
 
-export function DeckPanes({ dsa, sd, lld }: { dsa: () => ReactNode; sd: () => ReactNode; lld: () => ReactNode }) {
+export function DeckPanes({ dsa, sd, lld, tech }: { dsa: () => ReactNode; sd: () => ReactNode; lld: () => ReactNode; tech: () => ReactNode }) {
   const deck = useDeck()
   const [warm, setWarm] = useState(warmedOnce)
   useEffect(() => {
@@ -27,6 +28,7 @@ export function DeckPanes({ dsa, sd, lld }: { dsa: () => ReactNode; sd: () => Re
     [DECK, dsa],
     [SD_DECK, sd],
     [LLD_DECK, lld],
+    [TECH_DECK, tech],
   ]
   return (
     <>

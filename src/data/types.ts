@@ -1,3 +1,5 @@
+import type { CompanyFocus } from '../content/tech'
+
 export type SolveQuality = 'solo' | 'hint' | 'watched'
 export type RatingName = 'again' | 'hard' | 'good' | 'easy'
 
@@ -78,6 +80,11 @@ export interface Settings {
   lldCardsPerDay: number
   lldNewPerDay: number
   lldGoalDate: string | null
+  /** Tech deck: total cards per day, how many may be new, its goal date, and the company type its plan focuses on. */
+  techCardsPerDay: number
+  techNewPerDay: number
+  techGoalDate: string | null
+  techFocus: CompanyFocus
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -97,6 +104,10 @@ export const DEFAULT_SETTINGS: Settings = {
   lldCardsPerDay: 6,
   lldNewPerDay: 3,
   lldGoalDate: null,
+  techCardsPerDay: 3,
+  techNewPerDay: 1,
+  techGoalDate: null,
+  techFocus: 'all',
 }
 
 /** The fixed list of cards picked for one day. */

@@ -1,0 +1,201 @@
+{
+ "slug": "java-modern",
+ "title": "Modern Java (9–21)",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "var, records, sealed types, pattern matching switch, text blocks, virtual threads, sequenced collections.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What arrived when (final releases)",
+   "bullets": [
+    "var: Java 10. Switch expressions: 14. Text blocks: 15. Records and instanceof patterns: 16. Sealed classes: 17.",
+    "Java 21 (LTS): pattern matching for switch, record patterns, virtual threads, sequenced collections, generational ZGC.",
+    "LTS releases: 8, 11, 17, 21, 25."
+   ]
+  },
+  {
+   "heading": "Data and types",
+   "bullets": [
+    "Records: immutable data carriers with generated constructor, accessors, equals, hashCode, toString.",
+    "Sealed interfaces list their implementations, so a switch over them can be exhaustive without default."
+   ]
+  },
+  {
+   "heading": "Virtual threads",
+   "bullets": [
+    "Cheap JVM-managed threads mounted on a few carrier threads; blocking I/O unmounts them.",
+    "Great for thread-per-request I/O code. Not for CPU-bound work, not to be pooled.",
+    "Java 21 pins the carrier when blocking inside synchronized or native code; use ReentrantLock there (fixed for synchronized in Java 24)."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "var",
+   "v": "Java 10; locals only, needs an initializer."
+  },
+  {
+   "k": "Text blocks",
+   "v": "Java 15; \"\"\" … \"\"\", strips common indentation."
+  },
+  {
+   "k": "Records",
+   "v": "Java 16; final, private final fields, compact constructor for validation."
+  },
+  {
+   "k": "Sealed",
+   "v": "Java 17; permits A, B; subclasses are final, sealed or non-sealed."
+  },
+  {
+   "k": "Pattern switch",
+   "v": "Java 21; case Circle c, record patterns, when guards, case null."
+  },
+  {
+   "k": "Virtual threads",
+   "v": "Java 21; Executors.newVirtualThreadPerTaskExecutor()."
+  },
+  {
+   "k": "Pinning",
+   "v": "synchronized / native blocking holds the carrier (Java 21–23)."
+  },
+  {
+   "k": "Sequenced collections",
+   "v": "Java 21; getFirst, getLast, reversed, addFirst."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What does var do, and where can't you use it?",
+   "a": "Local-variable type inference (Java 10): the compiler infers the static type from the initializer; it is still strongly typed. Only for locals with an initializer, for-loop variables and lambda parameters (Java 11), not fields, method parameters or return types, and not with null or a bare lambda.",
+   "code": {
+    "lang": "java",
+    "code": "var orders = new ArrayList<Order>();   // ArrayList<Order>\nfor (var e : map.entrySet()) { ... }\nvar x = null;                          // does not compile"
+   },
+   "tags": [
+    "Java 17+"
+   ],
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is a record?",
+   "a": "A final class for immutable data (final in Java 16): you declare the components and get private final fields, a canonical constructor, accessors (name(), not getName()), equals, hashCode and toString. Validate in a compact constructor. Immutability is shallow: a List component can still be mutated unless you copy it.",
+   "code": {
+    "lang": "java",
+    "code": "record Money(BigDecimal amount, String currency) {\n    Money {\n        if (amount.signum() < 0) throw new IllegalArgumentException(\"negative\");\n        Objects.requireNonNull(currency);\n    }\n}"
+   },
+   "tags": [
+    "Java 17+"
+   ],
+   "followUp": {
+    "q": "Can a record be a JPA entity?",
+    "a": "No: entities need a no-arg constructor, mutable state and proxies. Records are great for DTOs and projections."
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What are sealed classes and why use them?",
+   "a": "A sealed class or interface lists exactly which classes may extend it (final in Java 17). Each permitted subclass must be final, sealed or non-sealed. It models a closed set of cases, and the compiler can then check that a switch covers them all.",
+   "code": {
+    "lang": "java",
+    "code": "sealed interface Payment permits Card, Upi, NetBanking {}\nrecord Card(String last4) implements Payment {}\nrecord Upi(String vpa) implements Payment {}\nfinal class NetBanking implements Payment {}"
+   },
+   "tags": [
+    "Java 17+"
+   ],
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What does pattern matching for switch (Java 21) give you?",
+   "a": "A switch can test types and deconstruct records, with when guards and case null, and as an expression it must be exhaustive. Over a sealed type no default is needed. instanceof patterns (if (o instanceof String s)) came in Java 16, switch expressions with -> and yield in Java 14.",
+   "code": {
+    "lang": "java",
+    "code": "String describe(Payment p) {\n    return switch (p) {\n        case Card c when c.last4().startsWith(\"4\") -> \"Visa\";\n        case Card c -> \"Card \" + c.last4();\n        case Upi(String vpa) -> \"UPI \" + vpa;   // record pattern\n        case NetBanking n -> \"Net banking\";\n    };                                          // exhaustive: no default\n}"
+   },
+   "tags": [
+    "Java 21"
+   ],
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What are text blocks?",
+   "a": "Multi-line string literals between \"\"\" delimiters (final in Java 15). Common leading indentation is stripped, line breaks are kept, and quotes need no escaping: handy for JSON, SQL and HTML in code and tests. formatted() fills placeholders.",
+   "code": {
+    "lang": "java",
+    "code": "String sql = \"\"\"\n        SELECT id, name\n        FROM users\n        WHERE status = '%s'\n        \"\"\".formatted(status);"
+   },
+   "tags": [
+    "Java 17+"
+   ],
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What are virtual threads?",
+   "a": "Lightweight threads managed by the JVM (final in Java 21). Millions can exist; they run on a small pool of carrier (platform) threads, and when one blocks on I/O it unmounts and frees the carrier. So simple blocking, thread-per-request code scales like async code.",
+   "code": {
+    "lang": "java",
+    "code": "try (var exec = Executors.newVirtualThreadPerTaskExecutor()) {\n    for (var id : ids) exec.submit(() -> fetch(id));\n} // waits for all\n\nThread.startVirtualThread(() -> handle(request));\n// Spring Boot 3.2+: spring.threads.virtual.enabled=true"
+   },
+   "tags": [
+    "Java 21"
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "When should you NOT use virtual threads, and what is pinning?",
+   "a": "They don't make CPU-bound work faster, so use a platform pool sized to cores there. Don't pool them (create one per task) and limit access to scarce resources with a Semaphore, not a small pool. Pinning: in Java 21 a virtual thread that blocks inside a synchronized block or a native call keeps its carrier, so a few of them can stall everything; use ReentrantLock around blocking code.",
+   "bullets": [
+    "Java 24 (JEP 491) removed pinning for synchronized; native frames still pin.",
+    "Heavy ThreadLocal use gets costly with millions of threads.",
+    "Spot pinning with -Djdk.tracePinnedThreads=full (Java 21) or JFR events."
+   ],
+   "tags": [
+    "Java 21"
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What are sequenced collections?",
+   "a": "Java 21 interfaces for collections with a defined order: SequencedCollection adds getFirst, getLast, addFirst, addLast, removeFirst, removeLast and reversed(); SequencedMap adds firstEntry, lastEntry, pollFirstEntry and reversed(). List, Deque, LinkedHashSet, SortedSet, LinkedHashMap and SortedMap implement them.",
+   "code": {
+    "lang": "java",
+    "code": "list.getLast();              // was list.get(list.size() - 1)\nlinkedHashSet.reversed();    // a reversed view\nlinkedHashMap.firstEntry();"
+   },
+   "tags": [
+    "Java 21"
+   ],
+   "companies": [
+    "product"
+   ]
+  }
+ ],
+ "diagrams": []
+}

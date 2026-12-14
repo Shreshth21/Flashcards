@@ -1,0 +1,157 @@
+{
+ "slug": "sql-indexes",
+ "title": "Indexes and tuning",
+ "kind": "concept",
+ "group": "SQL",
+ "blurb": "B-trees, clustered vs non-clustered, composite leftmost prefix, covering indexes, when indexes are skipped, EXPLAIN.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What an index is",
+   "bullets": [
+    "A sorted structure (usually a B+tree) from column values to rows: O(log n) lookups and ordered range scans.",
+    "Costs: every INSERT/UPDATE/DELETE maintains it, and it takes space.",
+    "Clustered: the table is stored in index order (InnoDB primary key). Non-clustered/secondary: a separate structure pointing to rows."
+   ]
+  },
+  {
+   "heading": "Using them well",
+   "bullets": [
+    "Composite (a, b, c) serves a, a+b, a+b+c from the left; not b alone. Equality columns first, then the range column.",
+    "Covering index: all needed columns are in the index, so no table lookup (index-only scan).",
+    "Indexes are skipped for functions on the column, leading-% LIKE, type mismatches, low selectivity, OR across columns."
+   ]
+  },
+  {
+   "heading": "Tuning loop",
+   "bullets": [
+    "Find slow queries (slow query log, pg_stat_statements) → EXPLAIN (ANALYZE) → fix the plan (index, rewrite, fewer rows) → measure again."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "B+tree",
+   "v": "Balanced, sorted, leaf pages linked: equality and ranges."
+  },
+  {
+   "k": "Clustered",
+   "v": "InnoDB PK = table order; secondary indexes store the PK."
+  },
+  {
+   "k": "Postgres",
+   "v": "Heap table; every index is secondary (CLUSTER is a one-off sort)."
+  },
+  {
+   "k": "Leftmost prefix",
+   "v": "(a,b,c) helps WHERE a, a AND b, a AND b AND c."
+  },
+  {
+   "k": "Covering",
+   "v": "INCLUDE columns or add them to the key → index-only scan."
+  },
+  {
+   "k": "Sargable",
+   "v": "WHERE created_at >= :d, not WHERE DATE(created_at) = :d."
+  },
+  {
+   "k": "EXPLAIN red flags",
+   "v": "Full/Seq scan on big tables, huge row estimates, filesort, nested loop over many rows."
+  },
+  {
+   "k": "Selectivity",
+   "v": "Index the columns that narrow rows down a lot."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is an index and how does a B-tree index work?",
+   "a": "A separate sorted structure that maps column values to rows, so the database can find rows without scanning the table. Most are B+trees: balanced, a few levels deep even for millions of rows, values sorted in the leaves and leaves linked, so equality lookups are O(log n) and range scans and ORDER BY can walk the leaves in order.",
+   "bullets": [
+    "Every write must update every index on the table, so indexes speed reads and slow writes."
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Clustered vs non-clustered index?",
+   "a": "A clustered index decides how the table itself is stored: rows sit in the leaf pages in key order, so there is only one. In MySQL InnoDB it is the primary key, and secondary indexes store the primary key to find the row (a second lookup). A non-clustered index is a separate structure pointing to rows. Postgres stores tables as heaps, so all its indexes are non-clustered.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "How does a composite index work (the leftmost prefix rule)?",
+   "a": "An index on (a, b, c) is sorted by a, then b, then c. It helps queries filtering on a, on a and b, or on a, b and c, and ORDER BY in that order, but not a filter on b or c alone. Put equality columns first and the range column last: (status, created_at) serves WHERE status = ? AND created_at > ?.",
+   "code": {
+    "lang": "sql",
+    "code": "CREATE INDEX idx_orders_cust_status_date ON orders (customer_id, status, created_at);\n\n-- uses it:   WHERE customer_id = 7 AND status = 'PAID' ORDER BY created_at DESC\n-- uses it:   WHERE customer_id = 7\n-- can't:     WHERE status = 'PAID'"
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What is a covering index?",
+   "a": "An index that contains every column the query needs, so the database answers from the index alone without visiting the table (an \"index-only scan\", \"Using index\" in MySQL). Add the extra columns to the key or, in Postgres and SQL Server, as INCLUDE columns.",
+   "code": {
+    "lang": "sql",
+    "code": "CREATE INDEX idx_orders_cust ON orders (customer_id) INCLUDE (total, status);\nSELECT total, status FROM orders WHERE customer_id = 7;  -- index only"
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "When will the database not use an index?",
+   "a": "When the condition can't be matched against the sorted values: a function or arithmetic on the column (WHERE LOWER(email) = …, DATE(created_at) = …), LIKE '%abc' with a leading wildcard, an implicit type conversion (comparing a varchar column to a number), OR across different columns, or a composite index without its leading column. Also when it is cheaper not to: low selectivity (most rows match), small tables, or stale statistics.",
+   "bullets": [
+    "Fix: rewrite as a range (created_at >= d AND created_at < d + 1), use an expression index, or match types."
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How do you read an EXPLAIN plan?",
+   "a": "It shows how the database will run the query: access method per table (full scan vs index), join order and algorithm, and estimated rows and cost. EXPLAIN ANALYZE (Postgres, MySQL 8) also runs it and shows actual rows and time. Red flags: full or sequential scans on big tables, estimates far from actual rows (stale statistics), \"Using filesort / temporary\", nested loops over many rows.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Which columns should you index, and can you have too many indexes?",
+   "a": "Index columns used in selective WHERE filters, JOINs (foreign keys) and ORDER BY / GROUP BY, ideally as one composite index matching the query. Too many indexes slow every write, use memory and space, and confuse the planner; drop unused and duplicate ones (a (a) index is redundant next to (a, b)).",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "A query is slow in production. How do you tune it?",
+   "a": "Find it (slow query log, pg_stat_statements, APM). Run EXPLAIN ANALYZE and see where time goes. Then: add or fix an index (composite, covering), make predicates sargable, select only needed columns, paginate with keyset instead of big OFFSETs, fix N+1 at the app layer, update statistics. Measure again; for hot reads consider a cache or a replica.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

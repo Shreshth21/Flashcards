@@ -1,0 +1,133 @@
+{
+ "slug": "sql-windows",
+ "title": "Window functions and CTEs",
+ "kind": "concept",
+ "group": "SQL",
+ "blurb": "ROW_NUMBER vs RANK vs DENSE_RANK, LAG and LEAD, running totals, CTEs and recursive CTEs.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Window functions",
+   "bullets": [
+    "Compute across related rows without collapsing them: f() OVER (PARTITION BY … ORDER BY … frame).",
+    "Ranking: ROW_NUMBER (1,2,3,4), RANK (1,1,3,4), DENSE_RANK (1,1,2,3).",
+    "Offsets: LAG / LEAD look at previous / next rows. Aggregates with ORDER BY give running totals.",
+    "Window results can't be filtered in WHERE: wrap the query and filter outside."
+   ]
+  },
+  {
+   "heading": "CTEs",
+   "bullets": [
+    "WITH name AS (…) names a subquery: readable steps, can be referenced more than once.",
+    "WITH RECURSIVE walks hierarchies (org charts, categories): an anchor query UNION ALL a step that joins back."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "ROW_NUMBER",
+   "v": "Unique 1..n, ties broken arbitrarily."
+  },
+  {
+   "k": "RANK",
+   "v": "Ties share, gaps after (1,1,3)."
+  },
+  {
+   "k": "DENSE_RANK",
+   "v": "Ties share, no gaps (1,1,2)."
+  },
+  {
+   "k": "LAG(x, 1)",
+   "v": "Previous row's x in the window order."
+  },
+  {
+   "k": "Running total",
+   "v": "SUM(x) OVER (ORDER BY d ROWS UNBOUNDED PRECEDING)."
+  },
+  {
+   "k": "Default frame",
+   "v": "With ORDER BY: RANGE UNBOUNDED PRECEDING to CURRENT ROW (ties added together)."
+  },
+  {
+   "k": "Recursive CTE",
+   "v": "Anchor UNION ALL recursive step; stops when the step returns no rows."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is a window function, and how is it different from GROUP BY?",
+   "a": "GROUP BY collapses rows into one per group. A window function computes over a set of related rows (the window: PARTITION BY, ORDER BY, frame) but keeps every row, so you can show each employee next to their department's average or rank.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT name, dept_id, salary,\n       AVG(salary) OVER (PARTITION BY dept_id) AS dept_avg\nFROM employee;"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "ROW_NUMBER vs RANK vs DENSE_RANK?",
+   "a": "For salaries 300, 200, 200, 100: ROW_NUMBER gives 1, 2, 3, 4 (unique, ties broken arbitrarily); RANK gives 1, 2, 2, 4 (ties share, then a gap); DENSE_RANK gives 1, 2, 2, 3 (ties share, no gap). Use DENSE_RANK for \"Nth highest value\", ROW_NUMBER for \"exactly one row per group\" and deduplication.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Show each month's revenue and the change from the previous month.",
+   "a": "LAG reads the previous row in the window order (LEAD the next one).",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT month, revenue,\n       revenue - LAG(revenue) OVER (ORDER BY month) AS change\nFROM monthly_revenue;"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Write a running total (e.g. an account balance over time).",
+   "a": "SUM as a window function ordered by time, partitioned per account. Spell out ROWS: the default frame is RANGE, which adds rows with the same timestamp together.",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT account_id, created_at, amount,\n       SUM(amount) OVER (PARTITION BY account_id\n                         ORDER BY created_at, id\n                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS balance\nFROM ledger_entry;"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What is a CTE and why use one?",
+   "a": "A Common Table Expression (WITH name AS (…)) names a subquery for one statement. It makes multi-step queries readable top to bottom, and a CTE can be referenced several times. Performance is usually the same as a subquery (Postgres 12+ inlines it unless MATERIALIZED).",
+   "code": {
+    "lang": "sql",
+    "code": "WITH dept_avg AS (\n  SELECT dept_id, AVG(salary) AS avg_sal FROM employee GROUP BY dept_id\n)\nSELECT e.name, e.salary, d.avg_sal\nFROM employee e JOIN dept_avg d USING (dept_id)\nWHERE e.salary > d.avg_sal;"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Use a recursive CTE to list everyone under a manager.",
+   "a": "Anchor: the manager. Recursive step: employees whose manager is in the previous result. It stops when a step adds no rows.",
+   "code": {
+    "lang": "sql",
+    "code": "WITH RECURSIVE reports AS (\n  SELECT id, name, manager_id, 0 AS depth\n  FROM employee WHERE id = 42\n  UNION ALL\n  SELECT e.id, e.name, e.manager_id, r.depth + 1\n  FROM employee e JOIN reports r ON e.manager_id = r.id\n)\nSELECT * FROM reports;"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

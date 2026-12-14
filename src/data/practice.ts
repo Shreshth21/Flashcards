@@ -33,7 +33,7 @@ export function practiceUrl(deck: string, mode: ReviseMode, n: number, filter: {
   const q = new URLSearchParams({ mode, n: String(n) })
   if (filter.pattern) q.set('pattern', filter.pattern)
   if (filter.chapter) q.set('chapter', filter.chapter)
-  return `${deck === 'system-design' ? '/review/sd' : deck === 'lld' ? '/review/lld' : '/review'}?${q}`
+  return `${deck === 'system-design' ? '/review/sd' : deck === 'lld' ? '/review/lld' : deck === 'tech' ? '/review/tech' : '/review'}?${q}`
 }
 
 export const isReviseMode = (m: string | null): m is ReviseMode => m === 'weak' || m === 'random' || m === 'interview'

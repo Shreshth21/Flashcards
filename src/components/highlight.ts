@@ -1,8 +1,12 @@
-/** Syntax highlighting for code blocks: highlight.js for Java, a tiny tokenizer for pseudocode. */
+/** Syntax highlighting for code blocks: highlight.js for Java, SQL and TypeScript (Tech cards), a tiny tokenizer for pseudocode. */
 import hljs from 'highlight.js/lib/core'
 import java from 'highlight.js/lib/languages/java'
+import sql from 'highlight.js/lib/languages/sql'
+import typescript from 'highlight.js/lib/languages/typescript'
 
 hljs.registerLanguage('java', java)
+hljs.registerLanguage('sql', sql)
+hljs.registerLanguage('typescript', typescript)
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -45,4 +49,9 @@ export function highlightPseudo(code: string): string {
 
 export function highlightJava(code: string): string {
   return hljs.highlight(code, { language: 'java', ignoreIllegals: true }).value
+}
+
+/** Highlight a Tech card snippet: Java, SQL or TypeScript (also used for TSX). */
+export function highlightCode(code: string, lang: 'java' | 'sql' | 'ts'): string {
+  return hljs.highlight(code, { language: lang === 'ts' ? 'typescript' : lang, ignoreIllegals: true }).value
 }

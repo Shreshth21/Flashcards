@@ -5,7 +5,7 @@ import { daysToCover, mixFrom, type ForecastInput } from '../srs/forecast'
 import { daysUntil, suggestLimits } from '../srs/pacing'
 import { findBulkStamps, spreadDays } from '../srs/queue'
 import { initialState, newState } from '../srs/scheduler'
-import { getSettings, limitsFor, reviewableCards } from './actions'
+import { getSettings, limitsFor, planCards, reviewableCards } from './actions'
 import { db } from './db'
 import { backlogCount, dsaNewOrder, effectiveNewPerDay } from './newOrder'
 import type { CardState, ReviewLog } from './types'
@@ -27,7 +27,8 @@ const memo = new Map<string, Forecast>()
 async function prepare(deck: string, now: number) {
   const settings = await getSettings()
   const limits = limitsFor(settings, deck)
-  const cards = await reviewableCards(deck)
+  // Tech: only the cards in the Settings focus, like the daily plan.
+  const cards = planCards(settings, deck, await reviewableCards(deck))
   const reviews = (await db.reviews.toArray()).filter((r) => (r.deck ?? DECK) === deck)
   const day = dayKey(now, settings.dayStartHour)
   const ownMix = reviews.length >= 30
@@ -60,8 +61,8 @@ async function prepare(deck: string, now: number) {
   } else {
     extra = (chapterDeckOf(deck)?.cards ?? []).filter((c) => !have.has(c.slug)).map((c) => ({ key: `${deck}:${c.slug}`, deck, slug: c.slug, solved: true, solvedAt: now, fsrs: newState(now), updatedAt: now }))
   }
-  const everything = [...cards, ...extra]
-  const stamp = JSON.stringify([deck, day, limits, settings.catchUp, settings.catchUpNewPerDay, settings.dayStartHour, cards.length, reviews.length, cards.reduce((m, c) => Math.max(m, c.updatedAt), 0)])
+  const everything = [...cards, ...planCards(settings, deck, extra)]
+  const stamp = JSON.stringify([deck, day, limits, settings.techFocus, settings.catchUp, settings.catchUpNewPerDay, settings.dayStartHour, cards.length, reviews.length, cards.reduce((m, c) => Math.max(m, c.updatedAt), 0)])
   return { settings, limits, cards, everything, base, isDsa, ownMix, day, stamp }
 }
 
@@ -78,7 +79,7 @@ export async function computeForecast(deck: string, now = Date.now()): Promise<F
 }
 
 /** The highest daily total the settings allow, per deck (matches the Settings steppers). */
-export const MAX_CARDS = { dsa: 50, sd: 30, lld: 30 }
+export const MAX_CARDS = { dsa: 50, sd: 30, lld: 30, tech: 30 }
 
 export interface PaceTarget {
   count: number

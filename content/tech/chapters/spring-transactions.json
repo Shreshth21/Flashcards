@@ -1,0 +1,180 @@
+{
+ "slug": "spring-transactions",
+ "title": "Transactions and AOP",
+ "kind": "concept",
+ "group": "Spring",
+ "blurb": "Proxy-based @Transactional, JDK vs CGLIB, self-invocation, propagation, rollback rules, readOnly.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "How @Transactional works",
+   "bullets": [
+    "Spring wraps the bean in a proxy; the proxy's TransactionInterceptor begins, commits or rolls back around the call through a PlatformTransactionManager.",
+    "Only calls that go through the proxy are transactional: this.otherMethod() inside the class skips it (self-invocation).",
+    "Proxies: JDK dynamic proxy (interfaces) or CGLIB subclass; Boot uses CGLIB by default. private and final methods can't be intercepted."
+   ]
+  },
+  {
+   "heading": "Rules to know",
+   "bullets": [
+    "Rollback by default only on RuntimeException and Error; checked exceptions commit unless rollbackFor says otherwise.",
+    "REQUIRED (default) joins the caller's transaction; REQUIRES_NEW suspends it and runs its own.",
+    "An inner REQUIRED method that throws marks the shared transaction rollback-only: catching it outside still ends in UnexpectedRollbackException.",
+    "readOnly = true: Hibernate skips dirty checking and flushes; can route to a replica."
+   ]
+  },
+  {
+   "heading": "AOP",
+   "bullets": [
+    "Aspect = advice (what) + pointcut (where). Join points in Spring AOP are method executions on beans.",
+    "Advice: @Before, @AfterReturning, @AfterThrowing, @After, @Around (wraps the call, can change it)."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Proxy",
+   "v": "Interceptor around public calls from outside the bean."
+  },
+  {
+   "k": "JDK vs CGLIB",
+   "v": "Interface-based · subclass-based (Boot default)."
+  },
+  {
+   "k": "Self-invocation",
+   "v": "this.method() bypasses the proxy: no transaction, no @Async, no @Cacheable."
+  },
+  {
+   "k": "REQUIRED",
+   "v": "Join or create (default)."
+  },
+  {
+   "k": "REQUIRES_NEW",
+   "v": "Suspend the outer, own commit (audit logs)."
+  },
+  {
+   "k": "NESTED",
+   "v": "Savepoint inside the outer (JDBC only)."
+  },
+  {
+   "k": "MANDATORY / NEVER",
+   "v": "Must have one · must not."
+  },
+  {
+   "k": "Rollback",
+   "v": "Unchecked and Error by default; rollbackFor = Exception.class for checked."
+  },
+  {
+   "k": "readOnly",
+   "v": "Flush mode MANUAL, no dirty checking, read-only connection hint."
+  },
+  {
+   "k": "@Around",
+   "v": "ProceedingJoinPoint.proceed() runs the real method."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does @Transactional work under the hood?",
+   "a": "At startup a BeanPostProcessor wraps beans that have @Transactional methods in a proxy. A call through the proxy hits TransactionInterceptor, which asks the PlatformTransactionManager (e.g. JpaTransactionManager) to begin or join a transaction, binds it to the thread, calls your method, then commits, or rolls back on a qualifying exception.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "JDK dynamic proxy vs CGLIB proxy?",
+   "a": "A JDK proxy implements the bean's interfaces, so you can only inject it by interface. CGLIB creates a subclass at runtime, so it works without interfaces but can't override final methods or final classes. Spring Boot defaults to CGLIB (proxyTargetClass = true).",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Why doesn't @Transactional work when a method calls another method in the same class?",
+   "a": "Self-invocation: this.save() calls the real object, not the proxy, so the interceptor never runs and the annotation on save() is ignored. Fix: move the method to another bean (cleanest), inject the bean's own proxy (@Lazy self-injection), or use TransactionTemplate for programmatic control.",
+   "code": {
+    "lang": "java",
+    "code": "@Service\nclass OrderService {\n    public void placeAll(List<Order> orders) {\n        orders.forEach(this::place);  // no new transaction per order!\n    }\n    @Transactional(propagation = Propagation.REQUIRES_NEW)\n    public void place(Order o) { ... }\n}"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Which methods can @Transactional apply to?",
+   "a": "Methods called through the proxy from outside the bean: public ones, and since Spring 6 also protected and package-private methods on class-based (CGLIB) proxies. Never private, final or static methods, and never a call from inside the same object.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Propagation: REQUIRED vs REQUIRES_NEW (and the others)?",
+   "a": "REQUIRED (default): join the current transaction or start one. REQUIRES_NEW: suspend the current one and run in a new, independent transaction that commits or rolls back on its own, e.g. an audit log that must survive the caller's rollback. Others: NESTED (a savepoint in the outer), MANDATORY (fail if none), SUPPORTS, NOT_SUPPORTED, NEVER.",
+   "bullets": [
+    "REQUIRES_NEW takes a second connection while the first is held: watch the pool size."
+   ],
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Which exceptions trigger a rollback by default?",
+   "a": "Only unchecked ones (RuntimeException) and Errors. A checked exception commits the transaction. Use @Transactional(rollbackFor = Exception.class) to roll back on checked exceptions too, or noRollbackFor to keep committing for certain runtime ones.",
+   "code": {
+    "lang": "java",
+    "code": "@Transactional(rollbackFor = Exception.class)\npublic void transfer(...) throws InsufficientFundsException { ... }"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "What is UnexpectedRollbackException?",
+   "a": "An outer @Transactional method calls an inner REQUIRED method that throws a runtime exception; the inner proxy marks the shared transaction rollback-only. The outer method catches the exception and carries on, but at commit Spring finds the rollback-only flag, rolls back and throws UnexpectedRollbackException. If the inner work may fail independently, give it REQUIRES_NEW (or NESTED).",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What does @Transactional(readOnly = true) do?",
+   "a": "It hints that nothing will be written. With Hibernate the session flush mode becomes MANUAL and dirty checking snapshots are skipped, saving memory and CPU on big reads; the JDBC connection is set read-only, which some drivers and routing data sources use to send queries to a replica. It does not by itself stop a native UPDATE.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "What are the AOP terms: aspect, advice, pointcut, join point?",
+   "a": "Join point: a point in execution where an aspect can run (in Spring AOP, a method call on a bean). Pointcut: an expression selecting join points (execution(* com.app.service.*.*(..)) or @annotation(Audited)). Advice: the code to run there and when (@Before, @AfterReturning, @AfterThrowing, @After, @Around). Aspect: a class bundling pointcuts and advice. Spring AOP weaves it all through proxies.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "Write an @Around advice that logs how long service methods take.",
+   "a": "An @Around advice gets a ProceedingJoinPoint; call proceed() to run the real method, and time around it.",
+   "code": {
+    "lang": "java",
+    "code": "@Aspect\n@Component\nclass Timing {\n    @Around(\"execution(* com.app.service..*(..))\")\n    Object time(ProceedingJoinPoint pjp) throws Throwable {\n        long start = System.nanoTime();\n        try {\n            return pjp.proceed();\n        } finally {\n            log.info(\"{} took {} ms\", pjp.getSignature().toShortString(),\n                    (System.nanoTime() - start) / 1_000_000);\n        }\n    }\n}"
+   },
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

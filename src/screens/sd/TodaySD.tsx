@@ -5,7 +5,7 @@ import { DeckHeader } from '../../components/DeckSwitcher'
 import { ReviseLayout, ReviseStack, StackSlot } from '../../components/ReviseStack'
 import { ButtonLink, Page } from '../../components/ui'
 import { sd, type ChapterDeck } from '../../content/sd'
-import { extendPlan, limitsFor } from '../../data/actions'
+import { extendPlan, limitsFor, planCards } from '../../data/actions'
 import { useCards, useSettings } from '../../data/hooks'
 import { nextCard, reviseDate, tomorrowCount, stackMix } from '../../data/revise'
 import { loadSession } from '../../data/session'
@@ -14,10 +14,11 @@ import { usePlan } from '../../data/usePlan'
 import { dayKey } from '../../srs/day'
 import { isNew } from '../../srs/queue'
 
-/** Revise for a chapter deck (HLD or LLD): today's stack of cards from read chapters or solved problems. */
+/** Revise for a chapter deck (HLD, LLD or Tech): today's stack of cards from read chapters or topics, or solved problems. */
 export default function TodaySD({ deck = sd }: { deck?: ChapterDeck }) {
   const { id: SD_DECK, chapters, preloadChapters, cardBySlug: sdCardBySlug } = deck
   const lld = deck.route === 'lld'
+  const tech = deck.route === 'tech'
   const cards = useCards(SD_DECK)
   const plan = usePlan(SD_DECK)
   const settings = useSettings()
@@ -34,7 +35,7 @@ export default function TodaySD({ deck = sd }: { deck?: ChapterDeck }) {
   const doneToday = plan ? plan.slugs.length - remaining.length : 0
   const designs = remaining.filter((s) => sdCardBySlug.get(s)?.kind === 'design').length
   const today = plan?.day ?? dayKey(Date.now(), settings.dayStartHour)
-  const reviewable = [...(cards?.values() ?? [])].filter((c) => c.solved && c.fsrs && sdCardBySlug.has(c.slug))
+  const reviewable = planCards(settings, SD_DECK, [...(cards?.values() ?? [])].filter((c) => c.solved && c.fsrs && sdCardBySlug.has(c.slug)))
   // The next card's kind (Concept, Design, Ask first), never its chapter or question.
   const next = cards && remaining.length ? nextCard(remaining, cards, settings.order, Date.now(), loadSession(SD_DECK, today, 'plan')) : null
   const nextKind = next ? sdCardBySlug.get(next)?.kind : undefined
@@ -53,15 +54,17 @@ export default function TodaySD({ deck = sd }: { deck?: ChapterDeck }) {
       <DeckHeader title="Revise" overline={reviseDate()} />
       {cards && read.length === 0 ? (
         <StackSlot
-          title={lld ? "Start with a problem you've solved" : "Start with a chapter you've read"}
+          title={lld ? "Start with a problem you've solved" : tech ? "Start with a topic you've read" : "Start with a chapter you've read"}
           action={
             <ButtonLink to="/browse" size="lg" block>
-              {lld ? 'See problems' : 'See chapters'}
+              {lld ? 'See problems' : tech ? 'See topics' : 'See chapters'}
             </ButtonLink>
           }
         >
           {lld
             ? 'Cards come up once you mark a problem solved: its questions to ask first and its key design decisions.'
+            : tech
+            ? 'Cards come up once you mark a topic as read. Each topic has a one-glance overview and a cheat sheet to look at first.'
             : 'Cards only come up once you mark their chapter as read. Each chapter has a short recap and diagrams to look at first.'}
         </StackSlot>
       ) : (
@@ -77,7 +80,7 @@ export default function TodaySD({ deck = sd }: { deck?: ChapterDeck }) {
               badge={nextKind && <CardKindBadge kind={nextKind} />}
               mix={stackMix(remaining.filter((k) => { const c = cards?.get(k); return !c || isNew(c) }).length, remaining.length)}
               tomorrow={tomorrow}
-              emptyHint={lld ? 'New cards from solved problems come in a few at a time.' : 'New cards from read chapters come in a few at a time.'}
+              emptyHint={lld ? 'New cards from solved problems come in a few at a time.' : tech ? 'New cards from read topics come in a few at a time.' : 'New cards from read chapters come in a few at a time.'}
               keepGoing={plan && read.length > 0 ? { label: 'Keep going: 3 more', busy: extending, onClick: keepGoing } : undefined}
             />
           }

@@ -18,10 +18,11 @@ import { dayKey } from '../srs/day'
 import { useSyncStatus } from '../sync'
 import TodaySD from './sd/TodaySD'
 import { lld } from '../content/lld'
+import { tech } from '../content/tech'
 import { isNew } from '../srs/queue'
 
 export default function Today() {
-  return <DeckPanes dsa={() => <TodayDSA />} sd={() => <TodaySD />} lld={() => <TodaySD deck={lld} />} />
+  return <DeckPanes dsa={() => <TodayDSA />} sd={() => <TodaySD />} lld={() => <TodaySD deck={lld} />} tech={() => <TodaySD deck={tech} />} />
 }
 
 function TodayDSA() {

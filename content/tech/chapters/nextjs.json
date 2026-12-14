@@ -1,0 +1,106 @@
+{
+ "slug": "nextjs",
+ "title": "Next.js essentials",
+ "kind": "concept",
+ "group": "Next.js",
+ "blurb": "App Router vs Pages, server vs client components, SSR, SSG, ISR, CSR, hydration, server actions, caching.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Routing",
+   "bullets": [
+    "App Router (app/, Next 13.4+): nested layouts, Server Components by default, loading and error files, streaming.",
+    "Pages Router (pages/): every page is a Client Component, data via getServerSideProps / getStaticProps."
+   ]
+  },
+  {
+   "heading": "Rendering",
+   "bullets": [
+    "SSR per request, SSG at build, ISR = SSG regenerated in the background, CSR in the browser.",
+    "Hydration attaches React to server-rendered HTML; server and first client render must match.",
+    "Server Actions ('use server') are functions the client calls like RPC: forms and mutations without API routes."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "App vs Pages",
+   "v": "Layouts + RSC + streaming · getServerSideProps / getStaticProps."
+  },
+  {
+   "k": "'use client'",
+   "v": "Marks the boundary where client JS starts."
+  },
+  {
+   "k": "SSR / SSG / ISR / CSR",
+   "v": "Per request · at build · rebuilt after revalidate seconds · in the browser."
+  },
+  {
+   "k": "Hydration mismatch",
+   "v": "Date.now(), Math.random(), window checks in render."
+  },
+  {
+   "k": "Server Actions",
+   "v": "'use server' async functions; validate and authorize inside."
+  },
+  {
+   "k": "Caching",
+   "v": "fetch cache / revalidate, revalidatePath, revalidateTag; Next 15 fetches are uncached by default."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "App Router vs Pages Router?",
+   "a": "The Pages Router (pages/) maps files to routes; pages are client components that get data from getServerSideProps or getStaticProps. The App Router (app/, stable since Next 13.4) adds nested layouts that persist between pages, React Server Components by default, async components that fetch directly, loading.tsx / error.tsx per segment, streaming, and Server Actions. New projects use the App Router.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Server vs client components in Next.js?",
+   "a": "In the App Router every component is a Server Component unless its file starts with 'use client'. Server Components fetch data and use secrets on the server and ship no JS. Client Components are needed for state, effects, event handlers and browser APIs. Keep 'use client' at the leaves (a button, a form) and pass server-fetched data down as props.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "SSR vs SSG vs ISR vs CSR?",
+   "a": "SSR renders HTML on every request: always fresh, slower and costs server time (dashboards, per-user pages). SSG renders at build time: fastest, served from a CDN, but stale until the next build (docs, marketing). ISR is SSG that regenerates a page in the background after a revalidate interval or on demand (product pages). CSR sends a shell and renders in the browser: fine behind a login, poor for SEO.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What is hydration, and what causes a hydration mismatch?",
+   "a": "The server sends HTML; in the browser React renders the same tree and attaches event handlers to the existing DOM instead of rebuilding it. If the first client render differs from the server HTML (Date.now(), Math.random(), locale formatting, typeof window checks, invalid HTML nesting), React warns and may re-render that part on the client. Move browser-only values into an effect.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What are Server Actions?",
+   "a": "Async functions marked 'use server' that run on the server but can be called from client code or passed as a form's action; Next creates the endpoint. Used for mutations (create a post, update a profile) without writing API routes, and they work with progressive enhancement. Treat them as public endpoints: validate input and check authorization inside.",
+   "code": {
+    "lang": "ts",
+    "code": "// app/actions.ts\n'use server';\nexport async function addTodo(formData: FormData) {\n  const title = String(formData.get('title') ?? '').trim();\n  if (!title) return;\n  await db.todo.create({ data: { title } });\n  revalidatePath('/todos');\n}\n// <form action={addTodo}><input name=\"title\" /></form>"
+   },
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How does caching work in the Next.js App Router?",
+   "a": "Several layers: fetch results can be cached on the server with a revalidate time or tags, whole routes can be statically rendered and cached, and the client router caches visited segments. Invalidate with revalidatePath or revalidateTag after a mutation. Defaults changed in Next 15: fetch and GET route handlers are no longer cached unless you opt in (cache: 'force-cache', or the newer 'use cache' directive).",
+   "companies": [
+    "product"
+   ]
+  }
+ ],
+ "diagrams": []
+}

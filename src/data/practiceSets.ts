@@ -4,8 +4,9 @@ import { patternName, patternOf } from '../content/patterns'
 import { chapterDeckOf } from '../content/chapterDecks'
 import { DESIGN_ID } from '../content/chapterDeck'
 import { LLD_DECK } from '../content/lld'
+import { TECH_DECK, inFocus, tech } from '../content/tech'
 import { pickInterview, pickRandom, rng, weakCards } from '../srs/modes'
-import { reviewableCards } from './actions'
+import { getSettings, reviewableCards } from './actions'
 import { db } from './db'
 import { practiceDeck, type ReviseMode } from './practice'
 
@@ -21,7 +22,7 @@ export function groupOf(deck: string, slug: string): { id: string; name: string 
   const cd = chapterDeckOf(deck)
   if (cd) {
     const ch = cd.cardBySlug.get(slug)?.chapter
-    return { id: ch?.slug ?? '?', name: ch ? (deck === LLD_DECK ? ch.title : `${ch.number}. ${ch.title}`) : '?' }
+    return { id: ch?.slug ?? '?', name: ch ? (deck === LLD_DECK || deck === TECH_DECK ? ch.title : `${ch.number}. ${ch.title}`) : '?' }
   }
   const p = patternOf(slug)?.primary ?? '?'
   return { id: p, name: patternName(p) }
@@ -65,6 +66,11 @@ export async function buildPracticeQueue(deck: string, mode: ReviseMode, n: numb
   if (mode === 'random') return pickRandom(pool, n, rand)
   // Interview. HLD: design walkthroughs. LLD: the problems' cards (ask first and key decisions), not pattern theory.
   const cd = chapterDeckOf(deck)
+  // Tech: cards for your focus company type, spread across topics.
+  if (deck === TECH_DECK) {
+    const { techFocus } = await getSettings()
+    return pickInterview(pool.filter((s) => inFocus(tech.cardBySlug.get(s), techFocus)), n, (s) => ({ hard: true, pattern: tech.cardBySlug.get(s)?.chapter.slug ?? '?' }), rand)
+  }
   if (cd && deck === LLD_DECK) return pickRandom(pool.filter((s) => cd.cardBySlug.get(s)?.chapter.kind !== 'block'), n, rand)
   if (cd) return pickRandom(pool.filter((s) => s.endsWith(`/${DESIGN_ID}`)), n, rand)
   return pickInterview(pool, n, (s) => ({ hard: problemBySlug.get(s)?.difficulty !== 'Easy', pattern: patternOf(s)?.primary ?? '?' }), rand)

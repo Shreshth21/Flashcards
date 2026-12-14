@@ -1,0 +1,210 @@
+{
+ "slug": "spring-jpa",
+ "title": "JPA and Hibernate",
+ "kind": "concept",
+ "group": "Spring",
+ "blurb": "Entity states, lazy vs eager, LazyInitializationException, N+1 and its fixes, caches, dirty checking.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Persistence context",
+   "bullets": [
+    "The persistence context (first-level cache) tracks managed entities for one EntityManager / transaction.",
+    "States: transient (new), managed, detached (context closed), removed.",
+    "Dirty checking: changes to managed entities are flushed automatically at commit; no save() needed."
+   ]
+  },
+  {
+   "heading": "Fetching",
+   "bullets": [
+    "Defaults: @ManyToOne and @OneToOne are EAGER; @OneToMany and @ManyToMany are LAZY. Make everything LAZY and fetch per query.",
+    "LazyInitializationException: touching a lazy association after the session closed.",
+    "N+1: one query for the parents plus one per parent for its children. Fix with JOIN FETCH, @EntityGraph, @BatchSize or a DTO projection."
+   ]
+  },
+  {
+   "heading": "Caching and concurrency",
+   "bullets": [
+    "First-level cache: per persistence context, always on. Second-level: shared across sessions, opt-in (Ehcache, Caffeine via JCache).",
+    "@Version gives optimistic locking: a stale update throws OptimisticLockException."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Entity states",
+   "v": "Transient → managed (persist) → detached (close/clear) → merge back; removed."
+  },
+  {
+   "k": "Fetch defaults",
+   "v": "ToOne EAGER, ToMany LAZY."
+  },
+  {
+   "k": "N+1 fixes",
+   "v": "JOIN FETCH · @EntityGraph · @BatchSize · DTO projection."
+  },
+  {
+   "k": "JOIN FETCH + paging",
+   "v": "Collection fetch with pagination is applied in memory (HHH90003004 warning)."
+  },
+  {
+   "k": "Two List fetches",
+   "v": "MultipleBagFetchException; use Set or separate queries."
+  },
+  {
+   "k": "Dirty checking",
+   "v": "Snapshot compare at flush; changes saved without save()."
+  },
+  {
+   "k": "save()",
+   "v": "persist if new, else merge (returns a copy)."
+  },
+  {
+   "k": "getReferenceById",
+   "v": "Lazy proxy, no SELECT until used (was getOne)."
+  },
+  {
+   "k": "open-in-view",
+   "v": "On by default in Boot (with a warning); turn it off."
+  },
+  {
+   "k": "mappedBy",
+   "v": "Marks the inverse side; the owning side has the foreign key."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What are the JPA entity states?",
+   "a": "Transient: a new object the persistence context doesn't know. Managed: attached to the current persistence context, so its changes are tracked and flushed. Detached: was managed, but the context closed or it was evicted; changes are not tracked. Removed: scheduled for deletion at flush.",
+   "bullets": [
+    "persist(): transient → managed. merge(): copies a detached object's state onto a managed one and returns that managed copy."
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What does Spring Data's save() actually do?",
+   "a": "If the entity is new (null id, or null @Version) it calls persist; otherwise merge, which may first SELECT the row and returns a different, managed instance; use the return value. On an already-managed entity you don't need save() at all: dirty checking writes the changes at commit.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Lazy vs eager loading, and what are the defaults?",
+   "a": "Eager loads the association with the entity; lazy loads it on first access through a proxy. Defaults: @ManyToOne and @OneToOne are EAGER, @OneToMany and @ManyToMany are LAZY. Best practice: make everything LAZY and fetch what each use case needs in its query, because eager can't be turned off per query.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What causes LazyInitializationException and how do you fix it?",
+   "a": "Accessing a lazy association after the persistence context closed, e.g. in the controller or during JSON serialization after the @Transactional service returned. Fix by loading what you need inside the transaction: JOIN FETCH or @EntityGraph, or map to a DTO in the service. Not by enabling open-in-view or hibernate.enable_lazy_load_no_trans, which hide extra queries.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What is the N+1 select problem?",
+   "a": "Loading N parents with one query and then touching a lazy collection or association on each runs N more queries: 1 + N round trips. It hides in loops and in JSON serialization. Spot it with SQL logging (spring.jpa.show-sql or a datasource proxy) or Hibernate statistics.",
+   "code": {
+    "lang": "java",
+    "code": "List<Order> orders = orderRepo.findAll();         // 1 query\norders.forEach(o -> o.getItems().size());          // +1 query per order"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How do you fix N+1 in Spring Data JPA?",
+   "a": "Fetch the association in the same query with JOIN FETCH or an @EntityGraph, or batch the lazy loads with @BatchSize (one IN query per batch), or select a DTO projection with just the columns you need.",
+   "code": {
+    "lang": "java",
+    "code": "@Query(\"select distinct o from Order o join fetch o.items where o.status = :s\")\nList<Order> findWithItems(@Param(\"s\") Status s);\n\n@EntityGraph(attributePaths = {\"items\", \"customer\"})\nList<Order> findByStatus(Status s);\n\n@OneToMany(mappedBy = \"order\")\n@BatchSize(size = 50)\nprivate List<OrderItem> items;"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "What are the pitfalls of JOIN FETCH?",
+   "a": "Fetching a collection with pagination: Hibernate can't limit rows in SQL, so it loads everything and pages in memory (warning HHH90003004; or an error if you enable fail_on_pagination_over_collection_fetch). Fetching two List (bag) collections at once throws MultipleBagFetchException, and even with Sets it makes a cartesian product. Page the ids first, then fetch by ids; or use @BatchSize.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "First-level vs second-level cache in Hibernate?",
+   "a": "First-level: the persistence context itself, one per EntityManager or transaction, always on; the same id returns the same object and repeated finds don't hit the DB. Second-level: shared across sessions and the whole app, opt-in per entity (@Cacheable plus a provider like Ehcache or Caffeine), best for read-mostly reference data. There is also a separate query cache.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "What is dirty checking?",
+   "a": "Hibernate keeps a snapshot of each managed entity when it loads it. At flush (before commit or before a query that needs fresh data) it compares the entity with the snapshot and issues UPDATEs for changed ones. So inside a transaction, setting a field is enough; calling save() is unnecessary.",
+   "code": {
+    "lang": "java",
+    "code": "@Transactional\npublic void rename(Long id, String name) {\n    Customer c = repo.findById(id).orElseThrow();\n    c.setName(name);  // UPDATE runs at commit\n}"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "findById vs getReferenceById?",
+   "a": "findById runs a SELECT (or hits the first-level cache) and returns Optional.empty if there is no row. getReferenceById (formerly getOne) returns an uninitialized proxy without querying, which is ideal for setting a foreign key (order.setCustomer(ref)); it throws EntityNotFoundException only when the proxy is first used and the row doesn't exist.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "How does optimistic locking with @Version work?",
+   "a": "Add a @Version column. Every UPDATE includes \"WHERE id = ? AND version = ?\" and increments the version. If someone else updated the row first, zero rows match and Hibernate throws OptimisticLockException (Spring: ObjectOptimisticLockingFailureException); you retry or return 409.",
+   "code": {
+    "lang": "java",
+    "code": "@Entity\nclass Account {\n    @Id Long id;\n    BigDecimal balance;\n    @Version long version;\n}"
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c12",
+   "q": "What are the owning side and mappedBy in a bidirectional relationship?",
+   "a": "The owning side holds the foreign key and is the one JPA reads when writing: in @OneToMany/@ManyToOne that is the @ManyToOne side. The other side says mappedBy = \"field\" and is ignored for writes, so set both sides in code (helper methods like addItem) or the relationship won't be saved.",
+   "code": {
+    "lang": "java",
+    "code": "@OneToMany(mappedBy = \"order\", cascade = CascadeType.ALL, orphanRemoval = true)\nprivate List<OrderItem> items = new ArrayList<>();\n\nvoid addItem(OrderItem i) { items.add(i); i.setOrder(this); }"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

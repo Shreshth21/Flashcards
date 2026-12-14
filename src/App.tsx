@@ -38,6 +38,7 @@ import { DECKS, useDeck } from './data/deck'
 import { prefetchCommon, prefetchPace } from './data/hooks'
 import { SD_DECK } from './content/sd'
 import { LLD_DECK, lld } from './content/lld'
+import { TECH_DECK, tech } from './content/tech'
 import { useScrollRestoration } from './lib/scroll'
 import { Button, buttonClass, KeyHints, Toast } from './components/ui'
 import { DeckSwitcher } from './components/DeckSwitcher'
@@ -80,7 +81,7 @@ function SideNav() {
   const plan = usePlan(deck)
   const { pathname } = useLocation()
   // Problem, chapter and pattern pages belong to Browse.
-  const inBrowse = /^\/(p|sd|lld|pattern)\//.test(pathname)
+  const inBrowse = /^\/(p|sd|lld|tech|pattern)\//.test(pathname)
   const left = plan?.remaining.length
   const today =
     plan === undefined ? '\u00a0' : left ? (
@@ -120,7 +121,7 @@ function SideNav() {
         ))}
       </div>
       <div className="mt-5 flex flex-col gap-2">
-        <NavLink to={deck === SD_DECK ? '/review/sd' : deck === LLD_DECK ? '/review/lld' : '/review'} end className={buttonClass({ block: true })}>
+        <NavLink to={deck === SD_DECK ? '/review/sd' : deck === LLD_DECK ? '/review/lld' : deck === TECH_DECK ? '/review/tech' : '/review'} end className={buttonClass({ block: true })}>
           Start review
         </NavLink>
         <p className="px-3 text-small text-text-muted">{today}</p>
@@ -197,7 +198,7 @@ function Shell() {
   }, [])
   // Reviews and drills take the whole screen.
   const inReview = pathname.startsWith('/review') || pathname.startsWith('/practice/')
-  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/lld/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
+  const showTabs = !inReview && !pathname.startsWith('/p/') && !pathname.startsWith('/sd/') && !pathname.startsWith('/lld/') && !pathname.startsWith('/tech/') && !pathname.startsWith('/pattern/') && !pathname.startsWith('/import')
   return (
     <div className={`${showTabs ? 'pb-24 lg:pb-0' : ''} ${inReview ? '' : 'lg:pl-60'}`}>
       <UpdateBar />
@@ -209,6 +210,7 @@ function Shell() {
           <Route path="/pattern/:id" element={<PatternPage />} />
           <Route path="/sd/:slug" element={<ChapterPage />} />
           <Route path="/lld/:slug" element={<ChapterPage key="lld" deck={lld} />} />
+          <Route path="/tech/:slug" element={<ChapterPage key="tech" deck={tech} />} />
           <Route path="/p/:slug" element={<ProblemPage />} />
         </Route>
         <Route path="/stats" element={<Stats />} />
@@ -217,6 +219,7 @@ function Shell() {
         <Route path="/review" element={<Review />} />
         <Route path="/review/sd" element={<ReviewSD />} />
         <Route path="/review/lld" element={<ReviewSD key="lld" deck={lld} />} />
+        <Route path="/review/tech" element={<ReviewSD key="tech" deck={tech} />} />
         <Route path="/practice/lld" element={<LldDrill />} />
         <Route path="/revise" element={<Navigate to="/" replace />} />
         <Route path="/practice" element={<Practice />} />

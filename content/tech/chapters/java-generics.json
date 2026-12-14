@@ -1,0 +1,81 @@
+{
+ "slug": "java-generics",
+ "title": "Generics and type erasure",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "Type erasure, PECS (extends vs super), why List<Integer> isn't a List<Number>.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Type erasure",
+   "bullets": [
+    "Generics are checked at compile time and erased at runtime: List<String> and List<Integer> are both just List.",
+    "So: no new T(), no T.class, no instanceof List<String>, no primitive type arguments, no generic arrays."
+   ]
+  },
+  {
+   "heading": "Wildcards",
+   "bullets": [
+    "Generics are invariant: List<Integer> is not a List<Number>. Arrays are covariant and fail at runtime instead (ArrayStoreException).",
+    "PECS: Producer extends, Consumer super. Read from ? extends T, write into ? super T."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Erasure",
+   "v": "Type arguments vanish at runtime; casts are inserted by the compiler."
+  },
+  {
+   "k": "? extends T",
+   "v": "Read as T, can't add (except null)."
+  },
+  {
+   "k": "? super T",
+   "v": "Add T, reads come back as Object."
+  },
+  {
+   "k": "Invariance",
+   "v": "List<Integer> is not a List<Number>; Integer[] is a Number[]."
+  },
+  {
+   "k": "Bridge method",
+   "v": "Compiler-made method that keeps overriding working after erasure."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is type erasure, and what can't you do because of it?",
+   "a": "The compiler checks generic types and then erases them to their bounds (usually Object), adding casts where needed. At runtime List<String> is just List, so you can't write new T(), T.class, instanceof List<String>, new T[n], or use primitives as type arguments.",
+   "bullets": [
+    "It kept Java 5 generics compatible with older bytecode.",
+    "Workaround for creating instances: pass a Class<T> or a Supplier<T>."
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What does PECS mean (? extends vs ? super)?",
+   "a": "Producer extends, consumer super. A parameter you only read T from should be ? extends T; one you only put T into should be ? super T.",
+   "code": {
+    "lang": "java",
+    "code": "static <T> void copy(List<? super T> dst, List<? extends T> src) {\n    for (T t : src) dst.add(t);\n}\ndouble sum(Collection<? extends Number> nums) { ... } // reads only"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Why isn't List<Integer> a subtype of List<Number>?",
+   "a": "If it were, you could add a Double to a list of Integers through the List<Number> reference. Generics are invariant to prevent that at compile time. Arrays are covariant (Integer[] is a Number[]), so the same mistake compiles and throws ArrayStoreException at runtime.",
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

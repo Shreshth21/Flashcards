@@ -4,6 +4,7 @@ import { useDeck } from '../data/deck'
 import { clearTab, loadTab } from '../data/tabSession'
 import { LLD_DECK } from '../content/lld'
 import { SD_DECK } from '../content/sd'
+import { TECH_DECK } from '../content/tech'
 import { DeckHeader } from '../components/DeckSwitcher'
 import { IconArrow, IconCode, IconTarget, IconTimer } from '../components/icons'
 import { ButtonLink, Page, StatLine } from '../components/ui'
@@ -36,8 +37,9 @@ export default function Practice() {
   const llogs = useCachedLiveQuery('practice:lld', () => db.reviews.where('deck').equals(LLD_DRILL_DECK).toArray(), [])
   const l = llogs ? summariseLld(llogs) : undefined
 
+  // Tech has no drill: its Practice tab is the extra revision sessions.
   const drill =
-    deck === SD_DECK ? (
+    deck === TECH_DECK ? null : deck === SD_DECK ? (
       <PracticeCard
         icon={<IconTimer size={22} />}
         title="Estimation drill"

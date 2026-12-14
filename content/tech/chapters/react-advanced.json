@@ -1,0 +1,179 @@
+{
+ "slug": "react-advanced",
+ "title": "Performance and modern React",
+ "kind": "concept",
+ "group": "React",
+ "blurb": "Re-renders, memo, useMemo vs useCallback, Context vs Redux, batching and transitions, Suspense, Server Components, React 19.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Re-renders and memoization",
+   "bullets": [
+    "Re-renders are usually cheap; measure with the React DevTools Profiler before optimising.",
+    "React.memo skips a child's render when its props are shallow-equal; useMemo caches a value; useCallback caches a function so a memoized child sees the same prop.",
+    "Context re-renders every consumer when its value changes; split contexts or memoize the value."
+   ]
+  },
+  {
+   "heading": "React 18 and 19",
+   "bullets": [
+    "18: createRoot, automatic batching everywhere, transitions (useTransition, useDeferredValue), Suspense for data and streaming SSR.",
+    "19: Actions (async transitions, useActionState, useOptimistic, form action), the use() API, ref as a regular prop, Server Components and Server Functions stable.",
+    "The React Compiler can add memoization automatically (separate tool, not part of React 19)."
+   ]
+  },
+  {
+   "heading": "App structure",
+   "bullets": [
+    "Server state (from APIs) belongs in a data library like TanStack Query; client state in useState, Context or a store (Redux Toolkit, Zustand).",
+    "Split code with React.lazy + Suspense; catch render errors with an error boundary."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "React.memo",
+   "v": "Skip render if props are shallow-equal."
+  },
+  {
+   "k": "useMemo",
+   "v": "Cache an expensive value between renders."
+  },
+  {
+   "k": "useCallback",
+   "v": "Cache a function identity (for memo children, effect deps)."
+  },
+  {
+   "k": "Context",
+   "v": "Avoids prop drilling; every consumer re-renders on change."
+  },
+  {
+   "k": "Redux",
+   "v": "One store, actions, reducers, selectors; DevTools; for big shared state."
+  },
+  {
+   "k": "Batching",
+   "v": "React 18: all updates in one tick → one render."
+  },
+  {
+   "k": "useTransition",
+   "v": "Mark an update non-urgent; input stays responsive."
+  },
+  {
+   "k": "Suspense",
+   "v": "Show a fallback while a lazy component or data loads."
+  },
+  {
+   "k": "Server Components",
+   "v": "Run only on the server, no JS shipped, can't use state or effects."
+  },
+  {
+   "k": "Error boundary",
+   "v": "Class with getDerivedStateFromError; catches render errors below it."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "When does a React component re-render?",
+   "a": "When its own state changes, when its parent re-renders (even with the same props, unless it is memoized), or when a context it reads changes. A prop change alone never causes a render; it is always the parent rendering. Re-rendering is usually fine; only optimise what the Profiler shows is slow.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What does React.memo do and when does it fail?",
+   "a": "It wraps a component so React skips rendering it when its props are shallow-equal to last time. It fails when a parent passes a new object, array or inline function every render, because those are new references each time: stabilise them with useMemo and useCallback, or pass primitives.",
+   "code": {
+    "lang": "ts",
+    "code": "const Row = memo(function Row({ item, onSelect }: Props) { ... });\n\n// In the parent: keep onSelect the same function between renders\nconst onSelect = useCallback((id: string) => setSelected(id), []);"
+   },
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "useMemo vs useCallback?",
+   "a": "useMemo(() => compute(a, b), [a, b]) caches a computed value until a dependency changes: expensive calculations, or keeping an object identity stable. useCallback(fn, deps) caches the function itself; it is useMemo(() => fn, deps). Both only help when something compares identities (memo children, effect deps) or the computation is genuinely costly.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Context vs Redux (or another store)?",
+   "a": "Context passes a value down the tree without prop drilling; good for rarely changing data like theme, locale or the signed-in user. Every consumer re-renders whenever the value changes, and there is no tooling. Redux Toolkit (or Zustand) is for large, frequently changing shared client state: selectors so components subscribe to slices, middleware, DevTools time travel. Server data is better in TanStack Query or RTK Query.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What is automatic batching in React 18?",
+   "a": "React groups several state updates into one re-render. Before 18 that only happened inside React event handlers; with createRoot it also happens in promises, timeouts and native handlers. flushSync opts out when you need the DOM updated immediately.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What do useTransition and useDeferredValue do?",
+   "a": "They mark work as non-urgent so urgent updates (typing, clicking) stay responsive. useTransition wraps a state update in startTransition and gives an isPending flag; React can interrupt that render if new input arrives. useDeferredValue gives a lagging copy of a value to render the heavy part (a big filtered list) from.",
+   "code": {
+    "lang": "ts",
+    "code": "const [isPending, startTransition] = useTransition();\nfunction onChange(e: ChangeEvent<HTMLInputElement>) {\n  setQuery(e.target.value);                       // urgent\n  startTransition(() => setFilter(e.target.value)); // can wait\n}"
+   },
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "How do code splitting and Suspense work?",
+   "a": "React.lazy(() => import('./Settings')) loads a component's code only when it first renders. Wrap it in <Suspense fallback={…}>, which shows the fallback until the code (or, with a Suspense-enabled data library or use(), the data) is ready. Typically used per route.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What are React Server Components, at a glance?",
+   "a": "Components that run only on the server (at build time or per request): they can be async, read databases or files directly, and send rendered output, not their code, to the browser, so bundles shrink. They can't use state, effects or browser APIs; interactive parts are Client Components marked 'use client', which Server Components can render and pass serializable props to. Next.js App Router uses them by default.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "What is new in React 19?",
+   "a": "Actions: async functions in transitions handle pending state, errors and optimistic updates; forms accept action={fn}; with useActionState and useOptimistic (and useFormStatus in react-dom). The use() API reads a promise or context, even conditionally. ref is a regular prop (forwardRef no longer needed), <Context> works as a provider, and document metadata (title, meta) can be rendered anywhere. Server Components and Server Functions are stable.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "What does StrictMode do?",
+   "a": "In development only, it renders components twice and runs effects mount → cleanup → mount again, to surface impure renders and effects without proper cleanup. It also warns about deprecated APIs. Nothing changes in production.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "What is an error boundary?",
+   "a": "A component that catches errors thrown while rendering its children and shows a fallback instead of unmounting the whole app. It must be a class with static getDerivedStateFromError (and componentDidCatch for logging), or use a library like react-error-boundary. It does not catch errors in event handlers or async code.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

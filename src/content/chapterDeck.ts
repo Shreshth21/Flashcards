@@ -1,7 +1,8 @@
 /**
- * A "chapter deck": readable units (book chapters, LLD problems) and shared units (building blocks,
- * LLD patterns), each with reviewable cards. The HLD deck (sd.ts) and the LLD deck (lld.ts) are
- * both built by makeChapterDeck from their own catalog, build-time index and on-demand loaders.
+ * A "chapter deck": readable units (book chapters, LLD problems, Tech topics) and shared units (building
+ * blocks, LLD patterns), each with reviewable cards. The HLD deck (sd.ts), the LLD deck (lld.ts) and the
+ * Tech deck (tech.ts) are all built by makeChapterDeck from their own catalog, build-time index and
+ * on-demand loaders.
  *
  * Progress keys (CardState.slug, stored as `<deck>:<slug>`):
  *   <chapter>            the chapter itself: solved = "marked as read" (LLD: solved), plus its note. No FSRS state.
@@ -28,6 +29,26 @@ export interface ConceptCard {
   diagram?: string
   /** A likely interviewer follow-up and a short answer. Doesn't affect rating. */
   followUp?: { q: string; a: string }
+  /** Tech: a short snippet, shown with the answer when the code is the point. */
+  code?: CardCode
+  /** Tech: version tags ("Java 8", "Java 17+", "Java 21"). */
+  tags?: string[]
+  /** Tech: the kinds of company that ask it most (see tech.ts COMPANIES). */
+  companies?: string[]
+}
+
+export interface CardCode {
+  lang: CodeLang
+  code: string
+}
+
+/** Languages the card snippets and cheat sheets are highlighted in. */
+export type CodeLang = 'java' | 'sql' | 'ts'
+
+/** One line of a chapter's cheat sheet: a term and the one thing to remember about it. */
+export interface CheatRow {
+  k: string
+  v: string
 }
 
 export interface DesignStage {
@@ -94,6 +115,8 @@ export interface ChapterContent {
   askFirst?: AskFirst[]
   /** LLD: the worked solution's source files, and how to run it. */
   code?: { language: string; files: CodeFile[]; run?: string }
+  /** Tech: the compact cheat sheet (the recap is the chapter's one-glance overview). */
+  cheat?: CheatRow[]
 }
 
 export interface ChapterEntry {
@@ -104,8 +127,16 @@ export interface ChapterEntry {
   kind: ChapterKind
   /** LLD problems: how hard it is. */
   difficulty?: 'easy' | 'medium' | 'hard'
-  /** LLD patterns: the group it is listed under (Principles, Creational, …). */
+  /** LLD patterns: the group it is listed under (Principles, Creational, …). Tech: the topic (Java, Spring, …). */
   group?: string
+}
+
+/** What the build-time index keeps of a card: enough for lists, scheduling and filters. */
+export interface CardIndex {
+  id: string
+  q: string
+  tags?: string[]
+  companies?: string[]
 }
 
 /** A chapter as listed (from the build-time index); load the full text with loadChapter / useChapterContent. */
@@ -113,7 +144,7 @@ export type Chapter = ChapterEntry & {
   blurb: string
   readMinutes: number
   hasContent: boolean
-  cardRefs: { id: string; q: string }[]
+  cardRefs: CardIndex[]
   hasDesign: boolean
   hasAsk: boolean
   usedIn: UsedIn[]
@@ -127,6 +158,9 @@ export interface SdCardRef {
   id: string
   /** The question (concept cards), "<chapter>: design" (design card) or "<chapter>: what do you ask first?". */
   q: string
+  /** Tech concept cards: version tags and company types. */
+  tags?: string[]
+  companies?: string[]
 }
 
 /** A card with its full text, once the chapter is loaded. */
@@ -139,7 +173,7 @@ export type SdCard =
 export interface IndexEntry {
   blurb: string
   readMinutes: number
-  cards: { id: string; q: string }[]
+  cards: CardIndex[]
   hasDesign: boolean
   hasAsk?: boolean
   usedIn?: UsedIn[]
@@ -152,7 +186,7 @@ export interface ChapterDeckConfig {
   catalog: ChapterEntry[]
   index: Record<string, IndexEntry>
   loaders: Record<string, () => Promise<ChapterContent>>
-  /** "Ch. 4" / "Building block" for HLD; "Medium" / "Pattern" for LLD. */
+  /** "Ch. 4" / "Building block" for HLD; "Medium" / "Pattern" for LLD; the topic for Tech. */
   label: (ch: Pick<ChapterEntry, 'kind' | 'number' | 'difficulty' | 'group'>) => string
 }
 
@@ -185,7 +219,7 @@ export function makeChapterDeck(cfg: ChapterDeckConfig) {
   function cardsOf(chapter: Chapter): SdCardRef[] {
     const out: SdCardRef[] = []
     if (chapter.hasAsk) out.push({ slug: cardSlug(chapter.slug, ASK_ID), chapter, kind: 'ask', id: ASK_ID, q: `${chapter.title}: what do you ask first?` })
-    out.push(...chapter.cardRefs.map((c): SdCardRef => ({ slug: cardSlug(chapter.slug, c.id), chapter, kind: 'concept', id: c.id, q: c.q })))
+    out.push(...chapter.cardRefs.map((c): SdCardRef => ({ slug: cardSlug(chapter.slug, c.id), chapter, kind: 'concept', id: c.id, q: c.q, tags: c.tags, companies: c.companies })))
     if (chapter.hasDesign) out.push({ slug: cardSlug(chapter.slug, DESIGN_ID), chapter, kind: 'design', id: DESIGN_ID, q: `${chapter.title}: design` })
     return out
   }

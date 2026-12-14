@@ -1,0 +1,310 @@
+{
+ "slug": "java-streams",
+ "title": "Streams and functional",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "Lambdas, map vs flatMap, collectors, Optional, and the classic stream coding questions.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "How streams work",
+   "bullets": [
+    "source → intermediate ops (lazy: filter, map, sorted) → one terminal op (collect, reduce, forEach) that runs the pipeline.",
+    "Nothing runs until the terminal op; elements flow one at a time and short-circuit ops (findFirst, anyMatch, limit) stop early.",
+    "A stream can be consumed once. It never changes its source."
+   ]
+  },
+  {
+   "heading": "Functional pieces",
+   "bullets": [
+    "Function<T,R>, Predicate<T>, Supplier<T>, Consumer<T>, BiFunction, UnaryOperator; any single-abstract-method interface takes a lambda.",
+    "Lambdas capture only effectively final locals.",
+    "Method references: static (Integer::parseInt), bound (str::length), unbound (String::length), constructor (ArrayList::new)."
+   ]
+  },
+  {
+   "heading": "Collectors to know cold",
+   "bullets": [
+    "groupingBy(key, counting() | averagingDouble | mapping | maxBy), partitioningBy(predicate).",
+    "toMap(key, value, merge): without a merge function duplicate keys throw IllegalStateException.",
+    "joining(\", \"), toList() (Java 16+, unmodifiable), Collectors.toSet()."
+   ]
+  },
+  {
+   "heading": "Optional",
+   "bullets": [
+    "A return type for \"maybe no result\". Use map/filter/orElse/orElseThrow; avoid get().",
+    "orElse(x) always evaluates x; orElseGet(supplier) only when empty.",
+    "Not for fields, parameters or collections."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "map vs flatMap",
+   "v": "One-to-one · one-to-many, flattened."
+  },
+  {
+   "k": "Lazy",
+   "v": "Intermediate ops run only when a terminal op pulls."
+  },
+  {
+   "k": "Frequency",
+   "v": "groupingBy(Function.identity(), counting())."
+  },
+  {
+   "k": "Second highest",
+   "v": "distinct().sorted(reverseOrder()).skip(1).findFirst()."
+  },
+  {
+   "k": "First non-repeated",
+   "v": "groupingBy(identity(), LinkedHashMap::new, counting()), first with count 1."
+  },
+  {
+   "k": "toMap duplicates",
+   "v": "Pass a merge function, e.g. (a, b) -> a."
+  },
+  {
+   "k": "reduce vs collect",
+   "v": "Combine immutable values · fill a mutable container."
+  },
+  {
+   "k": "orElse vs orElseGet",
+   "v": "Eager · lazy."
+  },
+  {
+   "k": "Parallel streams",
+   "v": "Only for big, CPU-bound, stateless work; common ForkJoinPool."
+  },
+  {
+   "k": "Stream.toList()",
+   "v": "Java 16+; unmodifiable list."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Intermediate vs terminal operations, and what does \"lazy\" mean?",
+   "a": "Intermediate ops (filter, map, sorted, distinct) return a new stream and do nothing yet. The terminal op (collect, forEach, reduce, count, findFirst) triggers the pipeline, pulling elements through one at a time, so short-circuiting ops can stop early.",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "map vs flatMap?",
+   "a": "map turns each element into exactly one element. flatMap turns each element into a stream and flattens them into one stream.",
+   "code": {
+    "lang": "java",
+    "code": "List<List<String>> nested = ...;\nList<String> flat = nested.stream().flatMap(List::stream).toList();"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Find the second-highest salary with streams.",
+   "a": "Distinct, sort descending, skip one, take the first. Distinct matters: with two top earners the answer is the next lower salary.",
+   "code": {
+    "lang": "java",
+    "code": "Optional<Integer> second = salaries.stream()\n        .distinct()\n        .sorted(Comparator.reverseOrder())\n        .skip(1)\n        .findFirst();\n\n// From employees:\nemployees.stream().map(Employee::salary).distinct()\n        .sorted(Comparator.reverseOrder()).skip(1).findFirst();"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Count the frequency of each word (or character) with streams.",
+   "a": "groupingBy the element itself with counting().",
+   "code": {
+    "lang": "java",
+    "code": "Map<String, Long> freq = Arrays.stream(text.split(\"\\\\s+\"))\n        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));\n\nMap<Character, Long> chars = text.chars().mapToObj(c -> (char) c)\n        .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Find the first non-repeated character with streams.",
+   "a": "Count characters into a LinkedHashMap (keeps first-seen order), then take the first with count 1.",
+   "code": {
+    "lang": "java",
+    "code": "Optional<Character> first = s.chars().mapToObj(c -> (char) c)\n        .collect(Collectors.groupingBy(Function.identity(),\n                LinkedHashMap::new, Collectors.counting()))\n        .entrySet().stream()\n        .filter(e -> e.getValue() == 1)\n        .map(Map.Entry::getKey)\n        .findFirst();"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How should Optional be used?",
+   "a": "As a return type when a result may be missing. Chain map, filter, orElse, orElseGet or orElseThrow instead of isPresent() + get(). Don't use it for fields, method parameters or inside collections, and never return null from a method that returns Optional.",
+   "code": {
+    "lang": "java",
+    "code": "String city = userRepo.findById(id)\n        .map(User::address)\n        .map(Address::city)\n        .orElse(\"Unknown\");"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "followUp": {
+    "q": "orElse vs orElseGet?",
+    "a": "orElse(expr) evaluates expr even when a value is present; orElseGet(() -> expr) only calls it when empty. Use orElseGet for anything costly."
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "What is a functional interface? Name the main ones.",
+   "a": "An interface with exactly one abstract method, so a lambda or method reference can implement it (@FunctionalInterface makes the compiler check). Main ones: Function<T,R> (T → R), Predicate<T> (T → boolean), Supplier<T> (() → T), Consumer<T> (T → void), BiFunction<T,U,R>, UnaryOperator<T>, BinaryOperator<T>.",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What kinds of method references are there?",
+   "a": "Static (Integer::parseInt), an instance method of a particular object (System.out::println), an instance method of an arbitrary object of a type (String::toUpperCase, the object is the first argument), and constructor (ArrayList::new).",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "When should you use parallel streams?",
+   "a": "Rarely: only for large, CPU-bound, stateless work on a splittable source (arrays, ArrayList), measured first. They run on the shared common ForkJoinPool, so blocking I/O there starves everything else, and ordering ops (findFirst, sorted, limit) cost extra.",
+   "bullets": [
+    "findAny is cheaper than findFirst in parallel because it doesn't need encounter order."
+   ],
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "reduce vs collect?",
+   "a": "reduce combines elements into one immutable value with an associative function (sum, max). collect does a mutable reduction into a container (list, map, StringBuilder) through a Collector. Building a list with reduce creates a new list per element.",
+   "code": {
+    "lang": "java",
+    "code": "int total = nums.stream().reduce(0, Integer::sum);\nString csv = names.stream().collect(Collectors.joining(\", \"));"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "What happens with duplicate keys in Collectors.toMap?",
+   "a": "It throws IllegalStateException: Duplicate key. Pass a merge function as the third argument (and a map supplier as the fourth if you need an order).",
+   "code": {
+    "lang": "java",
+    "code": "Map<String, Employee> topByDept = employees.stream().collect(Collectors.toMap(\n        Employee::dept, e -> e,\n        BinaryOperator.maxBy(Comparator.comparing(Employee::salary))));"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c12",
+   "q": "groupingBy vs partitioningBy?",
+   "a": "groupingBy splits by any key into as many groups as there are keys. partitioningBy splits by a predicate into exactly two groups, true and false, both always present.",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c13",
+   "q": "Group employees by department with the average and highest salary.",
+   "a": "groupingBy with a downstream collector.",
+   "code": {
+    "lang": "java",
+    "code": "Map<String, Double> avg = employees.stream().collect(\n        Collectors.groupingBy(Employee::dept, Collectors.averagingDouble(Employee::salary)));\n\nMap<String, Optional<Employee>> top = employees.stream().collect(\n        Collectors.groupingBy(Employee::dept,\n                Collectors.maxBy(Comparator.comparingDouble(Employee::salary))));"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c14",
+   "q": "Find the duplicate elements in a list with streams.",
+   "a": "Keep the ones a Set has already seen, or count and filter counts above one.",
+   "code": {
+    "lang": "java",
+    "code": "Set<Integer> seen = new HashSet<>();\nSet<Integer> dups = list.stream().filter(x -> !seen.add(x)).collect(Collectors.toSet());\n\n// Or, without side effects:\nlist.stream().collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))\n    .entrySet().stream().filter(e -> e.getValue() > 1).map(Map.Entry::getKey).toList();"
+   },
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c15",
+   "q": "Can you reuse a stream? How is a stream different from a collection?",
+   "a": "No: after a terminal op the stream is consumed and using it again throws IllegalStateException. A collection stores data you can iterate many times; a stream is a one-shot pipeline of computations over a source, which can even be infinite (Stream.iterate, generate).",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c16",
+   "q": "Why must variables used in a lambda be effectively final?",
+   "a": "A lambda captures a copy of a local variable's value, and it may run later or on another thread. Allowing changes would make the copy and the variable disagree, so the compiler requires locals that are never reassigned. Fields have no such rule.",
+   "tags": [
+    "Java 8"
+   ],
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

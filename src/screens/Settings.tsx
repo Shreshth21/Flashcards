@@ -4,6 +4,7 @@ import { Button, ChipGroup, ConfirmSheet, Page, PageHeader, Segmented, Sheet, Te
 import { IconChevron } from '../components/icons'
 import { Group, InfoRow, NavRow, Stepper, ToggleRow, ValueRow } from '../components/settingsRows'
 import { problems } from '../content'
+import { COMPANIES, COMPANY_CAVEAT, type CompanyFocus } from '../content/tech'
 import { exportData, importData, resetAll, saveSettings } from '../data/actions'
 import { backupDue, dismissBackupReminder, lastExportAt, recordExport } from '../data/backupReminder'
 import { useSettings } from '../data/hooks'
@@ -23,6 +24,7 @@ const CODE_VIEWS: { value: CodeView; label: string }[] = [
   { value: 'pseudo', label: 'Pseudocode' },
   { value: 'java', label: 'Java' },
 ]
+const FOCUS: { value: CompanyFocus; label: string }[] = [{ value: 'all', label: 'All companies' }, ...COMPANIES.map((c) => ({ value: c.id, label: c.label }))]
 const hourLabel = (h: number) => (h === 0 ? '12:00 am' : `${h}:00 am`)
 const goalLabel = (d: string | null) =>
   d ? new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'Not set'
@@ -211,6 +213,22 @@ export default function SettingsScreen() {
               onTotal={(v) => saveSettings({ lldCardsPerDay: v, lldNewPerDay: Math.min(s.lldNewPerDay, v) })}
               onFresh={(v) => saveSettings({ lldNewPerDay: v })}
             />
+            <LoadRow
+              {...row('tech')}
+              deck="Tech"
+              total={s.techCardsPerDay}
+              fresh={s.techNewPerDay}
+              max={30}
+              freshNote="Cards from topics you mark read."
+              onTotal={(v) => saveSettings({ techCardsPerDay: v, techNewPerDay: Math.min(s.techNewPerDay, v) })}
+              onFresh={(v) => saveSettings({ techNewPerDay: v })}
+            />
+          </Group>
+
+          <Group label="Tech deck" footer={`Tech's daily plan only picks cards tagged with this kind of company; the rest keep their place and come back when you pick All. ${COMPANY_CAVEAT}`}>
+            <ValueRow {...row('focus')} label="Focus on" value={FOCUS.find((f) => f.value === s.techFocus)?.label}>
+              <ChipGroup<CompanyFocus> label="Focus on" value={s.techFocus} onChange={(techFocus) => saveSettings({ techFocus })} options={FOCUS} />
+            </ValueRow>
           </Group>
 
           <Group label="Reviews">
@@ -251,6 +269,9 @@ export default function SettingsScreen() {
             </ValueRow>
             <ValueRow {...row('goal-lld')} label="LLD goal date" value={goalLabel(s.lldGoalDate)}>
               <GoalPicker label="LLD goal date" value={s.lldGoalDate} onChange={(lldGoalDate) => saveSettings({ lldGoalDate })} />
+            </ValueRow>
+            <ValueRow {...row('goal-tech')} label="Tech goal date" value={goalLabel(s.techGoalDate)}>
+              <GoalPicker label="Tech goal date" value={s.techGoalDate} onChange={(techGoalDate) => saveSettings({ techGoalDate })} />
             </ValueRow>
           </Group>
         </div>

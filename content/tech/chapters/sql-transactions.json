@@ -1,0 +1,150 @@
+{
+ "slug": "sql-transactions",
+ "title": "Transactions and locking",
+ "kind": "concept",
+ "group": "SQL",
+ "blurb": "ACID, isolation levels and anomalies, optimistic vs pessimistic locking, deadlocks, safe money transfers.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Guarantees",
+   "bullets": [
+    "ACID: Atomic (all or nothing), Consistent (constraints hold), Isolated (concurrent transactions don't see each other's partial work), Durable (committed survives a crash, via the WAL/redo log).",
+    "Anomalies: dirty read, non-repeatable read, phantom read, lost update.",
+    "Isolation levels: READ UNCOMMITTED → READ COMMITTED (Postgres, Oracle, SQL Server default) → REPEATABLE READ (MySQL InnoDB default) → SERIALIZABLE."
+   ]
+  },
+  {
+   "heading": "Locking",
+   "bullets": [
+    "Pessimistic: lock rows up front (SELECT … FOR UPDATE). For high contention and money.",
+    "Optimistic: no locks; a version column detects a concurrent change and you retry. For low contention.",
+    "Deadlocks: the database detects them and kills one transaction; retry it. Prevent with a consistent lock order and short transactions."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Dirty read",
+   "v": "Seeing uncommitted data. Prevented from READ COMMITTED."
+  },
+  {
+   "k": "Non-repeatable read",
+   "v": "Same row, different value on re-read. Prevented from REPEATABLE READ."
+  },
+  {
+   "k": "Phantom",
+   "v": "Re-run query returns new rows. Prevented by SERIALIZABLE (InnoDB RR mostly too)."
+  },
+  {
+   "k": "Lost update",
+   "v": "Two read-modify-writes overwrite each other."
+  },
+  {
+   "k": "FOR UPDATE",
+   "v": "Exclusive row lock until commit."
+  },
+  {
+   "k": "SKIP LOCKED",
+   "v": "Skip rows others locked: job queues."
+  },
+  {
+   "k": "NOWAIT",
+   "v": "Fail at once instead of waiting."
+  },
+  {
+   "k": "Optimistic",
+   "v": "UPDATE … WHERE id = ? AND version = ?; 0 rows → retry."
+  },
+  {
+   "k": "Deadlock fix",
+   "v": "Same lock order, short transactions, retry on deadlock error."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What does ACID mean?",
+   "a": "Atomicity: all statements commit or none do. Consistency: the transaction moves the database from one valid state to another (constraints, foreign keys). Isolation: concurrent transactions behave as if run in some order, to the degree the isolation level promises. Durability: once committed it survives crashes, because it was written to the write-ahead (redo) log first.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What are dirty reads, non-repeatable reads and phantom reads?",
+   "a": "Dirty read: you read another transaction's uncommitted change, which may roll back. Non-repeatable read: you read a row twice and get different values because someone committed an update in between. Phantom read: you re-run a range query and new rows appear because someone inserted them. Plus the lost update: two transactions read, modify and write the same row and one overwrites the other.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What are the isolation levels and their defaults?",
+   "a": "READ UNCOMMITTED allows dirty reads. READ COMMITTED prevents dirty reads (default in Postgres, Oracle and SQL Server). REPEATABLE READ also prevents non-repeatable reads (default in MySQL InnoDB, which also blocks most phantoms with gap locks). SERIALIZABLE prevents all anomalies, at the cost of more locking or aborted transactions you must retry.",
+   "followUp": {
+    "q": "How do you set it in Spring?",
+    "a": "@Transactional(isolation = Isolation.REPEATABLE_READ); the default uses the database's level."
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Optimistic vs pessimistic locking?",
+   "a": "Pessimistic: lock the rows when you read them (SELECT … FOR UPDATE) so others wait; safe under heavy contention, but holds locks and risks deadlocks. Optimistic: don't lock; keep a version column and update with WHERE version = ?; zero updated rows means someone else won, so retry or report a conflict. Best when conflicts are rare.",
+   "code": {
+    "lang": "sql",
+    "code": "-- pessimistic\nSELECT balance FROM account WHERE id = 1 FOR UPDATE;\n\n-- optimistic\nUPDATE account SET balance = 900, version = version + 1\nWHERE id = 1 AND version = 7;      -- 0 rows → conflict"
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How do database deadlocks happen and how do you handle them?",
+   "a": "Transaction A locks row 1 then wants row 2; B locks row 2 then wants row 1. The database detects the cycle and aborts one with a deadlock error. Handle it by retrying that transaction; prevent it by locking rows in a consistent order (e.g. by id), keeping transactions short, and indexing so updates lock fewer rows.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How do you transfer money between accounts safely?",
+   "a": "One transaction; lock both rows in a fixed order (smaller id first) or use a conditional update; check the balance in the same statement; and record a ledger entry. An idempotency key stops a retried request from transferring twice.",
+   "code": {
+    "lang": "sql",
+    "code": "BEGIN;\nSELECT id FROM account WHERE id IN (:from, :to) ORDER BY id FOR UPDATE;\nUPDATE account SET balance = balance - :amt\n  WHERE id = :from AND balance >= :amt;   -- 0 rows → insufficient funds, ROLLBACK\nUPDATE account SET balance = balance + :amt WHERE id = :to;\nINSERT INTO ledger (from_id, to_id, amount, idempotency_key) VALUES (...);\nCOMMIT;"
+   },
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Shared vs exclusive locks, row vs table locks?",
+   "a": "A shared (read) lock lets others read but not write; an exclusive (write) lock blocks other locks. Row locks lock only the rows touched and allow high concurrency (InnoDB, Postgres); table locks lock everything (some DDL, LOCK TABLE). An UPDATE without a usable index may lock many more rows than intended.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "What are SELECT … FOR UPDATE SKIP LOCKED and NOWAIT for?",
+   "a": "SKIP LOCKED returns only rows nobody else has locked, so several workers can each grab different jobs from one table queue without blocking. NOWAIT fails immediately instead of waiting for a lock (e.g. \"seat already being booked\").",
+   "code": {
+    "lang": "sql",
+    "code": "SELECT id FROM jobs\nWHERE status = 'PENDING'\nORDER BY created_at\nLIMIT 10\nFOR UPDATE SKIP LOCKED;"
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

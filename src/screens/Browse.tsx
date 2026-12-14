@@ -7,6 +7,7 @@ import { DeckPanes } from '../components/DeckPanes'
 import { DeckHeader } from '../components/DeckSwitcher'
 import Chapters from './sd/Chapters'
 import BrowseLLD from './lld/BrowseLLD'
+import BrowseTech from './tech/BrowseTech'
 import PatternList from './PatternList'
 import { Badge, Button, CheckToggle, Chip, ChipGroup, ConfirmSheet, EmptyState, GroupHeader, IconButton, ListRow, Page, RowCard, SectionLabel, Sheet, TextField, TextTabs } from '../components/ui'
 import { allTags, categories, problems } from '../content'
@@ -68,7 +69,7 @@ function saveCollapsed(ids: string[]) {
 }
 
 export default function Browse() {
-  return <DeckPanes dsa={() => <BrowseDSA />} sd={() => <Chapters />} lld={() => <BrowseLLD />} />
+  return <DeckPanes dsa={() => <BrowseDSA />} sd={() => <Chapters />} lld={() => <BrowseLLD />} tech={() => <BrowseTech />} />
 }
 
 function BrowseDSA() {

@@ -1,0 +1,212 @@
+{
+ "slug": "java-basics",
+ "title": "Language basics",
+ "kind": "concept",
+ "group": "Java",
+ "blurb": "equals/hashCode, String pool, exceptions, final vs finally vs finalize.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Object contracts",
+   "bullets": [
+    "equal objects must have equal hashCodes; override both or neither.",
+    "== compares references; equals compares what the class says is \"the same\"."
+   ]
+  },
+  {
+   "heading": "Strings",
+   "bullets": [
+    "String is immutable and final; literals live in the String pool and are shared.",
+    "new String(\"a\") makes a new heap object; intern() returns the pooled one.",
+    "Build strings in loops with StringBuilder (not thread-safe, fast); StringBuffer is the synchronized old one."
+   ]
+  },
+  {
+   "heading": "Exceptions",
+   "bullets": [
+    "Checked (Exception, not RuntimeException): the compiler forces you to catch or declare them.",
+    "Unchecked (RuntimeException, Error): programming bugs or unrecoverable failures; no forced handling.",
+    "finally runs whether or not an exception is thrown; try-with-resources closes AutoCloseable resources for you."
+   ]
+  },
+  {
+   "heading": "Classic one-liners",
+   "bullets": [
+    "final: can't reassign / override / extend. finally: cleanup block. finalize(): deprecated GC hook, never use it.",
+    "Java is always pass-by-value; for objects the value passed is the reference.",
+    "Abstract class: shared state and constructors, single inheritance. Interface: a capability, many per class, default methods since Java 8."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "equals / hashCode",
+   "v": "Equal ⇒ same hashCode. Same hashCode does not imply equal."
+  },
+  {
+   "k": "String pool",
+   "v": "Literals are interned and shared; new String() is not."
+  },
+  {
+   "k": "String vs StringBuilder vs StringBuffer",
+   "v": "Immutable · mutable, fast · mutable, synchronized."
+  },
+  {
+   "k": "Checked exception",
+   "v": "Compile-time: catch or declare (IOException, SQLException)."
+  },
+  {
+   "k": "Unchecked exception",
+   "v": "RuntimeException and Error (NPE, IllegalArgumentException, OOM)."
+  },
+  {
+   "k": "final / finally / finalize",
+   "v": "Modifier · cleanup block · deprecated GC callback."
+  },
+  {
+   "k": "try-with-resources",
+   "v": "Closes AutoCloseable in reverse order; close errors become suppressed."
+  },
+  {
+   "k": "Immutable class",
+   "v": "final class, private final fields, no setters, defensive copies."
+  },
+  {
+   "k": "Pass-by-value",
+   "v": "Methods get a copy of the reference, never the variable."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is the equals and hashCode contract?",
+   "a": "If a.equals(b) then a.hashCode() == b.hashCode(). The reverse need not hold: different objects may share a hashCode (a collision).",
+   "bullets": [
+    "equals must be reflexive, symmetric, transitive, consistent, and x.equals(null) is false.",
+    "hashCode must stay the same while the fields equals uses don't change."
+   ],
+   "code": {
+    "lang": "java",
+    "code": "record Point(int x, int y) {}  // records generate both for you\n\n// By hand:\n@Override public boolean equals(Object o) {\n    return o instanceof Point p && x == p.x && y == p.y;\n}\n@Override public int hashCode() { return Objects.hash(x, y); }"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What breaks if you override equals but not hashCode?",
+   "a": "Hash-based collections. Two \"equal\" keys get different hashCodes, land in different buckets, so map.get(equalKey) returns null and a HashSet keeps duplicates.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "== vs equals for Strings, and what is the String pool?",
+   "a": "== checks it is the same object; equals checks the characters. String literals are interned in the pool, so two equal literals are the same object, but new String(\"a\") is a separate heap object.",
+   "code": {
+    "lang": "java",
+    "code": "String a = \"hi\", b = \"hi\", c = new String(\"hi\");\na == b;          // true: same pooled literal\na == c;          // false: c is a new object\na.equals(c);     // true\na == c.intern(); // true"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Why is String immutable?",
+   "a": "So it can be shared safely: the pool can hand the same instance to everyone, it is thread-safe without locks, its hashCode can be cached (fast HashMap keys), and values checked for security (paths, URLs, class names) can't change after the check.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "String vs StringBuilder vs StringBuffer?",
+   "a": "String is immutable: every + makes a new object. StringBuilder is mutable and fast but not thread-safe. StringBuffer is the same API with synchronized methods; rarely needed today.",
+   "bullets": [
+    "Concatenation in a loop: use StringBuilder; a single expression with + is optimised by the compiler anyway."
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Checked vs unchecked exceptions?",
+   "a": "Checked exceptions extend Exception (not RuntimeException) and must be caught or declared: recoverable conditions like IOException. Unchecked ones extend RuntimeException (or Error): bugs like NullPointerException or IllegalArgumentException, with no forced handling.",
+   "followUp": {
+    "q": "Why do Spring and most modern APIs prefer unchecked?",
+    "a": "Checked exceptions leak through every layer's signature and get swallowed in empty catches. Spring wraps SQLException in its unchecked DataAccessException."
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "final vs finally vs finalize?",
+   "a": "final: a variable can't be reassigned, a method can't be overridden, a class can't be extended. finally: a block after try that always runs for cleanup. finalize(): an Object method the GC might call before collecting; unpredictable, deprecated for removal since Java 18. Use try-with-resources or Cleaner instead.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "Does finally always run?",
+   "a": "Almost: it runs after a return, a break or an exception. It does not run if the JVM stops: System.exit(), a crash or kill, or the thread never leaves the try (infinite loop).",
+   "bullets": [
+    "A return inside finally overrides the try's return and swallows any exception: never do it."
+   ],
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c09",
+   "q": "What does try-with-resources do?",
+   "a": "It closes every resource declared in the header (anything AutoCloseable) when the block ends, in reverse order, even on exceptions. If close() also throws, that exception is added as suppressed to the main one instead of hiding it.",
+   "code": {
+    "lang": "java",
+    "code": "try (var in = new FileInputStream(src);\n     var out = new FileOutputStream(dst)) {\n    in.transferTo(out);\n} // out closed, then in"
+   },
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c10",
+   "q": "How do you make a class immutable?",
+   "a": "Make the class final, fields private final, set them only in the constructor, no setters, and defensively copy mutable inputs and outputs (lists, dates, arrays).",
+   "code": {
+    "lang": "java",
+    "code": "public final class Order {\n    private final List<String> items;\n    public Order(List<String> items) { this.items = List.copyOf(items); }\n    public List<String> items() { return items; } // already unmodifiable\n}"
+   },
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c11",
+   "q": "Abstract class vs interface?",
+   "a": "Use an abstract class for a base with shared state, constructors and protected helpers (single inheritance). Use an interface for a capability many unrelated classes can have; a class can implement many. Since Java 8 interfaces can have default and static methods, since Java 9 private ones, but still no instance state.",
+   "companies": [
+    "service"
+   ]
+  },
+  {
+   "id": "c12",
+   "q": "Is Java pass-by-value or pass-by-reference?",
+   "a": "Always pass-by-value. For objects the value copied is the reference, so a method can change the object's fields but reassigning the parameter doesn't affect the caller's variable.",
+   "companies": [
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

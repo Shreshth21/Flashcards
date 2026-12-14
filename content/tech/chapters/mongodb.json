@@ -1,0 +1,94 @@
+{
+ "slug": "mongodb",
+ "title": "MongoDB essentials",
+ "kind": "concept",
+ "group": "MongoDB",
+ "blurb": "Embed vs reference, indexes, the aggregation pipeline, SQL vs NoSQL.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Modelling",
+   "bullets": [
+    "Design for the queries: data read together is stored together.",
+    "Embed one-to-few and owned data; reference one-to-many-unbounded and shared data. Documents max 16 MB."
+   ]
+  },
+  {
+   "heading": "Querying",
+   "bullets": [
+    "Single-field, compound (ESR: equality, sort, range), multikey (arrays), text and TTL indexes; check with explain().",
+    "Aggregation pipeline: $match → $group → $sort → $project, $lookup for joins.",
+    "Multi-document ACID transactions exist (4.0+ replica sets, 4.2 sharded) but good modelling rarely needs them."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Embed",
+   "v": "One-to-few, read together, owned by the parent."
+  },
+  {
+   "k": "Reference",
+   "v": "Unbounded or shared; $lookup or a second query."
+  },
+  {
+   "k": "ESR rule",
+   "v": "Compound index fields: Equality, Sort, Range."
+  },
+  {
+   "k": "Pipeline",
+   "v": "$match early, then $group, $sort, $project, $lookup."
+  },
+  {
+   "k": "SQL vs NoSQL",
+   "v": "Relations and transactions · flexible schema and horizontal scale."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Embed or reference in MongoDB?",
+   "a": "Embed when the data is read with its parent, belongs to it, and stays small: an order's line items, a user's addresses. Reference (store ids) when the related set grows without bound, is shared by many documents, or is updated on its own: a product's reviews, authors shared across books. Documents are capped at 16 MB.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How do indexes work in MongoDB?",
+   "a": "B-tree indexes like SQL: single-field, compound, multikey (one entry per array element), text, geospatial, and TTL (expire documents). For compound indexes follow ESR: equality fields first, then sort fields, then range fields. Without a matching index a query does a full collection scan (COLLSCAN in explain()).",
+   "code": {
+    "lang": "ts",
+    "code": "db.orders.createIndex({ customerId: 1, createdAt: -1 });\ndb.orders.find({ customerId: 7 }).sort({ createdAt: -1 }).explain(\"executionStats\");"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is the aggregation pipeline?",
+   "a": "A sequence of stages that transform documents, like a SQL query built step by step: $match (WHERE), $group (GROUP BY), $sort, $project (SELECT), $lookup (LEFT JOIN), $unwind (flatten arrays). Put $match first so indexes are used and fewer documents flow through.",
+   "code": {
+    "lang": "ts",
+    "code": "db.orders.aggregate([\n  { $match: { status: \"PAID\" } },\n  { $group: { _id: \"$customerId\", total: { $sum: \"$amount\" } } },\n  { $sort: { total: -1 } },\n  { $limit: 5 }\n]);"
+   },
+   "companies": [
+    "product",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "SQL vs NoSQL: when would you pick MongoDB?",
+   "a": "Pick a relational database for related data with integrity rules, complex joins and multi-row transactions (payments, orders, inventory). Pick a document store when records are self-contained with varying shapes, you read whole aggregates by key, and you need easy horizontal scaling (catalogs, content, events, user profiles). Many systems use both.",
+   "companies": [
+    "product",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}
