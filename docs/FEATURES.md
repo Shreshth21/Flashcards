@@ -84,7 +84,7 @@ Follows the deck pill. Nothing here changes the review schedule.
 ## Browse (`/browse`)
 
 **DSA**
-- **Problems:** search, filters (sort, difficulty, category, tags) and All / Solved / To do chips.
+- **Problems:** search, filters (sort, revision status of solved problems: not revised yet, revised, missed last time; difficulty, category, tags) and All / Solved / To do chips.
   - Categories are foldable groups, each with a progress bar and a muted **Mark all solved**.
   - Rows: tick, title, difficulty badge.
 - **Patterns:** groups of patterns with solved counts. A pattern page has when to use it, signals, a code skeleton, traps and its problems.

@@ -31,8 +31,10 @@ interface Filters {
 const DEFAULT: Filters = { q: '', status: 'all', cats: [], tags: [], tagMode: 'any', diffs: [], sort: 'roadmap', rev: 'any' }
 const STORE = 'browse-filters'
 
-const revLine = (l?: { at: number; missed: boolean }) =>
-  !l ? 'Not revised yet' : l.missed ? <span className="text-danger">Missed last time</span> : `Revised ${new Date(l.at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}`
+function revOf(last: Map<string, { missed: boolean }>, slug: string): Rev {
+  const l = last.get(slug)
+  return !l ? 'not' : l.missed ? 'shaky' : 'done'
+}
 
 function loadFilters(): Filters {
   try {
@@ -115,6 +117,7 @@ function BrowseDSA() {
 
   const reviews = useReviews()
   const lastRating = useMemo(() => {
+    // Latest rating per problem, for the Revision filter.
     const m = new Map<string, { at: number; missed: boolean }>()
     for (const r of reviews ?? []) {
       const cur = m.get(r.slug)
@@ -122,10 +125,6 @@ function BrowseDSA() {
     }
     return m
   }, [reviews])
-  const revOf = (slug: string): Rev => {
-    const l = lastRating.get(slug)
-    return !l ? 'not' : l.missed ? 'shaky' : 'done'
-  }
 
   const list = useMemo(() => {
     const q = f.q.trim().toLowerCase()
@@ -133,7 +132,7 @@ function BrowseDSA() {
       const isSolved = !!cards?.get(p.slug)?.solved
       if (f.status === 'solved' && !isSolved) return false
       if (f.status === 'todo' && isSolved) return false
-      if (f.rev !== 'any' && (!isSolved || revOf(p.slug) !== f.rev)) return false
+      if (f.rev !== 'any' && (!isSolved || revOf(lastRating, p.slug) !== f.rev)) return false
       if (q && !p.title.toLowerCase().includes(q) && String(p.id) !== q) return false
       if (f.cats.length && !f.cats.includes(p.category)) return false
       if (f.diffs.length && !f.diffs.includes(p.difficulty)) return false
@@ -156,7 +155,7 @@ function BrowseDSA() {
       out.sort((a, b) => w(a) - w(b) || a.order - b.order)
     }
     return out
-  }, [f, cards])
+  }, [f, cards, lastRating])
 
   const groups = f.sort === 'roadmap'
     ? categories.map((c) => ({ cat: c, items: list.filter((p) => p.category === c.id) })).filter((g) => g.items.length)
@@ -368,7 +367,7 @@ function BrowseDSA() {
                                 />
                               }
                               title={p.title}
-                              subtitle={!p.hasContent ? 'Write-up coming' : isSolved ? revLine(lastRating.get(p.slug)) : undefined}
+                              subtitle={p.hasContent ? undefined : 'Write-up coming'}
                               trailing={<Badge difficulty={p.difficulty} />}
                             />
                           )
