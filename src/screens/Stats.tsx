@@ -30,8 +30,8 @@ export default function Stats() {
   const reviews = useReviews(deck)
   const settings = useSettings()
   const today = dayKey(Date.now(), settings.dayStartHour)
-  // Tapped day, shared by the calendar and the bar chart (phones can't hover). Starts on today; tap it again to clear.
-  const [sel, setSel] = useState<string | null>(today)
+  // Tapped day, shared by the calendar and the bar chart (phones can't hover). Nothing is picked at first; tap it again to clear.
+  const [sel, setSel] = useState<string | null>(null)
   const pick = (day: string) => setSel((cur) => (cur === day ? null : day))
 
   if (!reviews) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
