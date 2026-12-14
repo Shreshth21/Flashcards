@@ -30,9 +30,9 @@ export default function Stats() {
   const reviews = useReviews(deck)
   const settings = useSettings()
   const today = dayKey(Date.now(), settings.dayStartHour)
-  // Tapped day, shared by the calendar and the bar chart (phones can't hover). Defaults to today.
-  const [picked, setPicked] = useState<string | null>(null)
-  const sel = picked ?? today
+  // Tapped day, shared by the calendar and the bar chart (phones can't hover). Starts on today; tap it again to clear.
+  const [sel, setSel] = useState<string | null>(today)
+  const pick = (day: string) => setSel((cur) => (cur === day ? null : day))
 
   if (!reviews) return <Page><p className="text-body text-text-muted">Loading…</p></Page>
 
@@ -111,7 +111,7 @@ export default function Stats() {
                 key={c.day}
                 type="button"
                 disabled={c.day > today}
-                onClick={() => setPicked(c.day)}
+                onClick={() => pick(c.day)}
                 aria-pressed={c.day === sel}
                 aria-label={`${fmt(c.day)}: ${reviewCount(c.n)}`}
                 title={`${fmt(c.day)}: ${c.n}`}
@@ -121,7 +121,11 @@ export default function Stats() {
           </div>
           <div className="flex items-center justify-between gap-2 text-micro text-text-muted">
             <span aria-live="polite">
-              <span className="text-text">{dayLabel(sel)}</span> · {reviewCount(byDay.get(sel)?.length ?? 0)}
+              {sel && (
+                <>
+                  <span className="text-text">{dayLabel(sel)}</span> · {reviewCount(byDay.get(sel)?.length ?? 0)}
+                </>
+              )}
             </span>
             <span className="flex items-center gap-1">
               Less {SHADES.map((s) => <span key={s} className={`h-2.5 w-2.5 rounded-chart ${s}`} />)} More
@@ -148,12 +152,20 @@ export default function Stats() {
           <div className="flex h-28 items-end gap-1">
             {bars.map((b) => {
               const on = b.day === sel
-              const dim = last14.includes(sel) && !on ? 'opacity-40' : ''
+              const dim = sel && last14.includes(sel) && !on ? 'opacity-40' : ''
               return (
-                <button
+                // A div, not a <button>: iOS Safari collapses percentage-height children of a flex button.
+                <div
                   key={b.day}
-                  type="button"
-                  onClick={() => setPicked(b.day)}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => pick(b.day)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      pick(b.day)
+                    }
+                  }}
                   aria-pressed={on}
                   aria-label={`${fmt(b.day)}: ${b.got} recalled, ${b.miss} missed`}
                   title={`${fmt(b.day)}: ${b.got} recalled, ${b.miss} missed`}
@@ -162,7 +174,7 @@ export default function Stats() {
                   {b.miss > 0 && <span className="block rounded-t-chart bg-danger" style={{ height: `${(b.miss / maxBar) * 100}%` }} />}
                   {b.got > 0 && <span className={`block bg-success ${b.miss ? '' : 'rounded-t-chart'}`} style={{ height: `${(b.got / maxBar) * 100}%` }} />}
                   {b.got + b.miss === 0 && <span className={`block h-0.5 ${on ? 'bg-accent' : 'bg-border'}`} />}
-                </button>
+                </div>
               )
             })}
           </div>
@@ -170,7 +182,7 @@ export default function Stats() {
             <span>{fmt(last14[0])}</span>
             <span>Today</span>
           </div>
-          {last14.includes(sel) && (
+          {sel && last14.includes(sel) && (
             <p className="text-micro text-text-muted" aria-live="polite">
               <span className="text-text">{dayLabel(sel)}</span> · <span className="text-success">{bars.find((b) => b.day === sel)?.got ?? 0} recalled</span>
               {' · '}
