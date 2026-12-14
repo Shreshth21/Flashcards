@@ -397,7 +397,7 @@ function BrowseDSA() {
       </div>
 
       <Sheet open={moreOpen} onClose={() => setMoreOpen(false)} title="Filters">
-        <div className="flex max-h-sheet-body flex-col gap-5 overflow-y-auto pb-4">{filterGroups}</div>
+        <div className="-mx-3 flex max-h-sheet-body flex-col gap-5 overflow-y-auto px-3 pb-4">{filterGroups}</div>
         <Button block onClick={() => setMoreOpen(false)} className="mb-2">
           Show {list.length} {list.length === 1 ? "problem" : "problems"}
         </Button>
