@@ -27,6 +27,23 @@
   },
   "approaches": [
     {
+      "name": "Any binary tree (post-order)",
+      "idea": "Ignores the BST order, so it also works on a plain binary tree (LeetCode 236). Search both subtrees; if p and q turn up on different sides, this node is the LCA, otherwise pass up whichever side found something.",
+      "time": "O(n)",
+      "space": "O(h)",
+      "pseudocode": [
+        "lca(node):",
+        "  if node is null or node == p or node == q: return node",
+        "  left = lca(node.left)",
+        "  right = lca(node.right)",
+        "  if left and right: return node",
+        "  return left if left else right"
+      ],
+      "java": "public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n    if(root == null || root == p || root == q) return root;\n\n    TreeNode left = lowestCommonAncestor(root.left, p, q);\n    TreeNode right = lowestCommonAncestor(root.right, p, q);\n\n    if(left != null && right != null) return root;\n    return left != null ? left : right;\n}",
+      "source": "notes",
+      "codeBy": "you"
+    },
+    {
       "name": "Recursive",
       "idea": "Same rule, written recursively.",
       "time": "O(h)",
@@ -338,7 +355,7 @@
     }
   ],
   "pitfalls": [
-    "This only works for a BST; a general binary tree needs the post-order version."
+    "The BST rule only works on a BST; on a plain binary tree use the post-order version, which checks both subtrees."
   ],
   "edgeCases": [
     {

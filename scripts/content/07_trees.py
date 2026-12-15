@@ -251,6 +251,20 @@ P('lowest-common-ancestor-of-a-binary-search-tree', ['tree', 'bst'],
   ['2 ≤ nodes ≤ 10⁵', 'All values unique; p and q exist'],
   ['BST property'], 'If both values are smaller than the current node, go left; if both bigger, go right; otherwise the paths split here, so this is the LCA.',
   [
+    A('Any binary tree (post-order)', 'Ignores the BST order, so it also works on a plain binary tree (LeetCode 236). Search both subtrees; if p and q turn up on different sides, this node is the LCA, otherwise pass up whichever side found something.', 'O(n)', 'O(h)', '''
+      lca(node):
+        if node is null or node == p or node == q: return node
+        left = lca(node.left)
+        right = lca(node.right)
+        if left and right: return node
+        return left if left else right''', '''
+      public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+          if (root == null || root == p || root == q) return root;
+          TreeNode left = lowestCommonAncestor(root.left, p, q);
+          TreeNode right = lowestCommonAncestor(root.right, p, q);
+          if (left != null && right != null) return root;
+          return left != null ? left : right;
+      }''', source=S),
     A('Recursive', 'Same rule, written recursively.', 'O(h)', 'O(h)', '''
       lca(node):
         if p, q both < node: return lca(node.left)
@@ -276,7 +290,7 @@ P('lowest-common-ancestor-of-a-binary-search-tree', ['tree', 'bst'],
           }
       }''', source=S, optimal=True),
   ],
-  ['This only works for a BST; a general binary tree needs the post-order version.'])
+  ['The BST rule only works on a BST; on a plain binary tree use the post-order version, which checks both subtrees.'])
 
 P('binary-tree-level-order-traversal', ['tree', 'bfs'],
   """Return the values of a binary tree level by level, left to right, as a list of lists.""",
