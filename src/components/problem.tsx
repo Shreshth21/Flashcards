@@ -255,8 +255,8 @@ export function ApproachList({
                   {a.optimal && <Badge tone="accent">optimal</Badge>}
                   {a.source === 'added' && <Badge>added</Badge>}
                 </span>
-                <span className="font-mono text-small text-text-muted">
-                  {a.time} · {a.space}
+                <span className="text-small text-text-muted">
+                  Time <span className="font-mono text-text-2">{a.time}</span> · Space <span className="font-mono text-text-2">{a.space}</span>
                 </span>
               </span>
               <IconDown size={18} className={`text-text-muted transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`} />
