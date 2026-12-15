@@ -14,5 +14,13 @@
  [
   "new C().exist(cg(\"a\"),\"a\")",
   "true"
+ ],
+ [
+  "new C().exist(cg(\"a\"),\"a\")",
+  "true"
+ ],
+ [
+  "new C().exist(cg(\"ABCE\",\"SFCS\",\"ADEE\"),\"ABCB\")",
+  "false"
  ]
 ]

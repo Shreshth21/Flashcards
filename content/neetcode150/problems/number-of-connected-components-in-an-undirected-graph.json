@@ -351,8 +351,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Isolated nodes (no edges) each count as a component."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No edges",
+      "io": "n=4, [] → 4",
+      "why": "count starts at n: each lone node is a component."
+    },
+    {
+      "name": "Edge inside a component",
+      "io": "n=3, [[0,1],[1,2],[0,2]] → 1",
+      "why": "Decrement only when the roots differ; [0,2] joins nothing new."
+    }
   ],
   "exampleDiagram": {
     "panels": [

@@ -374,8 +374,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Check the null cases before reading .val."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Both empty",
+      "io": "[], [] → true",
+      "why": "Two nulls are equal: the first check must return true."
+    },
+    {
+      "name": "One empty",
+      "io": "[1], [] → false",
+      "why": "Check for null before reading .val."
+    },
+    {
+      "name": "Same values, different shape",
+      "io": "[1,2], [1,null,2] → false",
+      "why": "Compare left with left and right with right, not just the values."
+    }
   ],
   "exampleDiagram": {
     "panels": [

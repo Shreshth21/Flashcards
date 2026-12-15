@@ -14,5 +14,13 @@
  [
   "new C().longestCommonSubsequence(\"bsbininm\",\"jmjkbkjkv\")",
   "1"
+ ],
+ [
+  "new C().longestCommonSubsequence(\"abc\",\"cba\")",
+  "1"
+ ],
+ [
+  "new C().longestCommonSubsequence(\"aa\",\"a\")",
+  "1"
  ]
 ]

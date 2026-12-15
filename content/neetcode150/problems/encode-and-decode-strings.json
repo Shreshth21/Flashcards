@@ -269,7 +269,28 @@
     }
   ],
   "pitfalls": [
-    "A plain separator (e.g. join with ',') breaks when a string contains that character. The length prefix is what makes it safe.",
-    "Lengths can have several digits, so read up to '#' instead of taking one character."
+    "A plain separator (e.g. join with ',') breaks when a string contains that character. The length prefix is what makes it safe."
+  ],
+  "edgeCases": [
+    {
+      "name": "Empty list",
+      "io": "[] → \"\" → []",
+      "why": "decode's loop never runs and must return an empty list, not [\"\"]."
+    },
+    {
+      "name": "Empty strings",
+      "io": "[\"\",\"\"] → \"0#0#\" → [\"\",\"\"]",
+      "why": "A length of 0 still adds an entry: substring(j+1, j+1) is \"\"."
+    },
+    {
+      "name": "# and digits inside a word",
+      "io": "[\"12#a\",\"#\"] → \"4#12#a1##\"",
+      "why": "decode reads the length only up to the first #, then jumps len chars."
+    },
+    {
+      "name": "Ten or more characters",
+      "io": "[\"abcdefghij\"] → \"10#abcdefghij\"",
+      "why": "The length has two digits; reading one character as the length breaks."
+    }
   ]
 }

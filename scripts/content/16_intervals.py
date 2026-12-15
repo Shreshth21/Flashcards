@@ -49,7 +49,7 @@ P('insert-interval', ['intervals', 'array'],
           return res.toArray(new int[0][]);
       }''', source=S_, optimal=True),
   ],
-  ['Touching counts as overlapping: [1,2] and [2,3] merge.', 'An empty input list just returns [newInterval].'])
+  [])
 T('insert-interval', [('new C().insert(new int[][]{{1,3},{6,9}},a(2,5))', '[[1,5],[6,9]]'), ('new C().insert(new int[][]{{1,2},{3,5},{6,7},{8,10},{12,16}},a(4,8))', '[[1,2],[3,10],[12,16]]'), ('new C().insert(new int[][]{},a(5,7))', '[[5,7]]'), ('new C().insert(new int[][]{{1,5}},a(6,8))', '[[1,5],[6,8]]'), ('new C().insert(new int[][]{{3,5}},a(1,2))', '[[1,2],[3,5]]')])
 
 ivs = [(1, 2), (3, 5), (6, 7), (8, 10), (12, 16)]; new = [4, 8]; S = Steps()
@@ -134,7 +134,7 @@ P('merge-intervals', ['intervals', 'sorting'],
           return res.toArray(new int[0][]);
       }''', source=S_, optimal=True),
   ],
-  ['Use max for the new end: [1,10] then [2,3] must stay [1,10].'])
+  [])
 T('merge-intervals', [('new C().merge(new int[][]{{1,3},{2,6},{8,10},{15,18}})', '[[1,6],[8,10],[15,18]]'), ('new C().merge(new int[][]{{1,4},{4,5}})', '[[1,5]]'), ('new C().merge(new int[][]{{1,10},{2,3}})', '[[1,10]]'), ('new C().merge(new int[][]{{4,7},{1,4}})', '[[1,7]]'), ('new C().merge(new int[][]{{5,5},{1,2}})', '[[1,2],[5,5]]')])
 
 ivs = [(1, 3), (2, 6), (8, 10), (15, 18)]; S = Steps(); res = []
@@ -205,7 +205,7 @@ P('non-overlapping-intervals', ['intervals', 'greedy', 'sorting'],
           return intervals.length - kept;
       }''', source=S_, optimal=True),
   ],
-  ['Use >= so touching intervals are kept.', 'Compare with Integer.compare to avoid overflow on extreme values.'])
+  ['Compare with Integer.compare to avoid overflow on extreme values.'])
 T('non-overlapping-intervals', [('new C().eraseOverlapIntervals(new int[][]{{1,2},{2,3},{3,4},{1,3}})', '1'), ('new C().eraseOverlapIntervals(new int[][]{{1,2},{1,2},{1,2}})', '2'), ('new C().eraseOverlapIntervals(new int[][]{{1,2},{2,3}})', '0'), ('new C().eraseOverlapIntervals(new int[][]{{1,100},{11,22},{1,11},{2,12}})', '2')])
 
 ivs = sorted([(1, 2), (2, 3), (3, 4), (1, 3)], key=lambda x: x[1]); S = Steps(); last = -10 ** 9; kept = []
@@ -246,7 +246,7 @@ P('meeting-rooms', ['intervals', 'sorting'],
           return true;
       }''', source=S_, optimal=True),
   ],
-  ['Strict < : back-to-back meetings are allowed.'])
+  [])
 T('meeting-rooms', [('new C().canAttendMeetings(new int[][]{{0,30},{5,10},{15,20}})', 'false'), ('new C().canAttendMeetings(new int[][]{{7,10},{2,4}})', 'true'), ('new C().canAttendMeetings(new int[][]{})', 'true'), ('new C().canAttendMeetings(new int[][]{{1,5},{5,8}})', 'true')])
 
 ivs = [(0, 30), (5, 10), (15, 20)]; S = Steps()
@@ -315,7 +315,7 @@ P('meeting-rooms-ii', ['intervals', 'heap', 'sorting', 'two-pointers'],
           return rooms;
       }''', source=S_, optimal=True),
   ],
-  ['A meeting ending at t frees its room for one starting at t (use < for "still busy").'])
+  [])
 T('meeting-rooms-ii', [('new C().minMeetingRooms(new int[][]{{0,30},{5,10},{15,20}})', '2'), ('new C().minMeetingRooms(new int[][]{{7,10},{2,4}})', '1'), ('new C().minMeetingRooms(new int[][]{{1,5},{5,10},{10,15}})', '1'), ('new C().minMeetingRooms(new int[][]{{1,10},{2,9},{3,8},{4,7}})', '4')])
 
 ivs = [(0, 30), (5, 10), (15, 20)]; S = Steps()
@@ -377,7 +377,7 @@ P('minimum-interval-to-include-each-query', ['intervals', 'heap', 'sorting'],
           return res;
       }''', source=S_, optimal=True),
   ],
-  ['Answer in the ORIGINAL query order: sort query indices, not the queries themselves.', 'Lazy removal is safe: an interval ending before q also ends before every later (larger) query.'])
+  ['Lazy removal is safe: an interval ending before q also ends before every later (larger) query.'])
 T('minimum-interval-to-include-each-query', [('new C().minInterval(new int[][]{{1,4},{2,4},{3,6},{4,4}},a(2,3,4,5))', '[3,3,1,4]'), ('new C().minInterval(new int[][]{{2,3},{2,5},{1,8},{20,25}},a(2,19,5,22))', '[2,-1,4,6]'), ('new C().minInterval(new int[][]{{1,1}},a(2,1))', '[-1,1]')])
 
 ivs = [(1, 4), (2, 4), (3, 6), (4, 4)]; qs = [2, 3, 4, 5]; S = Steps(); heap = []; i = 0; res = []

@@ -628,7 +628,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "All negative numbers: the answer is the largest single element, so do not start best at 0."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "All negative",
+      "io": "[-3,-1,-2] → -1",
+      "why": "Start best at nums[0], not 0."
+    },
+    {
+      "name": "Restart after a drop",
+      "io": "[5,-10,6] → 6",
+      "why": "When cur + x < x, start fresh at x instead of carrying −5."
+    }
   ]
 }

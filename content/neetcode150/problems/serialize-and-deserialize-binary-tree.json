@@ -1217,9 +1217,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Null markers are required; pre-order alone cannot tell left from right children.",
-    "Values can be negative, so use a delimiter instead of fixed-width tokens."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty tree",
+      "io": "[] → []",
+      "why": "serialize writes only a null marker; deserialize must read it back as null."
+    },
+    {
+      "name": "Only a right child",
+      "io": "[1,null,2] → [1,null,2]",
+      "why": "Without null markers, preorder \"1,2\" can't tell left from right."
+    },
+    {
+      "name": "Negative, multi-digit values",
+      "io": "[-1,null,-20] → [-1,null,-20]",
+      "why": "Split on the delimiter: \"-20\" is one token, not three characters."
+    }
   ],
   "exampleDiagram": {
     "panels": [

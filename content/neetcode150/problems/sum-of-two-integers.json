@@ -166,5 +166,12 @@
   ],
   "pitfalls": [
     "In Java the 32-bit wrap-around makes negatives work; in Python you must mask to 32 bits."
+  ],
+  "edgeCases": [
+    {
+      "name": "Negative plus positive",
+      "io": "-1, 1 → 0",
+      "why": "The carry runs off the top bit; Java's 32-bit wrap ends the loop."
+    }
   ]
 }

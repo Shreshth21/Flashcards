@@ -287,8 +287,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Check hand.length % groupSize first.",
-    "Starting groups from any card other than the smallest can strand cards."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Size doesn't divide",
+      "io": "[1,2,3,4,5], 4 → false",
+      "why": "Check hand.length % groupSize first."
+    },
+    {
+      "name": "Gap in the values",
+      "io": "[8,10,12], 3 → false",
+      "why": "9 is missing: getOrDefault gives 0, fewer than needed."
+    },
+    {
+      "name": "Duplicates",
+      "io": "[1,1,2,2,3,3], 3 → true",
+      "why": "Start both groups at the smallest card at once: take its count from the next ones."
+    }
   ]
 }

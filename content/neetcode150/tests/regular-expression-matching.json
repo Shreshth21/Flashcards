@@ -22,5 +22,17 @@
  [
   "new C().isMatch(\"ab\",\".*c\")",
   "false"
+ ],
+ [
+  "new C().isMatch(\"b\",\"a*b\")",
+  "true"
+ ],
+ [
+  "new C().isMatch(\"aa\",\"a\")",
+  "false"
+ ],
+ [
+  "new C().isMatch(\"ab\",\".*\")",
+  "true"
  ]
 ]

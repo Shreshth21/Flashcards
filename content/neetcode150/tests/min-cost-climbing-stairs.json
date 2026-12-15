@@ -14,5 +14,13 @@
  [
   "new C().minCostClimbingStairs(a(5,1))",
   "1"
+ ],
+ [
+  "new C().minCostClimbingStairs(a(5,1))",
+  "1"
+ ],
+ [
+  "new C().minCostClimbingStairs(a(10,15,20))",
+  "15"
  ]
 ]

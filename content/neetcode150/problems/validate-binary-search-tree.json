@@ -455,9 +455,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Checking only node vs. its children is the classic wrong answer.",
-    "Use long bounds: values can be Integer.MIN_VALUE / MAX_VALUE."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Grandchild breaks the rule",
+      "io": "[5,4,6,null,null,3,7] → false",
+      "why": "3 is fine under 6 but smaller than 5: pass the bounds down."
+    },
+    {
+      "name": "Equal values",
+      "io": "[1,1] → false",
+      "why": "A BST needs strictly smaller and larger: reject with <= and >=."
+    },
+    {
+      "name": "Integer.MAX_VALUE node",
+      "io": "[2147483647] → true",
+      "why": "Use long bounds: an int MAX_VALUE bound rejects it."
+    }
   ],
   "exampleDiagram": {
     "panels": [

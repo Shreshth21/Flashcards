@@ -14,5 +14,13 @@
  [
   "new C().wordBreak(\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\",ls(\"a\",\"aa\",\"aaa\",\"aaaa\"))",
   "false"
+ ],
+ [
+  "new C().wordBreak(\"a\",ls(\"a\"))",
+  "true"
+ ],
+ [
+  "new C().wordBreak(\"cars\",ls(\"car\",\"ca\",\"rs\"))",
+  "true"
  ]
 ]

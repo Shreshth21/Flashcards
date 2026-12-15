@@ -476,7 +476,18 @@
     }
   ],
   "pitfalls": [
-    "Bucket array needs size n + 1 because a frequency can equal n.",
     "With the heap, keep a MIN-heap of size k (pop the least frequent), not a max-heap of everything."
+  ],
+  "edgeCases": [
+    {
+      "name": "One value fills the array",
+      "io": "[5,5,5], k=1 → [5]",
+      "why": "Frequency n lands in bucket n, so the bucket list needs n + 1 slots."
+    },
+    {
+      "name": "k reaches the bottom bucket",
+      "io": "[1,1,2,3], k=3 → [1,2,3]",
+      "why": "Collect down to bucket 1 (i > 0); stopping at i > 1 drops the singles."
+    }
   ]
 }

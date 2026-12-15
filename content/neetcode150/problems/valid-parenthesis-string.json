@@ -451,8 +451,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "hi < 0 means too many \")\" even if every \"*\" were \"(\": fail immediately.",
-    "Clamping lo at 0 means \"never let a star close something that is not open\"."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Star before an opener",
+      "io": "\"*(\" → false",
+      "why": "lo is 1 at the end: nothing after \"(\" can close it."
+    },
+    {
+      "name": "Too many closers",
+      "io": "\"())\" → false",
+      "why": "hi < 0 even with every star as \"(\": fail right away."
+    },
+    {
+      "name": "Star must be empty",
+      "io": "\"*()\" → true",
+      "why": "Clamp lo at 0, or the star \"closes\" nothing and lo ends at −1."
+    }
   ]
 }

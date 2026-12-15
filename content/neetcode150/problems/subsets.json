@@ -893,8 +893,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Add a COPY of cur to the result; the same list keeps changing.",
-    "The empty subset counts."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One number",
+      "io": "[0] → [[],[0]]",
+      "why": "The empty subset counts: the path that skips everything adds it."
+    },
+    {
+      "name": "Two numbers",
+      "io": "[1,2] → [[],[1],[2],[1,2]]",
+      "why": "Add a copy of cur; the same list keeps changing and ends up []."
+    }
   ]
 }

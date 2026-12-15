@@ -564,7 +564,18 @@
     }
   ],
   "pitfalls": [
-    "Choosing the FIRST balloon to burst does not split the problem (neighbours change); choosing the LAST one does.",
     "Intervals are open: l and r themselves are not burst."
+  ],
+  "edgeCases": [
+    {
+      "name": "One balloon",
+      "io": "[7] → 7",
+      "why": "Outside counts as 1: pad both ends with 1."
+    },
+    {
+      "name": "Two balloons",
+      "io": "[1,5] → 10",
+      "why": "Pick the last balloon to burst in each range (5), so 1 earns 1·1·5 first."
+    }
   ]
 }

@@ -10,5 +10,13 @@
  [
   "new C().reverseList(ll())",
   "null"
+ ],
+ [
+  "new C().reverseList(ll())",
+  "null"
+ ],
+ [
+  "new C().reverseList(ll(1,2))",
+  "[2,1]"
  ]
 ]

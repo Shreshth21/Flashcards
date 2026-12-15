@@ -14,5 +14,17 @@
  [
   "new C().canAttendMeetings(new int[][]{{1,5},{5,8}})",
   "true"
+ ],
+ [
+  "new C().canAttendMeetings(new int[][]{})",
+  "true"
+ ],
+ [
+  "new C().canAttendMeetings(new int[][]{{1,5},{5,8}})",
+  "true"
+ ],
+ [
+  "new C().canAttendMeetings(new int[][]{{7,10},{2,4}})",
+  "true"
  ]
 ]

@@ -14,5 +14,13 @@
  [
   "new C().minDistance(\"abc\",\"abc\")",
   "0"
+ ],
+ [
+  "new C().minDistance(\"\",\"abc\")",
+  "3"
+ ],
+ [
+  "new C().minDistance(\"ab\",\"ac\")",
+  "1"
  ]
 ]

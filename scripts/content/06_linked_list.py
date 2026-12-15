@@ -39,7 +39,7 @@ P('reverse-linked-list', ['linked-list'],
           return prev;
       }''', optimal=True),
   ],
-  ['Return prev, not curr: curr is null when the loop ends.', 'In the recursive version, set head.next = null or the old head keeps a cycle.'])
+  ['Return prev, not curr: curr is null when the loop ends.'])
 
 P('merge-two-sorted-lists', ['linked-list'],
   """Given the heads of two sorted linked lists, splice their nodes into one sorted list and return its head.""",
@@ -86,7 +86,7 @@ P('merge-two-sorted-lists', ['linked-list'],
           return dummy.next;
       }''', optimal=True),
   ],
-  ['Return dummy.next, not dummy.', 'Leftovers are already sorted, so attach them in one step instead of looping.'])
+  ['Leftovers are already sorted, so attach them in one step instead of looping.'])
 
 P('reorder-list', ['linked-list', 'fast-slow-pointers'],
   """Given a list L0 → L1 → … → Ln, reorder it in place to L0 → Ln → L1 → Ln−1 → L2 → … by changing links (not values).""",
@@ -148,7 +148,7 @@ P('reorder-list', ['linked-list', 'fast-slow-pointers'],
           }
       }''', optimal=True),
   ],
-  ['Cut the list at the middle (slow.next = null) or you create a cycle.', 'The second half is never longer than the first, so loop while second != null.'])
+  [])
 
 P('remove-nth-node-from-end-of-list', ['linked-list', 'two-pointers'],
   """Given the head of a linked list, remove the n-th node from the end and return the head.""",
@@ -187,7 +187,7 @@ P('remove-nth-node-from-end-of-list', ['linked-list', 'two-pointers'],
           return dummy.next;
       }''', optimal=True),
   ],
-  ['The dummy node handles removing the head itself (n == size).', 'The gap is n + 1 so that second stops one node BEFORE the one to delete.'])
+  [])
 
 P('copy-list-with-random-pointer', ['linked-list', 'hashing'],
   """Each node of a linked list has next and a random pointer (to any node or null). Return a deep copy: brand-new nodes whose next and random pointers mirror the original structure.""",
@@ -310,7 +310,7 @@ P('add-two-numbers', ['linked-list', 'math'],
           return dummy.next;
       }''', optimal=True),
   ],
-  ['Do not forget the final carry: 5 + 5 = [0,1].', 'Lists up to 100 digits overflow long, which is why the conversion approach needs BigInteger.'])
+  ['Lists up to 100 digits overflow long, which is why the conversion approach needs BigInteger.'])
 
 P('linked-list-cycle', ['linked-list', 'fast-slow-pointers'],
   """Given the head of a linked list, return true if some node can be reached again by following next pointers (the list has a cycle).""",
@@ -346,7 +346,7 @@ P('linked-list-cycle', ['linked-list', 'fast-slow-pointers'],
           return false;
       }''', optimal=True),
   ],
-  ['Check fast and fast.next before jumping two steps.', 'Follow-up (LC 142): to find where the cycle starts, reset one pointer to head after they meet and move both by one; they meet at the start.'])
+  ['Follow-up (LC 142): to find where the cycle starts, reset one pointer to head after they meet and move both by one; they meet at the start.'])
 
 P('find-the-duplicate-number', ['fast-slow-pointers', 'binary-search', 'linked-list'],
   """nums has n + 1 integers, each in the range [1, n], so at least one value repeats; exactly one value is repeated (possibly many times). Find it without modifying the array and using O(1) extra space.""",
@@ -428,7 +428,7 @@ P('find-the-duplicate-number', ['fast-slow-pointers', 'binary-search', 'linked-l
           return slow;
       }''', optimal=True),
   ],
-  ['The negation trick breaks the "don\'t modify the array" rule; mention it as a trade-off.', 'Use do-while for phase 1: both pointers start equal.'])
+  ['The negation trick breaks the "don\'t modify the array" rule; mention it as a trade-off.'])
 
 P('lru-cache', ['design', 'hashing', 'linked-list'],
   """Design an LRU (least recently used) cache with a fixed capacity: get(key) returns the value or -1, put(key, value) inserts or updates, and when the cache is full the least recently used key is evicted. Both must run in O(1) on average.""",
@@ -520,7 +520,7 @@ P('lru-cache', ['design', 'hashing', 'linked-list'],
           }
       }''', optimal=True),
   ],
-  ['Store the key inside the node, so eviction can delete it from the map.', 'Dummy head and tail remove every null check from add/remove.', 'A get counts as a "use": move the node to the front.'])
+  ['Store the key inside the node, so eviction can delete it from the map.', 'Dummy head and tail remove every null check from add/remove.'])
 
 P('merge-k-sorted-lists', ['linked-list', 'heap', 'divide-and-conquer'],
   """Given an array of k sorted linked lists, merge them all into one sorted linked list and return it.""",
@@ -604,7 +604,7 @@ P('merge-k-sorted-lists', ['linked-list', 'heap', 'divide-and-conquer'],
           return dummy.next;
       }''', source='added'),
   ],
-  ['Skip null lists when filling the heap.', 'Comparator a.val − b.val is safe here (values within ±10⁴).'])
+  ['Comparator a.val − b.val is safe here (values within ±10⁴).'])
 
 P('reverse-nodes-in-k-group', ['linked-list'],
   """Reverse the nodes of a linked list k at a time and return the new head. If fewer than k nodes remain at the end, leave them as they are. Only change links, not values.""",
@@ -664,4 +664,4 @@ P('reverse-nodes-in-k-group', ['linked-list'],
           return dummy.next;
       }''', source='added', optimal=True),
   ],
-  ['Start the reversal with prev = groupNext so the group\'s new tail already points onward.', 'Count k nodes before reversing; never reverse a short final group.'])
+  ['Start the reversal with prev = groupNext so the group\'s new tail already points onward.'])

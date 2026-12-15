@@ -14,5 +14,13 @@
  [
   "new C().ladderLength(\"hot\",\"dog\",ls(\"hot\",\"dog\"))",
   "0"
+ ],
+ [
+  "new C().ladderLength(\"hit\",\"cog\",ls(\"hot\",\"dot\",\"dog\",\"lot\",\"log\"))",
+  "0"
+ ],
+ [
+  "new C().ladderLength(\"a\",\"c\",ls(\"a\",\"b\",\"c\"))",
+  "2"
  ]
 ]

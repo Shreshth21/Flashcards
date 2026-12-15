@@ -111,8 +111,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Strict < : back-to-back meetings are allowed."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No meetings",
+      "io": "[] → true",
+      "why": "The loop from i = 1 never runs."
+    },
+    {
+      "name": "Back to back",
+      "io": "[[1,5],[5,8]] → true",
+      "why": "Strict <: ending at 5 and starting at 5 is fine."
+    },
+    {
+      "name": "Unsorted",
+      "io": "[[7,10],[2,4]] → true",
+      "why": "Sort by start before comparing neighbours."
+    }
   ],
   "exampleDiagram": {
     "panels": [

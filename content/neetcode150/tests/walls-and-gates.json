@@ -10,5 +10,17 @@
  [
   "int[][] g = new int[][]{{2147483647,-1},{-1,0}}; new C().wallsAndGates(g); return g;",
   "[[2147483647,-1],[-1,0]]"
+ ],
+ [
+  "int[][] g = new int[][]{{2147483647}}; new C().wallsAndGates(g); return g;",
+  "[[2147483647]]"
+ ],
+ [
+  "int[][] g = new int[][]{{2147483647,-1},{-1,0}}; new C().wallsAndGates(g); return g;",
+  "[[2147483647,-1],[-1,0]]"
+ ],
+ [
+  "int[][] g = new int[][]{{0,2147483647,2147483647,0}}; new C().wallsAndGates(g); return g;",
+  "[[0,1,1,0]]"
  ]
 ]

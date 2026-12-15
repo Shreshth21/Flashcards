@@ -452,8 +452,14 @@
     }
   ],
   "pitfalls": [
-    "Transpose only the upper triangle (c > r), or every pair is swapped twice.",
     "Counter-clockwise = transpose then reverse each column (or reverse rows first)."
+  ],
+  "edgeCases": [
+    {
+      "name": "2×2",
+      "io": "[[1,2],[3,4]] → [[3,1],[4,2]]",
+      "why": "Transpose only c > r, or each pair swaps twice and nothing moves."
+    }
   ],
   "exampleDiagram": {
     "panels": [

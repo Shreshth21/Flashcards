@@ -38,7 +38,7 @@ P('valid-parentheses', ['stack', 'string'],
           return stack.isEmpty();
       }''', optimal=True),
   ],
-  ['Check the stack is empty before peeking: ")" alone must return false, not crash.', 'Return stack.isEmpty() at the end; "((" has no mismatch but is still invalid.'])
+  [])
 
 P('min-stack', ['stack', 'design'],
   """Design a stack that supports push, pop, top, and getMin (the smallest element in the stack), each in O(1) time.""",
@@ -89,7 +89,7 @@ P('min-stack', ['stack', 'design'],
           public int getMin() { return min; }
       }''', optimal=True),
   ],
-  ['Use <= (not <) when pushing, so duplicate minimums each save their own previous min.', 'With Deque<Integer>, compare with ==  only after unboxing to int (st.pop() == min works because min is an int).'])
+  ['With Deque<Integer>, compare with ==  only after unboxing to int (st.pop() == min works because min is an int).'])
 
 P('evaluate-reverse-polish-notation', ['stack'],
   """Evaluate an arithmetic expression given in Reverse Polish Notation (operators come after their operands), as an array of tokens. Operators are +, -, *, /; division truncates toward zero. The expression is always valid.""",
@@ -118,7 +118,7 @@ P('evaluate-reverse-polish-notation', ['stack'],
           return st.pop();
       }''', optimal=True),
   ],
-  ['Order matters for - and /: the first pop is the right-hand operand (b − a, b / a).', 'Java integer division already truncates toward zero, matching the spec.'])
+  [])
 
 P('generate-parentheses', ['backtracking', 'recursion'],
   """Given n, return every string of n pairs of parentheses that is well-formed (balanced).""",
@@ -203,7 +203,7 @@ P('generate-parentheses', ['backtracking', 'recursion'],
           return dp.get(n);
       }''', source='added'),
   ],
-  ['The condition for ")" is close < open, not close < n.', 'The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from; building each string adds a factor of n.'])
+  ['The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from; building each string adds a factor of n.'])
 
 P('daily-temperatures', ['stack', 'monotonic-stack'],
   """Given daily temperatures, return an array where answer[i] is how many days you wait after day i for a warmer temperature, or 0 if none comes.""",
@@ -265,7 +265,7 @@ P('daily-temperatures', ['stack', 'monotonic-stack'],
           return res;
       }''', source='added'),
   ],
-  ['Store indices, not temperatures, so you can compute the gap.', 'Days left on the stack at the end keep answer 0.'])
+  ['Store indices, not temperatures, so you can compute the gap.'])
 
 P('car-fleet', ['stack', 'monotonic-stack', 'sorting'],
   """n cars drive toward target on a one-lane road; car i starts at position[i] with speed[i]. A faster car that catches a slower one ahead slows down and they move together as one fleet (also if they meet exactly at target). Return the number of fleets that arrive.""",
@@ -358,7 +358,7 @@ P('car-fleet', ['stack', 'monotonic-stack', 'sorting'],
           return fleets;
       }''', optimal=True),
   ],
-  ['Use double for time: integer division merges cars that should not merge.', 'Equal arrival times merge (catching up exactly at target counts), so start a new fleet only on strictly greater time.'])
+  [])
 
 P('largest-rectangle-in-histogram', ['stack', 'monotonic-stack'],
   """Given bar heights of a histogram (each bar width 1), return the area of the largest rectangle that fits inside it.""",
@@ -446,4 +446,4 @@ P('largest-rectangle-in-histogram', ['stack', 'monotonic-stack'],
           return best;
       }''', optimal=True),
   ],
-  ['Width is nse − pse − 1 (both boundaries are excluded).', "Don't forget the bars still on the stack at the end; using i == n with height 0 flushes them."])
+  [])

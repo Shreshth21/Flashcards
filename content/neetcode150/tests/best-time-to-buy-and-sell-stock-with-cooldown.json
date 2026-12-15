@@ -18,5 +18,13 @@
  [
   "new C().maxProfit(a(6,1,6,4,3,0,2))",
   "7"
+ ],
+ [
+  "new C().maxProfit(a(1))",
+  "0"
+ ],
+ [
+  "new C().maxProfit(a(1,2,1,2))",
+  "1"
  ]
 ]

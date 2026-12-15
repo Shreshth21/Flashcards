@@ -65,7 +65,7 @@ P('subsets', ['backtracking', 'bit-mask'],
           dfs(nums, i + 1, cur, res);
       }''', source=S_, optimal=True),
   ],
-  ['Add a COPY of cur to the result; the same list keeps changing.', 'The empty subset counts.'])
+  [])
 T('subsets', [('new C().subsets(a(1,2,3))', '~[[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]'), ('new C().subsets(a(0))', '~[[],[0]]')])
 
 S = Steps(); nums = [1, 2, 3]; res = []; cur = []
@@ -140,7 +140,7 @@ P('combination-sum', ['backtracking'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Recurse with j (not j + 1) so a number can be reused.', 'Starting each loop at start (not 0) is what prevents duplicate orderings.'])
+  [])
 T('combination-sum', [('new C().combinationSum(a(2,3,6,7),7)', '~[[2,2,3],[7]]'), ('new C().combinationSum(a(2,3,5),8)', '~[[2,2,2,2],[2,3,3],[3,5]]'), ('new C().combinationSum(a(2),1)', '~[]')])
 
 S = Steps(); c = [2, 3, 6, 7]; target = 7; res = []; cur = []
@@ -219,7 +219,7 @@ P('permutations', ['backtracking'],
 
       private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }''', source=S_, optimal=True),
   ],
-  ['Undo the swap (or the used flag) after the recursive call; that is the "backtrack".'])
+  [])
 T('permutations', [('new C().permute(a(1,2,3))', '~[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]'), ('new C().permute(a(0,1))', '~[[0,1],[1,0]]'), ('new C().permute(a(1))', '~[[1]]')])
 
 S = Steps(); nums = [1, 2, 3]; res = []
@@ -280,7 +280,7 @@ P('subsets-ii', ['backtracking', 'sorting'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['The check is i > start (not i > 0): the first copy at each level is allowed, later copies at the SAME level are skipped.', 'Sort first, or duplicates are not adjacent.'])
+  [])
 T('subsets-ii', [('new C().subsetsWithDup(a(1,2,2))', '~[[],[1],[1,2],[1,2,2],[2],[2,2]]'), ('new C().subsetsWithDup(a(0))', '~[[],[0]]'), ('new C().subsetsWithDup(a(4,4,4,1,4))', '~[[],[1],[1,4],[1,4,4],[1,4,4,4],[1,4,4,4,4],[4],[4,4],[4,4,4],[4,4,4,4]]')])
 
 S = Steps(); nums = [1, 2, 2]; res = []; cur = []
@@ -353,7 +353,7 @@ P('combination-sum-ii', ['backtracking', 'sorting'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Recurse with i + 1 (each candidate used once), unlike Combination Sum.', 'Skip with i > start, not i > 0, or you lose combinations like [1,1,6].'])
+  [])
 T('combination-sum-ii', [('new C().combinationSum2(a(10,1,2,7,6,1,5),8)', '~[[1,1,6],[1,2,5],[1,7],[2,6]]'), ('new C().combinationSum2(a(2,5,2,1,2),5)', '~[[1,2,2],[5]]'), ('new C().combinationSum2(a(2),1)', '~[]')])
 
 S = Steps(); c = sorted([10, 1, 2, 7, 6, 1, 5]); target = 8; res = []; cur = []
@@ -429,7 +429,7 @@ P('word-search', ['backtracking', 'dfs', 'matrix'],
           return found;
       }''', source=S_, optimal=True),
   ],
-  ['Restore the cell after exploring, or other paths see it as used.', 'Checking i == word.length() before the bounds check lets a word that ends at the grid edge succeed.'])
+  ['Restore the cell after exploring, or other paths see it as used.'])
 T('word-search', [('new C().exist(cg("ABCE","SFCS","ADEE"),"ABCCED")', 'true'), ('new C().exist(cg("ABCE","SFCS","ADEE"),"SEE")', 'true'), ('new C().exist(cg("ABCE","SFCS","ADEE"),"ABCB")', 'false'), ('new C().exist(cg("a"),"a")', 'true')])
 
 board = [list('ABCE'), list('SFCS'), list('ADEE')]; word = 'ABCCED'
@@ -517,7 +517,7 @@ P('palindrome-partitioning', ['backtracking', 'dynamic-programming', 'string'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Fill the table from the bottom row up: pal[i][j] depends on pal[i+1][j-1].'])
+  [])
 T('palindrome-partitioning', [('new C().partition("aab")', '~[[a,a,b],[aa,b]]'), ('new C().partition("a")', '~[[a]]'), ('new C().partition("efe")', '~[[e,f,e],[efe]]')])
 
 S = Steps(); s = 'aab'; res = []; parts = []
@@ -584,7 +584,7 @@ P('letter-combinations-of-a-phone-number', ['backtracking', 'string'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Empty input must return [], not [""].', '7 and 9 have four letters.'])
+  [])
 T('letter-combinations-of-a-phone-number', [('new C().letterCombinations("23")', '~[ad,ae,af,bd,be,bf,cd,ce,cf]'), ('new C().letterCombinations("")', '[]'), ('new C().letterCombinations("2")', '~[a,b,c]')])
 
 S = Steps(); digits = '23'; keys = {'2': 'abc', '3': 'def'}; res = []; cur = []
@@ -678,7 +678,7 @@ P('n-queens', ['backtracking'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['r − c can be negative: shift it by n to use it as an index.', 'Only one queen per row, so you never need a row set.'])
+  ['Only one queen per row, so you never need a row set.'])
 T('n-queens', [('new C().solveNQueens(4)', '~[[..Q.,Q...,...Q,.Q..],[.Q..,...Q,Q...,..Q.]]'), ('new C().solveNQueens(1)', '~[[Q]]'), ('new C().solveNQueens(6).size()', '4')])
 
 S = Steps(); n = 4; board = [['.'] * n for _ in range(n)]; cols = set(); pos = set(); neg = set(); found = [0]

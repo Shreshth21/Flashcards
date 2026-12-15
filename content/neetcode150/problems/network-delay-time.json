@@ -1094,9 +1094,25 @@
     }
   ],
   "pitfalls": [
-    "Skip stale heap entries (node already finalised).",
     "Nodes are 1-indexed.",
     "Heap pops come out in increasing time, so the last finalised time is the answer."
+  ],
+  "edgeCases": [
+    {
+      "name": "Only the source",
+      "io": "[], n=1, k=1 → 0",
+      "why": "The source is reached at time 0, so the answer is 0, not −1."
+    },
+    {
+      "name": "Node can't be reached",
+      "io": "[[1,2,1]], n=2, k=2 → -1",
+      "why": "Edges are one-way: 2 never reaches 1, so reached < n."
+    },
+    {
+      "name": "Two hops beat one",
+      "io": "[[1,2,1],[2,3,2],[1,3,4]], n=3, k=1 → 3",
+      "why": "Node 3 is queued at 4 and at 3; skip the stale 4 once 3 is final."
+    }
   ],
   "exampleDiagram": {
     "caption": "Signal starts at node k = 2.",

@@ -158,7 +158,23 @@
     }
   ],
   "pitfalls": [
-    "Checking res against MAX/10 is enough: the last digit of a reversed in-range number can never push it over when res == MAX/10.",
-    "Negative numbers work digit by digit because % keeps the sign in Java."
+    "Checking res against MAX/10 is enough: the last digit of a reversed in-range number can never push it over when res == MAX/10."
+  ],
+  "edgeCases": [
+    {
+      "name": "Trailing zeros",
+      "io": "120 → 21",
+      "why": "Leading zeros of the result just disappear: 0, 2, 21."
+    },
+    {
+      "name": "Reversed value overflows",
+      "io": "1534236469 → 0",
+      "why": "9646324351 is too big: check res against MAX / 10 before multiplying."
+    },
+    {
+      "name": "Integer.MIN_VALUE",
+      "io": "-2147483648 → 0",
+      "why": "Math.abs can't make it positive; % keeps the sign, so pop negative digits."
+    }
   ]
 }

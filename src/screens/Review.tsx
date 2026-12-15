@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useReviewKeys, useRevealScroll } from '../lib/reviewKeys'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { IconDown, IconEye } from '../components/icons'
-import { ApproachList, CodeSideBySide, Complexity, NoteEditor, Pattern, ProblemLinks, Statement } from '../components/problem'
+import { ApproachList, CodeSideBySide, Complexity, EdgeCases, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement } from '../components/problem'
 import { Badge, Button, Card, Kbd, ListRow, Page, SectionLabel, SessionHeader, StatLine } from '../components/ui'
 import { RatingBar } from '../components/ratings'
 import { DECK, hasWalkthrough, optimalApproach, preloadProblems, problemBySlug, useProblemContent } from '../content'
@@ -39,6 +39,7 @@ export default function Review() {
   const [results, setResults] = useState<Result[]>([])
   const [showVisual, setShowVisual] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [showWatch, setShowWatch] = useState(false)
   // Cards of today's plan rated before this session began, so progress counts the whole day.
   const [offset, setOffset] = useState(0)
   const [day, setDay] = useState<string | null>(null)
@@ -59,6 +60,7 @@ export default function Review() {
       setSessionId(saved.sessionId)
       setShowVisual(saved.ui?.showVisual === true)
       setShowAll(saved.ui?.showAll === true)
+      setShowWatch(saved.ui?.showWatch === true)
       shownAt.current = Date.now()
       return
     }
@@ -80,6 +82,7 @@ export default function Review() {
     setStage(0)
     setShowVisual(false)
     setShowAll(false)
+    setShowWatch(false)
     shownAt.current = Date.now()
   }
 
@@ -94,8 +97,8 @@ export default function Review() {
   useEffect(() => {
     if (!queue || !day) return
     if (index >= queue.length) clearSession(DECK, day, slot)
-    else saveSession(DECK, day, slot, { queue, index, stage, results, offset, sessionId, ui: { showVisual, showAll } })
-  }, [queue, index, stage, results, offset, sessionId, showVisual, showAll, day, slot])
+    else saveSession(DECK, day, slot, { queue, index, stage, results, offset, sessionId, ui: { showVisual, showAll, showWatch } })
+  }, [queue, index, stage, results, offset, sessionId, showVisual, showAll, showWatch, day, slot])
 
   const slug = queue?.[index]
   const card = useCard(slug)
@@ -123,6 +126,7 @@ export default function Review() {
     setStage(0)
     setShowVisual(false)
     setShowAll(false)
+    setShowWatch(false)
     shownAt.current = Date.now()
   }
 
@@ -191,6 +195,20 @@ export default function Review() {
                 <CodeSideBySide a={best} />
               </div>
               <Complexity a={best} />
+              {(c.edgeCases.length > 0 || c.pitfalls.length > 0) && (
+                <div className="flex flex-col gap-4">
+                  <Button variant="secondary" block onClick={() => setShowWatch((v) => !v)} aria-expanded={showWatch}>
+                    <span className="flex-1 text-left">Watch out for</span>
+                    <IconDown size={18} className={`transition-transform motion-reduce:transition-none ${showWatch ? 'rotate-180' : ''}`} />
+                  </Button>
+                  {showWatch && (
+                    <>
+                      <EdgeCases c={c} />
+                      <Pitfalls c={c} />
+                    </>
+                  )}
+                </div>
+              )}
               <NoteEditor key={slug} slug={slug!} note={card.note} />
               {hasWalkthrough(c) && (
                 <Button variant="secondary" block onClick={() => setShowVisual((v) => !v)} aria-expanded={showVisual}>

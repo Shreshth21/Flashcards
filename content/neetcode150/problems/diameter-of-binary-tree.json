@@ -423,9 +423,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Diameter counts edges, so it is l + r, not l + r + 1.",
-    "The best path may skip the root entirely."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One node",
+      "io": "[1] → 0",
+      "why": "The diameter counts edges: l + r, not l + r + 1."
+    },
+    {
+      "name": "Longest path skips the root",
+      "io": "[1,2,null,3,4,5,null,null,6] → 4",
+      "why": "The best path turns at 2, so track the best at every node, not just the root."
+    }
   ],
   "exampleDiagram": {
     "panels": [

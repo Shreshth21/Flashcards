@@ -404,7 +404,18 @@
     }
   ],
   "pitfalls": [
-    "Use <= (not <) when pushing, so duplicate minimums each save their own previous min.",
     "With Deque<Integer>, compare with ==  only after unboxing to int (st.pop() == min works because min is an int)."
+  ],
+  "edgeCases": [
+    {
+      "name": "Same minimum twice",
+      "io": "push 1, 1; pop → getMin 1",
+      "why": "Push with <= so each copy of the min saves the one before it."
+    },
+    {
+      "name": "Pop the minimum",
+      "io": "push 2, 1; pop → getMin 2",
+      "why": "Popping the min must bring back the min from before it was pushed."
+    }
   ]
 }

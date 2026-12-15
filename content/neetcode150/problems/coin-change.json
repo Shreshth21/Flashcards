@@ -530,7 +530,23 @@
     }
   ],
   "pitfalls": [
-    "Use amount + 1 as \"infinity\" so +1 never overflows.",
-    "Greedy fails: coins [1,3,4], amount 6 → greedy 4+1+1 = 3 coins, best 3+3 = 2."
+    "Use amount + 1 as \"infinity\" so +1 never overflows."
+  ],
+  "edgeCases": [
+    {
+      "name": "Amount 0",
+      "io": "[1], 0 → 0",
+      "why": "dp[0] = 0: no coins needed."
+    },
+    {
+      "name": "Can't be made",
+      "io": "[2], 3 → -1",
+      "why": "dp[3] stays at amount + 1, the \"infinity\": return −1."
+    },
+    {
+      "name": "Greedy fails",
+      "io": "[1,3,4], 6 → 2",
+      "why": "Biggest first gives 4+1+1; DP finds 3+3."
+    }
   ]
 }

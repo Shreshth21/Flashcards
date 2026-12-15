@@ -15,7 +15,8 @@ What the app does today, one short section per area. How cards are scheduled is 
 ## Content
 
 **DSA** (`content/neetcode150/`)
-- All 150 problems have a write-up: summary, examples, constraints, tags, pattern and key insight, pitfalls.
+- All 150 problems have a write-up: summary, examples, constraints, tags, pattern and key insight, and pitfalls where there are code traps.
+- Every problem has 1–4 **edge cases to say out loud**: name, `input → output` and the bug it catches (`scripts/content/edges.py`). Each one is also a test that `npm run check:java` runs against every approach, and pitfalls don't repeat them.
 - Every problem lists its approaches from worst to best, each with complexity, pseudocode and Java.
 - Java is marked **Your code** (from the owner's notes, kept verbatim) or **Claude's code**. Any fixes to the owner's code are listed under it.
 - Every problem has a visual walkthrough and a LeetCode link. 56 problems also show their first example as a picture.
@@ -62,7 +63,7 @@ What the app does today, one short section per area. How cards are scheduled is 
 ## Review sessions
 
 - **DSA** (`/review`): problem → **Reveal pattern** (rating appears) → **Show algorithm**.
-  - The algorithm step has the optimal approach, a pseudocode/Java toggle, a gotcha note, **Watch it run**, and all approaches.
+  - The algorithm step has the optimal approach, a pseudocode/Java toggle, a gotcha note, **Watch out for** (edge cases, then pitfalls; folded by default and folded again on every new card), **Watch it run**, and all approaches.
 - **HLD / LLD / Tech** (`/review/sd`, `/review/lld`, `/review/tech`):
   - Concept cards: question → answer, with the linked diagram and a note. Tech cards show their version and company chips under the question and any snippet with the answer.
   - **Ask first** cards: list the questions → see them with their whys.
@@ -110,7 +111,7 @@ Follows the deck pill. Nothing here changes the review schedule.
 - An **Asked at** filter (All companies, Product, Fintech/banks, Service), remembered on the device: topics with no matching card hide, the rest show "N of M cards asked at …". Under it: "Based on public interview reports; any company can ask anything."
 
 **Pages**
-- **DSA problem page** (`/p/…`): Problem / Visual / Algorithm tabs. Solutions stay hidden until you mark it solved (a setting).
+- **DSA problem page** (`/p/…`): Problem / Visual / Algorithm tabs (Algorithm shows the edge cases above the pitfalls). Solutions stay hidden until you mark it solved (a setting).
 - **HLD chapter page** (`/sd/…`): Recap (with Ask first) / Cards / Diagrams / Design / Notes.
 - **LLD problem page** (`/lld/…`): Overview (with Ask first) / Diagrams / Code / Cards / Notes.
 - **Tech topic page** (`/tech/…`): Overview / Cards / Cheat sheet / Notes. Each card in the list shows its chips.

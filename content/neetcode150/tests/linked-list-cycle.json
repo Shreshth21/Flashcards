@@ -14,5 +14,17 @@
  [
   "new C().hasCycle(ll())",
   "false"
+ ],
+ [
+  "new C().hasCycle(ll())",
+  "false"
+ ],
+ [
+  "new C().hasCycle(ll(1,2))",
+  "false"
+ ],
+ [
+  "ListNode h = ll(1); h.next = h; return new C().hasCycle(h);",
+  "true"
  ]
 ]

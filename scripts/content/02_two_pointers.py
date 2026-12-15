@@ -36,7 +36,7 @@ P('valid-palindrome', ['two-pointers', 'string'],
           return true;
       }''', optimal=True),
   ],
-  ['Keep l < r inside the skip loops, or a string of only punctuation runs out of bounds.', 'Digits count as alphanumeric: "0P" is not a palindrome.'])
+  [])
 
 P('two-sum-ii-input-array-is-sorted', ['two-pointers', 'binary-search'],
   """Given a 1-indexed array of integers sorted in non-decreasing order, find two numbers that add up to target and return their indices [index1, index2] with index1 < index2. Exactly one solution exists; use only O(1) extra space.""",
@@ -171,7 +171,7 @@ P('3sum', ['two-pointers', 'sorting'],
           return res;
       }''', optimal=True),
   ],
-  ['Skip duplicates for the fixed pointer (nums[i] == nums[i−1]) AND for lo/hi after a match.', 'Use else-if after a match; otherwise the same iteration also moves a pointer for sum > 0 or < 0.', 'Early exit: if nums[i] > 0 after sorting, no more triplets are possible.'])
+  ['Use else-if after a match; otherwise the same iteration also moves a pointer for sum > 0 or < 0.', 'Early exit: if nums[i] > 0 after sorting, no more triplets are possible.'])
 
 P('container-with-most-water', ['two-pointers', 'greedy'],
   """You get an array height where height[i] is a vertical line at x = i. Pick two lines that, together with the x-axis, hold the most water, and return that maximum area. The container can't be tilted.""",
@@ -224,7 +224,7 @@ P('container-with-most-water', ['two-pointers', 'greedy'],
           return best;
       }''', optimal=True),
   ],
-  ['Width is r − l, not r − l + 1.', 'Moving the taller line can only shrink the width without raising the bottleneck, which is why the shorter one moves.'])
+  ['Moving the taller line can only shrink the width without raising the bottleneck, which is why the shorter one moves.'])
 
 P('trapping-rain-water', ['two-pointers', 'prefix-sum'],
   """Given n non-negative bar heights (each bar 1 unit wide), compute how much rain water is trapped between the bars after it rains.""",
@@ -313,4 +313,4 @@ P('trapping-rain-water', ['two-pointers', 'prefix-sum'],
           return res;
       }''', optimal=True),
   ],
-  ['Update the max BEFORE adding water, so the amount never goes negative.', 'Loop while l <= r (not <) so the middle bar is counted.'])
+  [])

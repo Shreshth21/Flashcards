@@ -1141,8 +1141,19 @@
     }
   ],
   "pitfalls": [
-    "With every pair connected, E ≈ n²/2, so the plain O(n²) Prim beats heap versions.",
-    "One point → cost 0."
+    "With every pair connected, E ≈ n²/2, so the plain O(n²) Prim beats heap versions."
+  ],
+  "edgeCases": [
+    {
+      "name": "One point",
+      "io": "[[0,0]] → 0",
+      "why": "Nothing to connect: dist[0] = 0 is the only cost added."
+    },
+    {
+      "name": "Two points",
+      "io": "[[0,0],[2,3]] → 5",
+      "why": "Cost is |dx| + |dy|, not the straight-line distance."
+    }
   ],
   "exampleDiagram": {
     "caption": "Cost of an edge = |x1 − x2| + |y1 − y2|.",

@@ -256,8 +256,22 @@
       "codeBy": "claude"
     }
   ],
-  "pitfalls": [
-    "Check lengths first: m + n must equal |s3|.",
-    "Greedy \"take from s1 whenever it matches\" fails when both strings match."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Lengths don't add up",
+      "io": "\"a\", \"b\", \"abc\" → false",
+      "why": "Check m + n == |s3| first."
+    },
+    {
+      "name": "All empty",
+      "io": "\"\", \"\", \"\" → true",
+      "why": "dp[0][0] is true: nothing interleaves into nothing."
+    },
+    {
+      "name": "Both strings match",
+      "io": "\"aa\", \"ab\", \"aaba\" → true",
+      "why": "Taking s1's a every time fails at b; DP keeps both choices."
+    }
   ]
 }

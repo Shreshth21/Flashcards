@@ -14,5 +14,9 @@
  [
   "new C().hammingWeight(-3)",
   "31"
+ ],
+ [
+  "new C().hammingWeight(-3)",
+  "31"
  ]
 ]

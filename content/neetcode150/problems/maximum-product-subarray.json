@@ -253,7 +253,23 @@
     }
   ],
   "pitfalls": [
-    "Compute both new values from the OLD hi and lo (use temporaries).",
-    "A zero resets everything; the x candidate handles that."
+    "Compute both new values from the OLD hi and lo (use temporaries)."
+  ],
+  "edgeCases": [
+    {
+      "name": "One negative",
+      "io": "[-3] → -3",
+      "why": "best starts at nums[0], not 0."
+    },
+    {
+      "name": "Two negatives",
+      "io": "[-2,3,-4] → 24",
+      "why": "Keep the min too: −6 becomes the max after × −4."
+    },
+    {
+      "name": "Zero in the middle",
+      "io": "[-2,0,-1] → 0",
+      "why": "A zero resets both; x on its own as a candidate restarts after it."
+    }
   ]
 }

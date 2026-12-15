@@ -1149,8 +1149,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Count have on distinct characters, not total characters; increment only when the count becomes exactly equal.",
-    "Use a 128-size array: the strings mix upper- and lowercase."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Not enough copies",
+      "io": "s=\"a\", t=\"aa\" → \"\"",
+      "why": "minLen stays at MAX_VALUE; return \"\" instead of a substring."
+    },
+    {
+      "name": "Repeated letter in t",
+      "io": "s=\"aab\", t=\"aa\" → \"aa\"",
+      "why": "have goes up only when a's count reaches 2, not on the first a."
+    },
+    {
+      "name": "Case matters",
+      "io": "s=\"aA\", t=\"A\" → \"A\"",
+      "why": "\"a\" and \"A\" are different: a 128-slot array keeps them apart."
+    }
   ]
 }

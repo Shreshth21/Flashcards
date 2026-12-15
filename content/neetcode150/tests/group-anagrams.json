@@ -10,5 +10,17 @@
  [
   "new C().groupAnagrams(sa(\"a\"))",
   "~[[a]]"
+ ],
+ [
+  "new C().groupAnagrams(sa(\"\"))",
+  "~[[]]"
+ ],
+ [
+  "new C().groupAnagrams(sa(\"ab\",\"aab\"))",
+  "~[[aab],[ab]]"
+ ],
+ [
+  "new C().groupAnagrams(sa(\"abbbbbbbbbbb\",\"aaaaaaaaaaab\")).size()",
+  "2"
  ]
 ]

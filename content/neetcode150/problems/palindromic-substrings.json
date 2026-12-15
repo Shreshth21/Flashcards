@@ -254,7 +254,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Each single letter is a palindrome, so the answer is at least n."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No repeats",
+      "io": "\"abc\" → 3",
+      "why": "Each single letter counts, so the answer is at least n."
+    },
+    {
+      "name": "All the same letter",
+      "io": "\"aaa\" → 6",
+      "why": "Count every step of every expansion, odd and even centres."
+    }
   ]
 }

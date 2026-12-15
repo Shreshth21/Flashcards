@@ -433,7 +433,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "search must check the end flag: \"app\" is a prefix of \"apple\" but not a stored word until inserted."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Prefix that isn't a word",
+      "io": "insert apple; search app → false",
+      "why": "search must check the end flag; startsWith(\"app\") is true."
+    },
+    {
+      "name": "Prefix longer than any word",
+      "io": "insert app; startsWith apple → false",
+      "why": "The path runs out at \"app\": find returns null, not the last node."
+    }
   ]
 }

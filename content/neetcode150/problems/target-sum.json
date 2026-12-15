@@ -998,8 +998,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Zeros double the count (+0 and −0 are different assignments); the DP handles this because s ≥ 0 includes x = 0.",
-    "Check |target| ≤ total before indexing."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Zeros",
+      "io": "[0,0,1], t=1 → 4",
+      "why": "+0 and −0 are different: the inner loop must reach s = x = 0."
+    },
+    {
+      "name": "Target out of reach",
+      "io": "[100], t=-200 → 0",
+      "why": "Check |target| ≤ total first, or P is negative."
+    },
+    {
+      "name": "Odd parity",
+      "io": "[1,1], t=1 → 0",
+      "why": "total + target is odd, so no subset sums to P."
+    }
   ]
 }

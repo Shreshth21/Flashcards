@@ -510,8 +510,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "A meeting ending at t frees its room for one starting at t (use < for \"still busy\")."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Back to back",
+      "io": "[[1,5],[5,10]] → 1",
+      "why": "A room freed at 5 is reused at 5: only s < end means still busy."
+    },
+    {
+      "name": "All nested",
+      "io": "[[1,10],[2,9],[3,8],[4,7]] → 4",
+      "why": "Every start comes before the first end, so no room is ever freed."
+    }
   ],
   "exampleDiagram": {
     "panels": [

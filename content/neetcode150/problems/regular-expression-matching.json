@@ -449,7 +449,23 @@
     }
   ],
   "pitfalls": [
-    "\"x*\" can match zero characters, so a pattern can match an empty string (\"a*b*\" matches \"\").",
     "i runs all the way to m (empty remaining string) in the table."
+  ],
+  "edgeCases": [
+    {
+      "name": "Star matches nothing",
+      "io": "\"b\", \"a*b\" → true",
+      "why": "x* can match zero characters: skip two pattern places."
+    },
+    {
+      "name": "Prefix only",
+      "io": "\"aa\", \"a\" → false",
+      "why": "The pattern must cover the whole string, not just its start."
+    },
+    {
+      "name": "Dot star",
+      "io": "\"ab\", \".*\" → true",
+      "why": ".* matches any run of characters, even different ones."
+    }
   ]
 }

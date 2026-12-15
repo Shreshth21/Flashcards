@@ -10,5 +10,13 @@
  [
   "new C().mergeTwoLists(ll(),ll())",
   "null"
+ ],
+ [
+  "new C().mergeTwoLists(ll(),ll())",
+  "null"
+ ],
+ [
+  "new C().mergeTwoLists(ll(),ll(0))",
+  "[0]"
  ]
 ]

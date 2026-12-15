@@ -14,5 +14,13 @@
  [
   "new C().leastInterval(\"AAAAAABCDEFG\".toCharArray(),2)",
   "16"
+ ],
+ [
+  "new C().leastInterval(\"AAB\".toCharArray(),0)",
+  "3"
+ ],
+ [
+  "new C().leastInterval(\"AAABBB\".toCharArray(),2)",
+  "8"
  ]
 ]

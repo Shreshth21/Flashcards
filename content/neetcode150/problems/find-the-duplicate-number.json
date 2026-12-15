@@ -396,7 +396,18 @@
     }
   ],
   "pitfalls": [
-    "The negation trick breaks the \"don't modify the array\" rule; mention it as a trade-off.",
-    "Use do-while for phase 1: both pointers start equal."
+    "The negation trick breaks the \"don't modify the array\" rule; mention it as a trade-off."
+  ],
+  "edgeCases": [
+    {
+      "name": "Smallest input",
+      "io": "[1,1] → 1",
+      "why": "Both pointers start equal, so phase 1 needs do-while; a while never starts."
+    },
+    {
+      "name": "Repeated many times",
+      "io": "[3,3,3,3,3] → 3",
+      "why": "sum − n(n+1)/2 only works for one extra copy; the cycle start doesn't care."
+    }
   ]
 }

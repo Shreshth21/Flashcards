@@ -411,8 +411,24 @@
     }
   ],
   "pitfalls": [
-    "n = 1 with no edges is a valid tree.",
     "Undirected DFS must ignore the edge straight back to its parent."
+  ],
+  "edgeCases": [
+    {
+      "name": "One node",
+      "io": "n=1, [] → true",
+      "why": "0 edges = n − 1, and nothing to connect."
+    },
+    {
+      "name": "n − 1 edges with a cycle",
+      "io": "n=4, [[0,1],[1,2],[2,0]] → false",
+      "why": "The edge count passes, but [2,0] joins nodes already connected and 3 is left out."
+    },
+    {
+      "name": "Two pieces",
+      "io": "n=4, [[0,1],[2,3]] → false",
+      "why": "Fewer than n − 1 edges can't connect everything."
+    }
   ],
   "exampleDiagram": {
     "panels": [

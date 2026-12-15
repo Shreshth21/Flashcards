@@ -297,9 +297,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "In the reverse search you move to HIGHER or equal neighbours.",
-    "Corners touch both oceans directly."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One cell",
+      "io": "[[1]] → [[0,0]]",
+      "why": "It touches both oceans directly, so both searches mark it."
+    },
+    {
+      "name": "Flat ground",
+      "io": "[[1,1],[1,1]] → all 4 cells",
+      "why": "Water flows to equal heights: climb to >= neighbours, not just >."
+    }
   ],
   "exampleDiagram": {
     "caption": "Pacific touches the top and left edges; Atlantic the bottom and right.",

@@ -479,8 +479,19 @@
     }
   ],
   "pitfalls": [
-    "Nodes are 1-indexed: size the parent array n + 1.",
     "Path compression + union by rank make find nearly O(1)."
+  ],
+  "edgeCases": [
+    {
+      "name": "Triangle",
+      "io": "[[1,2],[2,3],[3,1]] → [3,1]",
+      "why": "Nodes are 1..n: size parent n + 1, or node 3 is out of bounds."
+    },
+    {
+      "name": "Edges after the cycle",
+      "io": "[[1,2],[2,3],[3,4],[1,4],[1,5]] → [1,4]",
+      "why": "The first union that fails is the cycle's last edge; [1,5] comes later."
+    }
   ],
   "exampleDiagram": {
     "panels": [

@@ -656,8 +656,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Capture q.size() before the inner loop; the queue grows while you process it."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty tree",
+      "io": "[] → []",
+      "why": "Return before queueing the root: ArrayDeque rejects null."
+    },
+    {
+      "name": "Uneven levels",
+      "io": "[1,2,3,4] → [[1],[2,3],[4]]",
+      "why": "Read q.size() once before the inner loop; the queue grows while you process it."
+    }
   ],
   "exampleDiagram": {
     "panels": [

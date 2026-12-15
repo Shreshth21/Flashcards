@@ -1044,8 +1044,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "No visited set is needed: strictly increasing paths can never revisit a cell."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One cell",
+      "io": "[[1]] → 1",
+      "why": "Every cell is a path of length 1: best starts at 1."
+    },
+    {
+      "name": "Equal neighbours",
+      "io": "[[1,1],[1,1]] → 1",
+      "why": "Strictly increasing: use >, or equal cells loop forever without a visited set."
+    }
   ],
   "exampleDiagram": {
     "panels": [

@@ -10,5 +10,13 @@
  [
   "new C().dailyTemperatures(a(30,60,90))",
   "[1,1,0]"
+ ],
+ [
+  "new C().dailyTemperatures(a(70,70,71))",
+  "[2,1,0]"
+ ],
+ [
+  "new C().dailyTemperatures(a(80,70,60))",
+  "[0,0,0]"
  ]
 ]

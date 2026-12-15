@@ -352,8 +352,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Loop sums downwards so each number is used at most once (upwards would reuse it).",
-    "Odd total → false immediately."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Odd total",
+      "io": "[1,2] → false",
+      "why": "An odd sum can't split in two: return false before the DP."
+    },
+    {
+      "name": "A number used twice",
+      "io": "[1,2,5] → false",
+      "why": "Loop sums downward, so 2 isn't used twice to make 4."
+    }
   ]
 }

@@ -10,5 +10,13 @@
  [
   "new C().findDuplicate(a(3,3,3,3,3))",
   "3"
+ ],
+ [
+  "new C().findDuplicate(a(1,1))",
+  "1"
+ ],
+ [
+  "new C().findDuplicate(a(3,3,3,3,3))",
+  "3"
  ]
 ]

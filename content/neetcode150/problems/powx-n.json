@@ -215,7 +215,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "−2³¹ cannot be negated as an int: widen to long first."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Zero power",
+      "io": "5.0, n=0 → 1.0",
+      "why": "res starts at 1 and the loop never runs."
+    },
+    {
+      "name": "Negative power",
+      "io": "2.0, n=-2 → 0.25",
+      "why": "Raise to |n|, then take 1 / result."
+    },
+    {
+      "name": "n = −2³¹",
+      "io": "1.0, n=-2147483648 → 1.0",
+      "why": "−2³¹ can't be negated as an int: widen to long first."
+    }
   ]
 }

@@ -457,9 +457,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Greedy \"always the smallest\" alone can get stuck; adding airports in post-order is what repairs that.",
-    "Duplicate tickets are allowed: use a heap or list, not a set."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Smallest next airport is a dead end",
+      "io": "JFK-KUL, JFK-NRT, NRT-JFK → JFK,NRT,JFK,KUL",
+      "why": "Greedy takes KUL and gets stuck; adding airports in post-order puts it last."
+    },
+    {
+      "name": "Same ticket twice",
+      "io": "JFK-ATL ×2, ATL-JFK → JFK,ATL,JFK,ATL",
+      "why": "Keep destinations in a heap or list; a set drops the second ticket."
+    }
   ],
   "exampleDiagram": {
     "caption": "Start at JFK.",

@@ -276,7 +276,18 @@
     }
   ],
   "pitfalls": [
-    "Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.",
-    "The initial list may have fewer than k numbers; only trim when size > k."
+    "Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum."
+  ],
+  "edgeCases": [
+    {
+      "name": "Fewer than k to start",
+      "io": "k=2, [1]; add(3) → 1",
+      "why": "Trim only when size > k; the heap may start short."
+    },
+    {
+      "name": "Duplicates count",
+      "io": "k=2, [5,5]; add(1) → 5",
+      "why": "Both 5s stay in the heap; the k-th largest counts repeats."
+    }
   ]
 }

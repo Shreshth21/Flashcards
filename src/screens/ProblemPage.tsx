@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ApproachList, ApproachTable, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
+import { ApproachList, ApproachTable, EdgeCases, NoteEditor, Pattern, Pitfalls, ProblemLinks, Statement, SolveSheet } from '../components/problem'
 import { Badge, Button, ButtonLink, Card, CardHeader, CheckMark, ConfirmSheet, EmptyState, ListRow, Page, PageHeader, Segmented } from '../components/ui'
 import { ratingText } from '../lib/tone'
 import type { RatingName } from '../data/types'
@@ -125,6 +125,7 @@ export default function ProblemPage() {
               <ApproachList c={c} />
               <Card className="flex flex-col gap-4">
                 <Pattern c={c} />
+                <EdgeCases c={c} />
                 <Pitfalls c={c} />
                 <NoteEditor key={card?.note ?? ''} slug={slug} note={card?.note} />
               </Card>

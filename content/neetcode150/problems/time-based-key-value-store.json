@@ -298,7 +298,23 @@
     }
   ],
   "pitfalls": [
-    "The guarantee that set timestamps increase is what makes the list sorted; without it you would need a TreeMap (floorEntry).",
-    "A key that does not exist returns \"\", not null."
+    "The guarantee that set timestamps increase is what makes the list sorted; without it you would need a TreeMap (floorEntry)."
+  ],
+  "edgeCases": [
+    {
+      "name": "Before the first set",
+      "io": "set(a,x,5); get(a,3) → \"\"",
+      "why": "No time is ≤ 3: the floor search returns its starting \"\"."
+    },
+    {
+      "name": "Unknown key",
+      "io": "get(b,9) → \"\"",
+      "why": "map.get gives null: return \"\" before searching."
+    },
+    {
+      "name": "Between two sets",
+      "io": "set(a,x,1), set(a,y,4); get(a,3) → \"x\"",
+      "why": "No exact match: remember the last time < 3 while moving right."
+    }
   ]
 }

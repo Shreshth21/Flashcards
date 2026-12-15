@@ -22,5 +22,21 @@
  [
   "new C().numDecodings(\"11106\")",
   "2"
+ ],
+ [
+  "new C().numDecodings(\"06\")",
+  "0"
+ ],
+ [
+  "new C().numDecodings(\"10\")",
+  "1"
+ ],
+ [
+  "new C().numDecodings(\"30\")",
+  "0"
+ ],
+ [
+  "new C().numDecodings(\"27\")",
+  "1"
  ]
 ]

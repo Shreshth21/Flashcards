@@ -772,8 +772,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Keep both inverted subtrees in variables before reassigning, or you overwrite one child before using it."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty tree",
+      "io": "[] → []",
+      "why": "The base case returns null before reading any child."
+    },
+    {
+      "name": "Only a left child",
+      "io": "[1,2] → [1,null,2]",
+      "why": "Keep both inverted subtrees before reassigning, or the left child is lost."
+    }
   ],
   "exampleDiagram": {
     "panels": [

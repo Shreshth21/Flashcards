@@ -62,7 +62,7 @@ P('rotate-image', ['math', 'matrix'],
               }
       }''', source=S_, optimal=True),
   ],
-  ['Transpose only the upper triangle (c > r), or every pair is swapped twice.', 'Counter-clockwise = transpose then reverse each column (or reverse rows first).'])
+  ['Counter-clockwise = transpose then reverse each column (or reverse rows first).'])
 T('rotate-image', [('int[][] m = new int[][]{{1,2,3},{4,5,6},{7,8,9}}; new C().rotate(m); return m;', '[[7,4,1],[8,5,2],[9,6,3]]'), ('int[][] m = new int[][]{{5,1,9,11},{2,4,8,10},{13,3,6,7},{15,14,12,16}}; new C().rotate(m); return m;', '[[15,13,2,5],[14,3,4,1],[12,6,8,9],[16,7,10,11]]'), ('int[][] m = new int[][]{{1}}; new C().rotate(m); return m;', '[[1]]')])
 
 m = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]; S = Steps()
@@ -137,7 +137,7 @@ P('spiral-matrix', ['matrix', 'simulation'],
           return res;
       }''', source=S_, optimal=True),
   ],
-  ['Without the two inner checks, a single remaining row or column is visited twice.'])
+  [])
 T('spiral-matrix', [('new C().spiralOrder(new int[][]{{1,2,3},{4,5,6},{7,8,9}})', '[1,2,3,6,9,8,7,4,5]'), ('new C().spiralOrder(new int[][]{{1,2,3,4},{5,6,7,8},{9,10,11,12}})', '[1,2,3,4,8,12,11,10,9,5,6,7]'), ('new C().spiralOrder(new int[][]{{1},{2},{3}})', '[1,2,3]'), ('new C().spiralOrder(new int[][]{{1,2,3}})', '[1,2,3]')])
 
 M = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]; S = Steps(); out = []; seen = set()
@@ -209,7 +209,7 @@ P('set-matrix-zeroes', ['matrix', 'array'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['m[0][0] cannot represent both "row 0" and "column 0": that is why firstCol exists.', 'Process row 0 last (bottom-up), since it holds the column markers.'])
+  [])
 T('set-matrix-zeroes', [('int[][] m = new int[][]{{1,1,1},{1,0,1},{1,1,1}}; new C().setZeroes(m); return m;', '[[1,0,1],[0,0,0],[1,0,1]]'), ('int[][] m = new int[][]{{0,1,2,0},{3,4,5,2},{1,3,1,5}}; new C().setZeroes(m); return m;', '[[0,0,0,0],[0,4,5,0],[0,3,1,0]]'), ('int[][] m = new int[][]{{1,0}}; new C().setZeroes(m); return m;', '[[0,0]]'), ('int[][] m = new int[][]{{1},{0}}; new C().setZeroes(m); return m;', '[[0],[0]]')])
 
 M = [[0, 1, 2, 0], [3, 4, 5, 2], [1, 3, 1, 5]]; S = Steps()
@@ -264,7 +264,7 @@ P('happy-number', ['math', 'hash-table', 'two-pointers'],
           return sum;
       }''', source=S_, optimal=True),
   ],
-  ['1 maps to 1, so once fast hits 1 it stays there.'])
+  [])
 T('happy-number', [('new C().isHappy(19)', 'true'), ('new C().isHappy(2)', 'false'), ('new C().isHappy(1)', 'true'), ('new C().isHappy(7)', 'true'), ('new C().isHappy(2147483647)', 'false')])
 
 def nxt(x): return sum(int(d) ** 2 for d in str(x))
@@ -379,7 +379,7 @@ P('powx-n', ['math', 'recursion'],
           return n < 0 ? 1 / res : res;
       }''', source=S_, optimal=True),
   ],
-  ['−2³¹ cannot be negated as an int: widen to long first.'])
+  [])
 T('powx-n', [('new C().myPow(2.0,10)', '1024.0'), ('Math.abs(new C().myPow(2.1,3) - 9.261) < 1e-9', 'true'), ('new C().myPow(2.0,-2)', '0.25'), ('new C().myPow(5.0,0)', '1.0')])
 
 S = Steps(); x = 2; N = 10; res = 1
@@ -454,7 +454,7 @@ P('multiply-strings', ['math', 'string', 'simulation'],
           return sb.length() == 0 ? "0" : sb.toString();
       }''', source=S_, optimal=True),
   ],
-  ['Anything times "0" is "0", not "000".', 'The product of m- and n-digit numbers has at most m + n digits.'])
+  ['The product of m- and n-digit numbers has at most m + n digits.'])
 T('multiply-strings', [('new C().multiply("2","3")', '6'), ('new C().multiply("123","456")', '56088'), ('new C().multiply("0","9999")', '0'), ('new C().multiply("99","99")', '9801'), ('new C().multiply("123456789","987654321")', '121932631112635269')])
 
 n1, n2 = '12', '34'; res = [0] * 4; S = Steps()
@@ -526,7 +526,7 @@ P('detect-squares', ['design', 'hash-table', 'math'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Skip x == px (zero area).', 'Duplicates multiply: two copies of a corner double the count.'])
+  [])
 DS = 'C d = new C(); d.add(a(3,10)); d.add(a(11,2)); d.add(a(3,2)); int x = d.count(a(11,10)); int y = d.count(a(14,8)); d.add(a(11,2)); int z = d.count(a(11,10)); return x + "," + y + "," + z;'
 T('detect-squares', [(DS, '1,0,2'), ('C d = new C(); d.add(a(0,0)); d.add(a(1,1)); d.add(a(1,0)); d.add(a(0,2)); d.add(a(2,0)); d.add(a(2,2)); return d.count(a(0,1)) + "," + d.count(a(2,2)) + "," + d.count(a(1,0));', '1,1,0')])
 

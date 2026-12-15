@@ -337,8 +337,19 @@
     }
   ],
   "pitfalls": [
-    "Restore the cell after exploring, or other paths see it as used.",
-    "Checking i == word.length() before the bounds check lets a word that ends at the grid edge succeed."
+    "Restore the cell after exploring, or other paths see it as used."
+  ],
+  "edgeCases": [
+    {
+      "name": "One cell",
+      "io": "[[\"a\"]], \"a\" → true",
+      "why": "Check i == word.length() before the bounds, so a word ending at the edge succeeds."
+    },
+    {
+      "name": "Word needs a cell twice",
+      "io": "[\"ABCE\",\"SFCS\",\"ADEE\"], \"ABCB\" → false",
+      "why": "Mark the cell while it's on the path, so B isn't used again."
+    }
   ],
   "exampleDiagram": {
     "caption": "word = \"ABCCED\"",

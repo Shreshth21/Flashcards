@@ -480,7 +480,18 @@
     }
   ],
   "pitfalls": [
-    "A random pivot avoids the O(n²) worst case on sorted input.",
-    "Index n − k in ascending order is the k-th largest."
+    "A random pivot avoids the O(n²) worst case on sorted input."
+  ],
+  "edgeCases": [
+    {
+      "name": "All values equal",
+      "io": "[2,2,2,2], k=2 → 2",
+      "why": "Duplicates count: the 2nd largest of four 2s is still 2."
+    },
+    {
+      "name": "k = n",
+      "io": "[3,1,2], k=3 → 1",
+      "why": "The k-th largest sits at index n − k in ascending order: here index 0."
+    }
   ]
 }

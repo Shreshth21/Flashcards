@@ -166,7 +166,28 @@
     }
   ],
   "pitfalls": [
-    "mid = low + (high − low) / 2 avoids int overflow of (low + high).",
-    "Loop condition is low <= high; with < you miss single-element ranges."
+    "mid = low + (high − low) / 2 avoids int overflow of (low + high)."
+  ],
+  "edgeCases": [
+    {
+      "name": "One element, target there",
+      "io": "[5], t=5 → 0",
+      "why": "Loop must run when low == high; with low < high it never runs."
+    },
+    {
+      "name": "One element, target missing",
+      "io": "[5], t=3 → -1",
+      "why": "Loop must stop: a wrong mid ± 1 spins forever."
+    },
+    {
+      "name": "Target at either end",
+      "io": "[1,3,5], t=1 → 0 · t=5 → 2",
+      "why": "Off-by-one in mid ± 1 shows up here first."
+    },
+    {
+      "name": "Target outside the array",
+      "io": "[1,3,5], t=0 or 9 → -1",
+      "why": "low and high cross at the edge without indexing out of bounds."
+    }
   ]
 }

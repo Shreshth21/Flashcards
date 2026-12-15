@@ -310,5 +310,17 @@
   ],
   "pitfalls": [
     "An equivalent rule: res[i] = res[i & (i − 1)] + 1."
+  ],
+  "edgeCases": [
+    {
+      "name": "n = 0",
+      "io": "0 → [0]",
+      "why": "The array has n + 1 = 1 slot; the loop from 1 never runs."
+    },
+    {
+      "name": "Up to a power of two",
+      "io": "8 → [0,1,1,2,1,2,2,3,1]",
+      "why": "8 drops back to one bit: res[8 >> 1] + (8 & 1) = 1."
+    }
   ]
 }

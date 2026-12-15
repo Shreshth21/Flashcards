@@ -1343,8 +1343,24 @@
     }
   ],
   "pitfalls": [
-    "Box index is (r / 3) * 3 + c / 3. Mixing up r and c silently checks the wrong box.",
-    "Only validate filled cells; skip \".\""
+    "Box index is (r / 3) * 3 + c / 3. Mixing up r and c silently checks the wrong box."
+  ],
+  "edgeCases": [
+    {
+      "name": "Empty board",
+      "io": "all \".\" → true",
+      "why": "Skip \".\" before adding to a set, or nine dots look like duplicates."
+    },
+    {
+      "name": "Repeat only inside a box",
+      "io": "\"5\" at (0,0) and (1,1) → false",
+      "why": "Rows and columns pass; only the box index (r/3)*3 + c/3 catches it."
+    },
+    {
+      "name": "Repeat only in a column",
+      "io": "\"9\" at (0,4) and (8,4) → false",
+      "why": "Columns are read as board[j][i]; swapping the indices there misses it."
+    }
   ],
   "exampleDiagram": {
     "caption": "Blank cells are empty.",

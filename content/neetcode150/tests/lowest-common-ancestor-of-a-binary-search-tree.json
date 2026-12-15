@@ -10,5 +10,13 @@
  [
   "TreeNode r = tr(6,2,8,0,4,7,9,null,null,3,5); return new C().lowestCommonAncestor(r, H.find(r,3), H.find(r,5)).val;",
   "4"
+ ],
+ [
+  "TreeNode r = tr(6,2,8,0,4); return new C().lowestCommonAncestor(r, H.find(r,2), H.find(r,4)).val;",
+  "2"
+ ],
+ [
+  "TreeNode r = tr(2,1,3); return new C().lowestCommonAncestor(r, H.find(r,3), H.find(r,1)).val;",
+  "2"
  ]
 ]

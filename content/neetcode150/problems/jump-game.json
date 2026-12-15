@@ -443,7 +443,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "A 0 is only a problem if you cannot jump over it."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One index",
+      "io": "[0] → true",
+      "why": "You start on the last index: goal starts at 0."
+    },
+    {
+      "name": "Zero you can jump over",
+      "io": "[2,0,0] → true",
+      "why": "A 0 only blocks you if nothing before it reaches past it."
+    },
+    {
+      "name": "Stuck on a zero",
+      "io": "[3,2,1,0,4] → false",
+      "why": "Every path lands on index 3; goal never moves below 4."
+    }
   ]
 }

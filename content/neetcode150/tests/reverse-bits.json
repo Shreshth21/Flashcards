@@ -14,5 +14,13 @@
  [
   "new C().reverseBits(0)",
   "0"
+ ],
+ [
+  "new C().reverseBits(1)",
+  "-2147483648"
+ ],
+ [
+  "new C().reverseBits(-3)",
+  "-1073741825"
  ]
 ]

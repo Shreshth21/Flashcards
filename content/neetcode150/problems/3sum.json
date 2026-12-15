@@ -447,8 +447,24 @@
     }
   ],
   "pitfalls": [
-    "Skip duplicates for the fixed pointer (nums[i] == nums[i−1]) AND for lo/hi after a match.",
     "Use else-if after a match; otherwise the same iteration also moves a pointer for sum > 0 or < 0.",
     "Early exit: if nums[i] > 0 after sorting, no more triplets are possible."
+  ],
+  "edgeCases": [
+    {
+      "name": "Exactly three numbers",
+      "io": "[-1,0,1] → [[-1,0,1]]",
+      "why": "i runs only to n − 3, so low and high always have room."
+    },
+    {
+      "name": "All zeros",
+      "io": "[0,0,0,0] → [[0,0,0]]",
+      "why": "i must skip equal values (nums[i] == nums[i−1]) or [0,0,0] is found again."
+    },
+    {
+      "name": "Repeats around a match",
+      "io": "[-2,0,0,2,2] → [[-2,0,2]]",
+      "why": "After a match, move low past both 0s and high past both 2s, or it is added twice."
+    }
   ]
 }

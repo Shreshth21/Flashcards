@@ -614,8 +614,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Balance must hold at EVERY node, not just the root."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Balanced at the root only",
+      "io": "[1,2,2,3,null,null,3,4,null,null,4] → false",
+      "why": "Both sides of the root have height 3, but each 2 is off by 2: check every node."
+    },
+    {
+      "name": "A chain of three",
+      "io": "[1,null,2,null,3] → false",
+      "why": "Heights 0 and 2: a missing child has height 0; −1 only means unbalanced."
+    }
   ],
   "exampleDiagram": {
     "panels": [

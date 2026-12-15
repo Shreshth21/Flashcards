@@ -253,8 +253,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Use <= in nums[low] <= nums[mid]: when low == mid the left \"half\" is one element and still sorted.",
-    "An array rotated n times is just sorted; the code handles it with no special case."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Not rotated",
+      "io": "[11,13,15,17] → 11",
+      "why": "The left half is always sorted, so the min comes from nums[low] = 11."
+    },
+    {
+      "name": "Two elements",
+      "io": "[2,1] → 1",
+      "why": "low == mid: use nums[low] <= nums[mid], or it goes left and returns 2."
+    }
   ]
 }

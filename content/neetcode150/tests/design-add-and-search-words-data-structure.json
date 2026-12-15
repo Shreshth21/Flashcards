@@ -2,5 +2,13 @@
  [
   "C d = new C(); d.addWord(\"bad\"); d.addWord(\"dad\"); d.addWord(\"mad\"); return List.of(d.search(\"pad\"), d.search(\"bad\"), d.search(\".ad\"), d.search(\"b..\"), d.search(\"b...\"));",
   "[false,true,true,true,false]"
+ ],
+ [
+  "C d = new C(); d.addWord(\"bad\"); return d.search(\"ba\");",
+  "false"
+ ],
+ [
+  "C d = new C(); d.addWord(\"ab\"); d.addWord(\"cd\"); return d.search(\".d\");",
+  "true"
  ]
 ]

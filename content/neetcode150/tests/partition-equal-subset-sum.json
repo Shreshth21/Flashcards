@@ -18,5 +18,13 @@
  [
   "new C().canPartition(a(3,3,3,4,5))",
   "true"
+ ],
+ [
+  "new C().canPartition(a(1,2))",
+  "false"
+ ],
+ [
+  "new C().canPartition(a(1,2,5))",
+  "false"
  ]
 ]

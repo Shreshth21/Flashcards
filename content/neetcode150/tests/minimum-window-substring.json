@@ -10,5 +10,17 @@
  [
   "new C().minWindow(\"a\",\"aa\")",
   ""
+ ],
+ [
+  "new C().minWindow(\"a\",\"aa\")",
+  ""
+ ],
+ [
+  "new C().minWindow(\"aab\",\"aa\")",
+  "aa"
+ ],
+ [
+  "new C().minWindow(\"aA\",\"A\")",
+  "A"
  ]
 ]

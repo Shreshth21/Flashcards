@@ -10,5 +10,13 @@
  [
   "ListNode h = ll(1); new C().reorderList(h); return h;",
   "[1]"
+ ],
+ [
+  "ListNode h = ll(1,2); new C().reorderList(h); return h;",
+  "[1,2]"
+ ],
+ [
+  "ListNode h = ll(1,2,3); new C().reorderList(h); return h;",
+  "[1,3,2]"
  ]
 ]

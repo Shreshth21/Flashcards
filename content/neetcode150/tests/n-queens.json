@@ -10,5 +10,13 @@
  [
   "new C().solveNQueens(6).size()",
   "4"
+ ],
+ [
+  "new C().solveNQueens(3)",
+  "~[]"
+ ],
+ [
+  "new C().solveNQueens(4).size()",
+  "2"
  ]
 ]

@@ -763,7 +763,18 @@
     }
   ],
   "pitfalls": [
-    "Do not forget even-length centres (\"bb\").",
     "Manacher's algorithm is O(n) but is rarely expected in interviews."
+  ],
+  "edgeCases": [
+    {
+      "name": "Even-length palindrome",
+      "io": "\"cbbd\" → \"bb\"",
+      "why": "Expand from (i, i + 1) too, not only from (i, i)."
+    },
+    {
+      "name": "Whole string",
+      "io": "\"racecar\" → \"racecar\"",
+      "why": "Expansion stops at the ends: check l >= 0 and r < n before comparing."
+    }
   ]
 }

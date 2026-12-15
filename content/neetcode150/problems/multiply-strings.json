@@ -285,7 +285,18 @@
     }
   ],
   "pitfalls": [
-    "Anything times \"0\" is \"0\", not \"000\".",
     "The product of m- and n-digit numbers has at most m + n digits."
+  ],
+  "edgeCases": [
+    {
+      "name": "Times zero",
+      "io": "\"0\" × \"9999\" → \"0\"",
+      "why": "Skip leading zeros, but return \"0\" if nothing is left, not \"\"."
+    },
+    {
+      "name": "Carry into a new digit",
+      "io": "\"99\" × \"99\" → \"9801\"",
+      "why": "m + n slots hold every product; the carry goes to res[i + j]."
+    }
   ]
 }

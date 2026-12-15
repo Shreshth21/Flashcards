@@ -409,9 +409,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Initialize best to MIN_VALUE, not 0: an all-negative tree must return its largest single value.",
-    "Return only ONE branch upward; a path cannot fork."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "All negative",
+      "io": "[-2,-1] → -1",
+      "why": "best starts at MIN_VALUE, not 0; the answer is the largest single value."
+    },
+    {
+      "name": "Path forks at a node",
+      "io": "[1,2,3] → 6",
+      "why": "2-1-3 counts toward best, but only one side is returned upward."
+    },
+    {
+      "name": "Negative branch",
+      "io": "[1,-2,3] → 4",
+      "why": "Clamp each gain at 0, so the path skips −2."
+    }
   ],
   "exampleDiagram": {
     "panels": [

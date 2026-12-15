@@ -639,7 +639,18 @@
     }
   ],
   "pitfalls": [
-    "dp has n + 1 entries: dp[0] is the empty prefix.",
     "Checking dp[start] before comparing strings skips most work."
+  ],
+  "edgeCases": [
+    {
+      "name": "One word",
+      "io": "\"a\", [\"a\"] → true",
+      "why": "dp[0] (the empty prefix) must be true, or no word can start."
+    },
+    {
+      "name": "First match dead-ends",
+      "io": "\"cars\", [\"car\",\"ca\",\"rs\"] → true",
+      "why": "\"car\" leaves \"s\"; DP keeps \"ca\" + \"rs\" alive too."
+    }
   ]
 }

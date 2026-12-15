@@ -176,7 +176,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Merging is only ever helpful with \"safe\" triplets; one unsafe value ruins the result permanently."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Every triplet too big somewhere",
+      "io": "[[3,4,5],[4,5,6]], t=[3,2,5] → false",
+      "why": "Skip a triplet with any value above target; merging never lowers it."
+    },
+    {
+      "name": "Parts from different triplets",
+      "io": "[[2,5,3],[1,8,4],[1,7,5]], t=[2,7,5] → true",
+      "why": "No triplet matches alone; 2, 7 and 5 each come from a safe one."
+    }
   ]
 }

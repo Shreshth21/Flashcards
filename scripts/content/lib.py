@@ -39,6 +39,13 @@ def apply_your_code(slug, approaches):
         else:
             a.setdefault('codeBy', 'claude')
 
+def edge_cases(slug):
+    """Edge cases from edges.py (name, io, why); their tests are added to the slug's tests by T."""
+    from edges import EDGES
+    cases = EDGES.get(slug, [])
+    assert len(cases) <= 4, f'{slug}: at most 4 edge cases'
+    return [{'name': e['name'], 'io': e['io'], 'why': e['why']} for e in cases]
+
 def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, pitfalls):
     assert sum(1 for a in approaches if a.get('optimal')) == 1, slug
     apply_your_code(slug, approaches)
@@ -48,6 +55,7 @@ def P(slug, tags, summary, examples, constraints, pattern, insight, approaches, 
         'constraints': constraints,
         'pattern': {'names': pattern, 'insight': insight},
         'approaches': approaches, 'pitfalls': pitfalls,
+        'edgeCases': edge_cases(slug),
     }
     os.makedirs(OUT, exist_ok=True)
     path = os.path.join(OUT, slug + '.json')
@@ -73,6 +81,8 @@ TESTS = os.path.join(os.path.dirname(__file__), '..', '..', 'content', 'neetcode
 
 def T(slug, tests):
     """Example tests run against every approach's Java (see scripts/java/run_tests.py)."""
+    from edges import EDGES
+    tests = list(tests) + [t for e in EDGES.get(slug, []) for t in e['tests']]
     os.makedirs(TESTS, exist_ok=True)
     with open(os.path.join(TESTS, slug + '.json'), 'w') as f:
         json.dump([list(t) for t in tests], f, indent=1, ensure_ascii=False)

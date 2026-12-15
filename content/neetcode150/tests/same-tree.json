@@ -10,5 +10,17 @@
  [
   "new C().isSameTree(tr(1,2,1),tr(1,1,2))",
   "false"
+ ],
+ [
+  "new C().isSameTree(tr(),tr())",
+  "true"
+ ],
+ [
+  "new C().isSameTree(tr(1),tr())",
+  "false"
+ ],
+ [
+  "new C().isSameTree(tr(1,2),tr(1,null,2))",
+  "false"
  ]
 ]

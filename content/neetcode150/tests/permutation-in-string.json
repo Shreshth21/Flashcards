@@ -10,5 +10,17 @@
  [
   "new C().checkInclusion(\"abc\",\"ab\")",
   "false"
+ ],
+ [
+  "new C().checkInclusion(\"abc\",\"ab\")",
+  "false"
+ ],
+ [
+  "new C().checkInclusion(\"aab\",\"abba\")",
+  "false"
+ ],
+ [
+  "new C().checkInclusion(\"ab\",\"xxba\")",
+  "true"
  ]
 ]

@@ -363,9 +363,29 @@
     }
   ],
   "pitfalls": [
-    "Clear node.word after adding it, or the same word is added from several paths.",
-    "Restore the cell after recursion (backtrack).",
     "Optional pruning: remove leaf trie nodes once their word is found."
+  ],
+  "edgeCases": [
+    {
+      "name": "Same word on two paths",
+      "io": "[\"aa\"], [\"a\"] → [\"a\"]",
+      "why": "Clear node.word after adding it, or \"a\" is added once per cell."
+    },
+    {
+      "name": "Word needs a cell twice",
+      "io": "[\"a\",\"a\"], [\"aaa\"] → []",
+      "why": "Mark the cell while it's on the path, so one a isn't used twice."
+    },
+    {
+      "name": "Two words share cells",
+      "io": "[\"ab\"], [\"ab\",\"ba\"] → [\"ab\",\"ba\"]",
+      "why": "Restore each cell after its DFS, or \"ba\" can't reuse the a from \"ab\"."
+    },
+    {
+      "name": "One word is a prefix of another",
+      "io": "[\"ab\"], [\"a\",\"ab\"] → [\"a\",\"ab\"]",
+      "why": "Keep going after a found word; a longer one may continue from it."
+    }
   ],
   "exampleDiagram": {
     "caption": "words = [\"oath\",\"pea\",\"eat\",\"rain\"]",

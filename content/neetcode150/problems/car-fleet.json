@@ -558,8 +558,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Use double for time: integer division merges cars that should not merge.",
-    "Equal arrival times merge (catching up exactly at target counts), so start a new fleet only on strictly greater time."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Catch up exactly at target",
+      "io": "t=10, pos=[0,5], sp=[2,1] → 1",
+      "why": "Both take 5 hours: start a new fleet only on a strictly bigger time."
+    },
+    {
+      "name": "Times differ by a fraction",
+      "io": "t=10, pos=[0,1], sp=[3,3] → 2",
+      "why": "3.33 h vs 3 h: integer division makes both 3 and merges them."
+    }
   ]
 }

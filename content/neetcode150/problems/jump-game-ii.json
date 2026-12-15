@@ -160,7 +160,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Stop when the range covers the last index; do not jump from it."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Already there",
+      "io": "[0] → 0",
+      "why": "The loop needs r < n − 1, so with one index no jump is counted."
+    },
+    {
+      "name": "Best jump isn't the longest",
+      "io": "[2,3,0,1,4] → 2",
+      "why": "Take the farthest reach of the whole range [1,2], which is index 1's."
+    }
   ]
 }

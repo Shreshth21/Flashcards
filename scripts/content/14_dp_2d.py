@@ -76,7 +76,7 @@ P('unique-paths', ['dynamic-programming', 'math', 'combinatorics'],
           return (int) res;
       }''', source=S_, optimal=True),
   ],
-  ['In the formula, multiply before dividing; each partial product is itself a binomial coefficient, so it divides exactly.'])
+  [])
 T('unique-paths', [('new C().uniquePaths(3,7)', '28'), ('new C().uniquePaths(3,2)', '3'), ('new C().uniquePaths(1,1)', '1'), ('new C().uniquePaths(10,10)', '48620'), ('new C().uniquePaths(23,12)', '193536720')])
 
 m, n = 3, 5; dp = [[None] * n for _ in range(m)]; S = Steps()
@@ -235,7 +235,7 @@ P('best-time-to-buy-and-sell-stock-with-cooldown', ['dynamic-programming', 'stat
           return Math.max(sold, rest);
       }''', source=S_, optimal=True),
   ],
-  ['Buying uses yesterday\'s "rest", never yesterday\'s "sold": that is the cooldown.', 'Update from saved copies of yesterday\'s values.'])
+  ['Update from saved copies of yesterday\'s values.'])
 T('best-time-to-buy-and-sell-stock-with-cooldown', [('new C().maxProfit(a(1,2,3,0,2))', '3'), ('new C().maxProfit(a(1))', '0'), ('new C().maxProfit(a(2,1))', '0'), ('new C().maxProfit(a(1,2,4))', '3'), ('new C().maxProfit(a(6,1,6,4,3,0,2))', '7')])
 
 prices = [1, 2, 3, 0, 2]; hold, sold, rest = float('-inf'), 0, 0; S = Steps()
@@ -309,7 +309,7 @@ P('coin-change-ii', ['dynamic-programming'],
           return dp[amount];
       }''', source=S_, optimal=True),
   ],
-  ['Swapping the loops (amount outer, coins inner) counts permutations, not combinations.', 'Upward loop over amounts allows reusing a coin (unbounded).'])
+  ['Upward loop over amounts allows reusing a coin (unbounded).'])
 T('coin-change-ii', [('new C().change(5,a(1,2,5))', '4'), ('new C().change(3,a(2))', '0'), ('new C().change(10,a(10))', '1'), ('new C().change(0,a(7))', '1')])
 
 coins = [1, 2, 5]; amt = 5; dp = [1] + [0] * amt; S = Steps()
@@ -371,7 +371,7 @@ P('target-sum', ['dynamic-programming', 'backtracking'],
           return dp[P];
       }''', source=S_, optimal=True),
   ],
-  ['Zeros double the count (+0 and −0 are different assignments); the DP handles this because s ≥ 0 includes x = 0.', 'Check |target| ≤ total before indexing.'])
+  [])
 T('target-sum', [('new C().findTargetSumWays(a(1,1,1,1,1),3)', '5'), ('new C().findTargetSumWays(a(1),1)', '1'), ('new C().findTargetSumWays(a(1),2)', '0'), ('new C().findTargetSumWays(a(0,0,1),1)', '4'), ('new C().findTargetSumWays(a(100),-200)', '0')])
 
 nums = [1, 1, 1, 1, 1]; P_ = 4; dp = [1] + [0] * P_; S = Steps()
@@ -456,7 +456,7 @@ P('interleaving-string', ['dynamic-programming', 'string'],
           return dp[n];
       }''', source=S_, optimal=True),
   ],
-  ['Check lengths first: m + n must equal |s3|.', 'Greedy "take from s1 whenever it matches" fails when both strings match.'])
+  [])
 T('interleaving-string', [('new C().isInterleave("aabcc","dbbca","aadbbcbcac")', 'true'), ('new C().isInterleave("aabcc","dbbca","aadbbbaccc")', 'false'), ('new C().isInterleave("","","")', 'true'), ('new C().isInterleave("a","","c")', 'false'), ('new C().isInterleave("ab","bc","babc")', 'true'), ('new C().isInterleave("ab","bc","bbac")', 'false')])
 
 s1, s2, s3 = 'ab', 'bc', 'babc'
@@ -564,7 +564,7 @@ P('longest-increasing-path-in-a-matrix', ['dynamic-programming', 'dfs', 'topolog
           return memo[r][c] = best;
       }''', source=S_, optimal=True),
   ],
-  ['No visited set is needed: strictly increasing paths can never revisit a cell.'])
+  [])
 T('longest-increasing-path-in-a-matrix', [('new C().longestIncreasingPath(new int[][]{{9,9,4},{6,6,8},{2,1,1}})', '4'), ('new C().longestIncreasingPath(new int[][]{{3,4,5},{3,2,6},{2,2,1}})', '4'), ('new C().longestIncreasingPath(new int[][]{{1}})', '1'), ('new C().longestIncreasingPath(new int[][]{{1,2,3},{6,5,4},{7,8,9}})', '9')])
 
 M = [[9, 9, 4], [6, 6, 8], [2, 1, 1]]; memo = [[None] * 3 for _ in range(3)]; S = Steps()
@@ -654,7 +654,7 @@ P('distinct-subsequences', ['dynamic-programming', 'string'],
           return dp[m];
       }''', source=S_, optimal=True),
   ],
-  ['Empty t matches every prefix of s exactly once (dp[i][0] = 1).', 'In the 1-D version, iterate j downward.'])
+  ['Empty t matches every prefix of s exactly once (dp[i][0] = 1).'])
 T('distinct-subsequences', [('new C().numDistinct("rabbbit","rabbit")', '3'), ('new C().numDistinct("babgbag","bag")', '5'), ('new C().numDistinct("abc","abcd")', '0'), ('new C().numDistinct("aaa","a")', '3')])
 
 s, t = 'babgbag', 'bag'; dp = [1, 0, 0, 0]; S = Steps()
@@ -745,7 +745,7 @@ P('edit-distance', ['dynamic-programming', 'string'],
           return prev[n];
       }''', source=S_, optimal=True),
   ],
-  ['Up = delete, left = insert, diagonal = replace (or free match).', 'Base row/column: turning a prefix into "" costs its length.'])
+  ['Up = delete, left = insert, diagonal = replace (or free match).'])
 T('edit-distance', [('new C().minDistance("horse","ros")', '3'), ('new C().minDistance("intention","execution")', '5'), ('new C().minDistance("","abc")', '3'), ('new C().minDistance("abc","abc")', '0')])
 
 a, b = 'horse', 'ros'
@@ -832,7 +832,7 @@ P('burst-balloons', ['dynamic-programming', 'interval-dp'],
           return dp[0][n + 1];
       }''', source=S_, optimal=True),
   ],
-  ['Choosing the FIRST balloon to burst does not split the problem (neighbours change); choosing the LAST one does.', 'Intervals are open: l and r themselves are not burst.'])
+  ['Intervals are open: l and r themselves are not burst.'])
 T('burst-balloons', [('new C().maxCoins(a(3,1,5,8))', '167'), ('new C().maxCoins(a(1,5))', '10'), ('new C().maxCoins(a(7))', '7'), ('new C().maxCoins(a(9,76,64,21,97,60))', '1086136')])
 
 v = [1, 3, 1, 5, 8, 1]; n2 = 6; dp = [[None] * n2 for _ in range(n2)]
@@ -913,7 +913,7 @@ P('regular-expression-matching', ['dynamic-programming', 'string', 'recursion'],
           return dp[0][0];
       }''', source=S_, optimal=True),
   ],
-  ['"x*" can match zero characters, so a pattern can match an empty string ("a*b*" matches "").', 'i runs all the way to m (empty remaining string) in the table.'])
+  ['i runs all the way to m (empty remaining string) in the table.'])
 T('regular-expression-matching', [('new C().isMatch("aa","a")', 'false'), ('new C().isMatch("aa","a*")', 'true'), ('new C().isMatch("ab",".*")', 'true'), ('new C().isMatch("aab","c*a*b")', 'true'), ('new C().isMatch("mississippi","mis*is*p*.")', 'false'), ('new C().isMatch("ab",".*c")', 'false')])
 
 s, p = 'aab', 'c*a*b'; m, n = 3, 5

@@ -444,9 +444,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "The dummy node handles removing the head itself (n == size).",
-    "The gap is n + 1 so that second stops one node BEFORE the one to delete."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Remove the head",
+      "io": "[1,2], n=2 → [2]",
+      "why": "The dummy gives second a node to stop on before the head."
+    },
+    {
+      "name": "Only node",
+      "io": "[1], n=1 → []",
+      "why": "dummy.next becomes null; return that, not the old head."
+    },
+    {
+      "name": "Remove the tail",
+      "io": "[1,2,3], n=1 → [1,2]",
+      "why": "A gap of n + 1 stops second one node before the one to delete."
+    }
   ],
   "exampleDiagram": {
     "caption": "n = 2: remove the 2nd node from the end.",

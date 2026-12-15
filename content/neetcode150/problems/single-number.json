@@ -310,7 +310,12 @@
       }
     }
   ],
-  "pitfalls": [
-    "Works for negative numbers too: XOR is bitwise."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Negative single",
+      "io": "[-3,7,7] → -3",
+      "why": "XOR is bitwise, so the sign bit cancels like any other."
+    }
   ]
 }

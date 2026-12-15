@@ -147,5 +147,17 @@
   ],
   "pitfalls": [
     "Converting to int/long overflows for 100 digits."
+  ],
+  "edgeCases": [
+    {
+      "name": "All nines",
+      "io": "[9,9] → [1,0,0]",
+      "why": "No digit is below 9: return a new array, one longer, starting with 1."
+    },
+    {
+      "name": "Nines at the end",
+      "io": "[4,3,9,9] → [4,4,0,0]",
+      "why": "Stop at the first digit below 9; the 9s after it become 0."
+    }
   ]
 }

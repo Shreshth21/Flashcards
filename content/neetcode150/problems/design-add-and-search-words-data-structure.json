@@ -666,7 +666,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "At the end of the pattern, return the end flag, not just true."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Pattern stops early",
+      "io": "add bad; search ba → false",
+      "why": "At the pattern's end return the end flag, not true."
+    },
+    {
+      "name": "Dot must try every child",
+      "io": "add ab, cd; search .d → true",
+      "why": "Going only into the first child (a) misses \"cd\"."
+    }
   ]
 }

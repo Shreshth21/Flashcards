@@ -37,7 +37,7 @@ P('invert-binary-tree', ['tree', 'dfs', 'bfs'],
           return root;
       }''', source=S, optimal=True),
   ],
-  ['Keep both inverted subtrees in variables before reassigning, or you overwrite one child before using it.'])
+  [])
 
 P('maximum-depth-of-binary-tree', ['tree', 'dfs', 'bfs'],
   """Return the maximum depth of a binary tree: the number of nodes on the longest path from the root down to a leaf.""",
@@ -127,7 +127,7 @@ P('diameter-of-binary-tree', ['tree', 'dfs'],
           return 1 + Math.max(l, r);
       }''', source=S, optimal=True),
   ],
-  ['Diameter counts edges, so it is l + r, not l + r + 1.', 'The best path may skip the root entirely.'])
+  [])
 
 P('balanced-binary-tree', ['tree', 'dfs'],
   """Return true if the binary tree is height-balanced: at every node, the heights of the left and right subtrees differ by at most 1.""",
@@ -167,7 +167,7 @@ P('balanced-binary-tree', ['tree', 'dfs'],
           return 1 + Math.max(l, r);
       }''', source=S, optimal=True),
   ],
-  ['Balance must hold at EVERY node, not just the root.'])
+  [])
 
 P('same-tree', ['tree', 'dfs'],
   """Given the roots of two binary trees, return true if they have the same structure and the same values at every node.""",
@@ -207,7 +207,7 @@ P('same-tree', ['tree', 'dfs'],
           return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
       }''', source=S, optimal=True),
   ],
-  ['Check the null cases before reading .val.'])
+  [])
 
 P('subtree-of-another-tree', ['tree', 'dfs'],
   """Given the roots of trees root and subRoot, return true if root contains a node whose whole subtree is identical to subRoot.""",
@@ -276,7 +276,7 @@ P('lowest-common-ancestor-of-a-binary-search-tree', ['tree', 'bst'],
           }
       }''', source=S, optimal=True),
   ],
-  ['If node equals p or q, it is the answer (a node is its own descendant).', 'This only works for a BST; a general binary tree needs the post-order version.'])
+  ['This only works for a BST; a general binary tree needs the post-order version.'])
 
 P('binary-tree-level-order-traversal', ['tree', 'bfs'],
   """Return the values of a binary tree level by level, left to right, as a list of lists.""",
@@ -328,7 +328,7 @@ P('binary-tree-level-order-traversal', ['tree', 'bfs'],
           return res;
       }''', source=S, optimal=True),
   ],
-  ['Capture q.size() before the inner loop; the queue grows while you process it.'])
+  [])
 
 P('binary-tree-right-side-view', ['tree', 'bfs', 'dfs'],
   """Imagine standing on the right of a binary tree: return the values you can see from top to bottom (the rightmost node of each level).""",
@@ -371,7 +371,7 @@ P('binary-tree-right-side-view', ['tree', 'bfs', 'dfs'],
           dfs(n.left, d + 1, res);
       }''', source=S),
   ],
-  ['A left child can be visible when the right subtree is shorter; only following right pointers is wrong.'])
+  [])
 
 P('count-good-nodes-in-binary-tree', ['tree', 'dfs'],
   """A node is good if no node on the path from the root to it has a greater value. Return the number of good nodes.""",
@@ -419,7 +419,7 @@ P('count-good-nodes-in-binary-tree', ['tree', 'dfs'],
           return good + dfs(n.left, mx) + dfs(n.right, mx);
       }''', source=S, optimal=True),
   ],
-  ['Use ≥, not >: equal values still count as good.', 'The root is always good.'])
+  [])
 
 P('validate-binary-search-tree', ['tree', 'bst', 'dfs'],
   """Return true if a binary tree is a valid BST: every node's left subtree has only smaller values, its right subtree only larger values, and both subtrees are BSTs.""",
@@ -460,7 +460,7 @@ P('validate-binary-search-tree', ['tree', 'bst', 'dfs'],
           return valid(n.left, low, n.val) && valid(n.right, n.val, high);
       }''', source=S, optimal=True),
   ],
-  ['Checking only node vs. its children is the classic wrong answer.', 'Use long bounds: values can be Integer.MIN_VALUE / MAX_VALUE.'])
+  [])
 
 P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
   """Given the root of a BST and an integer k, return the k-th smallest value (1-indexed).""",
@@ -615,7 +615,7 @@ P('binary-tree-maximum-path-sum', ['tree', 'dfs'],
           return n.val + Math.max(l, r);
       }''', source=S, optimal=True),
   ],
-  ['Initialize best to MIN_VALUE, not 0: an all-negative tree must return its largest single value.', 'Return only ONE branch upward; a path cannot fork.'])
+  [])
 
 P('serialize-and-deserialize-binary-tree', ['tree', 'dfs', 'bfs', 'design'],
   """Design serialize, which turns a binary tree into a string, and deserialize, which rebuilds the same tree from that string.""",
@@ -690,4 +690,4 @@ P('serialize-and-deserialize-binary-tree', ['tree', 'dfs', 'bfs', 'design'],
           return n;
       }''', source=S, optimal=True),
   ],
-  ['Null markers are required; pre-order alone cannot tell left from right children.', 'Values can be negative, so use a delimiter instead of fixed-width tokens.'])
+  [])

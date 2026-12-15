@@ -904,8 +904,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "tails is not itself a valid subsequence; only its length is meaningful.",
-    "Strictly increasing: search for the first tail ≥ x (not > x)."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "All equal",
+      "io": "[7,7,7,7] → 1",
+      "why": "Strictly increasing: replace the first tail ≥ x, so equal values don't extend."
+    },
+    {
+      "name": "tails isn't the answer",
+      "io": "[2,5,3,7,1] → 3",
+      "why": "tails ends as [1,3,7], not a real subsequence; only its length counts."
+    }
   ]
 }

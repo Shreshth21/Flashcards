@@ -14,5 +14,13 @@
  [
   "new C().findKthLargest(a(2,2,2,2),2)",
   "2"
+ ],
+ [
+  "new C().findKthLargest(a(2,2,2,2),2)",
+  "2"
+ ],
+ [
+  "new C().findKthLargest(a(3,1,2),3)",
+  "1"
  ]
 ]

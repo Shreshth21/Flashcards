@@ -6,5 +6,9 @@
  [
   "new C().maxArea(a(1,1))",
   "1"
+ ],
+ [
+  "new C().maxArea(a(1,1))",
+  "1"
  ]
 ]

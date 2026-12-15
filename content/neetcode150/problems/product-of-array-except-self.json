@@ -794,7 +794,23 @@
     }
   ],
   "pitfalls": [
-    "Division fails with zeros (and is not allowed anyway).",
     "The output array does not count as extra space, which is why the last approach is O(1)."
+  ],
+  "edgeCases": [
+    {
+      "name": "Two elements",
+      "io": "[3,4] → [4,3]",
+      "why": "Prefix and suffix start at 1, so each answer is just the other value."
+    },
+    {
+      "name": "One zero",
+      "io": "[1,2,0,4] → [0,0,8,0]",
+      "why": "Total product ÷ nums[i] divides by zero; prefix × suffix just works."
+    },
+    {
+      "name": "Two zeros",
+      "io": "[0,2,0] → [0,0,0]",
+      "why": "Every product includes a zero, even at the zeros themselves."
+    }
   ]
 }
