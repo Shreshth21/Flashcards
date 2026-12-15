@@ -3,11 +3,11 @@ import { chapterDeckOf } from '../content/chapterDecks'
 import { addDays, dayKey, hash, startOfDay } from '../srs/day'
 import { daysToCover, mixFrom, type ForecastInput } from '../srs/forecast'
 import { daysUntil, suggestLimits } from '../srs/pacing'
-import { findBulkStamps, spreadDays } from '../srs/queue'
+import { spreadDays } from '../srs/queue'
 import { initialState, newState } from '../srs/scheduler'
 import { getSettings, limitsFor, planCards, reviewableCards } from './actions'
 import { db } from './db'
-import { backlogCount, dsaNewOrder, effectiveNewPerDay } from './newOrder'
+import { backlogCount, chapterNewOrder, dsaNewOrder, effectiveNewPerDay } from './newOrder'
 import type { CardState, ReviewLog } from './types'
 
 export interface Forecast {
@@ -35,7 +35,8 @@ async function prepare(deck: string, now: number) {
   const mix = mixFrom(reviews.map((r) => r.rating))
   const isDsa = deck === DECK
   // Your weak patterns don't change during the simulation: work them out once.
-  const ctx0 = isDsa ? dsaNewOrder(cards, reviews as ReviewLog[], day) : undefined
+  const chapters = chapterDeckOf(deck)
+  const ctx = chapters ? chapterNewOrder(chapters) : dsaNewOrder(reviews as ReviewLog[], day)
   /** Inputs for one run. Without `fixed`, the current settings apply (with catch-up switching itself off). */
   const base = (list: CardState[], targets: Set<string>, fixed?: { cardsPerDay: number; newPerDay: number }, maxDays?: number): ForecastInput => ({
     cards: list,
@@ -43,7 +44,7 @@ async function prepare(deck: string, now: number) {
     now,
     dayStartHour: settings.dayStartHour,
     limits: fixed ? () => fixed : (cs) => (isDsa ? { ...limits, newPerDay: effectiveNewPerDay(settings, backlogCount(cs)) } : limits),
-    newOrder: ctx0 ? (cs, d) => ({ ...ctx0, bulkStamps: findBulkStamps(cs), seed: hash(d) }) : undefined,
+    newOrder: (_cs, d) => (isDsa ? { ...ctx, seed: hash(d) } : ctx),
     mix,
     maxDays,
   })

@@ -4,8 +4,10 @@ import { DECK, problemBySlug, problems } from '../content'
 import { patternOf } from '../content/patterns'
 import { dayKey } from '../srs/day'
 import { orderNewCards } from '../srs/queue'
-import { getCard, getSettings, markSolved, markSolvedBulk, recordReview, resetAll, reviewableCards, saveSettings, todaysPlan } from './actions'
+import { extendPlan, getCard, getSettings, markSolved, markSolvedBulk, recordReview, resetAll, reviewableCards, saveSettings, todaysPlan } from './actions'
+import { sd } from '../content/sd'
 import { db } from './db'
+import { markChapterRead } from './sd'
 import { backlogCount, dsaNewOrder, patternWeakness } from './newOrder'
 import type { ReviewLog } from './types'
 
@@ -32,7 +34,7 @@ describe('new-card order', () => {
   it('rotates through patterns instead of going alphabetically, and never puts two Hards together if avoidable', async () => {
     await markSolvedBulk(withContent, NOW - 60 * DAY, 'import')
     const cards = await reviewableCards()
-    const ctx = dsaNewOrder(cards, [], dayKey(NOW, 4))
+    const ctx = dsaNewOrder([], dayKey(NOW, 4))
     const order = orderNewCards(cards, ctx).map((c) => c.slug)
     const sorted = [...order].sort()
     expect(order).not.toEqual(sorted)
@@ -59,7 +61,7 @@ describe('new-card order', () => {
     ]
     const w = patternWeakness(reviews)
     expect(w.get(weak)!).toBeGreaterThan(w.get('hashing')!)
-    const order = orderNewCards(cards, dsaNewOrder(cards, reviews, '2026-12-08'))
+    const order = orderNewCards(cards, dsaNewOrder(reviews, '2026-12-08'))
     expect(patternOf(order[0].slug)?.primary).toBe(weak)
   })
 
@@ -68,6 +70,61 @@ describe('new-card order', () => {
     const rows = await db.cards.toArray()
     await db.cards.bulkPut(rows.map(({ source: _s, ...c }) => c))
     expect(backlogCount(await reviewableCards())).toBe(25)
+  })
+})
+
+describe('spread across topics', () => {
+  const category = (s: string) => problemBySlug.get(s)!.category
+  const chapter = (s: string) => s.split('/')[0]
+  const distinct = (xs: string[]) => new Set(xs).size
+
+  it('an import of the first 60 problems (15 of them trees) starts with five different categories', async () => {
+    await markSolvedBulk(problems.slice(0, 60).map((p) => p.slug), NOW, 'import')
+    const { slugs } = await todaysPlan(NOW)
+    expect(distinct(slugs.map(category))).toBe(5)
+    // Keep going carries on the rotation instead of going alphabetically.
+    const more = await extendPlan(5, NOW)
+    expect(more.filter((s) => category(s) === 'trees').length).toBeLessThanOrEqual(1)
+  })
+
+  it('missing one category does not make every new card come from it', async () => {
+    await markSolvedBulk(problems.slice(0, 60).map((p) => p.slug), NOW, 'import')
+    const seen: string[] = []
+    for (let d = 0; d < 6; d++) {
+      const now = NOW + d * DAY
+      for (const s of (await todaysPlan(now)).slugs) {
+        if (!(await getCard(s))!.lastRating) seen.push(s)
+        await recordReview(s, category(s) === 'trees' ? 'again' : 'good', 1, 's', now)
+      }
+    }
+    for (let i = 1; i < seen.length; i++) expect(category(seen[i]) === 'trees' && category(seen[i - 1]) === 'trees').toBe(false)
+    expect(distinct(seen.map(category))).toBe(7)
+  })
+
+  it('11 chapters marked read: the first day covers 8 of them, each from its first card', async () => {
+    for (const [i, c] of sd.chapters.slice(0, 11).entries()) await markChapterRead(c.slug, sd, NOW + i * 1000)
+    const now = NOW + 60_000
+    const { slugs } = await todaysPlan(now, sd.id)
+    expect(slugs).toHaveLength(8)
+    expect(distinct(slugs.map(chapter))).toBe(8)
+    for (const s of slugs) expect(s).toMatch(/\/(ask|c01)$/)
+    for (const s of slugs) await recordReview(s, 'good', 1, 's', now, sd.id)
+    const next = (await extendPlan(3, now, sd.id)).map(chapter)
+    expect(next.some((c) => slugs.map(chapter).includes(c))).toBe(false)
+  })
+
+  it('rebuilds a list picked today by the old rules, keeping what was already rated', async () => {
+    for (const [i, c] of sd.chapters.slice(0, 11).entries()) await markChapterRead(c.slug, sd, NOW + i * 1000)
+    const now = NOW + 60_000
+    const day = dayKey(now, 4)
+    const first = sd.cardsOf(sd.chapters[0]).slice(0, 8).map((c) => c.slug)
+    await db.plans.put({ key: `${sd.id}:${day}`, day, slugs: first })
+    await recordReview(first[0], 'good', 1, 's', now, sd.id)
+    const { slugs } = await todaysPlan(now, sd.id)
+    expect(slugs).toHaveLength(8)
+    expect(slugs[0]).toBe(first[0])
+    expect(distinct(slugs.map(chapter))).toBe(8)
+    expect((await todaysPlan(now, sd.id)).slugs).toEqual(slugs)
   })
 })
 

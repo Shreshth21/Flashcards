@@ -1,4 +1,5 @@
 import { DECK, problemBySlug } from '../content'
+import type { ChapterDeck } from '../content/chapterDeck'
 import { patternOf } from '../content/patterns'
 import { hash } from '../srs/day'
 import { findBulkStamps, isBacklogCard, isNew, type NewCardContext } from '../srs/queue'
@@ -31,15 +32,24 @@ export function patternWeakness(reviews: ReviewLog[]): Map<string, number> {
   return out
 }
 
-export function dsaNewOrder(cards: CardState[], reviews: ReviewLog[], day: string): NewCardContext {
+/** New DSA cards: spread across categories and patterns, the ones you miss most first. */
+export function dsaNewOrder(reviews: ReviewLog[], day: string): NewCardContext {
+  const weakness = patternWeakness(reviews)
+  // Patterns you haven't reviewed yet count as average, not as your strongest.
+  const dsa = reviews.filter((r) => (r.deck ?? DECK) === DECK)
+  const average = dsa.length ? dsa.filter((r) => r.rating === 'again').length / dsa.length : 0
   return {
-    patternOf: (slug) => patternOf(slug)?.primary,
+    topicsOf: (slug) => [`category:${problemBySlug.get(slug)?.category}`, `pattern:${patternOf(slug)?.primary}`],
     difficultyOf: (slug) => problemBySlug.get(slug)?.difficulty,
-    weakness: patternWeakness(reviews),
-    bulkStamps: findBulkStamps(cards),
+    weaknessOf: (slug) => weakness.get(patternOf(slug)?.primary ?? '') ?? average,
     seed: hash(day),
   }
 }
+
+/** New HLD, LLD and Tech cards: spread across the chapters, problems or topics you've marked, each in its own card order. */
+export const chapterNewOrder = (deck: ChapterDeck): NewCardContext => ({
+  topicsOf: (slug) => [deck.cardBySlug.get(slug)?.chapter.slug ?? slug],
+})
 
 /** Imported/bulk-marked problems still waiting for their first review. */
 export function backlogCount(cards: CardState[]): number {

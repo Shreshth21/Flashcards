@@ -8,8 +8,9 @@ import { buildPlan, spreadDays } from '../srs/queue'
 import { applyRating, initialState } from '../srs/scheduler'
 import { markAllForPush } from '../sync/engine'
 import { emitLocalChange } from './changes'
-import { backlogCount, dsaNewOrder, effectiveNewPerDay } from './newOrder'
+import { backlogCount, chapterNewOrder, dsaNewOrder, effectiveNewPerDay } from './newOrder'
 import { db } from './db'
+import { clearSession } from './session'
 import { DEFAULT_SETTINGS, type CardState, type RatingName, type Settings, type SolveQuality } from './types'
 
 const key = (slug: string, deck = DECK) => `${deck}:${slug}`
@@ -207,20 +208,24 @@ export async function reviewableCards(deck = DECK): Promise<CardState[]> {
 
 /**
  * Limits and new-card ordering for a deck's plan. DSA gets catch-up (switched off automatically
- * once the imported backlog has all been reviewed) and weak-pattern ordering of new cards.
+ * once the imported backlog has all been reviewed). New cards are spread across topics in every deck.
  */
 export async function planContext(settings: Settings, deck: string, cards: CardState[], day: string) {
   const base = limitsFor(settings, deck)
-  if (deck !== DECK) return { limits: base, newOrder: undefined }
+  const chapters = chapterDeckOf(deck)
+  if (chapters) return { limits: base, newOrder: chapterNewOrder(chapters) }
   const backlog = backlogCount(cards)
   if (settings.catchUp && backlog === 0) await saveSettings({ catchUp: false })
   const reviews = await db.reviews.toArray()
   return {
     limits: { ...base, newPerDay: effectiveNewPerDay(settings, backlog) },
-    newOrder: dsaNewOrder(cards, reviews, day),
+    newOrder: dsaNewOrder(reviews, day),
     backlog,
   }
 }
+
+/** Raise when the picking rules change, so a list already built today is rebuilt with the new ones. */
+const PLAN_RULES = 2
 
 /** Today's fixed card list; built once per day. */
 export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: string; slugs: string[]; done: Set<string> }> {
@@ -229,7 +234,10 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
   const reviewedToday = (await db.reviews.where('day').equals(day).toArray()).filter((r) => (r.deck ?? DECK) === deck)
   const done = new Set(reviewedToday.map((r) => r.slug))
   const planKey = `${deck}:${day}`
-  const existing = await db.plans.get(planKey)
+  const saved = await db.plans.get(planKey)
+  // Built by older picking rules: pick again (cards already rated today stay on the list).
+  const existing = saved?.rules === PLAN_RULES ? saved : undefined
+  if (saved && !existing) clearSession(deck, day, 'plan')
   const cards = planCards(settings, deck, await reviewableCards(deck))
   const { limits, newOrder } = await planContext(settings, deck, cards, day)
   if (existing) {
@@ -248,7 +256,7 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
     })
     if (!extra.length) return { day, slugs: existing.slugs, done }
     const slugs = [...existing.slugs, ...extra]
-    await db.plans.put({ key: planKey, day, slugs })
+    await db.plans.put({ key: planKey, day, slugs, rules: PLAN_RULES })
     return { day, slugs, done }
   }
 
@@ -262,7 +270,7 @@ export async function todaysPlan(now = Date.now(), deck = DECK): Promise<{ day: 
     newOrder,
   })
   const slugs = [...reviewedToday.map((r) => r.slug).filter((s, i, a) => a.indexOf(s) === i), ...fresh]
-  await db.plans.put({ key: planKey, day, slugs })
+  await db.plans.put({ key: planKey, day, slugs, rules: PLAN_RULES })
   return { day, slugs, done }
 }
 
@@ -272,6 +280,7 @@ export async function extendPlan(n: number, now = Date.now(), deck = DECK) {
   const { day, slugs } = await todaysPlan(now, deck)
   const cards = planCards(settings, deck, await reviewableCards(deck))
   const exclude = new Set(slugs)
+  const { newOrder } = await planContext(settings, deck, cards, day)
   let more = buildPlan({
     cards,
     now,
@@ -279,6 +288,7 @@ export async function extendPlan(n: number, now = Date.now(), deck = DECK) {
     cardsPerDay: n,
     newPerDay: 0,
     exclude,
+    newOrder,
   })
   if (more.length < n) {
     const ahead = cards
@@ -288,7 +298,7 @@ export async function extendPlan(n: number, now = Date.now(), deck = DECK) {
       .map((c) => c.slug)
     more = [...more, ...ahead]
   }
-  await db.plans.put({ key: `${deck}:${day}`, day, slugs: [...slugs, ...more] })
+  await db.plans.put({ key: `${deck}:${day}`, day, slugs: [...slugs, ...more], rules: PLAN_RULES })
   return more
 }
 
