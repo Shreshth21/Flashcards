@@ -32,7 +32,7 @@ New cards are capped because every new card brings future reviews with it. Let 3
 | Ticked in the app, **Solved it alone** | about 3 days later | a first rating of Good |
 | Ticked in the app, **Needed a hint** | about 1–2 days later | Hard |
 | Ticked in the app, **Watched the solution** | the next day | Again |
-| **Mark all solved** / **LeetCode import** | spread at *cards per day* per day: the first batch today, the next tomorrow, and so on | Good, but treated as *backlog* (below) |
+| **Mark all solved** / **LeetCode import** | from today, a few a day within your limits, spread across topics | Good, but treated as *backlog* (below) |
 
 An imported problem's real solve date is unknown; it could have been last month or last year. So the app doesn't try to guess: your **first rating is the calibration**. Press Again and FSRS treats it as forgotten and brings it back soon. Press Good after weeks away and FSRS learns you know it well and pushes it far out.
 
@@ -47,15 +47,19 @@ Once a day (your day starts at 4 am by default) the app builds a fixed list and 
    - cards you last pressed **Again** on first,
    - then the **most overdue relative to their gap**: 3 days late on a 2-day gap beats 3 days late on a 30-day gap,
    - then the ones you're **most likely to have forgotten**.
-3. **New cards** are taken up to the new-cards limit, in this order (DSA):
-   1. **Problems you marked in the app yourself**, earliest first-review date first. A problem you solved this week never waits behind an import backlog.
-   2. **The backlog** (imported or bulk-marked, never reviewed yet):
-      - **your weakest patterns first**: the patterns you press Again on most often,
-      - **one pattern at a time in rotation**, so you don't get three tree problems in a row,
-      - **easier first within a pattern**, and **never two Hards back to back** when it can be avoided.
-      Ties break by a per-day shuffle, never alphabetically.
+3. **New cards** are taken up to the new-cards limit, in this order:
+   1. **DSA problems you marked in the app yourself**, earliest first-review date first. A problem you solved this week never waits behind an import backlog.
+   2. **Everything else, spread across topics:** the DSA backlog (imported or bulk-marked, never reviewed yet) across categories and patterns; HLD, LLD and Tech cards across the chapters, problems or topics you've marked. Each pick goes to a topic that:
+      - **hasn't come up in your last 5 cards** (when every topic has, the one seen longest ago). This carries over from day to day, so you don't get a run of tree problems or a week of chapter 1,
+      - DSA: is one **you miss most often**; patterns you haven't reviewed yet count as average,
+      - you've **seen the fewest cards of** so far.
+
+      Inside a topic, DSA goes **easier first** and avoids **two Hards back to back**; chapters keep their own card order. Ties break by a per-day shuffle (DSA) or the order you marked the chapters.
+   - Imported problems can be picked on any day. Their first-review dates only space out the queue.
 4. **Spare slots** (not enough reviews due) go to more new cards, so you still get your full daily count.
 5. **The session order** then mixes the list for momentum (Settings → Session order): by default it opens with something you know, alternates weak and strong, and finishes on a win.
+
+**Keep going** uses the same order.
 
 If the list is short of the daily size and more cards become due during the day (say you mark a few problems solved), it tops itself up.
 
@@ -67,7 +71,7 @@ If the list is short of the daily size and more cards become due during the day 
 
 **Across cards: partly.** FSRS treats each card on its own. Missing three sliding-window problems doesn't by itself make other sliding-window problems come sooner. The app covers part of that gap:
 
-- **Weak-pattern ordering (DSA):** the imported backlog is ordered by your miss rate per pattern, so your next new cards come from the patterns you're weakest at. A pattern needs a few reviews before its own miss rate counts for much. Until then it's treated as average.
+- **Weak-pattern ordering (DSA):** the imported backlog leans towards the patterns you miss most, while still rotating through topics. A pattern needs a few reviews before its own miss rate counts for much. Until then it's treated as average.
 - **Weak spots** (Revise → More ways to revise): an extra-practice session of the cards and patterns you've been missing. It doesn't change the schedule.
 - **Pattern drill** (Practice): trains recognising the pattern itself.
 

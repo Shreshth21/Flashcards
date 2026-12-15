@@ -115,4 +115,6 @@ export interface DayPlan {
   key: string // `${deck}:${day}`
   day: string
   slugs: string[]
+  /** Version of the picking rules that built it. */
+  rules?: number
 }
