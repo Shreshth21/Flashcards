@@ -1654,6 +1654,19 @@ public TreeNode invertTree(TreeNode root) {
 }'''),
 }
 
+YOURS['lowest-common-ancestor-of-a-binary-search-tree'] = {
+  'Any binary tree (post-order)': dict(java='''
+public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if(root == null || root == p || root == q) return root;
+
+    TreeNode left = lowestCommonAncestor(root.left, p, q);
+    TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+    if(left != null && right != null) return root;
+    return left != null ? left : right;
+}'''),
+}
+
 # Approaches your notes list (with no code) that the app already had as Claude's additions.
 NOTES_LISTED = {
     'generate-parentheses': ['Dynamic programming'],
