@@ -253,8 +253,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Sink before recursing, or two neighbours count each other."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No land",
+      "io": "[[0,0,0]] → 0",
+      "why": "best starts at 0 and stays there."
+    },
+    {
+      "name": "L-shaped island",
+      "io": "[[1,1],[1,0]] → 3",
+      "why": "Sink each cell before recursing, or neighbours count each other."
+    }
   ],
   "exampleDiagram": {
     "panels": [

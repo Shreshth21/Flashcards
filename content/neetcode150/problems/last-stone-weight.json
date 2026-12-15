@@ -264,7 +264,18 @@
     }
   ],
   "pitfalls": [
-    "Java's PriorityQueue is a min-heap by default: pass Collections.reverseOrder().",
-    "Return 0 when the heap ends empty."
+    "Java's PriorityQueue is a min-heap by default: pass Collections.reverseOrder()."
+  ],
+  "edgeCases": [
+    {
+      "name": "One stone",
+      "io": "[1] → 1",
+      "why": "The loop needs two stones; a single stone is returned as is."
+    },
+    {
+      "name": "Everything cancels",
+      "io": "[3,3] → 0",
+      "why": "Return 0 when the heap ends empty; peek() would give null."
+    }
   ]
 }

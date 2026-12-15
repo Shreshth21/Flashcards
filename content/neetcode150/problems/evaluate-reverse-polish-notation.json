@@ -263,8 +263,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Order matters for - and /: the first pop is the right-hand operand (b − a, b / a).",
-    "Java integer division already truncates toward zero, matching the spec."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Negative number",
+      "io": "[\"-3\"] → -3",
+      "why": "\"-3\" is a number, not minus: compare the whole token, not its first char."
+    },
+    {
+      "name": "Operand order",
+      "io": "[\"2\",\"4\",\"-\"] → -2",
+      "why": "The first pop is the right operand: b − a, not a − b."
+    },
+    {
+      "name": "Negative division",
+      "io": "[\"-7\",\"2\",\"/\"] → -3",
+      "why": "Truncate toward zero like Java's /; floor division gives −4."
+    }
   ]
 }

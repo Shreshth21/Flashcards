@@ -96,7 +96,7 @@ P('valid-anagram', ['hashing', 'sorting', 'string'],
           return true;
       }''', optimal=True),
   ],
-  ['Check lengths first; otherwise s = "abc", t = "ab" slips through: every letter of t is found in s.', 'The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap.'])
+  ['The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap.'])
 
 P('two-sum', ['hashing'],
   """Given an integer array nums and a target, return the indices of the two numbers that add up to target. Exactly one answer exists, and you can't use the same element twice. Return the indices in any order.""",
@@ -148,7 +148,7 @@ P('two-sum', ['hashing'],
           return new int[0];
       }''', optimal=True),
   ],
-  ["Check the map before inserting the current index, or a number can pair with itself (e.g. target 6, x = 3).", 'Sorting + two pointers loses the original indices; this version of the problem wants indices.'])
+  ['Sorting + two pointers loses the original indices; this version of the problem wants indices.'])
 
 P('group-anagrams', ['hashing', 'sorting', 'string'],
   """Given an array of strings, group the anagrams together (words made of the same letters with the same counts). Return the groups in any order.""",
@@ -190,7 +190,7 @@ P('group-anagrams', ['hashing', 'sorting', 'string'],
           return new ArrayList<>(map.values());
       }''', optimal=True),
   ],
-  ['Without a delimiter, counts like [1,11] and [11,1] produce the same key "111".', 'k is the maximum word length; say what n and k are when stating complexity.'])
+  ['k is the maximum word length; say what n and k are when stating complexity.'])
 
 P('top-k-frequent-elements', ['hashing', 'heap', 'bucket-sort'],
   """Given an integer array nums and an integer k, return the k most frequent elements, in any order. The answer is guaranteed to be unique.""",
@@ -282,7 +282,7 @@ P('top-k-frequent-elements', ['hashing', 'heap', 'bucket-sort'],
           return res;
       }''', optimal=True),
   ],
-  ['Bucket array needs size n + 1 because a frequency can equal n.', 'With the heap, keep a MIN-heap of size k (pop the least frequent), not a max-heap of everything.'])
+  ['With the heap, keep a MIN-heap of size k (pop the least frequent), not a max-heap of everything.'])
 
 P('encode-and-decode-strings', ['string', 'design'],
   """Design encode, which turns a list of strings into one string, and decode, which turns that string back into the original list. The strings may contain any character, including digits and '#'.""",
@@ -340,7 +340,7 @@ P('encode-and-decode-strings', ['string', 'design'],
           return res;
       }''', optimal=True),
   ],
-  ["A plain separator (e.g. join with ',') breaks when a string contains that character. The length prefix is what makes it safe.", "Lengths can have several digits, so read up to '#' instead of taking one character."])
+  ["A plain separator (e.g. join with ',') breaks when a string contains that character. The length prefix is what makes it safe."])
 
 P('product-of-array-except-self', ['prefix-sum'],
   """Given an integer array nums, return an array answer where answer[i] is the product of every element except nums[i]. Solve it in O(n) time without using division.""",
@@ -399,7 +399,7 @@ P('product-of-array-except-self', ['prefix-sum'],
           return res;
       }''', optimal=True),
   ],
-  ['Division fails with zeros (and is not allowed anyway).', 'The output array does not count as extra space, which is why the last approach is O(1).'])
+  ['The output array does not count as extra space, which is why the last approach is O(1).'])
 
 P('valid-sudoku', ['hashing', 'matrix'],
   """Given a 9×9 Sudoku board (digits '1'–'9' or '.' for empty), return true if the filled cells are valid: no digit repeats in any row, any column, or any of the nine 3×3 boxes. The board doesn't have to be solvable.""",
@@ -455,7 +455,7 @@ P('valid-sudoku', ['hashing', 'matrix'],
           return true;
       }''', source='added'),
   ],
-  ['Box index is (r / 3) * 3 + c / 3. Mixing up r and c silently checks the wrong box.', 'Only validate filled cells; skip "."'])
+  ['Box index is (r / 3) * 3 + c / 3. Mixing up r and c silently checks the wrong box.'])
 
 P('longest-consecutive-sequence', ['hashing'],
   """Given an unsorted integer array nums, return the length of the longest run of consecutive integers (like 1,2,3,4) that can be formed from its values. Must run in O(n).""",
@@ -523,4 +523,4 @@ P('longest-consecutive-sequence', ['hashing'],
           return best;
       }''', optimal=True),
   ],
-  ['Iterate over the set, not nums: with many duplicates, iterating nums repeats work.', 'Without the "x − 1 not in set" check the set approach degrades to O(n²).', 'Empty input returns 0.'])
+  ['Iterate over the set, not nums: with many duplicates, iterating nums repeats work.', 'Without the "x − 1 not in set" check the set approach degrades to O(n²).'])

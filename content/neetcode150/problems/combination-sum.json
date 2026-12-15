@@ -1384,8 +1384,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Recurse with j (not j + 1) so a number can be reused.",
-    "Starting each loop at start (not 0) is what prevents duplicate orderings."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Nothing fits",
+      "io": "[2], t=1 → []",
+      "why": "2 > 1, so the sorted loop breaks at once and the result stays empty."
+    },
+    {
+      "name": "One number, reused",
+      "io": "[3], t=9 → [[3,3,3]]",
+      "why": "Recurse with j, not j + 1, so 3 can be picked again."
+    },
+    {
+      "name": "Same numbers, other order",
+      "io": "[2,3], t=5 → [[2,3]]",
+      "why": "Start each loop at start, not 0, or [3,2] is added too."
+    }
   ]
 }

@@ -160,6 +160,24 @@ export function Complexity({ a }: { a: Approach }) {
   )
 }
 
+export function EdgeCases({ c }: { c: ProblemContent }) {
+  if (!c.edgeCases.length) return null
+  return (
+    <div className="flex flex-col gap-2">
+      <SectionLabel>Edge cases to say out loud</SectionLabel>
+      <ul className="flex flex-col gap-3">
+        {c.edgeCases.map((e) => (
+          <li key={e.name} className="flex flex-col gap-1">
+            <span className="text-body font-semibold text-text">{e.name}</span>
+            <code className="font-mono text-small text-text-2">{e.io}</code>
+            <span className="text-small text-text-muted">{e.why}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function Pitfalls({ c }: { c: ProblemContent }) {
   if (!c.pitfalls.length) return null
   return (

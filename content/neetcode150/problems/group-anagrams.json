@@ -381,7 +381,23 @@
     }
   ],
   "pitfalls": [
-    "Without a delimiter, counts like [1,11] and [11,1] produce the same key \"111\".",
     "k is the maximum word length; say what n and k are when stating complexity."
+  ],
+  "edgeCases": [
+    {
+      "name": "Empty string",
+      "io": "[\"\"] → [[\"\"]]",
+      "why": "All counts are zero, but the key is still built, so \"\" gets its own group."
+    },
+    {
+      "name": "Same letters, different counts",
+      "io": "[\"ab\",\"aab\"] → [[\"ab\"],[\"aab\"]]",
+      "why": "A key from the set of letters merges them; the key needs every count."
+    },
+    {
+      "name": "Counts that run together",
+      "io": "[\"abbbbbbbbbbb\",\"aaaaaaaaaaab\"] → 2 groups",
+      "why": "Counts 1,11 and 11,1 both read \"111…\" without the # between counts."
+    }
   ]
 }

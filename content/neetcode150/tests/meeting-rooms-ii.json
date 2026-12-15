@@ -14,5 +14,13 @@
  [
   "new C().minMeetingRooms(new int[][]{{1,10},{2,9},{3,8},{4,7}})",
   "4"
+ ],
+ [
+  "new C().minMeetingRooms(new int[][]{{1,5},{5,10}})",
+  "1"
+ ],
+ [
+  "new C().minMeetingRooms(new int[][]{{1,10},{2,9},{3,8},{4,7}})",
+  "4"
  ]
 ]

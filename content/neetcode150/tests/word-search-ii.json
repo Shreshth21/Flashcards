@@ -10,5 +10,21 @@
  [
   "new C().findWords(cg(\"a\",\"a\"), sa(\"aaa\"))",
   "~[]"
+ ],
+ [
+  "new C().findWords(cg(\"aa\"), sa(\"a\"))",
+  "~[a]"
+ ],
+ [
+  "new C().findWords(cg(\"a\",\"a\"), sa(\"aaa\"))",
+  "~[]"
+ ],
+ [
+  "new C().findWords(cg(\"ab\"), sa(\"ab\",\"ba\"))",
+  "~[ab,ba]"
+ ],
+ [
+  "new C().findWords(cg(\"ab\"), sa(\"a\",\"ab\"))",
+  "~[a,ab]"
  ]
 ]

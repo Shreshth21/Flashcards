@@ -42,7 +42,7 @@ P('single-number', ['bit-manipulation', 'array'],
           return res;
       }''', source=S_, optimal=True),
   ],
-  ['Works for negative numbers too: XOR is bitwise.'])
+  [])
 T('single-number', [('new C().singleNumber(a(2,2,1))', '1'), ('new C().singleNumber(a(4,1,2,1,2))', '4'), ('new C().singleNumber(a(1))', '1'), ('new C().singleNumber(a(-3,7,7))', '-3')])
 
 nums = [4, 1, 2, 1, 2]; S = Steps(); res = 0
@@ -167,7 +167,7 @@ P('reverse-bits', ['bit-manipulation'],
           return n;
       }''', source=S_, optimal=True),
   ],
-  ['Java has no unsigned int: the result may print as negative, but the bits are right.', 'Use >>> so the sign bit is not copied in.'])
+  [])
 T('reverse-bits', [('new C().reverseBits(43261596)', '964176192'), ('new C().reverseBits(-3)', '-1073741825'), ('new C().reverseBits(1)', '-2147483648'), ('new C().reverseBits(0)', '0')])
 
 n = 0b1101; S = Steps(); res = 0; w = 8
@@ -221,7 +221,7 @@ P('missing-number', ['bit-manipulation', 'math', 'array'],
           return res;
       }''', source=S_, optimal=True),
   ],
-  ['The sum version can overflow for large n in other settings; XOR never does.', 'Start res at n because indices only go to n − 1.'])
+  ['The sum version can overflow for large n in other settings; XOR never does.'])
 T('missing-number', [('new C().missingNumber(a(3,0,1))', '2'), ('new C().missingNumber(a(0,1))', '2'), ('new C().missingNumber(a(9,6,4,2,3,5,7,0,1))', '8'), ('new C().missingNumber(a(1))', '0')])
 
 nums = [3, 0, 1]; S = Steps(); res = 3
@@ -314,7 +314,7 @@ P('reverse-integer', ['math'],
           return res;
       }''', source=S_, optimal=True),
   ],
-  ['Checking res against MAX/10 is enough: the last digit of a reversed in-range number can never push it over when res == MAX/10.', 'Negative numbers work digit by digit because % keeps the sign in Java.'])
+  ['Checking res against MAX/10 is enough: the last digit of a reversed in-range number can never push it over when res == MAX/10.'])
 T('reverse-integer', [('new C().reverse(123)', '321'), ('new C().reverse(-123)', '-321'), ('new C().reverse(120)', '21'), ('new C().reverse(1534236469)', '0'), ('new C().reverse(-2147483648)', '0'), ('new C().reverse(0)', '0')])
 
 x = 1234; S = Steps(); res = 0

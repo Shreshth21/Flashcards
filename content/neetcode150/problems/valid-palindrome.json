@@ -388,8 +388,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Keep l < r inside the skip loops, or a string of only punctuation runs out of bounds.",
-    "Digits count as alphanumeric: \"0P\" is not a palindrome."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Only punctuation",
+      "io": "\".,\" → true",
+      "why": "The skip loops must stop at the bounds, or they run off the end of the string."
+    },
+    {
+      "name": "Digits count",
+      "io": "\"0P\" → false",
+      "why": "isLetterOrDigit keeps the 0; isLetter alone skips it and says true."
+    },
+    {
+      "name": "Mixed case",
+      "io": "\"Ab,a\" → true",
+      "why": "Lowercase both sides before comparing; \"A\" and \"a\" differ as chars."
+    }
   ]
 }

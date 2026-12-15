@@ -895,8 +895,24 @@
     }
   ],
   "pitfalls": [
-    "[a, b] means b → a (b first). Getting the direction backwards still detects cycles, but matters in Course Schedule II.",
-    "A \"visited\" flag alone is not enough for directed graphs: you need \"on the current path\"."
+    "[a, b] means b → a (b first). Getting the direction backwards still detects cycles, but matters in Course Schedule II."
+  ],
+  "edgeCases": [
+    {
+      "name": "Two-course cycle",
+      "io": "n=2, [[1,0],[0,1]] → false",
+      "why": "Both have in-degree 1, so nothing starts: taken = 0 < 2."
+    },
+    {
+      "name": "Cycle away from course 0",
+      "io": "n=3, [[1,2],[2,1]] → false",
+      "why": "Course 0 is free, but 1 and 2 never reach in-degree 0."
+    },
+    {
+      "name": "Two paths, no cycle",
+      "io": "n=4, [[1,0],[2,0],[3,1],[3,2]] → true",
+      "why": "Course 3 is reached twice; with DFS, \"visited\" isn't \"on the current path\"."
+    }
   ],
   "exampleDiagram": {
     "panels": [

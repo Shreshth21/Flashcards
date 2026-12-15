@@ -63,7 +63,7 @@ P('reconstruct-itinerary', ['graph', 'dfs', 'eulerian-path'],
           route.addFirst(a);
       }''', source=S_, optimal=True),
   ],
-  ['Greedy "always the smallest" alone can get stuck; adding airports in post-order is what repairs that.', 'Duplicate tickets are allowed: use a heap or list, not a set.'])
+  [])
 T('reconstruct-itinerary', [('new C().findItinerary(lls(sa("MUC","LHR"),sa("JFK","MUC"),sa("SFO","SJC"),sa("LHR","SFO")))', '[JFK,MUC,LHR,SFO,SJC]'), ('new C().findItinerary(lls(sa("JFK","SFO"),sa("JFK","ATL"),sa("SFO","ATL"),sa("ATL","JFK"),sa("ATL","SFO")))', '[JFK,ATL,JFK,SFO,ATL,SFO]'), ('new C().findItinerary(lls(sa("JFK","KUL"),sa("JFK","NRT"),sa("NRT","JFK")))', '[JFK,NRT,JFK,KUL]')])
 
 pos = {'JFK': ('JFK', 0, 0), 'KUL': ('KUL', 2, 1.5), 'NRT': ('NRT', 2, -1)}
@@ -169,7 +169,7 @@ P('min-cost-to-connect-all-points', ['graph', 'minimum-spanning-tree', 'heap'],
           return total;
       }''', source=S_, optimal=True),
   ],
-  ['With every pair connected, E ≈ n²/2, so the plain O(n²) Prim beats heap versions.', 'One point → cost 0.'])
+  ['With every pair connected, E ≈ n²/2, so the plain O(n²) Prim beats heap versions.'])
 T('min-cost-to-connect-all-points', [('new C().minCostConnectPoints(new int[][]{{0,0},{2,2},{3,10},{5,2},{7,0}})', '20'), ('new C().minCostConnectPoints(new int[][]{{3,12},{-2,5},{-4,1}})', '18'), ('new C().minCostConnectPoints(new int[][]{{0,0}})', '0'), ('new C().minCostConnectPoints(new int[][]{{0,0},{1,1},{1,0},{-1,1}})', '4')])
 
 pts = [(0, 0), (2, 2), (3, 10), (5, 2), (7, 0)]
@@ -241,7 +241,7 @@ P('network-delay-time', ['graph', 'shortest-path', 'heap'],
           return reached == n ? last : -1;
       }''', source=S_, optimal=True),
   ],
-  ['Skip stale heap entries (node already finalised).', 'Nodes are 1-indexed.', 'Heap pops come out in increasing time, so the last finalised time is the answer.'])
+  ['Nodes are 1-indexed.', 'Heap pops come out in increasing time, so the last finalised time is the answer.'])
 T('network-delay-time', [('new C().networkDelayTime(new int[][]{{2,1,1},{2,3,1},{3,4,1}},4,2)', '2'), ('new C().networkDelayTime(new int[][]{{1,2,1}},2,1)', '1'), ('new C().networkDelayTime(new int[][]{{1,2,1}},2,2)', '-1'), ('new C().networkDelayTime(new int[][]{{1,2,1},{2,3,2},{1,3,4}},3,1)', '3')])
 
 pos = {1: ('1', 0, 0), 2: ('2', 2, -1), 3: ('3', 2, 1), 4: ('4', 4, 0)}
@@ -329,7 +329,7 @@ P('swim-in-rising-water', ['graph', 'heap', 'binary-search', 'matrix'],
           return -1;
       }''', source=S_, optimal=True),
   ],
-  ['The start cell\'s own height counts (you cannot leave before t ≥ grid[0][0]).', 'Cost is max along the path, not a sum.'])
+  [])
 T('swim-in-rising-water', [('new C().swimInWater(new int[][]{{0,2},{1,3}})', '3'), ('new C().swimInWater(new int[][]{{0,1,2,3,4},{24,23,22,21,5},{12,13,14,15,16},{11,17,18,19,20},{10,9,8,7,6}})', '16'), ('new C().swimInWater(new int[][]{{0}})', '0'), ('new C().swimInWater(new int[][]{{3,2},{0,1}})', '3')])
 
 g = [[0, 1, 2, 3, 4], [24, 23, 22, 21, 5], [12, 13, 14, 15, 16], [11, 17, 18, 19, 20], [10, 9, 8, 7, 6]]
@@ -425,7 +425,7 @@ P('alien-dictionary', ['graph', 'topological-sort', 'string'],
           return out.length() == indeg.size() ? out.toString() : "";
       }''', source=S_, optimal=True),
   ],
-  ['Only the FIRST differing letter of adjacent words matters; stop there.', '["abc","ab"] is invalid: a longer word cannot come before its own prefix.', 'Include letters that never appear in any comparison.', 'Do not count a duplicate edge twice in the in-degree.'])
+  ['Do not count a duplicate edge twice in the in-degree.'])
 AL = 'String[] w = sa({ws}); String o = new C().alienOrder(w); java.util.Set<Character> all = new java.util.HashSet<>(); for (String x : w) for (char ch : x.toCharArray()) all.add(ch); if (o.length() != all.size()) return "len"; for (int i = 0; i + 1 < w.length; i++) for (int j = 0; j < Math.min(w[i].length(), w[i + 1].length()); j++) if (w[i].charAt(j) != w[i + 1].charAt(j)) {{ if (o.indexOf(w[i].charAt(j)) > o.indexOf(w[i + 1].charAt(j))) return "bad"; break; }} return "ok";'
 T('alien-dictionary', [(AL.format(ws='"wrt","wrf","er","ett","rftt"'), 'ok'), (AL.format(ws='"z","x"'), 'ok'), ('new C().alienOrder(sa("z","x","z"))', ''), ('new C().alienOrder(sa("abc","ab"))', ''), (AL.format(ws='"z","z"'), 'ok'), ('new C().alienOrder(sa("wrt","wrf","er","ett","rftt"))', 'wertf')])
 
@@ -533,7 +533,7 @@ P('cheapest-flights-within-k-stops', ['graph', 'shortest-path', 'dynamic-program
           return prices[dst] == INF ? -1 : prices[dst];
       }''', source=S_, optimal=True),
   ],
-  ['Relax from the PREVIOUS round\'s prices (the copy), or one round can chain several flights.', 'k stops = k + 1 flights.'])
+  [])
 T('cheapest-flights-within-k-stops', [('new C().findCheapestPrice(4,new int[][]{{0,1,100},{1,2,100},{2,0,100},{1,3,600},{2,3,200}},0,3,1)', '700'), ('new C().findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,1)', '200'), ('new C().findCheapestPrice(3,new int[][]{{0,1,100},{1,2,100},{0,2,500}},0,2,0)', '500'), ('new C().findCheapestPrice(3,new int[][]{{0,1,100}},0,2,1)', '-1'), ('new C().findCheapestPrice(5,new int[][]{{0,1,5},{1,2,5},{0,3,2},{3,1,2},{1,4,1},{4,2,1}},0,2,2)', '7')])
 
 pos = {0: ('0', 0, 0), 1: ('1', 2, -1), 2: ('2', 2, 1), 3: ('3', 4, 0)}

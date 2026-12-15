@@ -18,5 +18,13 @@
  [
   "new C().uniquePaths(23,12)",
   "193536720"
+ ],
+ [
+  "new C().uniquePaths(1,5)",
+  "1"
+ ],
+ [
+  "new C().uniquePaths(23,12)",
+  "193536720"
  ]
 ]

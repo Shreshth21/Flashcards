@@ -10,5 +10,17 @@
  [
   "new C().longestConsecutive(a())",
   "0"
+ ],
+ [
+  "new C().longestConsecutive(a())",
+  "0"
+ ],
+ [
+  "new C().longestConsecutive(a(1,2,2,3))",
+  "3"
+ ],
+ [
+  "new C().longestConsecutive(a(0,-1,1))",
+  "3"
  ]
 ]

@@ -14,5 +14,13 @@
  [
   "new C().minCostConnectPoints(new int[][]{{0,0},{1,1},{1,0},{-1,1}})",
   "4"
+ ],
+ [
+  "new C().minCostConnectPoints(new int[][]{{0,0}})",
+  "0"
+ ],
+ [
+  "new C().minCostConnectPoints(new int[][]{{0,0},{2,3}})",
+  "5"
  ]
 ]

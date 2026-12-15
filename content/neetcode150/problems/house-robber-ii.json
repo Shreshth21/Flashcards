@@ -161,7 +161,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "A single house is a special case: both ranges would be empty."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One house",
+      "io": "[7] → 7",
+      "why": "Both ranges 0..n−2 and 1..n−1 are empty: return nums[0] first."
+    },
+    {
+      "name": "Richest at both ends",
+      "io": "[2,3,2] → 3",
+      "why": "First and last are neighbours, so 2 + 2 isn't allowed."
+    }
   ]
 }

@@ -500,6 +500,18 @@
   "pitfalls": [
     "Build the LEFT subtree before the right: the preorder pointer must consume left-subtree values first."
   ],
+  "edgeCases": [
+    {
+      "name": "Only left children",
+      "io": "pre=[1,2,3], in=[3,2,1] → [1,2,null,3]",
+      "why": "Each root sits at the end of its range, so the right range is empty."
+    },
+    {
+      "name": "Only right children",
+      "io": "pre=[1,2,3], in=[1,2,3] → [1,null,2,null,3]",
+      "why": "Each left range is empty (lo > hi): return null without using a preorder value."
+    }
+  ],
   "exampleDiagram": {
     "panels": [
       {

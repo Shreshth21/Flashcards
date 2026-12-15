@@ -1430,8 +1430,18 @@
     }
   ],
   "pitfalls": [
-    "The answer counts WORDS, so begin alone is 1.",
-    "If endWord is not in the list, the answer is 0 immediately.",
     "Remove words from the set when you queue them, not when you pop them."
+  ],
+  "edgeCases": [
+    {
+      "name": "endWord not in the list",
+      "io": "hit → cog, list without cog → 0",
+      "why": "Return 0 before searching; no path can end on a word outside the list."
+    },
+    {
+      "name": "One change",
+      "io": "\"a\" → \"c\", [\"a\",\"b\",\"c\"] → 2",
+      "why": "The answer counts words, begin included: a, c is 2."
+    }
   ]
 }

@@ -253,5 +253,17 @@
     "Sum the hours in a long: piles up to 10⁹ with k = 1 overflows int.",
     "Return low: when the loop ends, low is the first speed that works.",
     "Ceil trick: (p + k − 1) / k."
+  ],
+  "edgeCases": [
+    {
+      "name": "One pile, one per hour",
+      "io": "[10], h=10 → 1",
+      "why": "The search starts at speed 1, not 0, which would divide by zero."
+    },
+    {
+      "name": "One hour per pile",
+      "io": "[3,6,7], h=3 → 7",
+      "why": "The answer is the biggest pile, the top of the range: high must start there."
+    }
   ]
 }

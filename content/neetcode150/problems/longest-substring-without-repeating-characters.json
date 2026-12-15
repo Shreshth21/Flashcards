@@ -996,7 +996,23 @@
     }
   ],
   "pitfalls": [
-    "The last[c] >= left check matters: an old occurrence outside the window must not move left backwards (e.g. \"abba\").",
     "Substring means contiguous; don't confuse with subsequence."
+  ],
+  "edgeCases": [
+    {
+      "name": "Empty string",
+      "io": "\"\" → 0",
+      "why": "The loop never runs; the answer starts at 0."
+    },
+    {
+      "name": "Repeat outside the window",
+      "io": "\"abba\" → 2",
+      "why": "Without last[c] >= left, the second a moves left back to 1."
+    },
+    {
+      "name": "Spaces and symbols",
+      "io": "\"a b!\" → 4",
+      "why": "Any character counts, so key the map by char, not a 26-letter array."
+    }
   ]
 }

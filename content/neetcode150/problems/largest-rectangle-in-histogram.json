@@ -1100,8 +1100,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Width is nse − pse − 1 (both boundaries are excluded).",
-    "Don't forget the bars still on the stack at the end; using i == n with height 0 flushes them."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Rising bars",
+      "io": "[1,2,3,4] → 6",
+      "why": "Nothing pops in the loop; only the flush at the end finds the answer."
+    },
+    {
+      "name": "All the same height",
+      "io": "[2,2,2] → 6",
+      "why": "Width runs back to pse = −1: nse − pse − 1 = 3."
+    },
+    {
+      "name": "Zero-height bar",
+      "io": "[2,0,2] → 2",
+      "why": "The 0 splits the bars: no rectangle can stretch across it."
+    }
   ]
 }

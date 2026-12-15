@@ -10,5 +10,17 @@
  [
   "new C().cloneGraph(null)",
   "null"
+ ],
+ [
+  "new C().cloneGraph(null)",
+  "null"
+ ],
+ [
+  "H.graphStr(new C().cloneGraph(graph(new int[][]{{}})))",
+  "[[]]"
+ ],
+ [
+  "Node g = graph(new int[][]{{2},{1}}); Node c = new C().cloneGraph(g); return (c != g) + \" \" + H.graphStr(c);",
+  "true [[2],[1]]"
  ]
 ]

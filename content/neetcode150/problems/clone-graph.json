@@ -1444,8 +1444,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Put the copy in the map before visiting neighbours, or a cycle recurses forever."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty graph",
+      "io": "null → null",
+      "why": "Return null before making a copy."
+    },
+    {
+      "name": "One node",
+      "io": "[[]] → [[]]",
+      "why": "No neighbours to visit; the copy is just a new node with the same value."
+    },
+    {
+      "name": "Two nodes in a cycle",
+      "io": "[[2],[1]] → [[2],[1]]",
+      "why": "Put the copy in the map before visiting neighbours, or 1 → 2 → 1 never ends."
+    }
   ],
   "exampleDiagram": {
     "panels": [

@@ -199,7 +199,18 @@
     }
   ],
   "pitfalls": [
-    "The sum version can overflow for large n in other settings; XOR never does.",
-    "Start res at n because indices only go to n − 1."
+    "The sum version can overflow for large n in other settings; XOR never does."
+  ],
+  "edgeCases": [
+    {
+      "name": "n itself is missing",
+      "io": "[0,1] → 2",
+      "why": "Start res at n: indices only go up to n − 1."
+    },
+    {
+      "name": "0 is missing",
+      "io": "[1] → 0",
+      "why": "Everything else cancels, leaving 0."
+    }
   ]
 }

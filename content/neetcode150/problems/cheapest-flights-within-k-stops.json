@@ -752,9 +752,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Relax from the PREVIOUS round's prices (the copy), or one round can chain several flights.",
-    "k stops = k + 1 flights."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No stops allowed",
+      "io": "[[0,1,100],[1,2,100],[0,2,500]], k=0 → 500",
+      "why": "Relax from last round's copy; in place, 0→1→2 sneaks in at 200."
+    },
+    {
+      "name": "One stop",
+      "io": "[[0,1,100],[1,2,100],[0,2,500]], k=1 → 200",
+      "why": "k stops means k + 1 flights, so 0→1→2 is allowed."
+    },
+    {
+      "name": "No route",
+      "io": "[[0,1,100]], src=0, dst=2 → -1",
+      "why": "prices[dst] stays at INF: return −1."
+    }
   ],
   "exampleDiagram": {
     "caption": "src = 0, dst = 3, k = 1 stop.",

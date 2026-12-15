@@ -14,5 +14,17 @@
  [
   "new C().numDistinct(\"aaa\",\"a\")",
   "3"
+ ],
+ [
+  "new C().numDistinct(\"abc\",\"abcd\")",
+  "0"
+ ],
+ [
+  "new C().numDistinct(\"aaa\",\"a\")",
+  "3"
+ ],
+ [
+  "new C().numDistinct(\"aa\",\"aa\")",
+  "1"
  ]
 ]

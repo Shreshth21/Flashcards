@@ -241,8 +241,28 @@
     }
   ],
   "pitfalls": [
-    "A user always sees their own tweets, even without following themselves.",
-    "unfollow on someone not followed must not crash.",
     "Use a global counter for time; tweet ids are not ordered."
+  ],
+  "edgeCases": [
+    {
+      "name": "Own tweets, no follows",
+      "io": "post(1,5); feed(1) → [5]",
+      "why": "Add the user to the set of people whose tweets you merge."
+    },
+    {
+      "name": "Unfollow someone not followed",
+      "io": "unfollow(1,2); feed(1) → []",
+      "why": "The follow set may not exist yet; unfollow must not throw."
+    },
+    {
+      "name": "Follow yourself",
+      "io": "follow(1,1); post(1,5); feed(1) → [5]",
+      "why": "Users go in a set, so your own tweets aren't merged twice."
+    },
+    {
+      "name": "More than 10 tweets",
+      "io": "12 posts by 1; feed(1) → 11 down to 2",
+      "why": "Stop after 10, newest first."
+    }
   ]
 }

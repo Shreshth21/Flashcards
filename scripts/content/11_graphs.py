@@ -98,7 +98,7 @@ P('number-of-islands', ['graph', 'dfs', 'bfs', 'union-find', 'matrix'],
           sink(g, r, c - 1);
       }''', source=S_, optimal=True),
   ],
-  ['Mark cells visited when you push them (BFS), not when you pop, or they get queued many times.', 'Diagonals do not connect.'])
+  ['Mark cells visited when you push them (BFS), not when you pop, or they get queued many times.'])
 T('number-of-islands', [('new C().numIslands(cg("11110","11010","11000","00000"))', '1'), ('new C().numIslands(cg("11000","11000","00100","00011"))', '3'), ('new C().numIslands(cg("0"))', '0'), ('new C().numIslands(cg("101","010","101"))', '5')])
 
 g = [list(r) for r in ['11000', '11000', '00100', '00011']]
@@ -169,7 +169,7 @@ P('clone-graph', ['graph', 'dfs', 'bfs', 'hash-table'],
           return copy;
       }''', source=S_, optimal=True),
   ],
-  ['Put the copy in the map before visiting neighbours, or a cycle recurses forever.'])
+  [])
 T('clone-graph', [('Node g = graph(new int[][]{{2,4},{1,3},{2,4},{1,3}}); Node c = new C().cloneGraph(g); return (c != g && c.neighbors.get(0) != g.neighbors.get(0)) + " " + H.graphStr(c);', 'true [[2,4],[1,3],[2,4],[1,3]]'), ('H.graphStr(new C().cloneGraph(graph(new int[][]{{}})))', '[[]]'), ('new C().cloneGraph(null)', 'null')])
 
 pos = {1: ('1', 0, 0), 2: ('2', 2, 0), 3: ('3', 2, 2), 4: ('4', 0, 2)}
@@ -244,7 +244,7 @@ P('max-area-of-island', ['graph', 'dfs', 'bfs', 'matrix'],
           return 1 + area(g, r + 1, c) + area(g, r - 1, c) + area(g, r, c + 1) + area(g, r, c - 1);
       }''', source=S_, optimal=True),
   ],
-  ['Sink before recursing, or two neighbours count each other.'])
+  [])
 T('max-area-of-island', [('new C().maxAreaOfIsland(new int[][]{{0,0,1,0,0},{0,1,1,1,0},{0,0,1,0,0},{1,1,0,0,0}})', '5'), ('new C().maxAreaOfIsland(new int[][]{{0,0,0}})', '0'), ('new C().maxAreaOfIsland(new int[][]{{1,1},{1,0}})', '3')])
 
 g = [[0, 0, 1, 0, 0], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0], [1, 1, 0, 0, 0]]
@@ -340,7 +340,7 @@ P('pacific-atlantic-water-flow', ['graph', 'dfs', 'bfs', 'matrix'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['In the reverse search you move to HIGHER or equal neighbours.', 'Corners touch both oceans directly.'])
+  [])
 T('pacific-atlantic-water-flow', [('new C().pacificAtlantic(new int[][]{{1,2,2,3,5},{3,2,3,4,4},{2,4,5,3,1},{6,7,1,4,5},{5,1,1,2,4}})', '~[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]'), ('new C().pacificAtlantic(new int[][]{{1}})', '~[[0,0]]'), ('new C().pacificAtlantic(new int[][]{{2,1},{1,2}})', '~[[0,0],[0,1],[1,0],[1,1]]')])
 
 H = [[1, 2, 2, 3, 5], [3, 2, 3, 4, 4], [2, 4, 5, 3, 1], [6, 7, 1, 4, 5], [5, 1, 1, 2, 4]]
@@ -513,7 +513,7 @@ P('rotting-oranges', ['graph', 'bfs', 'matrix'],
           return fresh == 0 ? minutes : -1;
       }''', source=S_, optimal=True),
   ],
-  ['Loop while fresh > 0, or you count one extra minute after the last orange rots.', 'No fresh oranges at the start → 0.'])
+  [])
 T('rotting-oranges', [('new C().orangesRotting(new int[][]{{2,1,1},{1,1,0},{0,1,1}})', '4'), ('new C().orangesRotting(new int[][]{{2,1,1},{0,1,1},{1,0,1}})', '-1'), ('new C().orangesRotting(new int[][]{{0,2}})', '0'), ('new C().orangesRotting(new int[][]{{0}})', '0')])
 
 g = [[2, 1, 1], [1, 1, 0], [0, 1, 1]]
@@ -586,7 +586,7 @@ P('walls-and-gates', ['graph', 'bfs', 'matrix'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Only step into cells that are still INF; walls (−1) and gates (0) are never overwritten.'])
+  [])
 I = 2147483647
 T('walls-and-gates', [(f'int[][] g = new int[][]{{{{{I},-1,0,{I}}},{{{I},{I},{I},-1}},{{{I},-1,{I},-1}},{{0,-1,{I},{I}}}}}; new C().wallsAndGates(g); return g;', '[[3,-1,0,1],[2,2,1,-1],[1,-1,2,-1],[0,-1,3,4]]'), (f'int[][] g = new int[][]{{{{-1}}}}; new C().wallsAndGates(g); return g;', '[[-1]]'), (f'int[][] g = new int[][]{{{{{I},-1}},{{-1,0}}}}; new C().wallsAndGates(g); return g;', f'[[{I},-1],[-1,0]]')])
 
@@ -665,7 +665,7 @@ P('course-schedule', ['graph', 'topological-sort', 'dfs', 'bfs'],
           return taken == numCourses;
       }''', source=S_, optimal=True),
   ],
-  ['[a, b] means b → a (b first). Getting the direction backwards still detects cycles, but matters in Course Schedule II.', 'A "visited" flag alone is not enough for directed graphs: you need "on the current path".'])
+  ['[a, b] means b → a (b first). Getting the direction backwards still detects cycles, but matters in Course Schedule II.'])
 T('course-schedule', [('new C().canFinish(2,new int[][]{{1,0}})', 'true'), ('new C().canFinish(2,new int[][]{{1,0},{0,1}})', 'false'), ('new C().canFinish(5,new int[][]{{1,0},{2,1},{3,2},{4,3}})', 'true'), ('new C().canFinish(3,new int[][]{{0,1},{1,2},{2,0}})', 'false'), ('new C().canFinish(1,new int[][]{})', 'true')])
 
 pos = {0: ('0', 0, 1), 1: ('1', 1.5, 0), 2: ('2', 1.5, 2), 3: ('3', 3, 1)}
@@ -745,7 +745,7 @@ P('course-schedule-ii', ['graph', 'topological-sort', 'dfs', 'bfs'],
           return k == numCourses ? order : new int[0];
       }''', source=S_, optimal=True),
   ],
-  ['Return an EMPTY array on a cycle, not a partial order.', 'Edge direction matters here: b must come before a.'])
+  [])
 CHK = 'int n = {n}; int[][] pr = new int[][]{pr}; int[] o = new C().findOrder(n, pr); if (o.length != n) return "len " + o.length; int[] pos = new int[n]; for (int i = 0; i < n; i++) pos[o[i]] = i; for (int[] p : pr) if (pos[p[1]] > pos[p[0]]) return "bad"; return "ok";'
 T('course-schedule-ii', [(CHK.format(n=2, pr='{{1,0}}'), 'ok'), (CHK.format(n=4, pr='{{1,0},{2,0},{3,1},{3,2}}'), 'ok'), (CHK.format(n=1, pr='{}'), 'ok'), ('new C().findOrder(2,new int[][]{{1,0},{0,1}})', '[]'), (CHK.format(n=6, pr='{{5,4},{4,3},{3,2},{2,1},{1,0}}'), 'ok')])
 
@@ -821,7 +821,7 @@ P('redundant-connection', ['graph', 'union-find'],
           return true;
       }''', source=S_, optimal=True),
   ],
-  ['Nodes are 1-indexed: size the parent array n + 1.', 'Path compression + union by rank make find nearly O(1).'])
+  ['Path compression + union by rank make find nearly O(1).'])
 T('redundant-connection', [('new C().findRedundantConnection(new int[][]{{1,2},{1,3},{2,3}})', '[2,3]'), ('new C().findRedundantConnection(new int[][]{{1,2},{2,3},{3,4},{1,4},{1,5}})', '[1,4]'), ('new C().findRedundantConnection(new int[][]{{3,4},{1,2},{2,4},{3,5},{2,5}})', '[2,5]')])
 
 pos = {1: ('1', 0, 0), 2: ('2', 2, 0), 3: ('3', 2, 2), 4: ('4', 0, 2), 5: ('5', -1.5, 1)}
@@ -898,7 +898,7 @@ P('number-of-connected-components-in-an-undirected-graph', ['graph', 'union-find
           return x;
       }''', source=S_, optimal=True),
   ],
-  ['Isolated nodes (no edges) each count as a component.'])
+  [])
 T('number-of-connected-components-in-an-undirected-graph', [('new C().countComponents(5,new int[][]{{0,1},{1,2},{3,4}})', '2'), ('new C().countComponents(5,new int[][]{{0,1},{1,2},{2,3},{3,4}})', '1'), ('new C().countComponents(4,new int[][]{})', '4'), ('new C().countComponents(4,new int[][]{{0,1},{1,0},{2,3}})', '2')])
 
 pos = {0: ('0', 0, 0), 1: ('1', 1.5, 0), 2: ('2', 0.75, 1.3), 3: ('3', 3, 0), 4: ('4', 3, 1.3)}
@@ -974,7 +974,7 @@ P('graph-valid-tree', ['graph', 'union-find', 'dfs'],
           return x;
       }''', source=S_, optimal=True),
   ],
-  ['n = 1 with no edges is a valid tree.', 'Undirected DFS must ignore the edge straight back to its parent.'])
+  ['Undirected DFS must ignore the edge straight back to its parent.'])
 T('graph-valid-tree', [('new C().validTree(5,new int[][]{{0,1},{0,2},{0,3},{1,4}})', 'true'), ('new C().validTree(5,new int[][]{{0,1},{1,2},{2,3},{1,3},{1,4}})', 'false'), ('new C().validTree(1,new int[][]{})', 'true'), ('new C().validTree(4,new int[][]{{0,1},{2,3}})', 'false'), ('new C().validTree(4,new int[][]{{0,1},{1,2},{2,0}})', 'false')])
 
 pos = {0: ('0', 1.5, 0), 1: ('1', 0, 1.3), 2: ('2', 1.5, 1.3), 3: ('3', 3, 1.3), 4: ('4', 0, 2.6)}
@@ -1105,7 +1105,7 @@ P('word-ladder', ['graph', 'bfs', 'string'],
           return 0;
       }''', source=S_, optimal=True),
   ],
-  ['The answer counts WORDS, so begin alone is 1.', 'If endWord is not in the list, the answer is 0 immediately.', 'Remove words from the set when you queue them, not when you pop them.'])
+  ['Remove words from the set when you queue them, not when you pop them.'])
 T('word-ladder', [('new C().ladderLength("hit","cog",ls("hot","dot","dog","lot","log","cog"))', '5'), ('new C().ladderLength("hit","cog",ls("hot","dot","dog","lot","log"))', '0'), ('new C().ladderLength("a","c",ls("a","b","c"))', '2'), ('new C().ladderLength("hot","dog",ls("hot","dog"))', '0')])
 
 pos = {'hit': ('hit', 0, 1), 'hot': ('hot', 1.5, 1), 'dot': ('dot', 3, 0), 'lot': ('lot', 3, 2), 'dog': ('dog', 4.5, 0), 'log': ('log', 4.5, 2), 'cog': ('cog', 6, 1)}

@@ -646,7 +646,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Greedy \"take every other house\" fails: [2,1,1,2] → best is 4 (first and last)."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One house",
+      "io": "[5] → 5",
+      "why": "prev2 + x takes it; there's no dp[i − 2] to read."
+    },
+    {
+      "name": "Skip two in a row",
+      "io": "[2,1,1,2] → 4",
+      "why": "Every other house gives 3; robbing the first and last gives 4."
+    }
   ]
 }

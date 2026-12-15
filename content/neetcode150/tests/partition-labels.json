@@ -10,5 +10,13 @@
  [
   "new C().partitionLabels(\"abc\")",
   "[1,1,1]"
+ ],
+ [
+  "new C().partitionLabels(\"eccbbbbdec\")",
+  "[10]"
+ ],
+ [
+  "new C().partitionLabels(\"abc\")",
+  "[1,1,1]"
  ]
 ]

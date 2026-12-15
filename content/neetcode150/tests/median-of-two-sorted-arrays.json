@@ -14,5 +14,17 @@
  [
   "new C().findMedianSortedArrays(a(1,3,8),a(7,9,10,11))",
   "8.0"
+ ],
+ [
+  "new C().findMedianSortedArrays(a(),a(1))",
+  "1.0"
+ ],
+ [
+  "new C().findMedianSortedArrays(a(1,2),a(3,4))",
+  "2.5"
+ ],
+ [
+  "new C().findMedianSortedArrays(a(1,3,8,9),a(2))",
+  "3.0"
  ]
 ]

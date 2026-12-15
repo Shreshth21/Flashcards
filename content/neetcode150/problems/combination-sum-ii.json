@@ -244,8 +244,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Recurse with i + 1 (each candidate used once), unlike Combination Sum.",
-    "Skip with i > start, not i > 0, or you lose combinations like [1,1,6]."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Equal values in one answer",
+      "io": "[1,1,6], t=8 → [[1,1,6]]",
+      "why": "Skip with i > start, not i > 0, or [1,1,6] is lost."
+    },
+    {
+      "name": "Same combination twice",
+      "io": "[2,2,1], t=3 → [[1,2]]",
+      "why": "Skip equal values at the same level, or [1,2] appears twice."
+    },
+    {
+      "name": "No reuse",
+      "io": "[2], t=4 → []",
+      "why": "Recurse with i + 1: each candidate once, so 2 + 2 isn't allowed."
+    }
   ]
 }

@@ -218,8 +218,18 @@
     }
   ],
   "pitfalls": [
-    "Always route the new number through small then large, or the halves can get out of order.",
-    "Divide by 2.0 for the even case.",
     "Follow-up: if all numbers are in [0, 100], a counting array gives O(1) adds."
+  ],
+  "edgeCases": [
+    {
+      "name": "Even count",
+      "io": "add 1, 2 → 1.5",
+      "why": "Average the two tops with 2.0; integer division gives 1."
+    },
+    {
+      "name": "Rising numbers",
+      "io": "add 1, 2, 3 → 2.0",
+      "why": "Route each number through small, then large, or 3 stays in small and the halves cross."
+    }
   ]
 }

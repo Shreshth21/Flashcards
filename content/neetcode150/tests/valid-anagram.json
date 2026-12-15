@@ -10,5 +10,13 @@
  [
   "new C().isAnagram(\"ab\",\"abc\")",
   "false"
+ ],
+ [
+  "new C().isAnagram(\"abc\",\"ab\")",
+  "false"
+ ],
+ [
+  "new C().isAnagram(\"aab\",\"abb\")",
+  "false"
  ]
 ]

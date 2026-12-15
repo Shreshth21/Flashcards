@@ -952,7 +952,18 @@
     }
   ],
   "pitfalls": [
-    "Store indices, not temperatures, so you can compute the gap.",
-    "Days left on the stack at the end keep answer 0."
+    "Store indices, not temperatures, so you can compute the gap."
+  ],
+  "edgeCases": [
+    {
+      "name": "Same temperature",
+      "io": "[70,70,71] → [2,1,0]",
+      "why": "Pop only for strictly warmer (<); an equal day is not warmer."
+    },
+    {
+      "name": "Only cooling",
+      "io": "[80,70,60] → [0,0,0]",
+      "why": "Every day stays on the stack; their answers keep the default 0."
+    }
   ]
 }

@@ -14,5 +14,13 @@
  [
   "char[][] b = cg(\"XXXXX\",\"XOXOX\",\"XXOXX\",\"XXXXX\"); C s = new C(); s.solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
   "[XXXXX,XXXXX,XXXXX,XXXXX]"
+ ],
+ [
+  "char[][] b = cg(\"OOO\",\"OXO\",\"OOO\"); new C().solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
+  "[OOO,OXO,OOO]"
+ ],
+ [
+  "char[][] b = cg(\"XXX\",\"XOO\",\"XXX\"); new C().solve(b); List<String> r = new ArrayList<>(); for (char[] x : b) r.add(new String(x)); return r;",
+  "[XXX,XOO,XXX]"
  ]
 ]

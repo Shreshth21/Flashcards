@@ -385,8 +385,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Empty input must return [], not [\"\"].",
-    "7 and 9 have four letters."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty input",
+      "io": "\"\" → []",
+      "why": "Return [], not [\"\"]: skip the DFS when digits is empty."
+    },
+    {
+      "name": "Four-letter key",
+      "io": "\"7\" → [\"p\",\"q\",\"r\",\"s\"]",
+      "why": "7 and 9 have four letters; a fixed 3-letter loop drops s and z."
+    }
   ]
 }

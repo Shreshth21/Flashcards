@@ -455,8 +455,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Take max with tasks.length: with many distinct tasks no idle slot is needed and the formula undercounts.",
-    "Count every task tied for the max frequency, not just one."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No cooldown",
+      "io": "[\"A\",\"A\",\"B\"], n=0 → 3",
+      "why": "The formula gives 2; take the max with the task count."
+    },
+    {
+      "name": "Tie for most frequent",
+      "io": "[\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"], n=2 → 8",
+      "why": "A and B both appear 3 times, so the last row holds 2 tasks."
+    }
   ]
 }

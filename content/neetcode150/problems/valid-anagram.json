@@ -710,7 +710,18 @@
     }
   ],
   "pitfalls": [
-    "Check lengths first; otherwise s = \"abc\", t = \"ab\" slips through: every letter of t is found in s.",
     "The 26-slot array only works for lowercase English letters. For Unicode, use the HashMap."
+  ],
+  "edgeCases": [
+    {
+      "name": "Different lengths",
+      "io": "s=\"abc\", t=\"ab\" → false",
+      "why": "Without the length check every letter of t is found in s and it returns true."
+    },
+    {
+      "name": "Same letters, different counts",
+      "io": "s=\"aab\", t=\"abb\" → false",
+      "why": "A set of letters says equal; only per-letter counts tell them apart."
+    }
   ]
 }

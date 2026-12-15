@@ -450,8 +450,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "Without the two inner checks, a single remaining row or column is visited twice."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One row",
+      "io": "[[1,2,3]] → [1,2,3]",
+      "why": "After the top row, top > bottom: the check stops it reading the row back."
+    },
+    {
+      "name": "One column",
+      "io": "[[1],[2],[3]] → [1,2,3]",
+      "why": "After going down, left > right: the check stops it going back up."
+    }
   ],
   "exampleDiagram": {
     "panels": [

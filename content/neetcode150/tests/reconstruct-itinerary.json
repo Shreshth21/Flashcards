@@ -10,5 +10,13 @@
  [
   "new C().findItinerary(lls(sa(\"JFK\",\"KUL\"),sa(\"JFK\",\"NRT\"),sa(\"NRT\",\"JFK\")))",
   "[JFK,NRT,JFK,KUL]"
+ ],
+ [
+  "new C().findItinerary(lls(sa(\"JFK\",\"KUL\"),sa(\"JFK\",\"NRT\"),sa(\"NRT\",\"JFK\")))",
+  "[JFK,NRT,JFK,KUL]"
+ ],
+ [
+  "new C().findItinerary(lls(sa(\"JFK\",\"ATL\"),sa(\"ATL\",\"JFK\"),sa(\"JFK\",\"ATL\")))",
+  "[JFK,ATL,JFK,ATL]"
  ]
 ]

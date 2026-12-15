@@ -334,7 +334,17 @@
       "codeBy": "claude"
     }
   ],
-  "pitfalls": [
-    "The top is one past the last index; you do not pay to stand on it."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Two stairs",
+      "io": "[5,1] → 1",
+      "why": "You may start on stair 1, so both first stairs seed the DP."
+    },
+    {
+      "name": "Top is past the end",
+      "io": "[10,15,20] → 15",
+      "why": "You don't pay to stand on the top: return min of the last two."
+    }
   ]
 }

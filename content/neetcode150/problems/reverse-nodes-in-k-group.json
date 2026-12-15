@@ -349,8 +349,24 @@
     }
   ],
   "pitfalls": [
-    "Start the reversal with prev = groupNext so the group's new tail already points onward.",
-    "Count k nodes before reversing; never reverse a short final group."
+    "Start the reversal with prev = groupNext so the group's new tail already points onward."
+  ],
+  "edgeCases": [
+    {
+      "name": "Short final group",
+      "io": "[1,2,3,4,5], k=3 → [3,2,1,4,5]",
+      "why": "Count k nodes before reversing; 4 and 5 stay as they are."
+    },
+    {
+      "name": "k = 1",
+      "io": "[1,2,3], k=1 → [1,2,3]",
+      "why": "Each group of one reverses to itself; the links must come out unchanged."
+    },
+    {
+      "name": "One group is the whole list",
+      "io": "[1,2], k=2 → [2,1]",
+      "why": "groupNext is null, so the new tail must end the list."
+    }
   ],
   "exampleDiagram": {
     "caption": "k = 2",

@@ -314,8 +314,24 @@
     }
   ],
   "pitfalls": [
-    "Answer in the ORIGINAL query order: sort query indices, not the queries themselves.",
     "Lazy removal is safe: an interval ending before q also ends before every later (larger) query."
+  ],
+  "edgeCases": [
+    {
+      "name": "No interval covers it",
+      "io": "[[2,3]], q=[5] → [-1]",
+      "why": "The heap empties after dropping intervals that end before 5."
+    },
+    {
+      "name": "Query on an endpoint",
+      "io": "[[2,4]], q=[4] → [3]",
+      "why": "Ends are inclusive: drop an interval only when right < q."
+    },
+    {
+      "name": "Queries out of order",
+      "io": "[[1,1],[1,5]], q=[5,1] → [5,1]",
+      "why": "Answer in the original order: sort query indices, not the queries."
+    }
   ],
   "exampleDiagram": {
     "caption": "queries = [2,3,4,5]",

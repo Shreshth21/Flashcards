@@ -266,8 +266,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Use max for the new end: [1,10] then [2,3] must stay [1,10]."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Unsorted input",
+      "io": "[[4,7],[1,4]] → [[1,7]]",
+      "why": "Sort by start first, or [1,4] is never compared with [4,7]."
+    },
+    {
+      "name": "One inside another",
+      "io": "[[1,10],[2,3]] → [[1,10]]",
+      "why": "Take the max end: setting it to 3 shrinks the merged interval."
+    },
+    {
+      "name": "Touching",
+      "io": "[[1,4],[4,5]] → [[1,5]]",
+      "why": "Touching intervals merge: compare with >=."
+    }
   ],
   "exampleDiagram": {
     "panels": [

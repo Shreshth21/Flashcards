@@ -716,8 +716,19 @@
     }
   ],
   "pitfalls": [
-    "Return dummy.next, not dummy.",
     "Leftovers are already sorted, so attach them in one step instead of looping."
+  ],
+  "edgeCases": [
+    {
+      "name": "Both empty",
+      "io": "[], [] → []",
+      "why": "The loop never runs; return dummy.next (null), not dummy."
+    },
+    {
+      "name": "One empty",
+      "io": "[], [0] → [0]",
+      "why": "The loop needs both lists; the other one must still be attached after it."
+    }
   ],
   "exampleDiagram": {
     "panels": [

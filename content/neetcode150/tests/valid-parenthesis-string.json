@@ -22,5 +22,17 @@
  [
   "new C().checkValidString(\")\")",
   "false"
+ ],
+ [
+  "new C().checkValidString(\"*(\")",
+  "false"
+ ],
+ [
+  "new C().checkValidString(\"())\")",
+  "false"
+ ],
+ [
+  "new C().checkValidString(\"*()\")",
+  "true"
  ]
 ]

@@ -338,8 +338,19 @@
     }
   ],
   "pitfalls": [
-    "If node equals p or q, it is the answer (a node is its own descendant).",
     "This only works for a BST; a general binary tree needs the post-order version."
+  ],
+  "edgeCases": [
+    {
+      "name": "p is above q",
+      "io": "[6,2,8,0,4], p=2, q=4 → 2",
+      "why": "A node is its own descendant: the split happens at p itself."
+    },
+    {
+      "name": "p bigger than q",
+      "io": "[2,1,3], p=3, q=1 → 2",
+      "why": "Don't assume p < q: move only when both are on the same side."
+    }
   ],
   "exampleDiagram": {
     "caption": "p = 2 and q = 8 are highlighted.",

@@ -10,5 +10,13 @@
  [
   "new C().addTwoNumbers(ll(9,9,9,9,9,9,9),ll(9,9,9,9))",
   "[8,9,9,9,0,0,0,1]"
+ ],
+ [
+  "new C().addTwoNumbers(ll(5),ll(5))",
+  "[0,1]"
+ ],
+ [
+  "new C().addTwoNumbers(ll(9,9),ll(1))",
+  "[0,0,1]"
  ]
 ]

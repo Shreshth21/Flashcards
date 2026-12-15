@@ -693,6 +693,18 @@
   "pitfalls": [
     "h can be n for a skewed tree, so recursion depth is O(n) worst case."
   ],
+  "edgeCases": [
+    {
+      "name": "Empty tree",
+      "io": "[] → 0",
+      "why": "null counts as depth 0, so a single leaf is 1."
+    },
+    {
+      "name": "One long branch",
+      "io": "[1,null,2,null,3] → 3",
+      "why": "Take the max of both sides: a missing left child (0) must not end the count."
+    }
+  ],
   "exampleDiagram": {
     "panels": [
       {

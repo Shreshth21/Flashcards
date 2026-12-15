@@ -10,5 +10,21 @@
  [
   "new C().decode(new C().encode(ls()))",
   "[]"
+ ],
+ [
+  "new C().decode(new C().encode(ls()))",
+  "[]"
+ ],
+ [
+  "new C().decode(new C().encode(ls(\"\",\"\")))",
+  "[,]"
+ ],
+ [
+  "new C().decode(new C().encode(ls(\"12#a\",\"#\")))",
+  "[12#a,#]"
+ ],
+ [
+  "new C().decode(new C().encode(ls(\"abcdefghij\")))",
+  "[abcdefghij]"
  ]
 ]

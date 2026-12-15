@@ -267,5 +267,17 @@
   "pitfalls": [
     "Sorting changes the input array; say so if the interviewer cares.",
     "set.add(x) returns false when x is already present, so the check and insert can be one call."
+  ],
+  "edgeCases": [
+    {
+      "name": "One element",
+      "io": "[7] → false",
+      "why": "Nothing to compare: the loop ends and the default return must be false."
+    },
+    {
+      "name": "Duplicates far apart",
+      "io": "[1,2,3,1] → true",
+      "why": "Comparing only neighbours misses it; the set (or sorting first) catches it."
+    }
   ]
 }

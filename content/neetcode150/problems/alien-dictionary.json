@@ -1256,9 +1256,28 @@
     }
   ],
   "pitfalls": [
-    "Only the FIRST differing letter of adjacent words matters; stop there.",
-    "[\"abc\",\"ab\"] is invalid: a longer word cannot come before its own prefix.",
-    "Include letters that never appear in any comparison.",
     "Do not count a duplicate edge twice in the in-degree."
+  ],
+  "edgeCases": [
+    {
+      "name": "Word before its prefix",
+      "io": "[\"abc\",\"ab\"] → \"\"",
+      "why": "A longer word can't come before its own prefix: return \"\"."
+    },
+    {
+      "name": "Contradiction",
+      "io": "[\"z\",\"x\",\"z\"] → \"\"",
+      "why": "z < x and x < z form a cycle, so fewer letters come out than exist."
+    },
+    {
+      "name": "Only the first difference counts",
+      "io": "[\"ca\",\"ab\"] → e.g. \"cab\"",
+      "why": "Only c < a is known; stop at the first differing letter, so a < b isn't."
+    },
+    {
+      "name": "Letter never compared",
+      "io": "[\"ab\",\"ac\"] → e.g. \"abc\"",
+      "why": "a is never ordered but must still appear in the output."
+    }
   ]
 }

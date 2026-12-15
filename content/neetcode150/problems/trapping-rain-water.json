@@ -1363,8 +1363,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Update the max BEFORE adding water, so the amount never goes negative.",
-    "Loop while l <= r (not <) so the middle bar is counted."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One bar",
+      "io": "[5] → 0",
+      "why": "No bar can hold water; with left = 1 and right = n − 2 the loop must not run."
+    },
+    {
+      "name": "Rising bars",
+      "io": "[1,2,3,4] → 0",
+      "why": "Update the max before adding water, or max − height goes negative."
+    },
+    {
+      "name": "Single valley",
+      "io": "[3,0,3] → 3",
+      "why": "left and right meet on the middle bar: loop while left <= right."
+    }
   ]
 }

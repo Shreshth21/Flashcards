@@ -279,7 +279,18 @@
     }
   ],
   "pitfalls": [
-    "Check the map before inserting the current index, or a number can pair with itself (e.g. target 6, x = 3).",
     "Sorting + two pointers loses the original indices; this version of the problem wants indices."
+  ],
+  "edgeCases": [
+    {
+      "name": "Half the target, used once",
+      "io": "[3,2,4], t=6 → [1,2]",
+      "why": "Insert before checking and 3 pairs with itself: [0,0]."
+    },
+    {
+      "name": "Same value twice",
+      "io": "[3,3], t=6 → [0,1]",
+      "why": "The first 3 must already be in the map when the second one arrives."
+    }
   ]
 }

@@ -10,5 +10,13 @@
  [
   "new C().letterCombinations(\"2\")",
   "~[a,b,c]"
+ ],
+ [
+  "new C().letterCombinations(\"\")",
+  "[]"
+ ],
+ [
+  "new C().letterCombinations(\"7\")",
+  "~[p,q,r,s]"
  ]
 ]

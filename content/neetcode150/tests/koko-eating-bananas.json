@@ -10,5 +10,13 @@
  [
   "new C().minEatingSpeed(a(30,11,23,4,20),6)",
   "23"
+ ],
+ [
+  "new C().minEatingSpeed(a(10),10)",
+  "1"
+ ],
+ [
+  "new C().minEatingSpeed(a(3,6,7),3)",
+  "7"
  ]
 ]

@@ -438,8 +438,24 @@
     }
   ],
   "pitfalls": [
-    "Use >= so touching intervals are kept.",
     "Compare with Integer.compare to avoid overflow on extreme values."
+  ],
+  "edgeCases": [
+    {
+      "name": "Touching",
+      "io": "[[1,2],[2,3]] → 0",
+      "why": "Use >= so touching intervals are both kept."
+    },
+    {
+      "name": "Same interval three times",
+      "io": "[[1,2],[1,2],[1,2]] → 2",
+      "why": "Copies overlap each other: keep one, remove the rest."
+    },
+    {
+      "name": "Long interval first",
+      "io": "[[1,100],[11,22],[1,11],[2,12]] → 2",
+      "why": "Sort by end: by start you keep [1,100] and remove 3."
+    }
   ],
   "exampleDiagram": {
     "panels": [

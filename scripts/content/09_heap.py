@@ -52,7 +52,7 @@ P('kth-largest-element-in-a-stream', ['heap', 'design'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.', 'The initial list may have fewer than k numbers; only trim when size > k.'])
+  ['Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.'])
 T('kth-largest-element-in-a-stream', [('C c = new C(3, a(4,5,8,2)); return List.of(c.add(3), c.add(5), c.add(10), c.add(9), c.add(4));', '[4,5,5,8,8]'), ('C c = new C(1, a()); return List.of(c.add(-3), c.add(-2), c.add(-4), c.add(0), c.add(4));', '[-3,-2,-2,0,4]')])
 
 S = Steps(); h = []; k = 3
@@ -111,7 +111,7 @@ P('last-stone-weight', ['heap'],
           return heap.isEmpty() ? 0 : heap.peek();
       }''', source=S_, optimal=True),
   ],
-  ['Java\'s PriorityQueue is a min-heap by default: pass Collections.reverseOrder().', 'Return 0 when the heap ends empty.'])
+  ['Java\'s PriorityQueue is a min-heap by default: pass Collections.reverseOrder().'])
 T('last-stone-weight', [('new C().lastStoneWeight(a(2,7,4,1,8,1))', '1'), ('new C().lastStoneWeight(a(1))', '1'), ('new C().lastStoneWeight(a(3,3))', '0')])
 
 S = Steps(); hp = [-x for x in [2, 7, 4, 1, 8, 1]]; heapq.heapify(hp)
@@ -253,7 +253,7 @@ P('kth-largest-element-in-an-array', ['heap', 'sorting', 'quickselect'],
 
       private void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }''', source=S_, optimal=True),
   ],
-  ['A random pivot avoids the O(n²) worst case on sorted input.', 'Index n − k in ascending order is the k-th largest.'])
+  ['A random pivot avoids the O(n²) worst case on sorted input.'])
 T('kth-largest-element-in-an-array', [('new C().findKthLargest(a(3,2,1,5,6,4),2)', '5'), ('new C().findKthLargest(a(3,2,3,1,2,4,5,5,6),4)', '4'), ('new C().findKthLargest(a(1),1)', '1'), ('new C().findKthLargest(a(2,2,2,2),2)', '2')])
 
 nums = [3, 2, 1, 5, 6, 4]; k = 2; target = len(nums) - k
@@ -317,7 +317,7 @@ P('task-scheduler', ['heap', 'greedy', 'counting'],
           return Math.max(tasks.length, (maxFreq - 1) * (n + 1) + maxCount);
       }''', source=S_, optimal=True),
   ],
-  ['Take max with tasks.length: with many distinct tasks no idle slot is needed and the formula undercounts.', 'Count every task tied for the max frequency, not just one.'])
+  [])
 T('task-scheduler', [('new C().leastInterval("AAABBB".toCharArray(),2)', '8'), ('new C().leastInterval("ACABDB".toCharArray(),1)', '6'), ('new C().leastInterval("AAABBB".toCharArray(),3)', '10'), ('new C().leastInterval("AAAAAABCDEFG".toCharArray(),2)', '16')])
 
 tasks = 'AAABBB'; n = 2
@@ -417,7 +417,7 @@ P('design-twitter', ['heap', 'design', 'hashing'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['A user always sees their own tweets, even without following themselves.', 'unfollow on someone not followed must not crash.', 'Use a global counter for time; tweet ids are not ordered.'])
+  ['Use a global counter for time; tweet ids are not ordered.'])
 T('design-twitter', [('C t = new C(); t.postTweet(1,5); List<Integer> a = t.getNewsFeed(1); t.follow(1,2); t.postTweet(2,6); List<Integer> b = t.getNewsFeed(1); t.unfollow(1,2); return List.of(a, b, t.getNewsFeed(1));', '[[5],[6,5],[5]]'),
                      ('C t = new C(); for (int i = 0; i < 12; i++) t.postTweet(1, i); t.follow(2,1); t.unfollow(2,3); return t.getNewsFeed(2);', '[11,10,9,8,7,6,5,4,3,2]')])
 
@@ -487,7 +487,7 @@ P('find-median-from-data-stream', ['heap', 'design'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Always route the new number through small then large, or the halves can get out of order.', 'Divide by 2.0 for the even case.', 'Follow-up: if all numbers are in [0, 100], a counting array gives O(1) adds.'])
+  ['Follow-up: if all numbers are in [0, 100], a counting array gives O(1) adds.'])
 T('find-median-from-data-stream', [('C m = new C(); m.addNum(1); m.addNum(2); double a = m.findMedian(); m.addNum(3); return List.of(a, m.findMedian());', '[1.5,2.0]'), ('C m = new C(); m.addNum(-1); double a = m.findMedian(); m.addNum(-2); double b = m.findMedian(); m.addNum(-3); return List.of(a, b, m.findMedian());', '[-1.0,-1.5,-2.0]')])
 
 S = Steps(); small = []; large = []

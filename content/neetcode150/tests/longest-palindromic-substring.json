@@ -18,5 +18,13 @@
  [
   "new C().longestPalindrome(\"racecar\")",
   "racecar"
+ ],
+ [
+  "new C().longestPalindrome(\"cbbd\")",
+  "bb"
+ ],
+ [
+  "new C().longestPalindrome(\"racecar\")",
+  "racecar"
  ]
 ]

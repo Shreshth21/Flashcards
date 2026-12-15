@@ -14,5 +14,21 @@
  [
   "new C().orangesRotting(new int[][]{{0}})",
   "0"
+ ],
+ [
+  "new C().orangesRotting(new int[][]{{0,2}})",
+  "0"
+ ],
+ [
+  "new C().orangesRotting(new int[][]{{2,1,1}})",
+  "2"
+ ],
+ [
+  "new C().orangesRotting(new int[][]{{2,0,1}})",
+  "-1"
+ ],
+ [
+  "new C().orangesRotting(new int[][]{{1}})",
+  "-1"
  ]
 ]

@@ -313,8 +313,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "The check is i > start (not i > 0): the first copy at each level is allowed, later copies at the SAME level are skipped.",
-    "Sort first, or duplicates are not adjacent."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "All the same",
+      "io": "[2,2,2] → [[],[2],[2,2],[2,2,2]]",
+      "why": "Skip with i > start, not i > 0: the first 2 at each level is allowed."
+    },
+    {
+      "name": "Duplicates apart",
+      "io": "[2,1,2] → [[],[1],[1,2],[1,2,2],[2],[2,2]]",
+      "why": "Sort first, or the two 2s aren't adjacent and [1,2] shows up twice."
+    }
   ]
 }

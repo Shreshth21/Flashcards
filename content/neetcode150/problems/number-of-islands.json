@@ -691,8 +691,19 @@
     }
   ],
   "pitfalls": [
-    "Mark cells visited when you push them (BFS), not when you pop, or they get queued many times.",
-    "Diagonals do not connect."
+    "Mark cells visited when you push them (BFS), not when you pop, or they get queued many times."
+  ],
+  "edgeCases": [
+    {
+      "name": "Diagonal land",
+      "io": "[\"101\",\"010\",\"101\"] → 5",
+      "why": "Diagonals don't connect: flood only up, down, left and right."
+    },
+    {
+      "name": "Island joins below",
+      "io": "[\"101\",\"111\"] → 1",
+      "why": "Row 0 looks like two islands; the flood fill sinks both ends at once."
+    }
   ],
   "exampleDiagram": {
     "panels": [

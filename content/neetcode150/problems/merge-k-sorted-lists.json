@@ -425,8 +425,19 @@
     }
   ],
   "pitfalls": [
-    "Skip null lists when filling the heap.",
     "Comparator a.val − b.val is safe here (values within ±10⁴)."
+  ],
+  "edgeCases": [
+    {
+      "name": "No lists",
+      "io": "[] → []",
+      "why": "The heap stays empty; return dummy.next (null)."
+    },
+    {
+      "name": "Only empty lists",
+      "io": "[[],[]] → []",
+      "why": "Skip null heads when filling the heap, or poll() hands back null."
+    }
   ],
   "exampleDiagram": {
     "panels": [

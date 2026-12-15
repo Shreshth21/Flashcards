@@ -280,9 +280,28 @@
       }
     }
   ],
-  "pitfalls": [
-    "Loop while fresh > 0, or you count one extra minute after the last orange rots.",
-    "No fresh oranges at the start → 0."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "No fresh oranges",
+      "io": "[[0,2]] → 0",
+      "why": "The loop needs fresh > 0, so no minute is counted."
+    },
+    {
+      "name": "Last orange rots",
+      "io": "[[2,1,1]] → 2",
+      "why": "Stop when fresh hits 0, or one more empty round adds a minute."
+    },
+    {
+      "name": "Orange out of reach",
+      "io": "[[2,0,1]] → -1",
+      "why": "fresh is still 1 when the queue empties: return −1, not the minutes."
+    },
+    {
+      "name": "Nothing rotten",
+      "io": "[[1]] → -1",
+      "why": "The queue starts empty while fresh = 1."
+    }
   ],
   "exampleDiagram": {
     "caption": "2 = rotten, 1 = fresh, 0 = empty.",

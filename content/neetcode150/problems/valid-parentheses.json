@@ -417,8 +417,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Check the stack is empty before peeking: \")\" alone must return false, not crash.",
-    "Return stack.isEmpty() at the end; \"((\" has no mismatch but is still invalid."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Only a closer",
+      "io": "\")\" → false",
+      "why": "Check the stack is empty before peeking, or it throws."
+    },
+    {
+      "name": "Only openers",
+      "io": "\"((\" → false",
+      "why": "No mismatch is ever seen; the stack must be empty at the end."
+    },
+    {
+      "name": "Crossed pairs",
+      "io": "\"([)]\" → false",
+      "why": "Counting each type passes; only the stack top catches the order."
+    }
   ]
 }

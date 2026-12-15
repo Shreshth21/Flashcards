@@ -10,5 +10,13 @@
  [
   "new C().partition(\"efe\")",
   "~[[e,f,e],[efe]]"
+ ],
+ [
+  "new C().partition(\"aa\")",
+  "~[[a,a],[aa]]"
+ ],
+ [
+  "new C().partition(\"efe\")",
+  "~[[e,f,e],[efe]]"
  ]
 ]

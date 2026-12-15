@@ -27,6 +27,18 @@ describe.each(files)('%s', (file) => {
     expect(c.pattern.names.length).toBeGreaterThan(0)
     expect(c.tags.length).toBeGreaterThan(0)
   })
+  it('has 1–4 short edge cases that do not repeat a pitfall', () => {
+    expect(c.edgeCases.length).toBeGreaterThan(0)
+    expect(c.edgeCases.length).toBeLessThanOrEqual(4)
+    for (const e of c.edgeCases) {
+      expect(e.name.length).toBeGreaterThan(0)
+      expect(e.why.length).toBeGreaterThan(0)
+      expect(e.io).toContain('→')
+      expect(e.io.length).toBeLessThanOrEqual(45)
+      expect(c.pitfalls).not.toContain(e.why)
+    }
+    expect(new Set(c.edgeCases.map((e) => e.name)).size).toBe(c.edgeCases.length)
+  })
   it('has well-formed walkthroughs on its approaches', () => {
     expect((c as unknown as { visual?: unknown }).visual).toBeUndefined()
     const visuals = c.approaches.filter((a) => a.visual)

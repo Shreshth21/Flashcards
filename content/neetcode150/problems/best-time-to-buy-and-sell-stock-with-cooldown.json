@@ -271,7 +271,18 @@
     }
   ],
   "pitfalls": [
-    "Buying uses yesterday's \"rest\", never yesterday's \"sold\": that is the cooldown.",
     "Update from saved copies of yesterday's values."
+  ],
+  "edgeCases": [
+    {
+      "name": "One day",
+      "io": "[1] → 0",
+      "why": "hold starts at −∞, so nothing is sold: return max(sold, rest) = 0."
+    },
+    {
+      "name": "Buy right after a sale",
+      "io": "[1,2,1,2] → 1",
+      "why": "Buying uses yesterday's rest, never sold: no buy the day after selling."
+    }
   ]
 }

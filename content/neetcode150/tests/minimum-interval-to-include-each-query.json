@@ -10,5 +10,17 @@
  [
   "new C().minInterval(new int[][]{{1,1}},a(2,1))",
   "[-1,1]"
+ ],
+ [
+  "new C().minInterval(new int[][]{{2,3}},a(5))",
+  "[-1]"
+ ],
+ [
+  "new C().minInterval(new int[][]{{2,4}},a(4))",
+  "[3]"
+ ],
+ [
+  "new C().minInterval(new int[][]{{1,1},{1,5}},a(5,1))",
+  "[5,1]"
  ]
 ]

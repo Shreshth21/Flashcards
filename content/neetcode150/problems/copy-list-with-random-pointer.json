@@ -2566,6 +2566,23 @@
     "map.get(null) returns null, which handles null next/random for free.",
     "In the interweave split, restore the original list too; the grader checks it was not modified."
   ],
+  "edgeCases": [
+    {
+      "name": "Empty list",
+      "io": "[] → []",
+      "why": "Return null before interweaving; head.next would throw."
+    },
+    {
+      "name": "Random points to itself",
+      "io": "[[1,0]] → [[1,0]]",
+      "why": "The copy's random must be the copy (itr.random.next), not the original."
+    },
+    {
+      "name": "Equal values",
+      "io": "[[3,null],[3,0]] → [[3,null],[3,0]]",
+      "why": "Copies are found by node, never by value, so equal values can't mix up."
+    }
+  ],
   "exampleDiagram": {
     "panels": [
       {

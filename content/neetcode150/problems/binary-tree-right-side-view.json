@@ -619,8 +619,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "A left child can be visible when the right subtree is shorter; only following right pointers is wrong."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty tree",
+      "io": "[] → []",
+      "why": "Return before queueing the root: ArrayDeque rejects null."
+    },
+    {
+      "name": "A left node shows",
+      "io": "[1,2,3,4] → [1,3,4]",
+      "why": "Following only right children stops at 3 and misses 4."
+    }
   ],
   "exampleDiagram": {
     "panels": [

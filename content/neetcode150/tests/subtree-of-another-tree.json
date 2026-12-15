@@ -10,5 +10,13 @@
  [
   "new C().isSubtree(tr(12),tr(2))",
   "false"
+ ],
+ [
+  "new C().isSubtree(tr(1,2,null,3),tr(2))",
+  "false"
+ ],
+ [
+  "new C().isSubtree(tr(1,1),tr(1))",
+  "true"
  ]
 ]

@@ -430,7 +430,23 @@
     }
   ],
   "pitfalls": [
-    "Empty t matches every prefix of s exactly once (dp[i][0] = 1).",
-    "In the 1-D version, iterate j downward."
+    "Empty t matches every prefix of s exactly once (dp[i][0] = 1)."
+  ],
+  "edgeCases": [
+    {
+      "name": "t longer than s",
+      "io": "\"abc\", \"abcd\" → 0",
+      "why": "dp[m] never gets filled; return 0."
+    },
+    {
+      "name": "Same letter, many places",
+      "io": "\"aaa\", \"a\" → 3",
+      "why": "Each position counts separately."
+    },
+    {
+      "name": "Letter used twice",
+      "io": "\"aa\", \"aa\" → 1",
+      "why": "Go through j downward, or one a in s fills two places of t."
+    }
   ]
 }

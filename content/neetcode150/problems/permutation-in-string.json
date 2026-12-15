@@ -738,7 +738,23 @@
     }
   ],
   "pitfalls": [
-    "Why the guard works: no count is ever negative, so a window of exactly |s1| chars must have used each s1 letter exactly as often as needed.",
-    "Return false early when s1 is longer than s2."
+    "Why the guard works: no count is ever negative, so a window of exactly |s1| chars must have used each s1 letter exactly as often as needed."
+  ],
+  "edgeCases": [
+    {
+      "name": "s1 longer than s2",
+      "io": "s1=\"abc\", s2=\"ab\" → false",
+      "why": "No window of |s1| letters fits, so the size check is never true."
+    },
+    {
+      "name": "Right letters, wrong counts",
+      "io": "s1=\"aab\", s2=\"abba\" → false",
+      "why": "\"abb\" has the same letters but one a too few; compare counts."
+    },
+    {
+      "name": "Match at the very end",
+      "io": "s1=\"ab\", s2=\"xxba\" → true",
+      "why": "A fixed window must be checked after adding s2's last letter too."
+    }
   ]
 }

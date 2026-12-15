@@ -301,7 +301,13 @@
     }
   ],
   "pitfalls": [
-    "Width is r − l, not r − l + 1.",
     "Moving the taller line can only shrink the width without raising the bottleneck, which is why the shorter one moves."
+  ],
+  "edgeCases": [
+    {
+      "name": "Two lines",
+      "io": "[1,1] → 1",
+      "why": "Width is r − l (1), not r − l + 1."
+    }
   ]
 }

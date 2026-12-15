@@ -235,8 +235,24 @@
     }
   ],
   "pitfalls": [
-    "Check fast and fast.next before jumping two steps.",
     "Follow-up (LC 142): to find where the cycle starts, reset one pointer to head after they meet and move both by one; they meet at the start."
+  ],
+  "edgeCases": [
+    {
+      "name": "Empty list",
+      "io": "[] → false",
+      "why": "fast is null at once: check fast before fast.next."
+    },
+    {
+      "name": "Two nodes, no cycle",
+      "io": "[1,2] → false",
+      "why": "Compare after moving: both start at head, so checking first says true."
+    },
+    {
+      "name": "Node points to itself",
+      "io": "[1], pos=0 → true",
+      "why": "One node is enough for a cycle; fast.next is never null."
+    }
   ],
   "exampleDiagram": {
     "caption": "The last node (−4) points back to the node holding 2.",

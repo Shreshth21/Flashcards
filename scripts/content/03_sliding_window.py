@@ -47,7 +47,7 @@ P('best-time-to-buy-and-sell-stock', ['sliding-window', 'greedy'],
           return best;
       }''', optimal=True),
   ],
-  ['Profit can never be negative: start best at 0.', 'You must buy before you sell, so a later low price cannot pair with an earlier high one.'])
+  [])
 
 P('longest-substring-without-repeating-characters', ['sliding-window', 'hashing', 'string'],
   """Given a string s, return the length of the longest substring (contiguous) that has no repeated characters.""",
@@ -108,7 +108,7 @@ P('longest-substring-without-repeating-characters', ['sliding-window', 'hashing'
           return best;
       }''', optimal=True),
   ],
-  ['The last[c] >= left check matters: an old occurrence outside the window must not move left backwards (e.g. "abba").', 'Substring means contiguous; don\'t confuse with subsequence.'])
+  ['Substring means contiguous; don\'t confuse with subsequence.'])
 
 P('longest-repeating-character-replacement', ['sliding-window', 'string'],
   """Given an uppercase string s and an integer k, you may change at most k characters to any other uppercase letter. Return the length of the longest substring that can be made of one repeated letter.""",
@@ -233,7 +233,7 @@ P('permutation-in-string', ['sliding-window', 'hashing', 'string'],
           return false;
       }''', optimal=True),
   ],
-  ['Why the guard works: no count is ever negative, so a window of exactly |s1| chars must have used each s1 letter exactly as often as needed.', 'Return false early when s1 is longer than s2.'])
+  ['Why the guard works: no count is ever negative, so a window of exactly |s1| chars must have used each s1 letter exactly as often as needed.'])
 
 P('minimum-window-substring', ['sliding-window', 'hashing', 'string'],
   """Given strings s and t, return the shortest substring of s that contains every character of t (including duplicates). Return "" if none exists. The answer is unique.""",
@@ -304,7 +304,7 @@ P('minimum-window-substring', ['sliding-window', 'hashing', 'string'],
           return minLen == Integer.MAX_VALUE ? "" : s.substring(minLeft, minLeft + minLen);
       }''', optimal=True),
   ],
-  ['Count have on distinct characters, not total characters; increment only when the count becomes exactly equal.', 'Use a 128-size array: the strings mix upper- and lowercase.'])
+  [])
 
 P('sliding-window-maximum', ['sliding-window', 'monotonic-queue', 'heap'],
   """Given an array nums and a window size k that slides from left to right one step at a time, return the maximum of each window.""",
@@ -365,4 +365,4 @@ P('sliding-window-maximum', ['sliding-window', 'monotonic-queue', 'heap'],
           return res;
       }''', optimal=True),
   ],
-  ['Store indices, not values, so you can tell when the front has left the window.', 'Each index is pushed and popped at most once, which is why it is O(n) despite the inner while.'])
+  ['Each index is pushed and popped at most once, which is why it is O(n) despite the inner while.'])

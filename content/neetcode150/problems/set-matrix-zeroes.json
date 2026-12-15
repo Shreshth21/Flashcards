@@ -290,9 +290,18 @@
       }
     }
   ],
-  "pitfalls": [
-    "m[0][0] cannot represent both \"row 0\" and \"column 0\": that is why firstCol exists.",
-    "Process row 0 last (bottom-up), since it holds the column markers."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Zero in the corner",
+      "io": "[[0,1],[1,1]] → [[0,0],[0,1]]",
+      "why": "m[0][0] can't flag both row 0 and column 0: firstCol covers the column."
+    },
+    {
+      "name": "Zero in row 0",
+      "io": "[[1,0],[1,1]] → [[0,0],[1,0]]",
+      "why": "Row 0 holds the column markers: clear it last, or every column looks marked."
+    }
   ],
   "exampleDiagram": {
     "panels": [

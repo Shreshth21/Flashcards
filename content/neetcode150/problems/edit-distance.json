@@ -557,7 +557,18 @@
     }
   ],
   "pitfalls": [
-    "Up = delete, left = insert, diagonal = replace (or free match).",
-    "Base row/column: turning a prefix into \"\" costs its length."
+    "Up = delete, left = insert, diagonal = replace (or free match)."
+  ],
+  "edgeCases": [
+    {
+      "name": "One word empty",
+      "io": "\"\", \"abc\" → 3",
+      "why": "Base row: turning \"\" into each prefix costs its length."
+    },
+    {
+      "name": "One letter differs",
+      "io": "\"ab\", \"ac\" → 1",
+      "why": "Replace is one step (the diagonal); delete + insert would be 2."
+    }
   ]
 }

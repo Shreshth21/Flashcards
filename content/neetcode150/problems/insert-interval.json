@@ -318,9 +318,23 @@
       }
     }
   ],
-  "pitfalls": [
-    "Touching counts as overlapping: [1,2] and [2,3] merge.",
-    "An empty input list just returns [newInterval]."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Empty list",
+      "io": "[], [5,7] → [[5,7]]",
+      "why": "Both loops skip; the new interval is added on its own."
+    },
+    {
+      "name": "Touching",
+      "io": "[[1,2]], [2,3] → [[1,3]]",
+      "why": "Touching counts: merge while start <= end."
+    },
+    {
+      "name": "Goes first",
+      "io": "[[3,5]], [1,2] → [[1,2],[3,5]]",
+      "why": "The first loop adds nothing; the new interval goes before the rest."
+    }
   ],
   "exampleDiagram": {
     "panels": [

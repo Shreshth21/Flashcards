@@ -10,5 +10,17 @@
  [
   "C c = new C(); return c.deserialize(c.serialize(tr(-1,null,-20)));",
   "[-1,null,-20]"
+ ],
+ [
+  "C c = new C(); return c.deserialize(c.serialize(tr()));",
+  "null"
+ ],
+ [
+  "C c = new C(); return c.deserialize(c.serialize(tr(1,null,2)));",
+  "[1,null,2]"
+ ],
+ [
+  "C c = new C(); return c.deserialize(c.serialize(tr(-1,null,-20)));",
+  "[-1,null,-20]"
  ]
 ]

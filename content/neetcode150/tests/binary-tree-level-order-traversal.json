@@ -10,5 +10,13 @@
  [
   "new C().levelOrder(tr())",
   "[]"
+ ],
+ [
+  "new C().levelOrder(tr())",
+  "[]"
+ ],
+ [
+  "new C().levelOrder(tr(1,2,3,4))",
+  "[[1],[2,3],[4]]"
  ]
 ]

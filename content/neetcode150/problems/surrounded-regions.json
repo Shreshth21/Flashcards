@@ -215,6 +215,18 @@
   "pitfalls": [
     "Do not flip while you are still discovering which cells are safe."
   ],
+  "edgeCases": [
+    {
+      "name": "O on the border",
+      "io": "[\"OOO\",\"OXO\",\"OOO\"] → unchanged",
+      "why": "Border Os are safe, so nothing flips."
+    },
+    {
+      "name": "Inner O linked to the border",
+      "io": "[\"XXX\",\"XOO\",\"XXX\"] → unchanged",
+      "why": "The middle O touches no edge, but it links to one that does, so it stays."
+    }
+  ],
   "exampleDiagram": {
     "panels": [
       {

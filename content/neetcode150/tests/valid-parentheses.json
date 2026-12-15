@@ -22,5 +22,17 @@
  [
   "new C().isValid(\")\")",
   "false"
+ ],
+ [
+  "new C().isValid(\")\")",
+  "false"
+ ],
+ [
+  "new C().isValid(\"((\")",
+  "false"
+ ],
+ [
+  "new C().isValid(\"([)]\")",
+  "false"
  ]
 ]

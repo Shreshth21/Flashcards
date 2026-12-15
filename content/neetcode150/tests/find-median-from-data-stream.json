@@ -6,5 +6,13 @@
  [
   "C m = new C(); m.addNum(-1); double a = m.findMedian(); m.addNum(-2); double b = m.findMedian(); m.addNum(-3); return List.of(a, b, m.findMedian());",
   "[-1.0,-1.5,-2.0]"
+ ],
+ [
+  "C m = new C(); m.addNum(1); m.addNum(2); return m.findMedian();",
+  "1.5"
+ ],
+ [
+  "C m = new C(); m.addNum(1); m.addNum(2); m.addNum(3); return m.findMedian();",
+  "2.0"
  ]
 ]

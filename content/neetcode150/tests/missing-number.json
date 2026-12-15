@@ -14,5 +14,13 @@
  [
   "new C().missingNumber(a(1))",
   "0"
+ ],
+ [
+  "new C().missingNumber(a(0,1))",
+  "2"
+ ],
+ [
+  "new C().missingNumber(a(1))",
+  "0"
  ]
 ]

@@ -645,5 +645,17 @@
   "pitfalls": [
     "Not recomputing maxFreq after shrinking looks wrong but is fine: the answer only grows when maxFreq grows.",
     "Use if, not while: the window moves by exactly one, keeping its best size."
+  ],
+  "edgeCases": [
+    {
+      "name": "No replacements",
+      "io": "\"AABA\", k=0 → 2",
+      "why": "With k = 0 the window shrinks at the first different letter."
+    },
+    {
+      "name": "k bigger than needed",
+      "io": "\"AB\", k=2 → 2",
+      "why": "Return the window length, not maxFreq + k (3), which runs past the string."
+    }
   ]
 }

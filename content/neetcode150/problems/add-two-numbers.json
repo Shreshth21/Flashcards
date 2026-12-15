@@ -411,8 +411,19 @@
     }
   ],
   "pitfalls": [
-    "Do not forget the final carry: 5 + 5 = [0,1].",
     "Lists up to 100 digits overflow long, which is why the conversion approach needs BigInteger."
+  ],
+  "edgeCases": [
+    {
+      "name": "Carry past the end",
+      "io": "[5], [5] → [0,1]",
+      "why": "After both lists end, a leftover carry still needs its own node."
+    },
+    {
+      "name": "Different lengths",
+      "io": "[9,9], [1] → [0,0,1]",
+      "why": "The carry keeps flowing through the longer list's leftover digits."
+    }
   ],
   "exampleDiagram": {
     "panels": [

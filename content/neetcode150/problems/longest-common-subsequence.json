@@ -933,5 +933,17 @@
   ],
   "pitfalls": [
     "A padding row and column of zeros (size m + 1 × n + 1) removes all edge checks."
+  ],
+  "edgeCases": [
+    {
+      "name": "Order matters",
+      "io": "\"abc\", \"cba\" → 1",
+      "why": "Same letters aren't enough; they must appear in the same order."
+    },
+    {
+      "name": "Repeated letter",
+      "io": "\"aa\", \"a\" → 1",
+      "why": "On a match take the diagonal + 1, not prev[j] + 1, or one a counts twice."
+    }
   ]
 }

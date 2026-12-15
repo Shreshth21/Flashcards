@@ -527,6 +527,18 @@
   "pitfalls": [
     "Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h)."
   ],
+  "edgeCases": [
+    {
+      "name": "k is the largest",
+      "io": "[2,1,3], k=3 → 3",
+      "why": "The last pop is the answer: k is 1-based, so stop when --k reaches 0."
+    },
+    {
+      "name": "No left child",
+      "io": "[1,null,2], k=2 → 2",
+      "why": "After a pop, move to its right child, or right subtrees are skipped."
+    }
+  ],
   "exampleDiagram": {
     "caption": "k = 1",
     "panels": [

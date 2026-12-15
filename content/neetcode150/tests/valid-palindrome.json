@@ -14,5 +14,17 @@
  [
   "new C().isPalindrome(\"0P\")",
   "false"
+ ],
+ [
+  "new C().isPalindrome(\".,\")",
+  "true"
+ ],
+ [
+  "new C().isPalindrome(\"0P\")",
+  "false"
+ ],
+ [
+  "new C().isPalindrome(\"Ab,a\")",
+  "true"
  ]
 ]

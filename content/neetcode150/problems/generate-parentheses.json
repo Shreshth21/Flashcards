@@ -281,7 +281,13 @@
     }
   ],
   "pitfalls": [
-    "The condition for \")\" is close < open, not close < n.",
     "The count of results is the n-th Catalan number, which is where 4ⁿ/√n comes from; building each string adds a factor of n."
+  ],
+  "edgeCases": [
+    {
+      "name": "Two pairs",
+      "io": "n=2 → [\"(())\",\"()()\"]",
+      "why": "Add \")\" only while close < open; close < n also makes \")(()\"."
+    }
   ]
 }

@@ -10,5 +10,13 @@
  [
   "new C().rightSideView(tr())",
   "[]"
+ ],
+ [
+  "new C().rightSideView(tr())",
+  "[]"
+ ],
+ [
+  "new C().rightSideView(tr(1,2,3,4))",
+  "[1,3,4]"
  ]
 ]

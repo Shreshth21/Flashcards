@@ -33,7 +33,7 @@ P('binary-search', ['binary-search'],
           return -1;
       }''', optimal=True),
   ],
-  ['mid = low + (high − low) / 2 avoids int overflow of (low + high).', 'Loop condition is low <= high; with < you miss single-element ranges.'])
+  ['mid = low + (high − low) / 2 avoids int overflow of (low + high).'])
 
 P('search-a-2d-matrix', ['binary-search', 'matrix'],
   """Given an m×n matrix where each row is sorted and each row's first value is greater than the previous row's last value, return whether target is in the matrix, in O(log(m·n)).""",
@@ -116,7 +116,7 @@ P('search-a-2d-matrix', ['binary-search', 'matrix'],
           return false;
       }''', optimal=True),
   ],
-  ['Divide and mod by the number of COLUMNS (n), not rows.', 'log m + log n equals log(m·n), so both binary search versions are equally fast; the flat one is shorter.'])
+  ['log m + log n equals log(m·n), so both binary search versions are equally fast; the flat one is shorter.'])
 
 P('koko-eating-bananas', ['binary-search'],
   """Koko has piles of bananas and h hours. Each hour she picks one pile and eats up to k bananas from it (if the pile has fewer, she finishes it and waits). Return the smallest integer speed k that lets her finish all piles within h hours.""",
@@ -204,7 +204,7 @@ P('find-minimum-in-rotated-sorted-array', ['binary-search'],
           return ans;
       }''', optimal=True),
   ],
-  ['Use <= in nums[low] <= nums[mid]: when low == mid the left "half" is one element and still sorted.', 'An array rotated n times is just sorted; the code handles it with no special case.'])
+  [])
 
 P('search-in-rotated-sorted-array', ['binary-search'],
   """A sorted array of distinct integers was rotated at an unknown pivot. Given the rotated array and a target, return the target's index or -1, in O(log n).""",
@@ -276,7 +276,7 @@ P('search-in-rotated-sorted-array', ['binary-search'],
           return -1;
       }''', optimal=True),
   ],
-  ['The range checks must include the sorted half\'s outer boundary (nums[low] or nums[high]).', 'Decide which half is sorted first, then ask whether the target is inside it.'])
+  ['Decide which half is sorted first, then ask whether the target is inside it.'])
 
 P('time-based-key-value-store', ['binary-search', 'design', 'hashing'],
   """Design TimeMap: set(key, value, timestamp) stores a value at a time, and get(key, timestamp) returns the value set for key at the largest timestamp ≤ the given one, or "" if none. Timestamps passed to set are strictly increasing.""",
@@ -357,7 +357,7 @@ P('time-based-key-value-store', ['binary-search', 'design', 'hashing'],
           }
       }''', optimal=True),
   ],
-  ['The guarantee that set timestamps increase is what makes the list sorted; without it you would need a TreeMap (floorEntry).', 'A key that does not exist returns "", not null.'])
+  ['The guarantee that set timestamps increase is what makes the list sorted; without it you would need a TreeMap (floorEntry).'])
 
 P('median-of-two-sorted-arrays', ['binary-search', 'divide-and-conquer'],
   """Given two sorted arrays nums1 (size m) and nums2 (size n), return the median of all their elements combined, in O(log(m + n)).""",
@@ -411,4 +411,4 @@ P('median-of-two-sorted-arrays', ['binary-search', 'divide-and-conquer'],
           return 0;
       }''', source='added', optimal=True),
   ],
-  ['Binary-search the shorter array, or j can go negative.', 'Use ±infinity sentinels when a cut sits at an array edge.', 'Divide by 2.0, not 2, for the even case.'])
+  [])

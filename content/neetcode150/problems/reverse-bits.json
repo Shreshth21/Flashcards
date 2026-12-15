@@ -443,8 +443,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Java has no unsigned int: the result may print as negative, but the bits are right.",
-    "Use >>> so the sign bit is not copied in."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Lowest bit only",
+      "io": "1 → -2147483648",
+      "why": "Bit 0 becomes the sign bit: it prints negative, but the bits are right."
+    },
+    {
+      "name": "Sign bit set",
+      "io": "-3 → -1073741825",
+      "why": "Shift right with >>>, or the sign bit is copied into the top bits."
+    }
   ]
 }

@@ -42,6 +42,15 @@ export interface Example {
   explanation?: string
 }
 
+export interface EdgeCase {
+  /** Plain words, e.g. "One element, target missing". */
+  name: string
+  /** One line: `input → output`. */
+  io: string
+  /** The concrete bug this input catches. */
+  why: string
+}
+
 /** Full content for one problem: content/<deck>/<slug>.json */
 export interface ProblemContent {
   slug: string
@@ -52,6 +61,8 @@ export interface ProblemContent {
   pattern: { names: string[]; insight: string }
   approaches: Approach[]
   pitfalls: string[]
+  /** Inputs worth saying out loud in an interview: each one's input and output, and the bug it catches. */
+  edgeCases: EdgeCase[]
   /** Static picture of the first example's input (tree, list, graph, grid or intervals). Never shows the answer. */
   exampleDiagram?: { caption?: string; panels: Panel[] }
 }

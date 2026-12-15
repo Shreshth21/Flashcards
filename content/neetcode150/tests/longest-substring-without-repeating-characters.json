@@ -18,5 +18,17 @@
  [
   "new C().lengthOfLongestSubstring(\"\")",
   "0"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"\")",
+  "0"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"abba\")",
+  "2"
+ ],
+ [
+  "new C().lengthOfLongestSubstring(\"a b!\")",
+  "4"
  ]
 ]

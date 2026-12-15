@@ -136,7 +136,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "1 maps to 1, so once fast hits 1 it stays there."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Already 1",
+      "io": "1 → true",
+      "why": "fast starts at next(1) = 1, so the loop is skipped."
+    },
+    {
+      "name": "Unhappy",
+      "io": "2 → false",
+      "why": "It cycles 4 → 16 → … → 4; without cycle detection the loop never ends."
+    }
   ]
 }

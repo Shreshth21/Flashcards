@@ -347,7 +347,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Fill the table from the bottom row up: pal[i][j] depends on pal[i+1][j-1]."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Two equal letters",
+      "io": "\"aa\" → [[\"a\",\"a\"],[\"aa\"]]",
+      "why": "A two-letter piece is a palindrome when the letters match (j − i < 2)."
+    },
+    {
+      "name": "Whole string",
+      "io": "\"efe\" → [[\"e\",\"f\",\"e\"],[\"efe\"]]",
+      "why": "pal[0][2] needs pal[1][1]: fill the table from the bottom row up."
+    }
   ]
 }

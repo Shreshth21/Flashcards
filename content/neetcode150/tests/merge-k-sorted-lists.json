@@ -10,5 +10,13 @@
  [
   "new C().mergeKLists(new ListNode[]{null})",
   "null"
+ ],
+ [
+  "new C().mergeKLists(new ListNode[]{})",
+  "null"
+ ],
+ [
+  "new C().mergeKLists(new ListNode[]{null,null})",
+  "null"
  ]
 ]

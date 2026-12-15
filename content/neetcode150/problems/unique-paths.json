@@ -402,8 +402,18 @@
       "codeBy": "claude"
     }
   ],
-  "pitfalls": [
-    "In the formula, multiply before dividing; each partial product is itself a binomial coefficient, so it divides exactly."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One row",
+      "io": "m=1, n=5 → 1",
+      "why": "Only one way: k = 0, so the loop never runs and res stays 1."
+    },
+    {
+      "name": "Big grid",
+      "io": "m=23, n=12 → 193536720",
+      "why": "Partial products pass 2³¹: keep res in a long, multiply before dividing."
+    }
   ],
   "exampleDiagram": {
     "caption": "Move only right or down from S to F.",

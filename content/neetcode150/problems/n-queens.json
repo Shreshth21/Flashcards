@@ -667,7 +667,18 @@
     }
   ],
   "pitfalls": [
-    "r − c can be negative: shift it by n to use it as an index.",
     "Only one queen per row, so you never need a row set."
+  ],
+  "edgeCases": [
+    {
+      "name": "No solution",
+      "io": "n=3 → []",
+      "why": "Every branch dead-ends; return an empty list, never a partial board."
+    },
+    {
+      "name": "Smallest real board",
+      "io": "n=4 → 2 boards",
+      "why": "r − c goes negative (row 0, col 3): shift it by n before indexing."
+    }
   ]
 }

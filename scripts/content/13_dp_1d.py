@@ -65,7 +65,7 @@ P('climbing-stairs', ['dynamic-programming', 'math'],
           return b;
       }''', source=S_, optimal=True),
   ],
-  ['Base case ways(0) = 1 (standing at the top already counts as one way) makes the recurrence work.'])
+  [])
 T('climbing-stairs', [('new C().climbStairs(2)', '2'), ('new C().climbStairs(3)', '3'), ('new C().climbStairs(1)', '1'), ('new C().climbStairs(10)', '89'), ('new C().climbStairs(30)', '1346269')])
 
 dp = [1, 1] + [None] * 4; S = Steps()
@@ -138,7 +138,7 @@ P('min-cost-climbing-stairs', ['dynamic-programming'],
           return Math.min(a, b);
       }''', source=S_, optimal=True),
   ],
-  ['The top is one past the last index; you do not pay to stand on it.'])
+  [])
 T('min-cost-climbing-stairs', [('new C().minCostClimbingStairs(a(10,15,20))', '15'), ('new C().minCostClimbingStairs(a(1,100,1,1,1,100,1,1,100,1))', '6'), ('new C().minCostClimbingStairs(a(0,0))', '0'), ('new C().minCostClimbingStairs(a(5,1))', '1')])
 
 cost = [1, 100, 1, 1, 1, 100]; dp = [1, 100] + [None] * 4; S = Steps()
@@ -207,7 +207,7 @@ P('house-robber', ['dynamic-programming'],
           return prev1;
       }''', source=S_, optimal=True),
   ],
-  ['Greedy "take every other house" fails: [2,1,1,2] → best is 4 (first and last).'])
+  [])
 T('house-robber', [('new C().rob(a(1,2,3,1))', '4'), ('new C().rob(a(2,7,9,3,1))', '12'), ('new C().rob(a(5))', '5'), ('new C().rob(a(2,1,1,2))', '4')])
 
 nums = [2, 7, 9, 3, 1]; S = Steps(); p2 = p1 = 0; best = []
@@ -279,7 +279,7 @@ P('house-robber-ii', ['dynamic-programming'],
           return prev1;
       }''', source=S_, optimal=True),
   ],
-  ['A single house is a special case: both ranges would be empty.'])
+  [])
 T('house-robber-ii', [('new C().rob(a(2,3,2))', '3'), ('new C().rob(a(1,2,3,1))', '4'), ('new C().rob(a(1,2,3))', '3'), ('new C().rob(a(7))', '7'), ('new C().rob(a(200,3,140,20,10))', '340')])
 
 nums = [2, 3, 2]; S = Steps()
@@ -353,7 +353,7 @@ P('longest-palindromic-substring', ['dynamic-programming', 'two-pointers', 'stri
           return s.substring(bestL, bestL + bestLen);
       }''', source=S_, optimal=True),
   ],
-  ['Do not forget even-length centres ("bb").', 'Manacher\'s algorithm is O(n) but is rarely expected in interviews.'])
+  ['Manacher\'s algorithm is O(n) but is rarely expected in interviews.'])
 T('longest-palindromic-substring', [('new C().longestPalindrome("cbbd")', 'bb'), ('new C().longestPalindrome("a")', 'a'), ('new C().longestPalindrome("forgeeksskeegfor")', 'geeksskeeg'), ('String r = new C().longestPalindrome("babad"); return r.equals("bab") || r.equals("aba");', 'true'), ('new C().longestPalindrome("racecar")', 'racecar')])
 
 s = 'babad'; S = Steps(); best = (0, 0)
@@ -426,7 +426,7 @@ P('palindromic-substrings', ['dynamic-programming', 'two-pointers', 'string'],
           return c;
       }''', source=S_, optimal=True),
   ],
-  ['Each single letter is a palindrome, so the answer is at least n.'])
+  [])
 T('palindromic-substrings', [('new C().countSubstrings("abc")', '3'), ('new C().countSubstrings("aaa")', '6'), ('new C().countSubstrings("a")', '1'), ('new C().countSubstrings("abba")', '6')])
 
 s = 'aaa'; S = Steps(); count = 0
@@ -519,7 +519,7 @@ P('decode-ways', ['dynamic-programming', 'string'],
           return one;
       }''', source=S_, optimal=True),
   ],
-  ['A "0" can only be the second digit of 10 or 20.', '"27" and above are not a valid pair.'])
+  [])
 T('decode-ways', [('new C().numDecodings("12")', '2'), ('new C().numDecodings("226")', '3'), ('new C().numDecodings("06")', '0'), ('new C().numDecodings("10")', '1'), ('new C().numDecodings("2101")', '1'), ('new C().numDecodings("11106")', '2')])
 
 s = '226'; dp = [None, None, None, 1]; S = Steps()
@@ -617,7 +617,7 @@ P('coin-change', ['dynamic-programming', 'bfs'],
           return dp[amount] > amount ? -1 : dp[amount];
       }''', source=S_, optimal=True),
   ],
-  ['Use amount + 1 as "infinity" so +1 never overflows.', 'Greedy fails: coins [1,3,4], amount 6 → greedy 4+1+1 = 3 coins, best 3+3 = 2.'])
+  ['Use amount + 1 as "infinity" so +1 never overflows.'])
 T('coin-change', [('new C().coinChange(a(1,2,5),11)', '3'), ('new C().coinChange(a(2),3)', '-1'), ('new C().coinChange(a(1),0)', '0'), ('new C().coinChange(a(1,3,4),6)', '2'), ('new C().coinChange(a(186,419,83,408),6249)', '20')])
 
 coins = [1, 3, 4]; amt = 6; dp = [0] + [None] * amt; S = Steps()
@@ -682,7 +682,7 @@ P('maximum-product-subarray', ['dynamic-programming', 'array'],
           return best;
       }''', source=S_, optimal=True),
   ],
-  ['Compute both new values from the OLD hi and lo (use temporaries).', 'A zero resets everything; the x candidate handles that.'])
+  ['Compute both new values from the OLD hi and lo (use temporaries).'])
 T('maximum-product-subarray', [('new C().maxProduct(a(2,3,-2,4))', '6'), ('new C().maxProduct(a(-2,0,-1))', '0'), ('new C().maxProduct(a(-2,3,-4))', '24'), ('new C().maxProduct(a(-3))', '-3'), ('new C().maxProduct(a(0,2))', '2')])
 
 nums = [2, 3, -2, 4, -1]; S = Steps(); hi = lo = best = nums[0]
@@ -751,7 +751,7 @@ P('word-break', ['dynamic-programming', 'string', 'hash-table'],
           return dp[n];
       }''', source=S_, optimal=True),
   ],
-  ['dp has n + 1 entries: dp[0] is the empty prefix.', 'Checking dp[start] before comparing strings skips most work.'])
+  ['Checking dp[start] before comparing strings skips most work.'])
 T('word-break', [('new C().wordBreak("leetcode",ls("leet","code"))', 'true'), ('new C().wordBreak("applepenapple",ls("apple","pen"))', 'true'), ('new C().wordBreak("catsandog",ls("cats","dog","sand","and","cat"))', 'false'), ('new C().wordBreak("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab",ls("a","aa","aaa","aaaa"))', 'false')])
 
 s = 'leetcode'; words = ['leet', 'code']; dp = [True] + [False] * 8; S = Steps()
@@ -824,7 +824,7 @@ P('longest-increasing-subsequence', ['dynamic-programming', 'binary-search'],
           return size;
       }''', source=S_, optimal=True),
   ],
-  ['tails is not itself a valid subsequence; only its length is meaningful.', 'Strictly increasing: search for the first tail ≥ x (not > x).'])
+  [])
 T('longest-increasing-subsequence', [('new C().lengthOfLIS(a(10,9,2,5,3,7,101,18))', '4'), ('new C().lengthOfLIS(a(0,1,0,3,2,3))', '4'), ('new C().lengthOfLIS(a(7,7,7,7))', '1'), ('new C().lengthOfLIS(a(4,10,4,3,8,9))', '3')])
 
 nums = [10, 9, 2, 5, 3, 7, 101, 18]; tails = []; S = Steps()
@@ -914,7 +914,7 @@ P('partition-equal-subset-sum', ['dynamic-programming'],
           return dp[target];
       }''', source=S_, optimal=True),
   ],
-  ['Loop sums downwards so each number is used at most once (upwards would reuse it).', 'Odd total → false immediately.'])
+  [])
 T('partition-equal-subset-sum', [('new C().canPartition(a(1,5,11,5))', 'true'), ('new C().canPartition(a(1,2,3,5))', 'false'), ('new C().canPartition(a(2,2))', 'true'), ('new C().canPartition(a(1))', 'false'), ('new C().canPartition(a(3,3,3,4,5))', 'true')])
 
 nums = [1, 5, 11, 5]; target = 11; dp = [True] + [False] * target; S = Steps()

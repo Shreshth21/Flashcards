@@ -22,5 +22,17 @@
  [
   "new C().isInterleave(\"ab\",\"bc\",\"bbac\")",
   "false"
+ ],
+ [
+  "new C().isInterleave(\"a\",\"b\",\"abc\")",
+  "false"
+ ],
+ [
+  "new C().isInterleave(\"\",\"\",\"\")",
+  "true"
+ ],
+ [
+  "new C().isInterleave(\"aa\",\"ab\",\"aaba\")",
+  "true"
  ]
 ]

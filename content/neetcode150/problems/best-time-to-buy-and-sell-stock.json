@@ -285,8 +285,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Profit can never be negative: start best at 0.",
-    "You must buy before you sell, so a later low price cannot pair with an earlier high one."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One day",
+      "io": "[5] → 0",
+      "why": "The loop from i = 1 never runs; the answer stays at its start of 0."
+    },
+    {
+      "name": "Prices only fall",
+      "io": "[7,6,4,3,1] → 0",
+      "why": "Every profit is negative; best must start at 0, not at the first profit."
+    },
+    {
+      "name": "Lowest price comes last",
+      "io": "[2,9,1,3] → 7",
+      "why": "max − min would say 8, but you can't buy at 1 after selling at 9."
+    }
   ]
 }

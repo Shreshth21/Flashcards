@@ -643,7 +643,12 @@
       }
     }
   ],
-  "pitfalls": [
-    "Undo the swap (or the used flag) after the recursive call; that is the \"backtrack\"."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Three numbers",
+      "io": "[1,2,3] → 6 permutations",
+      "why": "Undo each swap after recursing, or later branches start scrambled and repeat."
+    }
   ]
 }

@@ -4,6 +4,8 @@ Tests live in content/neetcode150/tests/<slug>.json as [[javaExpr, expected], ..
   * javaExpr is an expression using C (the solution class), or a block of statements that returns a value.
   * expected is compared with H.s(result); a leading "~" ignores order at every level (H.ss),
     a leading "≈" ignores only the order of top-level elements (H.so), e.g. a list of points.
+  * an optional third element "big" marks a huge input (e.g. n = −2³¹): only slower, non-optimal approaches
+    may time out on it.
 Approach code is either the body of a solution class (methods) or a full `class X {...}` (design problems),
 which is renamed to C. Usage: python3 scripts/java/run_tests.py [slug ...]
 """
@@ -82,7 +84,7 @@ def main():
                 else:
                     sol = f'class {cid} {{\n{code}\n}}'
                 methods = []
-                for i, (expr, exp) in enumerate(tests):
+                for i, (expr, exp, *_) in enumerate(tests):
                     e = re.sub(r'\bC\b', cid, expr)
                     block = e if ';' in e.strip().rstrip(';') or e.strip().startswith('{') else f'return {e};'
                     if not block.strip().startswith('{'): block = '{ ' + block + ' }'
@@ -94,11 +96,11 @@ def main():
                 path = os.path.join(tmp, f'F{k}.java')
                 open(path, 'w').write(src)
                 srcs.append(path)
-                jobs.append((slug, a['name'], k, tests, a['time']))
+                jobs.append((slug, a['name'], k, tests, a['time'], a.get('optimal', False)))
         # Runner
         lines = ['import java.util.*;', 'import java.util.concurrent.*;', 'public class Main { public static void main(String[] x) throws Exception {',
                  'ExecutorService ex = Executors.newCachedThreadPool(r -> { Thread t = new Thread(r); t.setDaemon(true); return t; });']
-        for slug, name, k, tests, tm in jobs:
+        for slug, name, k, tests, tm, _ in jobs:
             lines.append(f'try {{ Object[] cs = T{k}.run(); for (int i = 0; i < cs.length; i++) {{ final Callable<Object> c = (Callable<Object>) cs[i]; String out; '
                          f'try {{ Future<Object> f = ex.submit(c); Object r = f.get(3, TimeUnit.SECONDS); out = H.s(r) + "\\u0001" + H.ss(r) + "\\u0001" + H.so(r); }} '
                          f'catch (TimeoutException e) {{ out = "TIMEOUT\\u0001TIMEOUT\\u0001TIMEOUT"; }} catch (ExecutionException e) {{ out = "EXC " + e.getCause() + "\\u0001"; }} '
@@ -110,7 +112,7 @@ def main():
         if r.returncode != 0:
             err = '\n'.join(l for l in r.stderr.splitlines() if 'Picked up' not in l)
             # map file names to problems
-            for slug, name, k, _ in jobs:
+            for slug, name, k, *_ in jobs:
                 err = err.replace(f'F{k}.java', f'[{slug} / {name}]')
             print(err[:6000]); print('COMPILE FAILED'); sys.exit(1)
         r = subprocess.run(['java', '-Xss64m', '-cp', out_dir, 'Main'], capture_output=True, text=True, timeout=600)
@@ -119,20 +121,20 @@ def main():
             parts = line.split('\u0002')
             if len(parts) == 3: results[(int(parts[0]), int(parts[1]))] = parts[2]
         fails = 0; total = 0; slow = 0
-        for slug, name, k, tests, tm in jobs:
+        for slug, name, k, tests, tm, opt in jobs:
             if (k, -1) in results:
                 fails += 1; print(f'FAIL {slug} / {name}: {results[(k, -1)]}'); continue
-            for i, (expr, exp) in enumerate(tests):
+            for i, (expr, exp, *flags) in enumerate(tests):
                 total += 1
                 got = results.get((k, i), 'NO RESULT\u0001')
                 plain, unordered, outer = (got.split('\u0001') + ['', ''])[:3]
                 ok = (unordered == canon(exp[1:], True)) if exp.startswith('~') else (outer == canon(exp[1:], False)) if exp.startswith('≈') else (plain == exp)
-                if not ok and plain == 'TIMEOUT' and re.search(r'[ⁿᵃᵏᵈ]|\^|!', tm):
+                if not ok and plain == 'TIMEOUT' and (re.search(r'[ⁿᵃᵏᵈ]|\^|!', tm) or ('big' in flags and not opt)):
                     slow += 1; continue
                 if not ok:
                     fails += 1
                     print(f'FAIL {slug} / {name} / test {i}: expected {exp} got {plain}')
-        print(f'{total - fails - slow}/{total} test runs passed across {len(jobs)} approaches' + (f' ({slow} big inputs too slow for exponential approaches, as expected).' if slow else '.'))
+        print(f'{total - fails - slow}/{total} test runs passed across {len(jobs)} approaches' + (f' ({slow} big inputs too slow for brute-force approaches, as expected).' if slow else '.'))
         if missing_tests: print('No tests yet for:', ', '.join(missing_tests))
         sys.exit(1 if fails else 0)
 

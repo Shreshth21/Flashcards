@@ -666,7 +666,17 @@
       }
     }
   ],
-  "pitfalls": [
-    "Close a part exactly when i equals the furthest last-index seen so far."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Letter returns at the end",
+      "io": "\"eccbbbbdec\" → [10]",
+      "why": "e's last index is the end, so close a part only when i reaches the furthest last index."
+    },
+    {
+      "name": "All distinct",
+      "io": "\"abc\" → [1,1,1]",
+      "why": "Every letter is its own last index, so each closes a part at once."
+    }
   ]
 }

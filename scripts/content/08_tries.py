@@ -98,7 +98,7 @@ P('implement-trie-prefix-tree', ['trie', 'design', 'string'],
           }
       }''', source=S, optimal=True),
   ],
-  ['search must check the end flag: "app" is a prefix of "apple" but not a stored word until inserted.'])
+  [])
 
 P('design-add-and-search-words-data-structure', ['trie', 'design', 'dfs'],
   """Design a structure with addWord(word) and search(word), where search may contain '.' that matches any single letter.""",
@@ -165,7 +165,7 @@ P('design-add-and-search-words-data-structure', ['trie', 'design', 'dfs'],
           }
       }''', source=S, optimal=True),
   ],
-  ['At the end of the pattern, return the end flag, not just true.'])
+  [])
 
 P('word-search-ii', ['trie', 'backtracking', 'dfs', 'matrix'],
   """Given an m×n board of letters and a list of words, return every word that can be formed by a path of horizontally or vertically adjacent cells, using each cell at most once per word.""",
@@ -246,4 +246,4 @@ P('word-search-ii', ['trie', 'backtracking', 'dfs', 'matrix'],
           b[r][c] = ch;
       }''', source=S, optimal=True),
   ],
-  ['Clear node.word after adding it, or the same word is added from several paths.', 'Restore the cell after recursion (backtrack).', 'Optional pruning: remove leaf trie nodes once their word is found.'])
+  ['Optional pruning: remove leaf trie nodes once their word is found.'])

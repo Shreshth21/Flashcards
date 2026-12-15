@@ -65,7 +65,7 @@ P('maximum-subarray', ['greedy', 'dynamic-programming', 'divide-and-conquer'],
           return best;
       }''', source=S_, optimal=True),
   ],
-  ['All negative numbers: the answer is the largest single element, so do not start best at 0.'])
+  [])
 T('maximum-subarray', [('new C().maxSubArray(a(-2,1,-3,4,-1,2,1,-5,4))', '6'), ('new C().maxSubArray(a(1))', '1'), ('new C().maxSubArray(a(5,4,-1,7,8))', '23'), ('new C().maxSubArray(a(-3,-1,-2))', '-1')])
 
 nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]; S = Steps(); cur = best = nums[0]; start = bs = be = 0
@@ -128,7 +128,7 @@ P('jump-game', ['greedy', 'dynamic-programming'],
           return goal == 0;
       }''', source=S_, optimal=True),
   ],
-  ['A 0 is only a problem if you cannot jump over it.'])
+  [])
 T('jump-game', [('new C().canJump(a(2,3,1,1,4))', 'true'), ('new C().canJump(a(3,2,1,0,4))', 'false'), ('new C().canJump(a(0))', 'true'), ('new C().canJump(a(2,0,0))', 'true')])
 
 nums = [3, 2, 1, 0, 4]; S = Steps(); goal = 4
@@ -180,7 +180,7 @@ P('jump-game-ii', ['greedy', 'bfs', 'dynamic-programming'],
           return jumps;
       }''', source=S_, optimal=True),
   ],
-  ['Stop when the range covers the last index; do not jump from it.'])
+  [])
 T('jump-game-ii', [('new C().jump(a(2,3,1,1,4))', '2'), ('new C().jump(a(2,3,0,1,4))', '2'), ('new C().jump(a(0))', '0'), ('new C().jump(a(1,1,1,1))', '3')])
 
 nums = [2, 3, 1, 1, 4]; S = Steps(); l = r = 0; jumps = 0
@@ -299,7 +299,7 @@ P('hand-of-straights', ['greedy', 'hash-table', 'sorting'],
           return true;
       }''', source=S_, optimal=True),
   ],
-  ['Check hand.length % groupSize first.', 'Starting groups from any card other than the smallest can strand cards.'])
+  [])
 T('hand-of-straights', [('new C().isNStraightHand(a(1,2,3,6,2,3,4,7,8),3)', 'true'), ('new C().isNStraightHand(a(1,2,3,4,5),4)', 'false'), ('new C().isNStraightHand(a(1,1,2,2,3,3),3)', 'true'), ('new C().isNStraightHand(a(8,10,12),3)', 'false')])
 
 hand = [1, 2, 3, 6, 2, 3, 4, 7, 8]; cnt = dict(sorted(Counter(hand).items())); S = Steps()
@@ -334,7 +334,7 @@ P('merge-triplets-to-form-target-triplet', ['greedy'],
           return good[0] && good[1] && good[2];
       }''', source=S_, optimal=True),
   ],
-  ['Merging is only ever helpful with "safe" triplets; one unsafe value ruins the result permanently.'])
+  [])
 T('merge-triplets-to-form-target-triplet', [('new C().mergeTriplets(new int[][]{{2,5,3},{1,8,4},{1,7,5}},a(2,7,5))', 'true'), ('new C().mergeTriplets(new int[][]{{3,4,5},{4,5,6}},a(3,2,5))', 'false'), ('new C().mergeTriplets(new int[][]{{2,5,3},{2,3,4},{1,2,5},{5,2,3}},a(5,5,5))', 'true')])
 
 trip = [[2, 5, 3], [1, 8, 4], [1, 7, 5]]; target = [2, 7, 5]; S = Steps(); good = set()
@@ -403,7 +403,7 @@ P('partition-labels', ['greedy', 'hash-table', 'two-pointers', 'string'],
           return res;
       }''', source=S_, optimal=True),
   ],
-  ['Close a part exactly when i equals the furthest last-index seen so far.'])
+  [])
 T('partition-labels', [('new C().partitionLabels("ababcbacadefegdehijhklij")', '[9,7,8]'), ('new C().partitionLabels("eccbbbbdec")', '[10]'), ('new C().partitionLabels("abc")', '[1,1,1]')])
 
 s = 'ababcbacadefegdehijhklij'; last = {c: i for i, c in enumerate(s)}; S = Steps(); start = end = 0; res = []
@@ -514,7 +514,7 @@ P('valid-parenthesis-string', ['greedy', 'stack', 'dynamic-programming', 'string
           return lo == 0;
       }''', source=S_, optimal=True),
   ],
-  ['hi < 0 means too many ")" even if every "*" were "(": fail immediately.', 'Clamping lo at 0 means "never let a star close something that is not open".'])
+  [])
 T('valid-parenthesis-string', [('new C().checkValidString("()")', 'true'), ('new C().checkValidString("(*)")', 'true'), ('new C().checkValidString("(*))")', 'true'), ('new C().checkValidString("*(")', 'false'), ('new C().checkValidString("(((**")', 'false'), ('new C().checkValidString(")")', 'false')])
 
 s = '(*))'; S = Steps(); lo = hi = 0

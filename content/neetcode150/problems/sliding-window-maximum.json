@@ -1118,7 +1118,23 @@
     }
   ],
   "pitfalls": [
-    "Store indices, not values, so you can tell when the front has left the window.",
     "Each index is pushed and popped at most once, which is why it is O(n) despite the inner while."
+  ],
+  "edgeCases": [
+    {
+      "name": "Window of one",
+      "io": "[4,2,12], k=1 → [4,2,12]",
+      "why": "Each index leaves the front one step later: evict while front <= i − k."
+    },
+    {
+      "name": "Window is the whole array",
+      "io": "[1,3,2], k=3 → [3]",
+      "why": "One window only: the result has n − k + 1 = 1 slot."
+    },
+    {
+      "name": "Falling values",
+      "io": "[9,8,7,6], k=2 → [9,8,7]",
+      "why": "Nothing pops from the back, so the old max must leave by its index."
+    }
   ]
 }

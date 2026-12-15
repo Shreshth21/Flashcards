@@ -6,5 +6,9 @@
  [
   "new C().generateParenthesis(1)",
   "~[()]"
+ ],
+ [
+  "new C().generateParenthesis(2)",
+  "~[(()),()()]"
  ]
 ]

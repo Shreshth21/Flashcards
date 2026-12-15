@@ -14,5 +14,13 @@
  [
   "new C().lengthOfLIS(a(4,10,4,3,8,9))",
   "3"
+ ],
+ [
+  "new C().lengthOfLIS(a(7,7,7,7))",
+  "1"
+ ],
+ [
+  "new C().lengthOfLIS(a(2,5,3,7,1))",
+  "3"
  ]
 ]

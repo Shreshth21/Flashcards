@@ -451,7 +451,22 @@
       "codeBy": "claude"
     }
   ],
-  "pitfalls": [
-    "Base case ways(0) = 1 (standing at the top already counts as one way) makes the recurrence work."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "One step",
+      "io": "n=1 → 1",
+      "why": "The loop from 2 never runs; b already holds ways(1) = 1."
+    },
+    {
+      "name": "Two steps",
+      "io": "n=2 → 2",
+      "why": "Starting from ways(0) = 1 and ways(1) = 1 gives 1+1 or 2."
+    },
+    {
+      "name": "Largest n",
+      "io": "n=45 → 1836311903",
+      "why": "Just under 2³¹: an int holds it, but n = 46 would overflow."
+    }
   ]
 }

@@ -440,8 +440,27 @@
       "codeBy": "claude"
     }
   ],
-  "pitfalls": [
-    "A \"0\" can only be the second digit of 10 or 20.",
-    "\"27\" and above are not a valid pair."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Leading zero",
+      "io": "\"06\" → 0",
+      "why": "A 0 can't start a code, so that position adds no ways."
+    },
+    {
+      "name": "Zero after 1",
+      "io": "\"10\" → 1",
+      "why": "A 0 only works as the second digit of 10 or 20."
+    },
+    {
+      "name": "Zero after 3",
+      "io": "\"30\" → 0",
+      "why": "30 isn't a letter and 0 alone isn't either."
+    },
+    {
+      "name": "Pair above 26",
+      "io": "\"27\" → 1",
+      "why": "Only 2, 7: the pair check must stop at 26."
+    }
   ]
 }

@@ -10,5 +10,17 @@
  [
   "new C().combinationSum(a(2),1)",
   "~[]"
+ ],
+ [
+  "new C().combinationSum(a(2),1)",
+  "~[]"
+ ],
+ [
+  "new C().combinationSum(a(3),9)",
+  "~[[3,3,3]]"
+ ],
+ [
+  "new C().combinationSum(a(2,3),5)",
+  "~[[2,3]]"
  ]
 ]

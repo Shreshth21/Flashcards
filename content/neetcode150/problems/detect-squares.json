@@ -220,8 +220,22 @@
       }
     }
   ],
-  "pitfalls": [
-    "Skip x == px (zero area).",
-    "Duplicates multiply: two copies of a corner double the count."
+  "pitfalls": [],
+  "edgeCases": [
+    {
+      "name": "Repeated point",
+      "io": "add [3,10],[11,2]×2,[3,2]; count [11,10] → 2",
+      "why": "Two copies of a corner double the count: multiply the counts."
+    },
+    {
+      "name": "Same point as the query",
+      "io": "add [5,5]; count [5,5] → 0",
+      "why": "dx = dy = 0 passes the diagonal test: skip x == px (no area)."
+    },
+    {
+      "name": "Rectangle, not square",
+      "io": "add [0,0],[2,0],[0,1]; count [2,1] → 0",
+      "why": "|dx| must equal |dy|: a 2×1 rectangle doesn't count."
+    }
   ]
 }

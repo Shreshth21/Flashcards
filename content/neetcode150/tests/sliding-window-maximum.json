@@ -10,5 +10,17 @@
  [
   "new C().maxSlidingWindow(a(9,8,7,6),2)",
   "[9,8,7]"
+ ],
+ [
+  "new C().maxSlidingWindow(a(4,2,12),1)",
+  "[4,2,12]"
+ ],
+ [
+  "new C().maxSlidingWindow(a(1,3,2),3)",
+  "[3]"
+ ],
+ [
+  "new C().maxSlidingWindow(a(9,8,7,6),2)",
+  "[9,8,7]"
  ]
 ]

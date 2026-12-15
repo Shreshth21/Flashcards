@@ -1039,8 +1039,19 @@
     }
   ],
   "pitfalls": [
-    "Return prev, not curr: curr is null when the loop ends.",
-    "In the recursive version, set head.next = null or the old head keeps a cycle."
+    "Return prev, not curr: curr is null when the loop ends."
+  ],
+  "edgeCases": [
+    {
+      "name": "Empty list",
+      "io": "[] → []",
+      "why": "curr is null from the start; return prev (null), not head."
+    },
+    {
+      "name": "Two nodes",
+      "io": "[1,2] → [2,1]",
+      "why": "The old head must end with next = null, or 1 and 2 point at each other."
+    }
   ],
   "exampleDiagram": {
     "panels": [
