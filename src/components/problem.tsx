@@ -4,6 +4,7 @@ import type { Approach, Problem, ProblemContent } from '../content/types'
 import { saveSettings, setNote } from '../data/actions'
 import { useSettings } from '../data/hooks'
 import type { CodeView, SolveQuality } from '../data/types'
+import { splitComplexity } from '../lib/complexity'
 import ExampleDiagram from '../visual/ExampleDiagram'
 import Player from '../visual/Player'
 import { CodeBlock } from './code'
@@ -192,9 +193,22 @@ export function Pitfalls({ c }: { c: ProblemContent }) {
   )
 }
 
+/** Parts up to this long ("O(n log n)") stay on one line; longer ones ("O(total chars · 26)") may wrap at their spaces. */
+const KEEP_WHOLE = 12
+
+/** A complexity that wraps between its parts ("insert O(L²), lookups O(L)") rather than inside a short O(…). */
+function WrappingComplexity({ value }: { value: string }) {
+  return splitComplexity(value).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && ' '}
+      <span className={part.length <= KEEP_WHOLE ? 'whitespace-nowrap' : undefined}>{part}</span>
+    </Fragment>
+  ))
+}
+
 export function ApproachTable({ c }: { c: ProblemContent }) {
   return (
-    <div className="overflow-hidden rounded-control border border-border">
+    <div className="overflow-x-auto rounded-control border border-border">
       <table className="w-full border-collapse text-left text-small text-text">
         <thead className="bg-surface-2 text-text-muted">
           <tr>
@@ -210,8 +224,12 @@ export function ApproachTable({ c }: { c: ProblemContent }) {
                 {a.name}
                 {a.optimal && <span className="ml-2 text-micro text-accent">best</span>}
               </td>
-              <td className="px-2 py-2 font-mono whitespace-nowrap">{a.time}</td>
-              <td className="px-3 py-2 font-mono whitespace-nowrap">{a.space}</td>
+              <td className="px-2 py-2 font-mono">
+                <WrappingComplexity value={a.time} />
+              </td>
+              <td className="px-3 py-2 font-mono">
+                <WrappingComplexity value={a.space} />
+              </td>
             </tr>
           ))}
         </tbody>
