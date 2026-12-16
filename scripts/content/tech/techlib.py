@@ -18,7 +18,7 @@ import textwrap
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'content', 'tech')
 
-GROUPS = ['Java', 'Spring', 'SQL', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
+GROUPS = ['Java', 'Spring', 'SQL', 'DBMS', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
 COMPANY = {'P': 'product', 'F': 'fintech', 'S': 'service'}
 VERSIONS = {'Java 8', 'Java 17+', 'Java 21'}
 LANGS = {'java', 'sql', 'ts'}

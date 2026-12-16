@@ -1,0 +1,145 @@
+{
+ "slug": "dbms-design",
+ "title": "Keys and normal forms",
+ "kind": "concept",
+ "group": "DBMS",
+ "blurb": "DBMS vs files, superkey to foreign key, ER modelling, functional dependencies, BCNF, lossless splits.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Why a DBMS",
+   "bullets": [
+    "Many users at once, all-or-nothing changes, crash recovery, fast lookups, rules and access rights.",
+    "SQL is declarative: you say what you want, the planner finds how. So an index never changes a query."
+   ]
+  },
+  {
+   "heading": "Keys",
+   "bullets": [
+    "Superkey: identifies a row. Candidate key: a minimal one. Primary key: the candidate you choose.",
+    "Surrogate key (id, UUID) as primary key, plus UNIQUE on the natural key."
+   ]
+  },
+  {
+   "heading": "Normal forms",
+   "bullets": [
+    "X → Y: the same X always comes with the same Y. X is the determinant.",
+    "The key (1NF), the whole key (2NF), nothing but the key (3NF). BCNF: every determinant is a superkey."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Schema / instance",
+   "v": "The structure · the data in it right now."
+  },
+  {
+   "k": "DDL, DML, DCL, TCL",
+   "v": "Structure · data · rights · transactions."
+  },
+  {
+   "k": "One to many",
+   "v": "Foreign key on the \"many\" side."
+  },
+  {
+   "k": "Many to many",
+   "v": "A table in between, with both keys."
+  },
+  {
+   "k": "Weak entity",
+   "v": "Identified only together with its owner, like an order line."
+  },
+  {
+   "k": "Anomalies",
+   "v": "Update, insert, delete: what repeated facts cause."
+  },
+  {
+   "k": "Lossless split",
+   "v": "The join gives exactly the original back."
+  },
+  {
+   "k": "NULL",
+   "v": "Unknown. NULL = NULL isn't true; NOT IN with a NULL returns nothing."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Superkey vs candidate key vs primary key?",
+   "a": "A superkey is any set of columns that identifies a row. A candidate key is a minimal one: remove a column and it no longer does. The primary key is the candidate key you pick; the others are alternate keys and should be UNIQUE.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What's the difference between 3NF and BCNF?",
+   "a": "BCNF says every determinant must be a superkey. 3NF allows one exception: the determined column may be part of a candidate key. Example: each teacher teaches one course, and a student has one teacher per course. teacher → course breaks BCNF but not 3NF.",
+   "followUp": {
+    "q": "Why not always use BCNF?",
+    "a": "A split into BCNF is always lossless, but it can lose a dependency, so a rule can no longer be checked inside one table. 3NF can always keep both."
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is a lossless decomposition, and how do you check it?",
+   "a": "Joining the parts gives back exactly the original rows, no extra ones. For a split in two, the shared columns must be a key of at least one part. Otherwise the join invents rows.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What is a functional dependency?",
+   "a": "X → Y means that rows with the same X always have the same Y, such as customer_id → city. It's a rule about the real world, not something you can prove from the current data. Normal forms are defined with it.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Natural or surrogate primary key? Number or UUID?",
+   "a": "Surrogate in most cases: natural values like an email can change. Keep a UNIQUE constraint on the natural key. Numbers are small and insert in order. UUIDs can be made anywhere and reveal nothing; prefer version 7, because random ones scatter inserts over the whole index.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Why enforce rules in the database when the app already checks them?",
+   "a": "Two requests can both check that an email is free and both insert; only a UNIQUE constraint stops that. Scripts and other services also skip the app's checks. Keep the app check for a friendly message, and the constraint for safety.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "What a database system does",
+   "url": "https://learn.shreshthverma.com/dbms/what-a-dbms-does"
+  },
+  {
+   "title": "Tables, keys and relationships",
+   "url": "https://learn.shreshthverma.com/dbms/tables-and-keys"
+  },
+  {
+   "title": "Normalization",
+   "url": "https://learn.shreshthverma.com/dbms/normalization"
+  }
+ ]
+}

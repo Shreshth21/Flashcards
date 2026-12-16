@@ -1,0 +1,129 @@
+{
+ "slug": "dbms-scaling",
+ "title": "Scaling and choosing",
+ "kind": "concept",
+ "group": "DBMS",
+ "blurb": "Replication and lag, partitioning vs sharding, shard keys, CAP and PACELC, two-phase commit, SQL vs NoSQL.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Order of steps",
+   "bullets": [
+    "Fix queries and indexes, cache, pool connections, buy a bigger machine. Then replicas for reads, and shards last.",
+    "Replicas don't help with writes: every copy has to do them all."
+   ]
+  },
+  {
+   "heading": "Choosing",
+   "bullets": [
+    "Ask how the data is connected, how it's read, what must never be wrong, and how much there really is.",
+    "Start relational unless there's a concrete reason not to."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Sync / async replication",
+   "v": "Wait for the copy, safe · don't wait, fast, may lose the last changes."
+  },
+  {
+   "k": "Split brain",
+   "v": "Two servers both think they're the primary."
+  },
+  {
+   "k": "Partitioning",
+   "v": "Split a table, usually on one server."
+  },
+  {
+   "k": "Sharding",
+   "v": "Spread the parts over several servers."
+  },
+  {
+   "k": "Good shard key",
+   "v": "Many values, even load, in nearly every query."
+  },
+  {
+   "k": "C in CAP vs ACID",
+   "v": "Everyone sees the latest write · the rules hold."
+  },
+  {
+   "k": "BASE",
+   "v": "Always an answer; copies agree eventually."
+  },
+  {
+   "k": "NewSQL",
+   "v": "SQL and transactions over many servers: Spanner, CockroachDB."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "A user saves a change and then sees the old value. Why, and how do you fix it?",
+   "a": "The read went to a replica that hasn't caught up yet (replication lag). Read from the primary for a few seconds after that user writes, or keep the user on one replica. Data that must be fresh, like a balance, should always come from the primary.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Partitioning vs sharding?",
+   "a": "Partitioning splits a table into parts inside one server, often by month: queries read only the parts they need, and old data is dropped at once. Sharding puts parts on different servers, so writes are spread too. The price is harder joins, transactions and unique constraints.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "How do you choose a shard key?",
+   "a": "It should have many values, spread the load evenly and appear in most queries, so that one shard can answer. customer_id is often good. A country is uneven, and a date sends all new rows to one shard.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Explain CAP without saying \"pick two of three\".",
+   "a": "When the network between servers breaks, you must choose: refuse some requests to stay consistent, or answer with possibly old data to stay available. Without a break, you can have both. PACELC adds that even then you trade latency against consistency.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What is two-phase commit, and what's its weakness?",
+   "a": "A coordinator first asks every server to prepare. If all agree, it tells them to commit; otherwise all abort. If the coordinator fails in between, the others are stuck holding locks. Services often use a saga instead.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "SQL or NoSQL for a new project?",
+   "a": "Start with a relational database: transactions, constraints, flexible queries, and JSON columns for varying fields. Choose another for a reason you can name: key-value for sessions and caching, documents for self-contained objects, wide column for huge write loads with known queries, a column store for analytics.",
+   "followUp": {
+    "q": "\"NoSQL because it scales\"?",
+    "a": "Ask for the numbers first. A single good server handles a lot, and SQL databases can be sharded too."
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "More than one machine",
+   "url": "https://learn.shreshthverma.com/dbms/scaling"
+  },
+  {
+   "title": "Choosing a database",
+   "url": "https://learn.shreshthverma.com/dbms/choosing-a-database"
+  }
+ ]
+}

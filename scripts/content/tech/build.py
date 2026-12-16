@@ -6,6 +6,7 @@ in the order Browse lists them.
 """
 import ai
 import backend
+import dbms
 import devops
 import java_concurrency
 import java_core
@@ -25,6 +26,7 @@ TOPICS = [
     *java_core.TOPICS_LATE,     # generics
     *spring.TOPICS,
     *sql.TOPICS,
+    *dbms.TOPICS,               # database theory and internals ×4
     *javascript.TOPICS,         # JavaScript, TypeScript
     *frontend.TOPICS,           # React ×2, Next.js, Postgres, MongoDB
     *backend.TOPICS,            # microservices, Kafka, Redis
