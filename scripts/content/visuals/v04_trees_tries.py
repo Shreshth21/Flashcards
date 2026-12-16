@@ -187,7 +187,31 @@ while True:
         S.add(f'Pop {V(N, cur)}: visit #{cnt} = k. Answer {V(N, cur)}.', tree(N, root, marks={**visited, cur: 'found'}), st('stack', [V(N, x) for x in stack]), k=k, count=cnt); break
     S.add(f'Pop {V(N, cur)}: visit #{cnt}. Move to its right child.', tree(N, root, marks={**visited, cur: 'active'}), st('stack', [V(N, x) for x in stack]), k=k, count=cnt)
     cur = N[cur]['right']
-save('kth-smallest-element-in-a-bst', 'root = [5,3,6,2,4,null,null,1], k = 3', S)
+save('kth-smallest-element-in-a-bst', 'root = [5,3,6,2,4,null,null,1], k = 3', S, approach='Iterative in-order, stop early')
+
+# Same tree, recursive: the counter lives outside the calls.
+S = Steps(); calls = []; visited = {}; cnt = 0
+def view(**marks):
+    return (tree(N, root, marks={**{x: 'compare' for x in calls}, **visited, **marks}), st('call stack', [V(N, x) for x in calls]))
+S.add('In-order: left, node, right. A BST comes out in sorted order, so count nodes as you reach them.', *view(), k=k, count=cnt)
+def kth(i):
+    global cnt
+    if not i: return False
+    v = V(N, i); calls.append(i)
+    if N[i]['left']: S.add(f'At {v}: go left first.', *view(**{i: 'active'}), k=k, count=cnt)
+    if kth(N[i]['left']):
+        S.add(f'Back at {v}: count already equals k, so pass the answer up. No more counting.', *view(**{i: 'active'}), k=k, count=cnt)
+        calls.pop(); return True
+    cnt += 1; lead = f'Left of {v} is done' if N[i]['left'] else f'{v} has no left child'
+    if cnt == k:
+        visited[i] = 'found'
+        S.add(f'{lead}. Count it: {cnt} = k, so return {v}.', *view(), k=k, count=cnt)
+        calls.pop(); return True
+    visited[i] = 'done'
+    S.add(f'{lead}. Count it: {cnt}, not {k} yet. ' + ('Go right.' if N[i]['right'] else 'No right child, so go back up.'), *view(**{i: 'active'}), k=k, count=cnt)
+    found = kth(N[i]['right']); calls.pop(); return found
+kth(root)
+save('kth-smallest-element-in-a-bst', 'root = [5,3,6,2,4,null,null,1], k = 3', S, approach='Recursive in-order with a counter')
 
 # ---------- Construct from Preorder + Inorder ----------
 pre, ino = [3, 9, 20, 15, 7], [9, 3, 15, 20, 7]

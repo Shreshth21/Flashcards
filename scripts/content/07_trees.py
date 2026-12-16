@@ -497,6 +497,25 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
           vals.add(n.val);
           inorder(n.right, vals);
       }''', source=S),
+    A('Recursive in-order with a counter', 'Keep a counter outside the recursion. Go all the way left, count the node, and if the counter equals k, that node is the answer; otherwise go right. Once found, every call just passes the answer up.', 'O(h + k)', 'O(h)', '''
+      count = 0   (shared by all calls)
+      kth(node, k):
+        if node is null: return -1
+        left = kth(node.left, k)
+        if count == k: return left  // found
+        count++
+        if count == k: return node.val
+        return kth(node.right, k)''', '''
+      private int count = 0;
+
+      public int kthSmallest(TreeNode root, int k) {
+          if (root == null) return -1;
+          int left = kthSmallest(root.left, k);
+          if (count == k) return left; // already found on the left: pass it up
+          count++;
+          if (count == k) return root.val;
+          return kthSmallest(root.right, k);
+      }''', source=S, optimal=True),
     A('Iterative in-order, stop early', 'Use a stack: go left as far as possible, pop, count; when the count hits k, return. Then move to the right child.', 'O(h + k)', 'O(h)', '''
       stack = []; cur = root
       while true:
@@ -516,7 +535,7 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
               if (--k == 0) return cur.val;
               cur = cur.right;
           }
-      }''', source=S, optimal=True),
+      }''', source=S),
     A('Morris traversal', 'In-order traversal with no stack: temporarily thread each node\'s in-order predecessor back to it, and remove the thread when you return.', 'O(n)', 'O(1)', '''
       cur = root
       while cur:
@@ -549,7 +568,9 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
           return ans; // finishes the walk so every temporary thread is removed
       }''', source=S),
   ],
-  ['Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h).'])
+  ['Recursive: check the counter right after the left call returns. Without that check the recursion keeps counting and loses the answer.',
+   'Make the counter an instance field, not static: LeetCode reuses the class, so a static one can keep its value between tests.',
+   'Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h).'])
 
 P('construct-binary-tree-from-preorder-and-inorder-traversal', ['tree', 'dfs', 'hashing', 'divide-and-conquer'],
   """Given the preorder and inorder traversals of a binary tree with unique values, rebuild and return the tree.""",

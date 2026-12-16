@@ -439,9 +439,9 @@ EDGES.update({
     ('new C().isValidBST(tr(2147483647))', 'true')),
  ],
  'kth-smallest-element-in-a-bst': [
-  E('k is the largest', '[2,1,3], k=3 → 3', 'The last pop is the answer: k is 1-based, so stop when --k reaches 0.',
+  E('k is the largest', '[2,1,3], k=3 → 3', 'The last node visited is the answer: k is 1-based, so count the node first, then compare with k.',
     ('new C().kthSmallest(tr(2,1,3),3)', '3')),
-  E('No left child', '[1,null,2], k=2 → 2', 'After a pop, move to its right child, or right subtrees are skipped.',
+  E('No left child', '[1,null,2], k=2 → 2', 'After visiting a node, go to its right child, or right subtrees are skipped.',
     ('new C().kthSmallest(tr(1,null,2),2)', '2')),
  ],
  'construct-binary-tree-from-preorder-and-inorder-traversal': [
