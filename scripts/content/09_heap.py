@@ -30,8 +30,8 @@ P('kth-largest-element-in-a-stream', ['heap', 'design'],
               return list.get(list.size() - k);
           }
       }''', source=S_),
-    A('Min-heap of size k', 'Push every number. On each add, pop the smallest until only k are left. The top is the answer.', 'O(log k) per add', 'O(n), then O(k)', '''
-      init: push all nums
+    A('Min-heap of size k', 'Push every number; whenever the heap grows past k, pop the smallest. The top is the answer.', 'O(log k) per add', 'O(k)', '''
+      init: add(x) for each x in nums
       add(val):
         push(val)
         while size > k: pop()
@@ -53,20 +53,23 @@ P('kth-largest-element-in-a-stream', ['heap', 'design'],
       }''', source=S_, optimal=True),
   ],
   ['Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.',
-   'The first add trims all the extra numbers, so that one call costs O(n log n). Every later add pops at most one.'])
+   'Fill the heap through add(), so it trims while adding. Pushing everything first makes it O(n) space and the first add O(n log n).'])
 T('kth-largest-element-in-a-stream', [('C c = new C(3, a(4,5,8,2)); return List.of(c.add(3), c.add(5), c.add(10), c.add(9), c.add(4));', '[4,5,5,8,8]'), ('C c = new C(1, a()); return List.of(c.add(-3), c.add(-2), c.add(-4), c.add(0), c.add(4));', '[-3,-2,-2,0,4]')])
 
 S = Steps(); h = []; k = 3
-S.add('Min-heap, k = 3. Push everything first; each add then trims it to the 3 largest, so the top is the answer.', heap_tree(h))
+S.add('Keep a min-heap of the k = 3 largest numbers. Its top is the k-th largest.', heap_tree(h))
 for x in [4, 5, 8, 2]:
     heapq.heappush(h, x)
-    S.add(f'Init: push {x}.', heap_tree(h))
+    if len(h) > k:
+        out = heapq.heappop(h)
+        S.add(f'Init: add({x}). Size > 3, so pop the smallest ({out}).', heap_tree(h, {0: 'active'}))
+    else:
+        S.add(f'Init: add({x}).', heap_tree(h))
 for x in [3, 5, 10]:
     heapq.heappush(h, x)
     msg = f'add({x}): push {x}.'
-    out = []
-    while len(h) > k: out.append(str(heapq.heappop(h)))
-    if out: msg += f' Pop the smallest until 3 are left ({", ".join(out)}).'
+    if len(h) > k:
+        out = heapq.heappop(h); msg += f' Pop the smallest ({out}).'
     S.add(msg + f' Top = {h[0]} is the 3rd largest.', heap_tree(h, {0: 'found'}), answer=h[0])
 save('kth-largest-element-in-a-stream', 'k = 3, nums = [4,5,8,2]; add 3, 5, 10', S)
 
