@@ -8,6 +8,37 @@ Approaches from the notes that are not listed here only describe the idea, so th
 """
 
 YOURS = {
+ 'construct-binary-tree-from-preorder-and-inorder-traversal': {
+  'Index map + preorder pointer': dict(java='''
+Integer preIndex = 0;
+HashMap<Integer, Integer> map = new HashMap<>();
+
+public TreeNode buildTree(int[] preorder, int[] inorder) {
+
+    int n = inorder.length;
+
+    for(int i=0; i<n; i++){
+        map.put(inorder[i], i);
+    }
+
+    return recursive(preorder, 0, n-1);
+}
+
+public TreeNode recursive(int[] preorder, int low, int high){
+
+    if(low > high) return null;
+
+    int currValue = preorder[preIndex++];
+    TreeNode nn = new TreeNode(currValue);
+    int idx = map.get(currValue);
+
+    nn.left = recursive(preorder, low, idx-1);
+    nn.right = recursive(preorder, idx+1, high);
+
+    return nn;
+
+}'''),
+ },
  'kth-smallest-element-in-a-bst': {
   'Recursive in-order with a counter': dict(java='''
 int res = -1;

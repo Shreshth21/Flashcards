@@ -217,10 +217,10 @@ pre, ino = [3, 9, 20, 15, 7], [9, 3, 15, 20, 7]
 S = Steps(); pos = {v: i for i, v in enumerate(ino)}; built = {}; p = [0]
 def view(lo=None, hi=None, m=None):
     rootid = 'v3' if 'v3' in built else None
-    return (arr(pre, {'p': p[0]} if p[0] < len(pre) else None, label='preorder', marks={i: 'done' for i in range(p[0])}),
+    return (arr(pre, {'next': p[0]} if p[0] < len(pre) else None, label='preorder', marks={i: 'done' for i in range(p[0])}),
             arr(ino, rng=(lo, hi) if lo is not None and lo <= hi else None, label='inorder', marks={m: 'active'} if m is not None else None),
             tree(built, rootid) if built else text('tree', 'empty'))
-S.add('preorder[p] is the next root; its position in inorder splits left and right subtrees.', *view())
+S.add('The next root is preorder[preIndex]; its position in inorder splits left and right subtrees.', *view())
 def build(lo, hi, parent=None, side=None):
     if lo > hi: return None
     v = pre[p[0]]; p[0] += 1; m = pos[v]; nid = f'v{v}'
