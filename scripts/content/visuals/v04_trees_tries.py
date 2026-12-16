@@ -189,28 +189,27 @@ while True:
     cur = N[cur]['right']
 save('kth-smallest-element-in-a-bst', 'root = [5,3,6,2,4,null,null,1], k = 3', S, approach='Iterative in-order, stop early')
 
-# Same tree, recursive: the counter lives outside the calls.
-S = Steps(); calls = []; visited = {}; cnt = 0
+# Same tree, recursive: count starts at k and counts down, shared by every call.
+S = Steps(); calls = []; visited = {}; cnt = k; res = -1
 def view(**marks):
     return (tree(N, root, marks={**{x: 'compare' for x in calls}, **visited, **marks}), st('call stack', [V(N, x) for x in calls]))
-S.add('In-order: left, node, right. A BST comes out in sorted order, so count nodes as you reach them.', *view(), k=k, count=cnt)
-def kth(i):
-    global cnt
-    if not i: return False
+S.add('In-order: left, node, right. A BST comes out in sorted order, so start count at k and count down.', *view(), count=cnt, res=res)
+def dfs(i):
+    global cnt, res
+    if not i: return
     v = V(N, i); calls.append(i)
-    if N[i]['left']: S.add(f'At {v}: go left first.', *view(**{i: 'active'}), k=k, count=cnt)
-    if kth(N[i]['left']):
-        S.add(f'Back at {v}: count already equals k, so pass the answer up. No more counting.', *view(**{i: 'active'}), k=k, count=cnt)
-        calls.pop(); return True
-    cnt += 1; lead = f'Left of {v} is done' if N[i]['left'] else f'{v} has no left child'
-    if cnt == k:
-        visited[i] = 'found'
-        S.add(f'{lead}. Count it: {cnt} = k, so return {v}.', *view(), k=k, count=cnt)
-        calls.pop(); return True
-    visited[i] = 'done'
-    S.add(f'{lead}. Count it: {cnt}, not {k} yet. ' + ('Go right.' if N[i]['right'] else 'No right child, so go back up.'), *view(**{i: 'active'}), k=k, count=cnt)
-    found = kth(N[i]['right']); calls.pop(); return found
-kth(root)
+    if N[i]['left']: S.add(f'At {v}: go left first.', *view(**{i: 'active'}), count=cnt, res=res)
+    dfs(N[i]['left'])
+    cnt -= 1
+    if cnt == 0:
+        res = N[i]['val']; visited[i] = 'found'
+        S.add(f'Count {v}: count is 0, so res = {v}.', *view(), count=cnt, res=res)
+    else:
+        visited[i] = 'done'
+        S.add(f'Count {v}: count is {cnt}' + (', not 0 yet.' if cnt > 0 else '. The answer is already saved, so nothing changes.'), *view(**{i: 'active'}), count=cnt, res=res)
+    dfs(N[i]['right']); calls.pop()
+dfs(root)
+S.add(f'Every node visited. Return res = {res}.', *view(), count=cnt, res=res)
 save('kth-smallest-element-in-a-bst', 'root = [5,3,6,2,4,null,null,1], k = 3', S, approach='Recursive in-order with a counter')
 
 # ---------- Construct from Preorder + Inorder ----------

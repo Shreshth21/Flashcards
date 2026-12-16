@@ -497,24 +497,30 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
           vals.add(n.val);
           inorder(n.right, vals);
       }''', source=S),
-    A('Recursive in-order with a counter', 'Keep a counter outside the recursion. Go all the way left, count the node, and if the counter equals k, that node is the answer; otherwise go right. Once found, every call just passes the answer up.', 'O(h + k)', 'O(h)', '''
-      count = 0   (shared by all calls)
-      kth(node, k):
-        if node is null: return -1
-        left = kth(node.left, k)
-        if count == k: return left  // found
-        count++
-        if count == k: return node.val
-        return kth(node.right, k)''', '''
-      private int count = 0;
-
+    A('Recursive in-order with a counter', 'Start a shared counter at k. Go left, count the node down by one, then go right. The node that brings the counter to 0 is the answer; keep it in a field.', 'O(n)', 'O(h)', '''
+      count = k; res = -1   (shared by all calls)
+      dfs(node):
+        if node is null: return
+        dfs(node.left)
+        count--
+        if count == 0: res = node.val
+        dfs(node.right)
+      dfs(root); return res''', '''
+      int res = -1;
+      int count = 0;
       public int kthSmallest(TreeNode root, int k) {
-          if (root == null) return -1;
-          int left = kthSmallest(root.left, k);
-          if (count == k) return left; // already found on the left: pass it up
-          count++;
-          if (count == k) return root.val;
-          return kthSmallest(root.right, k);
+          count = k;
+          dfs(root);
+          return res;
+      }
+
+      public void dfs(TreeNode root){
+          if(root == null) return;
+
+          dfs(root.left);
+          count--;
+          if(count == 0) res = root.val;
+          dfs(root.right);
       }''', source=S, optimal=True),
     A('Iterative in-order, stop early', 'Use a stack: go left as far as possible, pop, count; when the count hits k, return. Then move to the right child.', 'O(h + k)', 'O(h)', '''
       stack = []; cur = root
@@ -568,8 +574,8 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
           return ans; // finishes the walk so every temporary thread is removed
       }''', source=S),
   ],
-  ['Recursive: check the counter right after the left call returns. Without that check the recursion keeps counting and loses the answer.',
-   'Make the counter an instance field, not static: LeetCode reuses the class, so a static one can keep its value between tests.',
+  ['Recursive: keep the answer in a field. A value returned from one call only reaches its parent, not the top.',
+   'Recursive: it still visits every node after finding the answer. To stop early, O(h + k), make the first line if (root == null || count <= 0) return;',
    'Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h).'])
 
 P('construct-binary-tree-from-preorder-and-inorder-traversal', ['tree', 'dfs', 'hashing', 'divide-and-conquer'],

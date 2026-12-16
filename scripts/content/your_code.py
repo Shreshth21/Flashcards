@@ -8,6 +8,25 @@ Approaches from the notes that are not listed here only describe the idea, so th
 """
 
 YOURS = {
+ 'kth-smallest-element-in-a-bst': {
+  'Recursive in-order with a counter': dict(java='''
+int res = -1;
+int count = 0;
+public int kthSmallest(TreeNode root, int k) {
+    count = k;
+    dfs(root);
+    return res;
+}
+
+public void dfs(TreeNode root){
+    if(root == null) return;
+
+    dfs(root.left);
+    count--;
+    if(count == 0) res = root.val;
+    dfs(root.right);
+}'''),
+ },
  'contains-duplicate': {
   'HashSet': dict(java='''
 public boolean containsDuplicate(int[] nums) {
