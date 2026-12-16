@@ -1,0 +1,102 @@
+{
+ "slug": "net-realtime",
+ "title": "WebSocket, SSE and gRPC",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "Choosing between polling, SSE and WebSocket; gRPC, protobuf and its load balancing trap.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Live updates",
+   "bullets": [
+    "Polling is simplest. SSE: server to browser over plain HTTP, reconnects by itself. WebSocket: both ways, and you handle reconnects.",
+    "AI chat replies commonly stream over SSE."
+   ]
+  },
+  {
+   "heading": "gRPC",
+   "bullets": [
+    "Typed contract (.proto), compact binary messages, HTTP/2, and four call types including streaming.",
+    "Good between services. Browsers need gRPC-Web, so public APIs usually stay REST."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "SSE",
+   "v": "text/event-stream; text only, one direction."
+  },
+  {
+   "k": "WebSocket",
+   "v": "HTTP Upgrade → 101 Switching Protocols → frames both ways."
+  },
+  {
+   "k": "wss://",
+   "v": "WebSocket inside TLS."
+  },
+  {
+   "k": "SSE on HTTP/1.1",
+   "v": "About 6 connections per site, across all tabs."
+  },
+  {
+   "k": "gRPC call types",
+   "v": "Unary, server streaming, client streaming, bidirectional."
+  },
+  {
+   "k": "grpc-status",
+   "v": "The real result, in a trailer; HTTP is often 200 even on errors."
+  },
+  {
+   "k": "Protobuf field number",
+   "v": "The contract. Never reuse one."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "SSE vs WebSocket: which would you pick?",
+   "a": "SSE when data flows one way (notifications, AI streaming): it's plain HTTP, and the browser reconnects and resumes from the last event id. WebSocket when both sides talk often (chat, games, shared editing), accepting that you handle heartbeats, reconnects and scaling.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How does a WebSocket connection start?",
+   "a": "The client sends an HTTP GET with Upgrade: websocket and a random Sec-WebSocket-Key. The server replies 101 Switching Protocols with an accept value derived from that key. From then on both sides exchange frames over the same connection.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Your streamed response arrives all at once at the end. Why?",
+   "a": "Something is buffering it, usually a reverse proxy or compression. Turn off buffering for that path (proxy_buffering off in Nginx) and flush after each event.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "gRPC vs REST: when would you use gRPC?",
+   "a": "Between internal services that call each other a lot: a strict contract with generated clients, small binary messages, streaming and deadlines. REST with JSON stays better for public APIs and browsers, and for standard HTTP caching. How much faster gRPC is depends on the workload; if the time goes on the database, it hardly matters.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "After moving to gRPC, one server gets all the traffic. Why?",
+   "a": "gRPC keeps one long-lived HTTP/2 connection and sends many calls over it. A layer 4 balancer (or a plain Kubernetes Service) balances connections, so all calls stay on one server. Use a layer 7 balancer or client-side balancing.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

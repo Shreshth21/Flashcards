@@ -1,0 +1,112 @@
+{
+ "slug": "net-edge",
+ "title": "Proxies and debugging",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "Forward vs reverse proxy, L4 vs L7, gateway vs balancer, X-Forwarded-For, finding a slow stage with curl.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "In front of your app",
+   "bullets": [
+    "Forward proxy: on the client's side. Reverse proxy: on the server's side.",
+    "A load balancer spreads traffic over copies of one service; an API gateway routes to different services and applies auth and limits.",
+    "Keep /health light: if it checks the database, one slow database can remove every server."
+   ]
+  },
+  {
+   "heading": "Debugging order",
+   "bullets": [
+    "Scope first: who, since when, what changed?",
+    "Then follow the request: DNS → connect → TLS → status code → app.",
+    "If a release caused it, roll back first and investigate after."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "L4 balancer",
+   "v": "Sees IPs and ports, spreads connections. AWS NLB."
+  },
+  {
+   "k": "L7 balancer",
+   "v": "Reads HTTP, routes by path or host. AWS ALB."
+  },
+  {
+   "k": "Least connections",
+   "v": "Better than round robin when request times vary a lot."
+  },
+  {
+   "k": "curl -w",
+   "v": "time_namelookup, connect, appconnect, starttransfer, total: each counts from the start."
+  },
+  {
+   "k": "High time to first byte",
+   "v": "The server is slow, not the network."
+  },
+  {
+   "k": "ss -tlnp",
+   "v": "What is listening, and on which address."
+  },
+  {
+   "k": "ping fails",
+   "v": "Proves little: many networks block ICMP."
+  },
+  {
+   "k": "p99",
+   "v": "99 of 100 requests are faster. Averages hide the slow ones."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Forward proxy vs reverse proxy?",
+   "a": "A forward proxy acts for clients: an office proxy that filters outgoing traffic, so sites see the proxy. A reverse proxy acts for servers: Nginx in front of an app, handling TLS, routing, compression and buffering, so clients see the proxy.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Layer 4 vs layer 7 load balancer?",
+   "a": "Layer 4 forwards connections using only IPs and ports: fast, and works for any TCP traffic. Layer 7 reads the HTTP request, so it can route by path, host or header, spread single requests, and end TLS.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Can you trust X-Forwarded-For?",
+   "a": "Only the part your own proxies added, at the right-hand end. Clients can send the header with anything in it. For rate limiting or blocking, use the address added by your trusted proxy.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "An API is slow. How do you find out where the time goes?",
+   "a": "Ask who is affected, since when, and what changed. Use curl -w to split the time into DNS, connect, TLS and first byte. If the first byte dominates, it's the server: look at p99, traces, slow queries, dependencies and full thread or connection pools. If connect or TLS dominate, it's distance, packet loss or connections not being reused.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Latency vs bandwidth?",
+   "a": "Latency is the time for one trip; bandwidth is how much fits through at once. Small API calls are limited by latency, so more bandwidth doesn't help: make fewer round trips or move closer. Large downloads are limited by bandwidth.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

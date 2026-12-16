@@ -8,6 +8,7 @@ import java_concurrency
 import java_core
 import java_modern
 import frontend
+import networks
 import spring
 import sql
 from techlib import build
@@ -20,6 +21,7 @@ TOPICS = [
     *spring.TOPICS,
     *sql.TOPICS,
     *frontend.TOPICS,           # React ×2, Next.js, Postgres, MongoDB
+    *networks.TOPICS,           # computer networks ×9
 ]
 
 if __name__ == '__main__':

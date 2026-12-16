@@ -1,0 +1,128 @@
+{
+ "slug": "net-tcp-udp",
+ "title": "TCP and UDP",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "Handshake, ACKs and retransmission, flow vs congestion control, TIME_WAIT, refused vs timed out, when to use UDP.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "TCP",
+   "bullets": [
+    "Reliable, ordered byte stream. Every byte is numbered; an ACK names the next byte expected.",
+    "Lost data is resent after three duplicate ACKs (fast retransmit) or a timeout.",
+    "It has no message boundaries: your protocol must mark them."
+   ]
+  },
+  {
+   "heading": "Speed",
+   "bullets": [
+    "Flow control protects the receiver (advertised window). Congestion control protects the network (sender's estimate).",
+    "Slow start: begin small and roughly double each round trip. So new connections are slow, and reuse pays off."
+   ]
+  },
+  {
+   "heading": "UDP",
+   "bullets": [
+    "Independent datagrams with an 8-byte header: no handshake, order, resending or speed control.",
+    "For when late is worse than lost: calls, games. Also DNS, and QUIC, which adds its own reliability."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Open",
+   "v": "SYN → SYN-ACK → ACK. One round trip before data."
+  },
+  {
+   "k": "Close",
+   "v": "FIN → ACK, then FIN → ACK the other way."
+  },
+  {
+   "k": "TIME_WAIT",
+   "v": "Kept by whoever closes first. 60 s on Linux."
+  },
+  {
+   "k": "RST",
+   "v": "No such connection, or nothing listening."
+  },
+  {
+   "k": "Connection refused",
+   "v": "The machine answered; nothing on that port."
+  },
+  {
+   "k": "Connection timed out",
+   "v": "No answer: firewall, wrong IP, machine down."
+  },
+  {
+   "k": "Header size",
+   "v": "TCP 20+ bytes · UDP 8 bytes."
+  },
+  {
+   "k": "MSS",
+   "v": "1,500 − 20 (IP) − 20 (TCP) = 1,460 bytes of data."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "TCP vs UDP: how do you choose?",
+   "a": "TCP connects first, then delivers every byte in order, resending losses and slowing down for congestion: APIs, web pages, databases. UDP just sends datagrams with no guarantees and almost no overhead: live voice and video, games, DNS. Streaming services like YouTube mostly use HTTP over TCP or QUIC, because buffering is fine there.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Explain the TCP three-way handshake. Why three?",
+   "a": "SYN: the client sends its starting sequence number. SYN-ACK: the server acknowledges it and sends its own. ACK: the client acknowledges that. The third message confirms the client really wants this connection, so an old, delayed SYN can't open one by mistake, and both sides know their numbers were received.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "How does TCP recover from a lost packet?",
+   "a": "The receiver keeps acknowledging the next byte it still needs. After three duplicate ACKs the sender resends at once (fast retransmit); with no ACKs at all, it resends after a timeout that grows each time. Later data waits in the receiver's buffer, which is head-of-line blocking.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Flow control vs congestion control?",
+   "a": "Flow control protects the receiver: each ACK advertises how much buffer space is left. Congestion control protects the network: the sender keeps its own window, growing it while things go well and shrinking it on loss. The sender obeys the smaller of the two.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What is TIME_WAIT, and when is it a problem?",
+   "a": "The side that closes first keeps the socket for a while, to repeat the final ACK if needed and to stop old packets reaching a new connection. It's normal. It hurts when a service opens many short outgoing connections and runs out of local ports. Fix it with keep-alive and connection pools.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Connection refused vs connection timed out?",
+   "a": "Refused: the machine replied with RST, so it's up but nothing is listening on that port. Timed out: nothing came back, usually a firewall or security group dropping packets, a wrong address, or a dead machine.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

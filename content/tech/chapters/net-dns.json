@@ -1,0 +1,114 @@
+{
+ "slug": "net-dns",
+ "title": "DNS",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "Resolver, root, TLD, authoritative servers, record types, TTL and caching, CNAME rules.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The lookup",
+   "bullets": [
+    "Local caches → recursive resolver → root → TLD (.com) → authoritative server.",
+    "You ask the resolver recursively (\"get me the answer\"); it asks the others iteratively (\"who should I ask next?\")."
+   ]
+  },
+  {
+   "heading": "Caching",
+   "bullets": [
+    "Each answer is cached for its TTL. Changes don't spread; old answers expire.",
+    "Before a move: lower the TTL, wait for the old TTL to pass, then change.",
+    "\"No such name\" (NXDOMAIN) is cached too."
+   ]
+  },
+  {
+   "heading": "Transport",
+   "bullets": [
+    "UDP port 53, switching to TCP 53 when the answer is too large.",
+    "DNS over HTTPS (443) or TLS (853) hides lookups. DNSSEC signs records but doesn't hide them."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "A / AAAA",
+   "v": "Name → IPv4 / IPv6 address."
+  },
+  {
+   "k": "CNAME",
+   "v": "Name → another name. No other ordinary records allowed beside it."
+  },
+  {
+   "k": "MX / TXT",
+   "v": "Mail servers · free text, such as proof of ownership."
+  },
+  {
+   "k": "NS / SOA",
+   "v": "Who is authoritative · zone details. Always at the apex."
+  },
+  {
+   "k": "Recursive resolver",
+   "v": "Finds and caches answers (8.8.8.8, 1.1.1.1, your provider)."
+  },
+  {
+   "k": "Authoritative server",
+   "v": "Holds the domain's real records."
+  },
+  {
+   "k": "dig +trace",
+   "v": "Shows every step from the root down."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does a DNS lookup work?",
+   "a": "After checking local caches, the client asks a recursive resolver. On a miss, the resolver asks a root server, which points to the .com servers, which point to the domain's authoritative servers, which return the record. The answer is cached for its TTL, so most lookups stop at the first or second step.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "A vs CNAME, and why can't the apex have a CNAME?",
+   "a": "An A record maps a name to an IPv4 address; a CNAME points to another name. A name with a CNAME can't have other ordinary records, and the apex (example.com) always has NS and SOA records. So use an A record there, or the provider's ALIAS/flattening feature.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "You changed a DNS record but some users still reach the old server. Why?",
+   "a": "Their browser, OS or resolver still has the old answer cached until its TTL runs out. Lower the TTL well before a planned change, and keep the old server running until it has expired.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Does DNS use TCP or UDP?",
+   "a": "Mostly UDP on port 53: one small question and answer, no handshake. If the answer is too large, the server marks it truncated and the client retries over TCP 53. Zone transfers use TCP. DNS over HTTPS uses port 443.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Can DNS do load balancing and failover?",
+   "a": "Yes: return several addresses, the nearest one, or stop returning a dead one. The weakness is caching, since clients keep the old address until the TTL expires (and some keep it longer). So it's used to choose a region, with a real load balancer behind it.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

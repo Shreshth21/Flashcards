@@ -1,0 +1,122 @@
+{
+ "slug": "net-cloud",
+ "title": "VPC and Kubernetes",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "Public and private subnets, security groups vs NACLs, PrivateLink vs peering, Services and NetworkPolicy.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "VPC",
+   "bullets": [
+    "Public subnet: its route table has a route to an internet gateway. Private: it doesn't.",
+    "Load balancers go in public subnets, apps and databases in private ones, across two or more zones.",
+    "A NAT gateway lets private machines call out, but nobody can start a connection in."
+   ]
+  },
+  {
+   "heading": "Connecting",
+   "bullets": [
+    "Peering joins two VPCs: not transitive, ranges can't overlap. Transit gateway: a hub for many.",
+    "PrivateLink exposes one service as a private IP in your VPC; ranges may overlap."
+   ]
+  },
+  {
+   "heading": "Kubernetes",
+   "bullets": [
+    "Every pod has its own IP, and pods reach each other without NAT. Pods are replaced, so call a Service by its DNS name.",
+    "All pods can talk to each other by default; NetworkPolicy restricts that if the network plugin supports it."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Security group",
+   "v": "Around a machine, stateful, allow rules only."
+  },
+  {
+   "k": "Network ACL",
+   "v": "Around a subnet, stateless, allow and deny, in number order."
+  },
+  {
+   "k": "Source = another SG",
+   "v": "Database allows the app's group, not IP addresses."
+  },
+  {
+   "k": "Gateway endpoint",
+   "v": "S3 and DynamoDB through the route table; no extra charge."
+  },
+  {
+   "k": "ClusterIP",
+   "v": "Inside the cluster only. The default."
+  },
+  {
+   "k": "NodePort / LoadBalancer",
+   "v": "A port on every node (30000–32767) · a cloud balancer."
+  },
+  {
+   "k": "Service DNS",
+   "v": "name.namespace.svc.cluster.local."
+  },
+  {
+   "k": "Ingress / Gateway API",
+   "v": "HTTP routing into the cluster; Gateway API is the recommended successor."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What makes a subnet public or private?",
+   "a": "Its route table. A public subnet has a route to an internet gateway (and machines there also need a public IP to be reached). A private one doesn't; its machines go out through a NAT gateway, and nothing outside can start a connection to them.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Security group vs network ACL?",
+   "a": "A security group sits around a machine, only has allow rules, and is stateful: replies are allowed automatically. A network ACL covers a whole subnet, has allow and deny rules checked in number order, and is stateless, so return traffic needs its own rule. Most teams rely on security groups.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "VPC peering vs PrivateLink?",
+   "a": "Peering joins two whole networks: address ranges can't overlap, and it isn't transitive. PrivateLink exposes a single service as a private IP inside your VPC: the consumer starts the connections, ranges can overlap, and traffic stays off the public internet. Banks often use it to reach managed services.",
+   "companies": [
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does one pod call another in Kubernetes?",
+   "a": "Through a Service: a stable name and IP in front of changing pods. Cluster DNS resolves http://ai:8000 to the Service's address, and traffic is forwarded to one of the ready pods behind it. Calling pod IPs directly breaks when pods are replaced.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "ClusterIP vs NodePort vs LoadBalancer vs Ingress?",
+   "a": "ClusterIP is reachable only inside the cluster. NodePort opens a port on every node. LoadBalancer creates a cloud load balancer, usually one per Service. Ingress, or the newer Gateway API, puts one entry point in front of many Services and routes by host and path.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What does a service mesh add, and when is it worth it?",
+   "a": "mTLS between services, retries, traffic splitting (send 5% to a new version) and metrics, without changing app code, by passing traffic through proxies. It's worth it with many services. For a handful, the extra complexity usually isn't.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

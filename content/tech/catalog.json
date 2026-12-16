@@ -161,6 +161,69 @@
    "number": 23,
    "kind": "concept",
    "group": "MongoDB"
+  },
+  {
+   "slug": "net-basics",
+   "title": "URL journey and IP",
+   "number": 24,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-dns",
+   "title": "DNS",
+   "number": 25,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-tcp-udp",
+   "title": "TCP and UDP",
+   "number": 26,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-http",
+   "title": "HTTP essentials",
+   "number": 27,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-tls",
+   "title": "HTTPS and TLS",
+   "number": 28,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-http-versions",
+   "title": "HTTP/1.1, 2 and 3",
+   "number": 29,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-realtime",
+   "title": "WebSocket, SSE and gRPC",
+   "number": 30,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-edge",
+   "title": "Proxies and debugging",
+   "number": 31,
+   "kind": "concept",
+   "group": "Networks"
+  },
+  {
+   "slug": "net-cloud",
+   "title": "VPC and Kubernetes",
+   "number": 32,
+   "kind": "concept",
+   "group": "Networks"
   }
  ]
 }
