@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { IconChevron } from '../icons'
+import { IconChevron, IconExternal } from '../icons'
 
 /**
  * One row of a list. min-height 48 (compact: 40, for read-only stats), px-4.
@@ -9,6 +9,7 @@ import { IconChevron } from '../icons'
  * or `onClick` for a button row. Interactive rows get a hover fill (pointer devices only) and an inset
  * focus ring, so the ring isn't clipped by a RowGroup's rounded edge. Put rows in a RowGroup or RowCard, or in a flat list with `divide-y divide-border`.
  * `before` / `after` hold a control of its own (a CheckToggle) beside the row's link rather than inside it;
+ * `href` is a link to another site: it opens in a new tab and shows the external-link icon.
  * `current` marks the item open beside a master list (`aria-current`, raised fill).
  */
 export function ListRow({
@@ -17,6 +18,7 @@ export function ListRow({
   leading,
   trailing,
   to,
+  href,
   onClick,
   compact = false,
   chevron,
@@ -32,6 +34,8 @@ export function ListRow({
   leading?: ReactNode
   trailing?: ReactNode
   to?: string
+  /** A link to another site, opened in a new tab. */
+  href?: string
   onClick?: () => void
   compact?: boolean
   /** Defaults to true for link rows. */
@@ -49,7 +53,7 @@ export function ListRow({
   state?: unknown
 }) {
   const titleColor = tone === 'danger' ? 'text-danger' : tone === 'accent' ? 'text-accent' : 'text-text'
-  const interactive = !!(to || onClick)
+  const interactive = !!(to || href || onClick)
   const split = !!(before || after)
   const pad = flush ? '-mx-2 rounded-inner px-2' : split ? `w-full ${before ? 'pl-1' : 'pl-4'} ${after ? 'pr-1' : 'pr-4'}` : 'w-full px-4'
   const fill = split ? '' : current ? 'bg-surface-2' : interactive ? 'transition-colors hover:bg-surface-2' : ''
@@ -62,6 +66,7 @@ export function ListRow({
         {subtitle && <span className="text-small text-text-muted">{subtitle}</span>}
       </span>
       {trailing && <span className="row-fit flex items-center gap-2 text-small text-text-muted tabular-nums">{trailing}</span>}
+      {href && <IconExternal size={16} className="flex-none text-text-muted" />}
       {(chevron ?? !!to) && <IconChevron size={16} className="flex-none text-text-muted" />}
     </>
   )
@@ -69,6 +74,10 @@ export function ListRow({
     <Link to={to} state={state} aria-current={current ? 'page' : undefined} className={cls}>
       {body}
     </Link>
+  ) : href ? (
+    <a href={href} target="_blank" rel="noreferrer" className={cls}>
+      {body}
+    </a>
   ) : onClick ? (
     <button type="button" onClick={onClick} className={cls}>
       {body}

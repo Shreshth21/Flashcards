@@ -118,5 +118,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "HTTP",
+   "url": "https://learn.shreshthverma.com/networks/http"
+  }
+ ]
 }

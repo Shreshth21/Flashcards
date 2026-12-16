@@ -40,9 +40,9 @@ def card(q, a, *, b=None, code=None, lang='java', v=None, co=None, fu=None):
     return c
 
 
-def topic(slug, title, group, blurb, co, overview, cheat, cards):
-    """A topic. `overview` is [(heading, [bullets])]; `cheat` is [(term, line)]; `co` the default company types."""
-    return {'slug': slug, 'title': title, 'group': group, 'blurb': blurb, 'co': co, 'overview': overview, 'cheat': cheat, 'cards': cards}
+def topic(slug, title, group, blurb, co, overview, cheat, cards, lessons=None):
+    """A topic. `lessons` is [(title, url)]: where to learn it in full. `overview` is [(heading, [bullets])]; `cheat` is [(term, line)]; `co` the default company types."""
+    return {'slug': slug, 'title': title, 'group': group, 'blurb': blurb, 'co': co, 'overview': overview, 'cheat': cheat, 'cards': cards, 'lessons': lessons or []}
 
 
 def _words(t):
@@ -95,6 +95,8 @@ def build(topics):
             'cards': cards,
             'diagrams': [],
         }
+        if t['lessons']:
+            data['lessons'] = [{'title': a, 'url': u} for a, u in t['lessons']]
         with open(os.path.join(OUT, 'chapters', t['slug'] + '.json'), 'w') as f:
             json.dump(data, f, indent=1, ensure_ascii=False)
             f.write('\n')

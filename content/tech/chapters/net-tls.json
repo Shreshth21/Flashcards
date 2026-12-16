@@ -127,5 +127,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "HTTPS and TLS",
+   "url": "https://learn.shreshthverma.com/networks/https-tls"
+  }
+ ]
 }
