@@ -196,20 +196,20 @@ def view(**marks):
 S.add('In-order: left, node, right. A BST comes out in sorted order, so start count at k and count down.', *view(), count=cnt, res=res)
 def dfs(i):
     global cnt, res
-    if not i: return
+    if not i or cnt <= 0: return
     v = V(N, i); calls.append(i)
     if N[i]['left']: S.add(f'At {v}: go left first.', *view(**{i: 'active'}), count=cnt, res=res)
     dfs(N[i]['left'])
     cnt -= 1
     if cnt == 0:
         res = N[i]['val']; visited[i] = 'found'
-        S.add(f'Count {v}: count is 0, so res = {v}.', *view(), count=cnt, res=res)
+        S.add(f'Count {v}: count is 0, so res = {v}.' + (f' Its right child {V(N, N[i]["right"])} is skipped.' if N[i]['right'] else ''), *view(), count=cnt, res=res)
     else:
         visited[i] = 'done'
-        S.add(f'Count {v}: count is {cnt}' + (', not 0 yet.' if cnt > 0 else '. The answer is already saved, so nothing changes.'), *view(**{i: 'active'}), count=cnt, res=res)
+        S.add(f'Count {v}: count is {cnt}' + (', not 0 yet.' if cnt > 0 else ', below 0, so res stays.' + (f' Its right child {V(N, N[i]["right"])} is skipped.' if N[i]['right'] else '')), *view(**{i: 'active'}), count=cnt, res=res)
     dfs(N[i]['right']); calls.pop()
 dfs(root)
-S.add(f'Every node visited. Return res = {res}.', *view(), count=cnt, res=res)
+S.add(f'Done without visiting the rest. Return res = {res}.', *view(), count=cnt, res=res)
 save('kth-smallest-element-in-a-bst', 'root = [5,3,6,2,4,null,null,1], k = 3', S, approach='Recursive in-order with a counter')
 
 # ---------- Construct from Preorder + Inorder ----------

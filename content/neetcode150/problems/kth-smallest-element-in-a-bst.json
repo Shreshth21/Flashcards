@@ -41,23 +41,26 @@
     },
     {
       "name": "Recursive in-order with a counter",
-      "idea": "Start a shared counter at k. Go left, count the node down by one, then go right. The node that brings the counter to 0 is the answer; keep it in a field.",
-      "time": "O(n)",
+      "idea": "Start a shared counter at k. Go left, count the node down by one, then go right. The node that brings the counter to 0 is the answer; keep it in a field and skip everything after it.",
+      "time": "O(h + k)",
       "space": "O(h)",
       "pseudocode": [
         "count = k; res = -1   (shared by all calls)",
         "dfs(node):",
-        "  if node is null: return",
+        "  if node is null or count <= 0: return",
         "  dfs(node.left)",
         "  count--",
         "  if count == 0: res = node.val",
         "  dfs(node.right)",
         "dfs(root); return res"
       ],
-      "java": "int res = -1;\nint count = 0;\npublic int kthSmallest(TreeNode root, int k) {\n    count = k;\n    dfs(root);\n    return res;\n}\n\npublic void dfs(TreeNode root){\n    if(root == null) return;\n\n    dfs(root.left);\n    count--;\n    if(count == 0) res = root.val;\n    dfs(root.right);\n}",
+      "java": "int res = -1;\nint count = 0;\npublic int kthSmallest(TreeNode root, int k) {\n    count = k;\n    dfs(root);\n    return res;\n}\n\npublic void dfs(TreeNode root){\n    if(root == null || count <= 0) return;\n\n    dfs(root.left);\n    count--;\n    if(count == 0) res = root.val;\n    dfs(root.right);\n}",
       "source": "notes",
       "optimal": true,
       "codeBy": "you",
+      "fixes": [
+        "Added || count <= 0 to stop once the answer is found: O(h + k) instead of visiting every node."
+      ],
       "visual": {
         "input": "root = [5,3,6,2,4,null,null,1], k = 3",
         "steps": [
@@ -440,7 +443,7 @@
             }
           },
           {
-            "caption": "Count 3: count is 0, so res = 3.",
+            "caption": "Count 3: count is 0, so res = 3. Its right child 4 is skipped.",
             "panels": [
               {
                 "kind": "tree",
@@ -505,74 +508,7 @@
             }
           },
           {
-            "caption": "Count 4: count is -1. The answer is already saved, so nothing changes.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "5",
-                    "left": "t1",
-                    "right": "t2"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "3",
-                    "left": "t3",
-                    "right": "t4"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t3",
-                    "val": "2",
-                    "left": "t7",
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "4",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t7",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t0": "compare",
-                  "t1": "found",
-                  "t4": "active",
-                  "t7": "done",
-                  "t3": "done"
-                }
-              },
-              {
-                "kind": "stack",
-                "label": "call stack",
-                "items": [
-                  "5",
-                  "3",
-                  "4"
-                ]
-              }
-            ],
-            "vars": {
-              "count": -1,
-              "res": 3
-            }
-          },
-          {
-            "caption": "Count 5: count is -2. The answer is already saved, so nothing changes.",
+            "caption": "Count 5: count is -1, below 0, so res stays. Its right child 6 is skipped.",
             "panels": [
               {
                 "kind": "tree",
@@ -619,8 +555,7 @@
                   "t0": "active",
                   "t7": "done",
                   "t3": "done",
-                  "t1": "found",
-                  "t4": "done"
+                  "t1": "found"
                 }
               },
               {
@@ -632,79 +567,12 @@
               }
             ],
             "vars": {
-              "count": -2,
+              "count": -1,
               "res": 3
             }
           },
           {
-            "caption": "Count 6: count is -3. The answer is already saved, so nothing changes.",
-            "panels": [
-              {
-                "kind": "tree",
-                "root": "t0",
-                "nodes": [
-                  {
-                    "id": "t0",
-                    "val": "5",
-                    "left": "t1",
-                    "right": "t2"
-                  },
-                  {
-                    "id": "t1",
-                    "val": "3",
-                    "left": "t3",
-                    "right": "t4"
-                  },
-                  {
-                    "id": "t2",
-                    "val": "6",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t3",
-                    "val": "2",
-                    "left": "t7",
-                    "right": null
-                  },
-                  {
-                    "id": "t4",
-                    "val": "4",
-                    "left": null,
-                    "right": null
-                  },
-                  {
-                    "id": "t7",
-                    "val": "1",
-                    "left": null,
-                    "right": null
-                  }
-                ],
-                "marks": {
-                  "t0": "done",
-                  "t2": "active",
-                  "t7": "done",
-                  "t3": "done",
-                  "t1": "found",
-                  "t4": "done"
-                }
-              },
-              {
-                "kind": "stack",
-                "label": "call stack",
-                "items": [
-                  "5",
-                  "6"
-                ]
-              }
-            ],
-            "vars": {
-              "count": -3,
-              "res": 3
-            }
-          },
-          {
-            "caption": "Every node visited. Return res = 3.",
+            "caption": "Done without visiting the rest. Return res = 3.",
             "panels": [
               {
                 "kind": "tree",
@@ -751,9 +619,7 @@
                   "t7": "done",
                   "t3": "done",
                   "t1": "found",
-                  "t4": "done",
-                  "t0": "done",
-                  "t2": "done"
+                  "t0": "done"
                 }
               },
               {
@@ -763,7 +629,7 @@
               }
             ],
             "vars": {
-              "count": -3,
+              "count": -1,
               "res": 3
             }
           }
@@ -1256,7 +1122,7 @@
   ],
   "pitfalls": [
     "Recursive: keep the answer in a field. A value returned from one call only reaches its parent, not the top.",
-    "Recursive: it still visits every node after finding the answer. To stop early, O(h + k), make the first line if (root == null || count <= 0) return;",
+    "Recursive: stop on count <= 0, not == 0. Parents still run count-- after the answer is found, so it goes negative and == 0 would carry on.",
     "Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h)."
   ],
   "edgeCases": [

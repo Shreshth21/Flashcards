@@ -497,10 +497,10 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
           vals.add(n.val);
           inorder(n.right, vals);
       }''', source=S),
-    A('Recursive in-order with a counter', 'Start a shared counter at k. Go left, count the node down by one, then go right. The node that brings the counter to 0 is the answer; keep it in a field.', 'O(n)', 'O(h)', '''
+    A('Recursive in-order with a counter', 'Start a shared counter at k. Go left, count the node down by one, then go right. The node that brings the counter to 0 is the answer; keep it in a field and skip everything after it.', 'O(h + k)', 'O(h)', '''
       count = k; res = -1   (shared by all calls)
       dfs(node):
-        if node is null: return
+        if node is null or count <= 0: return
         dfs(node.left)
         count--
         if count == 0: res = node.val
@@ -515,7 +515,7 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
       }
 
       public void dfs(TreeNode root){
-          if(root == null) return;
+          if(root == null || count <= 0) return;
 
           dfs(root.left);
           count--;
@@ -575,7 +575,7 @@ P('kth-smallest-element-in-a-bst', ['tree', 'bst', 'dfs'],
       }''', source=S),
   ],
   ['Recursive: keep the answer in a field. A value returned from one call only reaches its parent, not the top.',
-   'Recursive: it still visits every node after finding the answer. To stop early, O(h + k), make the first line if (root == null || count <= 0) return;',
+   'Recursive: stop on count <= 0, not == 0. Parents still run count-- after the answer is found, so it goes negative and == 0 would carry on.',
    'Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h).'])
 
 P('construct-binary-tree-from-preorder-and-inorder-traversal', ['tree', 'dfs', 'hashing', 'divide-and-conquer'],
