@@ -1,0 +1,122 @@
+{
+ "slug": "net-http",
+ "title": "HTTP essentials",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "Status codes people mix up, redirects, cookies, Cache-Control and ETag, CORS and preflight.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Basics",
+   "bullets": [
+    "Stateless: every request carries its own identity, through a cookie or token.",
+    "Safe: only reads (GET, HEAD, OPTIONS). Idempotent: repeating has the same effect (also PUT and DELETE)."
+   ]
+  },
+  {
+   "heading": "Caching",
+   "bullets": [
+    "max-age: reuse without asking. ETag + If-None-Match: ask, and get 304 if unchanged.",
+    "no-cache means check before each use. no-store means never keep it.",
+    "private keeps personal responses out of CDNs."
+   ]
+  },
+  {
+   "heading": "CORS",
+   "bullets": [
+    "Origin = scheme + host + port. The browser enforces it, so curl and Postman aren't affected.",
+    "Preflight (OPTIONS) for PUT, PATCH, DELETE, JSON bodies and headers like Authorization."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "401 vs 403",
+   "v": "Who are you? · I know, and no."
+  },
+  {
+   "k": "301 / 308",
+   "v": "Permanent. 301 may turn POST into GET; 308 keeps the method."
+  },
+  {
+   "k": "302 / 307",
+   "v": "Temporary. Same difference."
+  },
+  {
+   "k": "502 / 503 / 504",
+   "v": "Bad answer from behind · can't handle it now · no answer in time."
+  },
+  {
+   "k": "429",
+   "v": "Too many requests; may include Retry-After."
+  },
+  {
+   "k": "HttpOnly",
+   "v": "JavaScript can't read the cookie."
+  },
+  {
+   "k": "SameSite",
+   "v": "Strict, Lax or None (needs Secure). Helps against CSRF."
+  },
+  {
+   "k": "s-maxage",
+   "v": "max-age for shared caches such as CDNs."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "502 vs 503 vs 504?",
+   "a": "502: the proxy got an invalid answer from the server behind it (crashed, or closed the connection). 503: the server can't handle the request right now (overload, maintenance, no healthy servers). 504: the proxy gave up waiting for the server behind it. For 502 and 504, look at the app, not the proxy.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "no-cache vs no-store, and what does an ETag do?",
+   "a": "no-cache allows storing the response but requires checking with the server before each use. no-store forbids storing it. An ETag labels one version of the content: the browser sends it back in If-None-Match, and the server replies 304 with no body if nothing changed.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is CORS, and why does the call work in Postman but not the browser?",
+   "a": "By default a browser doesn't let a script read responses from a different origin (scheme, host, port). CORS headers such as Access-Control-Allow-Origin are how the server allows it. Postman isn't a browser and doesn't enforce this. Fix it on the server, not the client.",
+   "followUp": {
+    "q": "Is CORS a security check for the API?",
+    "a": "No. A simple request may still reach the server and do its work; only reading the response is blocked. You still need authentication and CSRF protection."
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "When does the browser send a preflight?",
+   "a": "Before requests that an ordinary form couldn't make: methods like PUT, PATCH and DELETE, a JSON content type, or custom headers such as Authorization. It sends OPTIONS asking for permission, and Access-Control-Max-Age lets it remember the answer. With cookies, the server must name the exact origin, not *.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How do you make a login cookie safe?",
+   "a": "A long random session id, with HttpOnly (scripts can't read it), Secure (HTTPS only) and SameSite=Lax or Strict (not sent on most cross-site requests). Add an expiry, and create a new id at login.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

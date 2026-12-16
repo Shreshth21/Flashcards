@@ -1,0 +1,149 @@
+{
+ "slug": "net-basics",
+ "title": "URL journey and IP",
+ "kind": "concept",
+ "group": "Networks",
+ "blurb": "What happens when you type a URL, layers, IP and subnets, ports, NAT, routing.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The journey",
+   "bullets": [
+    "DNS finds the IP → TCP connects → TLS secures → HTTP asks → the browser renders.",
+    "On a first visit, three round trips can pass before the first request: DNS, TCP and TLS 1.3. Reused connections and caches skip them.",
+    "Envelopes, outside in: Ethernet/Wi-Fi → IP → TCP → TLS → HTTP."
+   ]
+  },
+  {
+   "heading": "Addresses",
+   "bullets": [
+    "The IP says which machine, the port says which program on it.",
+    "/24 = 24 network bits, 8 left for devices = 256 addresses. A bigger slash is a smaller network.",
+    "Private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16."
+   ]
+  },
+  {
+   "heading": "Getting there",
+   "bullets": [
+    "Same subnet: find the MAC address with ARP and send directly. Otherwise: send to the default gateway.",
+    "Routers pick the longest matching prefix; 0.0.0.0/0 is the default route.",
+    "NAT rewrites the private address and port to a public one, and remembers the mapping for replies."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Layer 7 / 4 / 3 / 2",
+   "v": "HTTP, DNS · TCP, UDP · IP · Ethernet, Wi-Fi."
+  },
+  {
+   "k": "/8 /16 /24 /26 /32",
+   "v": "16.7M · 65,536 · 256 · 64 · 1 address."
+  },
+  {
+   "k": "Usable addresses",
+   "v": "All minus 2 (network, broadcast). AWS: minus 5."
+  },
+  {
+   "k": "127.0.0.1 vs 0.0.0.0",
+   "v": "Only this machine · listen on every interface."
+  },
+  {
+   "k": "Ports",
+   "v": "22 SSH, 53 DNS, 80 HTTP, 443 HTTPS, 3306 MySQL, 5432 Postgres, 6379 Redis."
+  },
+  {
+   "k": "A TCP connection",
+   "v": "Source IP + port and destination IP + port, all four."
+  },
+  {
+   "k": "MAC vs IP",
+   "v": "Next hop on the local network · final destination."
+  },
+  {
+   "k": "IP TTL",
+   "v": "Drops by 1 at each router; at 0 the packet is dropped, so no endless loops."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What happens when you type a URL and press Enter?",
+   "a": "The browser parses the URL, resolves the name through DNS (caches first), opens a TCP connection with a three-way handshake, and does a TLS handshake to verify the certificate and agree on keys. It sends an HTTP GET, which may pass a CDN or load balancer. The server responds, and the browser parses the HTML, fetches CSS, JS and images, then lays out and paints.",
+   "followUp": {
+    "q": "What changes with HTTP/3?",
+    "a": "One QUIC handshake over UDP replaces the separate TCP and TLS handshakes."
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What do the OSI layers mean in practice?",
+   "a": "Mostly vocabulary. Layer 7 is the application (HTTP, DNS), layer 4 is transport between programs (TCP, UDP), layer 3 is IP between computers, layer 2 is the local link (Ethernet, Wi-Fi). A layer 4 load balancer sees only IPs and ports; a layer 7 one reads the HTTP request. The internet itself follows the simpler four-layer TCP/IP model.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What does 10.0.1.0/24 mean, and how many addresses does it have?",
+   "a": "The first 24 bits (10.0.1) are the network part, and the remaining 8 bits number the devices: 2⁸ = 256 addresses. 254 are usable in an ordinary subnet, because the first is the network address and the last is broadcast. AWS reserves 5, leaving 251.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does a machine send a packet to another one?",
+   "a": "It checks whether the destination is in its own subnet. If so, it uses ARP to find the MAC address and sends directly. If not, it sends to the default gateway, and each router forwards it by the longest matching prefix. MAC addresses change at every hop; the destination IP stays the same unless NAT rewrites it.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How does NAT work, and why do we need it?",
+   "a": "Private addresses aren't routed on the public internet, and public IPv4 addresses are scarce. The router replaces the private source address and port with its public address and a chosen port, stores the mapping, and reverses it for replies. Many devices can then share one public address.",
+   "bullets": [
+    "Side effect: connections started from outside have no mapping, so they need port forwarding.",
+    "It isn't a replacement for a firewall."
+   ],
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How can one server handle thousands of clients on port 443?",
+   "a": "A TCP connection is identified by four values: source IP, source port, destination IP and destination port. Every client has a different IP or ephemeral port, so each connection is distinct even though the server side is always the same IP and 443.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Your app works on the machine but not from another one. What do you check?",
+   "a": "Whether it listens on 127.0.0.1, which accepts only local connections; 0.0.0.0 listens on every interface (a classic container bug). Then check the firewall or security group, and the port mapping.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}
