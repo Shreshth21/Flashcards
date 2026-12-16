@@ -53,19 +53,28 @@
     },
     {
       "name": "Trie nodes with child arrays",
-      "idea": "Node = children[26] + isEnd. insert creates missing nodes and marks the last; search needs the path AND isEnd; startsWith needs only the path.",
+      "idea": "Node = children[26] + isLeaf (a word ends here). insert creates missing nodes and marks the last; search needs the path AND isLeaf; startsWith needs only the path.",
       "time": "O(L) per op",
       "space": "O(total chars · 26)",
       "pseudocode": [
-        "insert(w): node = root; for c in w: node = node.child[c] (create if missing); node.end = true",
-        "find(s): node = root; for c in s: node = node.child[c]; if null: return null",
-        "search(w): n = find(w); return n != null and n.end",
-        "startsWith(p): return find(p) != null"
+        "insert(word):",
+        "  curr = root",
+        "  for x in word:",
+        "    if no child x: create it",
+        "    curr = child x",
+        "  curr.isLeaf = true",
+        "search(word):",
+        "  curr = root",
+        "  for x in word:",
+        "    if no child x: return false",
+        "    curr = child x",
+        "  return curr.isLeaf",
+        "startsWith(prefix): same walk as search, but return true at the end"
       ],
-      "java": "class Trie {\n    private static class Node {\n        Node[] child = new Node[26];\n        boolean end;\n    }\n\n    private final Node root = new Node();\n\n    public void insert(String word) {\n        Node n = root;\n        for (char c : word.toCharArray()) {\n            if (n.child[c - 'a'] == null) n.child[c - 'a'] = new Node();\n            n = n.child[c - 'a'];\n        }\n        n.end = true;\n    }\n\n    public boolean search(String word) {\n        Node n = find(word);\n        return n != null && n.end;\n    }\n\n    public boolean startsWith(String prefix) {\n        return find(prefix) != null;\n    }\n\n    private Node find(String s) {\n        Node n = root;\n        for (char c : s.toCharArray()) {\n            n = n.child[c - 'a'];\n            if (n == null) return null;\n        }\n        return n;\n    }\n}",
-      "source": "added",
+      "java": "class Trie {\n\n    //inner class\n    private static class TrieNode {\n        TrieNode[] children;\n        boolean isLeaf;\n\n        public TrieNode() {\n            children  = new TrieNode[26];\n            isLeaf = false;\n        }\n\n        public boolean containsKey(char x){\n            return children[x - 'a'] != null;\n        }\n\n        public TrieNode get(char x){\n            return children[x - 'a'];\n        }\n\n        public void put(char x){\n            children[x - 'a'] = new TrieNode();\n        }\n    }\n\n    //root node\n    private final TrieNode root;\n\n    //initialise root node from constructor\n    public Trie(){\n        root = new TrieNode();\n    }\n\n    public void insert(String word) {\n        TrieNode curr = root;\n        int n = word.length();\n        for(int i=0; i<n; i++){\n            char x = word.charAt(i);\n            if(!curr.containsKey(x)) curr.put(x);\n            curr = curr.get(x);\n        }\n        curr.isLeaf = true;\n    }\n\n    public boolean search(String word) {\n        TrieNode curr = root;\n        int n = word.length();\n        for(int i=0; i<n; i++){\n            char x = word.charAt(i);\n            if(!curr.containsKey(x)) return false;\n            curr = curr.get(x);\n        }\n        return curr.isLeaf;\n    }\n\n    public boolean startsWith(String prefix) {\n        TrieNode curr = root;\n        int n = prefix.length();\n        for(int i=0; i<n; i++){\n            char x = prefix.charAt(i);\n            if(!curr.containsKey(x)) return false;\n            curr = curr.get(x);\n        }\n        return true;\n    }\n}",
+      "source": "notes",
       "optimal": true,
-      "codeBy": "claude",
+      "codeBy": "you",
       "visual": {
         "input": "insert apple, search app, startsWith app, insert app, search app",
         "steps": [
@@ -443,7 +452,7 @@
     {
       "name": "Prefix longer than any word",
       "io": "insert app; startsWith apple → false",
-      "why": "The path runs out at \"app\": find returns null, not the last node."
+      "why": "The path runs out at \"app\": return false as soon as a child is missing."
     }
   ]
 }

@@ -8,6 +8,75 @@ Approaches from the notes that are not listed here only describe the idea, so th
 """
 
 YOURS = {
+ 'implement-trie-prefix-tree': {
+  'Trie nodes with child arrays': dict(java='''
+class Trie {
+
+    //inner class
+    private static class TrieNode {
+        TrieNode[] children;
+        boolean isLeaf;
+
+        public TrieNode() {
+            children  = new TrieNode[26];
+            isLeaf = false;
+        }
+
+        public boolean containsKey(char x){
+            return children[x - 'a'] != null;
+        }
+
+        public TrieNode get(char x){
+            return children[x - 'a'];
+        }
+
+        public void put(char x){
+            children[x - 'a'] = new TrieNode();
+        }
+    }
+
+    //root node
+    private final TrieNode root;
+
+    //initialise root node from constructor
+    public Trie(){
+        root = new TrieNode();
+    }
+
+    public void insert(String word) {
+        TrieNode curr = root;
+        int n = word.length();
+        for(int i=0; i<n; i++){
+            char x = word.charAt(i);
+            if(!curr.containsKey(x)) curr.put(x);
+            curr = curr.get(x);
+        }
+        curr.isLeaf = true;
+    }
+
+    public boolean search(String word) {
+        TrieNode curr = root;
+        int n = word.length();
+        for(int i=0; i<n; i++){
+            char x = word.charAt(i);
+            if(!curr.containsKey(x)) return false;
+            curr = curr.get(x);
+        }
+        return curr.isLeaf;
+    }
+
+    public boolean startsWith(String prefix) {
+        TrieNode curr = root;
+        int n = prefix.length();
+        for(int i=0; i<n; i++){
+            char x = prefix.charAt(i);
+            if(!curr.containsKey(x)) return false;
+            curr = curr.get(x);
+        }
+        return true;
+    }
+}'''),
+ },
  'construct-binary-tree-from-preorder-and-inorder-traversal': {
   'Index map + preorder pointer': dict(java='''
 Integer preIndex = 0;
