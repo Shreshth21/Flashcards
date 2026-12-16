@@ -1,0 +1,117 @@
+{
+ "slug": "os-memory",
+ "title": "Memory, files and I/O",
+ "kind": "concept",
+ "group": "Operating systems",
+ "blurb": "Virtual memory, paging, page faults, stack vs heap, swap, OOM, file descriptors, epoll, containers.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Virtual memory",
+   "bullets": [
+    "Each process sees its own private addresses. Page tables map them to real memory in pages, often 4 KB.",
+    "The TLB caches recent translations. A page fault means the page isn't mapped right now.",
+    "Too much swapping is thrashing: the machine is busy moving pages, not working."
+   ]
+  },
+  {
+   "heading": "Files and I/O",
+   "bullets": [
+    "An open file, socket or pipe is a file descriptor: a small number.",
+    "Writes land in the page cache first. fsync pushes them to the disk.",
+    "epoll lets one thread watch thousands of sockets."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Stack",
+   "v": "One per thread; function calls; automatic; small."
+  },
+  {
+   "k": "Heap",
+   "v": "Shared; created on request; freed by you or a garbage collector."
+  },
+  {
+   "k": "Minor / major fault",
+   "v": "Page is in memory already · must be read from disk."
+  },
+  {
+   "k": "Page replacement",
+   "v": "FIFO, LRU, clock (a cheap LRU)."
+  },
+  {
+   "k": "OOM killer",
+   "v": "When memory runs out, Linux picks a process and kills it."
+  },
+  {
+   "k": "inode",
+   "v": "A file's details; the name lives in the directory."
+  },
+  {
+   "k": "Too many open files",
+   "v": "A descriptor limit was hit, often because of a leak."
+  },
+  {
+   "k": "Container",
+   "v": "Namespaces (what it sees) + cgroups (what it uses)."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is virtual memory and why do we have it?",
+   "a": "Every process gets its own address space, and the hardware translates each address to real memory. It gives isolation (you can't touch another process), simplicity (every program sees a clean range), and lets memory be shared, loaded on demand or moved to disk.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is a page fault? Is it an error?",
+   "a": "Usually not. The program touched a page that isn't mapped yet, so the CPU asks the kernel. If the page can be set up from memory it's a minor fault; if it must be read from disk it's a major one, and far slower. Only an invalid address is an error: a segmentation fault.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Stack vs heap?",
+   "a": "The stack holds each call's local variables and is freed automatically on return; every thread has one. The heap holds data that outlives a call and is shared by all threads. Deep recursion overflows the stack; keeping references you don't need fills the heap.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How can one thread serve thousands of connections?",
+   "a": "It doesn't wait on any single one. It registers all sockets with epoll and asks \"which are ready?\", then handles only those. Nginx, Node.js and Netty work this way. The rule: never block that thread.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "You called write() and the power failed. Is the data safe?",
+   "a": "Not necessarily. write usually only copies it to the page cache, and the kernel writes it to disk later. fsync waits until it's on the device. Databases call fsync on their log at commit, which is why commits cost time.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "A Linux server is slow. How do you investigate?",
+   "a": "Check each resource in turn. CPU: top, and load against the number of cores. Memory: free -h (look at \"available\") and swap activity in vmstat 1. Disk: iostat -x. Network: ss -s. Then find the process, and look inside it: a thread dump for Java.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

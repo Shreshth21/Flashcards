@@ -1,0 +1,139 @@
+{
+ "slug": "js-async",
+ "title": "Event loop and promises",
+ "kind": "concept",
+ "group": "JavaScript",
+ "blurb": "Call stack, tasks and microtasks, promises, async/await, Promise.all and friends, common mistakes.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Event loop",
+   "bullets": [
+    "JavaScript runs your code on one thread: one thing at a time, each to the end.",
+    "When the stack is empty: run all microtasks (promise callbacks), then one task (timer, click, network event), and repeat.",
+    "A long calculation blocks everything, including clicks and painting."
+   ]
+  },
+  {
+   "heading": "Promises",
+   "bullets": [
+    "Pending, then fulfilled or rejected, once. then returns a new promise, so calls chain.",
+    "async functions always return a promise. await pauses that function, not the thread."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Microtasks",
+   "v": "Promise callbacks, queueMicrotask. All run before the next task."
+  },
+  {
+   "k": "Tasks",
+   "v": "setTimeout, events, messages."
+  },
+  {
+   "k": "Promise.all",
+   "v": "All results, or the first rejection."
+  },
+  {
+   "k": "Promise.allSettled",
+   "v": "Waits for all; each has a status. Never rejects."
+  },
+  {
+   "k": "Promise.race",
+   "v": "The first to settle, either way."
+  },
+  {
+   "k": "Promise.any",
+   "v": "The first to succeed."
+  },
+  {
+   "k": "setTimeout(f, 0)",
+   "v": "As soon as possible, after the current code and microtasks."
+  },
+  {
+   "k": "AbortController",
+   "v": "Cancels a fetch."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does the event loop work?",
+   "a": "Your code runs on one call stack. Slow work such as timers and network is handled outside it, and its callbacks are queued. When the stack is empty, the loop runs every waiting microtask, then one task, then may repaint, and repeats. So callbacks never interrupt running code.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "In what order does this print?",
+   "a": "A, D, C, B. The plain code runs first (A, D). Then microtasks, so the promise callback (C). Then the timer task (B), even with a delay of 0.",
+   "code": {
+    "lang": "ts",
+    "code": "console.log('A');\nsetTimeout(() => console.log('B'), 0);\nPromise.resolve().then(() => console.log('C'));\nconsole.log('D');"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Run requests one after another vs at the same time?",
+   "a": "await in a loop waits for each one before starting the next. If they don't depend on each other, start them together and await Promise.all.",
+   "code": {
+    "lang": "ts",
+    "code": "// One by one: total = sum of the times\nfor (const id of ids) users.push(await getUser(id));\n\n// Together: total = the slowest one\nconst users2 = await Promise.all(ids.map(getUser));"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Promise.all vs allSettled vs race vs any?",
+   "a": "all: every result, but rejects as soon as one fails. allSettled: waits for all and reports each. race: settles with the first to finish, good or bad. any: the first success, rejecting only if all fail.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How do errors work with async/await?",
+   "a": "A rejected promise makes await throw, so use try/catch. Without await or .catch, the error escapes as an unhandled rejection. Note that fetch only rejects on network failure; a 404 or 500 still resolves, so check response.ok.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Why doesn't await work inside forEach?",
+   "a": "forEach ignores the promises its callback returns, so the code after it runs before the work is done. Use for…of to go in order, or Promise.all with map to go in parallel.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "JavaScript is single threaded. How does it handle many requests?",
+   "a": "It doesn't wait. The browser or Node.js handles I/O in the background and queues a callback when it's ready, so one thread can juggle many requests. Heavy CPU work is the weak spot: move it to a Web Worker or worker thread.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

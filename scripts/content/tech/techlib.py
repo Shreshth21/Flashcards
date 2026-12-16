@@ -1,5 +1,5 @@
 """
-Helpers for the Tech deck (Java, Spring, SQL, React, Next.js, Postgres, MongoDB, Networks): building cards and
+Helpers for the Tech deck (Java and Spring to DevOps, networks, operating systems and AI): building cards and
 topics, checking them, and writing content/tech/catalog.json and content/tech/chapters/<slug>.json.
 
 Each topic ("chapter") has:
@@ -18,7 +18,7 @@ import textwrap
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'content', 'tech')
 
-GROUPS = ['Java', 'Spring', 'SQL', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Networks']
+GROUPS = ['Java', 'Spring', 'SQL', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
 COMPANY = {'P': 'product', 'F': 'fintech', 'S': 'service'}
 VERSIONS = {'Java 8', 'Java 17+', 'Java 21'}
 LANGS = {'java', 'sql', 'ts'}

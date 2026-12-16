@@ -128,102 +128,207 @@
    "group": "SQL"
   },
   {
+   "slug": "js-core",
+   "title": "Scope, closures and this",
+   "number": 19,
+   "kind": "concept",
+   "group": "JavaScript"
+  },
+  {
+   "slug": "js-async",
+   "title": "Event loop and promises",
+   "number": 20,
+   "kind": "concept",
+   "group": "JavaScript"
+  },
+  {
+   "slug": "typescript",
+   "title": "TypeScript",
+   "number": 21,
+   "kind": "concept",
+   "group": "JavaScript"
+  },
+  {
    "slug": "react-core",
    "title": "Rendering and hooks",
-   "number": 19,
+   "number": 22,
    "kind": "concept",
    "group": "React"
   },
   {
    "slug": "react-advanced",
    "title": "Performance and modern React",
-   "number": 20,
+   "number": 23,
    "kind": "concept",
    "group": "React"
   },
   {
    "slug": "nextjs",
    "title": "Next.js essentials",
-   "number": 21,
+   "number": 24,
    "kind": "concept",
    "group": "Next.js"
   },
   {
    "slug": "postgres",
    "title": "Postgres essentials",
-   "number": 22,
+   "number": 25,
    "kind": "concept",
    "group": "Postgres"
   },
   {
    "slug": "mongodb",
    "title": "MongoDB essentials",
-   "number": 23,
+   "number": 26,
    "kind": "concept",
    "group": "MongoDB"
   },
   {
+   "slug": "ms-patterns",
+   "title": "Microservices patterns",
+   "number": 27,
+   "kind": "concept",
+   "group": "Microservices"
+  },
+  {
+   "slug": "kafka",
+   "title": "Kafka",
+   "number": 28,
+   "kind": "concept",
+   "group": "Microservices"
+  },
+  {
+   "slug": "redis",
+   "title": "Redis",
+   "number": 29,
+   "kind": "concept",
+   "group": "Redis"
+  },
+  {
+   "slug": "docker",
+   "title": "Docker",
+   "number": 30,
+   "kind": "concept",
+   "group": "DevOps"
+  },
+  {
+   "slug": "kubernetes",
+   "title": "Kubernetes",
+   "number": 31,
+   "kind": "concept",
+   "group": "DevOps"
+  },
+  {
+   "slug": "cicd",
+   "title": "CI/CD",
+   "number": 32,
+   "kind": "concept",
+   "group": "DevOps"
+  },
+  {
    "slug": "net-basics",
    "title": "URL journey and IP",
-   "number": 24,
+   "number": 33,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-dns",
    "title": "DNS",
-   "number": 25,
+   "number": 34,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-tcp-udp",
    "title": "TCP and UDP",
-   "number": 26,
+   "number": 35,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-http",
    "title": "HTTP essentials",
-   "number": 27,
+   "number": 36,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-tls",
    "title": "HTTPS and TLS",
-   "number": 28,
+   "number": 37,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-http-versions",
    "title": "HTTP/1.1, 2 and 3",
-   "number": 29,
+   "number": 38,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-realtime",
    "title": "WebSocket, SSE and gRPC",
-   "number": 30,
+   "number": 39,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-edge",
    "title": "Proxies and debugging",
-   "number": 31,
+   "number": 40,
    "kind": "concept",
    "group": "Networks"
   },
   {
    "slug": "net-cloud",
    "title": "VPC and Kubernetes",
-   "number": 32,
+   "number": 41,
    "kind": "concept",
    "group": "Networks"
+  },
+  {
+   "slug": "os-processes",
+   "title": "Processes, threads and scheduling",
+   "number": 42,
+   "kind": "concept",
+   "group": "Operating systems"
+  },
+  {
+   "slug": "os-sync",
+   "title": "Locks and deadlocks",
+   "number": 43,
+   "kind": "concept",
+   "group": "Operating systems"
+  },
+  {
+   "slug": "os-memory",
+   "title": "Memory, files and I/O",
+   "number": 44,
+   "kind": "concept",
+   "group": "Operating systems"
+  },
+  {
+   "slug": "ai-llm",
+   "title": "How LLMs work",
+   "number": 45,
+   "kind": "concept",
+   "group": "AI"
+  },
+  {
+   "slug": "ai-rag",
+   "title": "Embeddings and RAG",
+   "number": 46,
+   "kind": "concept",
+   "group": "AI"
+  },
+  {
+   "slug": "ai-apps",
+   "title": "Building with AI",
+   "number": 47,
+   "kind": "concept",
+   "group": "AI"
   }
  ]
 }

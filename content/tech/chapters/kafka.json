@@ -1,0 +1,135 @@
+{
+ "slug": "kafka",
+ "title": "Kafka",
+ "kind": "concept",
+ "group": "Microservices",
+ "blurb": "Topics and partitions, consumer groups, ordering, delivery guarantees, replication, lag, dead letters.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Model",
+   "bullets": [
+    "A topic is a log split into partitions. Events are appended and kept for a set time, not deleted when read.",
+    "Same key → same partition → order kept. There is no order across partitions.",
+    "In a consumer group, each partition goes to one consumer. So partitions are the limit on parallel consumers."
+   ]
+  },
+  {
+   "heading": "Reliability",
+   "bullets": [
+    "Each partition has a leader and followers. acks=all waits for every in-sync replica.",
+    "Usual setup: replication factor 3, min.insync.replicas 2, acks=all.",
+    "Default thinking: at least once. Expect duplicates and make consumers idempotent."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Offset",
+   "v": "A consumer's position in a partition."
+  },
+  {
+   "k": "ISR",
+   "v": "In-sync replicas: the copies that are caught up."
+  },
+  {
+   "k": "acks=0 / 1 / all",
+   "v": "Don't wait · leader only · all in-sync replicas."
+  },
+  {
+   "k": "Rebalance",
+   "v": "Partitions are shared out again when consumers join or leave."
+  },
+  {
+   "k": "Lag",
+   "v": "How far behind a group is. The number to alert on."
+  },
+  {
+   "k": "Compaction",
+   "v": "Keeps at least the latest event per key."
+  },
+  {
+   "k": "KRaft",
+   "v": "Kafka's own metadata quorum. ZooKeeper is gone since 4.0."
+  },
+  {
+   "k": "DLT",
+   "v": "Dead-letter topic: where events go after repeated failures."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Topic, partition, consumer group: how do they fit together?",
+   "a": "A topic is split into partitions, spread over brokers. Producers append to a partition chosen by the key. Within a group, each partition is read by exactly one consumer, so a group shares the work. Different groups each get every event.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How do you guarantee order in Kafka?",
+   "a": "Order is kept only inside a partition. Use a key, such as the order id, so related events land in the same partition. Keep the idempotent producer on so retries can't reorder. Remember that adding partitions changes which partition a key maps to.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "You have 6 partitions and 8 consumers in a group. What happens?",
+   "a": "Two consumers sit idle, because a partition is read by only one consumer in the group. For more parallelism, add partitions, or process faster inside each consumer.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "At most once, at least once, exactly once?",
+   "a": "Commit the offset before processing: at most once, so a crash loses events. Commit after: at least once, so a crash repeats them. Exactly once is available within Kafka (read, process, write back) using transactions. Once you touch an outside system, use at least once plus an idempotent consumer.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Why can acks=all still lose data, and how do you prevent it?",
+   "a": "acks=all waits for the in-sync replicas, but that set can shrink to the leader alone. Set min.insync.replicas to 2 with replication factor 3: writes then fail when there aren't two copies, and you keep working with one broker down.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Consumer lag keeps growing. What do you do?",
+   "a": "Processing is slower than arrival. Find out why first: a slow database or API call, a poison message being retried, or frequent rebalances. Then make processing faster (batch, parallelise), add consumers up to the number of partitions, and add partitions if needed.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "One bad message keeps failing. How do you handle it?",
+   "a": "Don't block the partition forever. Retry a few times with a delay, then send it to a dead-letter topic with the error and move on. Alert on that topic, and have a way to replay. If order matters, also hold back later events for the same key.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "Kafka vs RabbitMQ?",
+   "a": "Kafka is a log: events stay, many groups read at their own pace, replay is possible, and throughput is very high. RabbitMQ is a classic broker: flexible routing and per-message acknowledgement, and messages normally disappear once handled. Event streams suit Kafka; task queues often suit RabbitMQ.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

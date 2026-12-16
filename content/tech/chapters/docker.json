@@ -1,0 +1,117 @@
+{
+ "slug": "docker",
+ "title": "Docker",
+ "kind": "concept",
+ "group": "DevOps",
+ "blurb": "Images vs containers vs VMs, layers and caching, multi-stage builds, volumes, CMD vs ENTRYPOINT.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Ideas",
+   "bullets": [
+    "An image is a read-only package of your app and what it needs. A container is a running instance of it.",
+    "Containers share the host's kernel, so they're light and start fast. A VM brings its own operating system.",
+    "What a container writes disappears with it. Keep data in volumes."
+   ]
+  },
+  {
+   "heading": "Good images",
+   "bullets": [
+    "Layers are cached in order: copy dependency files first, code last.",
+    "Multi-stage: build with the full toolchain, ship only the result on a small base.",
+    "Run as a non-root user, pin versions, and never put secrets in an image."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Layer",
+   "v": "The change one instruction makes; reused if nothing above it changed."
+  },
+  {
+   "k": "Volume vs bind mount",
+   "v": "Managed by Docker · a folder of the host."
+  },
+  {
+   "k": "EXPOSE vs -p",
+   "v": "Documentation only · actually opens the port."
+  },
+  {
+   "k": "COPY vs ADD",
+   "v": "Use COPY; ADD also unpacks archives and fetches URLs."
+  },
+  {
+   "k": ".dockerignore",
+   "v": "Keeps node_modules, .git and secrets out of the build."
+  },
+  {
+   "k": "Compose",
+   "v": "Runs several containers together from one file."
+  },
+  {
+   "k": "Registry",
+   "v": "Where images are stored: Docker Hub, ECR."
+  },
+  {
+   "k": "Tag vs digest",
+   "v": "A tag can move to another image; a digest never does."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Container vs virtual machine?",
+   "a": "A VM runs a full guest operating system on virtual hardware: strong isolation, but heavy and slower to start. A container is an isolated process that shares the host's kernel, using namespaces to limit what it sees and cgroups to limit what it uses. Containers are lighter; VMs isolate better.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How do you make a Docker build fast?",
+   "a": "Order the Dockerfile from what changes least to what changes most. Copy the dependency file and install first, then copy the source. A code change then reuses the cached dependency layer. Use .dockerignore to keep the build context small.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is a multi-stage build?",
+   "a": "Several FROM stages in one Dockerfile. The first has the JDK and Maven to build; the last copies only the jar onto a small runtime image. The result is smaller and has fewer tools for an attacker to use.",
+   "bullets": [
+    "FROM maven:… AS build → mvn package",
+    "FROM eclipse-temurin:21-jre → COPY --from=build target/app.jar",
+    "USER app → ENTRYPOINT [\"java\", \"-jar\", \"app.jar\"]"
+   ],
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "CMD vs ENTRYPOINT?",
+   "a": "ENTRYPOINT is the program that always runs. CMD gives default arguments, which docker run can replace. Use the JSON form, [\"java\", \"-jar\", \"app.jar\"]: the shell form wraps your app in sh, so your app may never receive the stop signal and gets killed without cleaning up.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Your container exits straight away. How do you debug it?",
+   "a": "A container lives as long as its main process. Check docker logs, then docker inspect for the exit code: 137 means it was killed (often out of memory), 143 that it was asked to stop, 1 is usually an app error. Then start it with a shell instead: docker run -it --entrypoint sh image.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

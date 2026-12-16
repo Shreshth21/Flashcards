@@ -13,7 +13,7 @@ import { makeChapterDeck, type ChapterContent, type ChapterEntry, type SdCardRef
 export const TECH_DECK = 'tech'
 
 /** Topics in the order Browse lists them. */
-export const TECH_GROUPS = ['Java', 'Spring', 'SQL', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Networks']
+export const TECH_GROUPS = ['Java', 'Spring', 'SQL', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
 
 /** Where networks are learned; this deck is for revising them. */
 export const NETWORKS_COURSE = 'https://learn.shreshthverma.com/networks'
