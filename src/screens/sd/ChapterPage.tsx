@@ -119,6 +119,14 @@ export default function ChapterPage({ deck = sd }: { deck?: ChapterDeck }) {
         </Button>
       )}
 
+      {c.lessons && c.lessons.length > 0 && (
+        <RowGroup label={c.lessons.length > 1 ? 'Learn it in full' : undefined}>
+          {c.lessons.map((l) => (
+            <ListRow key={l.url} href={l.url} title={c.lessons!.length > 1 ? l.title : `Full lesson: ${l.title}`} />
+          ))}
+        </RowGroup>
+      )}
+
       <div className="@4xl:hidden">
         <Segmented label="Section" value={tab} onChange={setTab} options={tabs.map((t) => ({ ...t, label: t.value === 'cards' ? 'Cards' : t.label }))} />
       </div>

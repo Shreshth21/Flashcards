@@ -4,7 +4,7 @@ import { BROWSE_STATE } from '../../components/browseList'
 import { DeckHeader } from '../../components/DeckSwitcher'
 import { CheckToggle, ChipGroup, ConfirmSheet, EmptyState, GroupHeader, ListRow, Page, RowCard, Button } from '../../components/ui'
 import type { Chapter } from '../../content/chapterDeck'
-import { COMPANIES, COMPANY_CAVEAT, TECH_GROUPS, inFocus, tech, type CompanyFocus } from '../../content/tech'
+import { COMPANIES, COMPANY_CAVEAT, TECH_GROUPS, NETWORKS_COURSE, inFocus, tech, type CompanyFocus } from '../../content/tech'
 import { useCards } from '../../data/hooks'
 import { markChapterRead, unmarkChapterRead } from '../../data/sd'
 
@@ -95,7 +95,10 @@ export default function BrowseTech() {
           return (
             <section key={g} className="flex flex-col gap-2">
               <GroupHeader title={g} meta={`${read}/${all.length}`} progress={all.length ? read / all.length : 0} progressLabel={`${g}: read`} />
-              <RowCard>{items.map(row)}</RowCard>
+              <RowCard>
+                {g === 'Networks' && <ListRow href={NETWORKS_COURSE} tone="accent" title="Learn networks from scratch" subtitle="11 illustrated lessons on learn.shreshthverma.com" />}
+                {items.map(row)}
+              </RowCard>
             </section>
           )
         })}

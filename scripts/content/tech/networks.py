@@ -5,6 +5,8 @@ Load balancing, caching, CDN, rate limiting and real-time design go deeper in th
 """
 from techlib import card, topic
 
+COURSE = 'https://learn.shreshthverma.com/networks/'
+
 BASICS = topic(
     'net-basics', 'URL journey and IP', 'Networks',
     'What happens when you type a URL, layers, IP and subnets, ports, NAT, routing.',
@@ -54,6 +56,7 @@ BASICS = topic(
         card('Your app works on the machine but not from another one. What do you check?',
              'Whether it listens on 127.0.0.1, which accepts only local connections; 0.0.0.0 listens on every interface (a classic container bug). Then check the firewall or security group, and the port mapping.'),
     ],
+    lessons=[('What happens when you type a URL', COURSE + 'type-a-url'), ('IP, subnets, ports and NAT', COURSE + 'ip-addresses')],
 )
 
 DNS = topic(
@@ -96,6 +99,7 @@ DNS = topic(
         card('Can DNS do load balancing and failover?',
              'Yes: return several addresses, the nearest one, or stop returning a dead one. The weakness is caching, since clients keep the old address until the TTL expires (and some keep it longer). So it\'s used to choose a region, with a real load balancer behind it.', co='PF'),
     ],
+    lessons=[('DNS', COURSE + 'dns')],
 )
 
 TCP = topic(
@@ -141,6 +145,7 @@ TCP = topic(
         card('Connection refused vs connection timed out?',
              'Refused: the machine replied with RST, so it\'s up but nothing is listening on that port. Timed out: nothing came back, usually a firewall or security group dropping packets, a wrong address, or a dead machine.'),
     ],
+    lessons=[('TCP and UDP', COURSE + 'tcp-udp')],
 )
 
 HTTP = topic(
@@ -185,6 +190,7 @@ HTTP = topic(
         card('How do you make a login cookie safe?',
              'A long random session id, with HttpOnly (scripts can\'t read it), Secure (HTTPS only) and SameSite=Lax or Strict (not sent on most cross-site requests). Add an expiry, and create a new id at login.', co='PF'),
     ],
+    lessons=[('HTTP', COURSE + 'http')],
 )
 
 TLS = topic(
@@ -231,6 +237,7 @@ TLS = topic(
         card('What can someone on the network still see with HTTPS?',
              'The IP addresses, the amount and timing of data, and usually the site\'s name, from DNS or the SNI field. Not the path, headers, cookies or content.', co='PF'),
     ],
+    lessons=[('HTTPS and TLS', COURSE + 'https-tls')],
 )
 
 VERSIONS = topic(
@@ -269,6 +276,7 @@ VERSIONS = topic(
         card('Why use a connection pool for outgoing calls?',
              'It saves the TCP and TLS handshakes and slow start on every call, and limits how many connections you open. Set three timeouts: waiting for a free connection, connecting, and reading. Without them, one slow service can tie up all your threads.', co='PFS'),
     ],
+    lessons=[('HTTP/1.1, HTTP/2 and HTTP/3', COURSE + 'http-versions')],
 )
 
 REALTIME = topic(
@@ -306,6 +314,7 @@ REALTIME = topic(
         card('After moving to gRPC, one server gets all the traffic. Why?',
              'gRPC keeps one long-lived HTTP/2 connection and sends many calls over it. A layer 4 balancer (or a plain Kubernetes Service) balances connections, so all calls stay on one server. Use a layer 7 balancer or client-side balancing.'),
     ],
+    lessons=[('WebSockets, SSE and gRPC', COURSE + 'realtime-grpc')],
 )
 
 EDGE = topic(
@@ -346,6 +355,7 @@ EDGE = topic(
         card('Latency vs bandwidth?',
              'Latency is the time for one trip; bandwidth is how much fits through at once. Small API calls are limited by latency, so more bandwidth doesn\'t help: make fewer round trips or move closer. Large downloads are limited by bandwidth.'),
     ],
+    lessons=[('In front of your server', COURSE + 'front-of-server'), ('Debugging a slow or broken site', COURSE + 'debugging')],
 )
 
 CLOUD = topic(
@@ -391,6 +401,7 @@ CLOUD = topic(
         card('What does a service mesh add, and when is it worth it?',
              'mTLS between services, retries, traffic splitting (send 5% to a new version) and metrics, without changing app code, by passing traffic through proxies. It\'s worth it with many services. For a handful, the extra complexity usually isn\'t.'),
     ],
+    lessons=[('Cloud networking', COURSE + 'cloud')],
 )
 
 TOPICS = [BASICS, DNS, TCP, HTTP, TLS, VERSIONS, REALTIME, EDGE, CLOUD]

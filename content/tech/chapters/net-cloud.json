@@ -118,5 +118,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "Cloud networking",
+   "url": "https://learn.shreshthverma.com/networks/cloud"
+  }
+ ]
 }

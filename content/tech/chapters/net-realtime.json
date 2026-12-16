@@ -98,5 +98,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "WebSockets, SSE and gRPC",
+   "url": "https://learn.shreshthverma.com/networks/realtime-grpc"
+  }
+ ]
 }

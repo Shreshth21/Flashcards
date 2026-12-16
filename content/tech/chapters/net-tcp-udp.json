@@ -124,5 +124,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "TCP and UDP",
+   "url": "https://learn.shreshthverma.com/networks/tcp-udp"
+  }
+ ]
 }

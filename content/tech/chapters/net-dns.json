@@ -110,5 +110,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "DNS",
+   "url": "https://learn.shreshthverma.com/networks/dns"
+  }
+ ]
 }

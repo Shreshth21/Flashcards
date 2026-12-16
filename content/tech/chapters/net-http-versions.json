@@ -100,5 +100,11 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "HTTP/1.1, HTTP/2 and HTTP/3",
+   "url": "https://learn.shreshthverma.com/networks/http-versions"
+  }
+ ]
 }

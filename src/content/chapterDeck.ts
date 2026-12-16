@@ -117,6 +117,8 @@ export interface ChapterContent {
   code?: { language: string; files: CodeFile[]; run?: string }
   /** Tech: the compact cheat sheet (the recap is the chapter's one-glance overview). */
   cheat?: CheatRow[]
+  /** Where the topic is taught in full, on another site. */
+  lessons?: { title: string; url: string }[]
 }
 
 export interface ChapterEntry {

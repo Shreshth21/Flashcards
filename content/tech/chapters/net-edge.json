@@ -108,5 +108,15 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "In front of your server",
+   "url": "https://learn.shreshthverma.com/networks/front-of-server"
+  },
+  {
+   "title": "Debugging a slow or broken site",
+   "url": "https://learn.shreshthverma.com/networks/debugging"
+  }
+ ]
 }

@@ -15,6 +15,9 @@ export const TECH_DECK = 'tech'
 /** Topics in the order Browse lists them. */
 export const TECH_GROUPS = ['Java', 'Spring', 'SQL', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Networks']
 
+/** Where networks are learned; this deck is for revising them. */
+export const NETWORKS_COURSE = 'https://learn.shreshthverma.com/networks'
+
 /** The kinds of company a card is asked at most, by public interview reports. */
 export const COMPANIES = [
   { id: 'product', label: 'Product' },

@@ -145,5 +145,15 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "What happens when you type a URL",
+   "url": "https://learn.shreshthverma.com/networks/type-a-url"
+  },
+  {
+   "title": "IP, subnets, ports and NAT",
+   "url": "https://learn.shreshthverma.com/networks/ip-addresses"
+  }
+ ]
 }

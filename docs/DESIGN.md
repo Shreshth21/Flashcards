@@ -236,7 +236,7 @@ title, use `CardHeader` or a `text-heading` heading. Never uppercase.
 
 ### ListRow
 
-`<ListRow title subtitle leading trailing to|onClick compact tone flush>`. 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis), and `trailing` is a `row-fit` slot, so a long button label there wraps too; `flush` is for rows inside a padded `Card` (text lines up with the card's
+`<ListRow title subtitle leading trailing to|href|onClick compact tone flush>` (`href`: another site, new tab, external icon). 48 px (compact 40), `px-4`. Titles always wrap (no ellipsis), and `trailing` is a `row-fit` slot, so a long button label there wraps too; `flush` is for rows inside a padded `Card` (text lines up with the card's
 content, the hover fill bleeds 8 px; the parent must be a flex column). `leading` is a
 `CheckMark`, `DifficultyDot`, `IndexTile` or icon; `trailing` is small muted tabular text, a `Badge` or a `sm` Button. Link rows get a
 chevron. `before` / `after` hold a control of their own beside the link (a `CheckToggle`: Browse problems,
