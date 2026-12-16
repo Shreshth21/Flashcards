@@ -107,5 +107,19 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "Embeddings and vector search",
+   "url": "https://learn.shreshthverma.com/ai/embeddings"
+  },
+  {
+   "title": "RAG, letting a model use your documents",
+   "url": "https://learn.shreshthverma.com/ai/rag"
+  },
+  {
+   "title": "Fine-tuning, and when not to",
+   "url": "https://learn.shreshthverma.com/ai/fine-tuning"
+  }
+ ]
 }

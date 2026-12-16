@@ -107,5 +107,19 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "How a language model works",
+   "url": "https://learn.shreshthverma.com/ai/how-llms-work"
+  },
+  {
+   "title": "Tokens, context and temperature",
+   "url": "https://learn.shreshthverma.com/ai/tokens-and-sampling"
+  },
+  {
+   "title": "Inside the transformer",
+   "url": "https://learn.shreshthverma.com/ai/inside-the-transformer"
+  }
+ ]
 }

@@ -116,5 +116,23 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "What an operating system does",
+   "url": "https://learn.shreshthverma.com/os/what-an-os-does"
+  },
+  {
+   "title": "Processes",
+   "url": "https://learn.shreshthverma.com/os/processes"
+  },
+  {
+   "title": "Threads",
+   "url": "https://learn.shreshthverma.com/os/threads"
+  },
+  {
+   "title": "CPU scheduling",
+   "url": "https://learn.shreshthverma.com/os/scheduling"
+  }
+ ]
 }

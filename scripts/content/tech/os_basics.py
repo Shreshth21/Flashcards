@@ -1,6 +1,8 @@
 """Operating system basics. The full lessons live at learn.shreshthverma.com/os. Checked against the Linux man pages, kernel docs and JEPs."""
 from techlib import card, topic
 
+COURSE = 'https://learn.shreshthverma.com/os/'
+
 PROC = topic(
     'os-processes', 'Processes, threads and scheduling', 'Operating systems',
     'Kernel and system calls, process vs thread, context switches, scheduling, virtual threads, signals.',
@@ -40,6 +42,7 @@ PROC = topic(
         card('What happens when you run a command in a shell?',
              'The shell calls fork to make a copy of itself, and the copy calls exec to load the program. The shell then waits for it to finish and collects its exit status. fork is cheap because memory pages are shared until one side writes (copy-on-write).', co='PF'),
     ],
+    lessons=[('What an operating system does', COURSE + 'what-an-os-does'), ('Processes', COURSE + 'processes'), ('Threads', COURSE + 'threads'), ('CPU scheduling', COURSE + 'scheduling')],
 )
 
 SYNC = topic(
@@ -78,6 +81,7 @@ SYNC = topic(
         card('Why wait in a while loop and not an if?',
              'After waking, another thread may already have taken the item, and threads can also wake for no reason (spurious wakeups). Checking the condition again in a loop makes both safe.'),
     ],
+    lessons=[('Race conditions and locks', COURSE + 'races-and-locks'), ('Deadlocks', COURSE + 'deadlocks')],
 )
 
 MEM = topic(
@@ -120,6 +124,7 @@ MEM = topic(
         card('A Linux server is slow. How do you investigate?',
              'Check each resource in turn. CPU: top, and load against the number of cores. Memory: free -h (look at "available") and swap activity in vmstat 1. Disk: iostat -x. Network: ss -s. Then find the process, and look inside it: a thread dump for Java.', co='SF'),
     ],
+    lessons=[('Memory', COURSE + 'memory'), ('Files and I/O', COURSE + 'files-and-io'), ('Talking processes, and containers', COURSE + 'ipc-and-containers'), ('Finding out why a server is slow', COURSE + 'debugging')],
 )
 
 TOPICS = [PROC, SYNC, MEM]

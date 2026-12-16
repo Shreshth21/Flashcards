@@ -15,8 +15,12 @@ export const TECH_DECK = 'tech'
 /** Topics in the order Browse lists them. */
 export const TECH_GROUPS = ['Java', 'Spring', 'SQL', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
 
-/** Where networks are learned; this deck is for revising them. */
-export const NETWORKS_COURSE = 'https://learn.shreshthverma.com/networks'
+/** Subjects with a full course on the learning site; this deck is for revising them. */
+export const COURSES: Record<string, { href: string; title: string; lessons: number }> = {
+  Networks: { href: 'https://learn.shreshthverma.com/networks', title: 'Learn networks from scratch', lessons: 11 },
+  'Operating systems': { href: 'https://learn.shreshthverma.com/os', title: 'Learn operating systems from scratch', lessons: 10 },
+  AI: { href: 'https://learn.shreshthverma.com/ai', title: 'Learn AI from scratch', lessons: 10 },
+}
 
 /** The kinds of company a card is asked at most, by public interview reports. */
 export const COMPANIES = [

@@ -1,6 +1,8 @@
 """AI basics for software engineers. The full lessons live at learn.shreshthverma.com/ai. Vendor neutral; checked against papers, OWASP 2026 and the MCP spec."""
 from techlib import card, topic
 
+COURSE = 'https://learn.shreshthverma.com/ai/'
+
 LLM = topic(
     'ai-llm', 'How LLMs work', 'AI',
     'Next-token prediction, tokens, context window, temperature, transformers and attention, hallucination.',
@@ -38,6 +40,7 @@ LLM = topic(
         card('Why not just paste every document into a big context window?',
              'You pay for every token on each request, it\'s slower, and models can miss details buried in long input. You also can\'t control who sees what. Picking the few relevant passages is usually cheaper and easier to check.', co='PF'),
     ],
+    lessons=[('How a language model works', COURSE + 'how-llms-work'), ('Tokens, context and temperature', COURSE + 'tokens-and-sampling'), ('Inside the transformer', COURSE + 'inside-the-transformer')],
 )
 
 RAG = topic(
@@ -77,6 +80,7 @@ RAG = topic(
         card('Your RAG bot gives wrong answers. How do you debug it?',
              'Look at the chunks it retrieved. If the right one is missing, fix retrieval: chunk size, hybrid search, reranking, filters. If it\'s there but ignored, fix the prompt or send fewer chunks. If the document itself is old, fix the source. Keep a set of real questions with known answers and rerun it after each change.', co='PF'),
     ],
+    lessons=[('Embeddings and vector search', COURSE + 'embeddings'), ('RAG, letting a model use your documents', COURSE + 'rag'), ('Fine-tuning, and when not to', COURSE + 'fine-tuning')],
 )
 
 APPS = topic(
@@ -118,6 +122,7 @@ APPS = topic(
         card('How would you cut the cost and delay of an LLM feature?',
              'Send fewer tokens, use a smaller model for easy requests, cache repeated answers and shared prompt starts, limit output length, and batch work that can wait. Stream the answer so it feels quick. Set timeouts and a fallback, as with any remote service.', co='PF'),
     ],
+    lessons=[('Prompting and structured output', COURSE + 'prompting'), ('Tools, agents and MCP', COURSE + 'tools-and-agents'), ('Quality and safety', COURSE + 'quality-and-safety'), ('AI in production', COURSE + 'ai-in-production')],
 )
 
 TOPICS = [LLM, RAG, APPS]
