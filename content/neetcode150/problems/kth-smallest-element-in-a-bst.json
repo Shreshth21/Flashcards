@@ -40,6 +40,538 @@
       "codeBy": "claude"
     },
     {
+      "name": "Recursive in-order with a counter",
+      "idea": "Keep a counter outside the recursion. Go all the way left, count the node, and if the counter equals k, that node is the answer; otherwise go right. Once found, every call just passes the answer up.",
+      "time": "O(h + k)",
+      "space": "O(h)",
+      "pseudocode": [
+        "count = 0   (shared by all calls)",
+        "kth(node, k):",
+        "  if node is null: return -1",
+        "  left = kth(node.left, k)",
+        "  if count == k: return left  // found",
+        "  count++",
+        "  if count == k: return node.val",
+        "  return kth(node.right, k)"
+      ],
+      "java": "private int count = 0;\n\npublic int kthSmallest(TreeNode root, int k) {\n    if (root == null) return -1;\n    int left = kthSmallest(root.left, k);\n    if (count == k) return left; // already found on the left: pass it up\n    count++;\n    if (count == k) return root.val;\n    return kthSmallest(root.right, k);\n}",
+      "source": "added",
+      "optimal": true,
+      "codeBy": "claude",
+      "visual": {
+        "input": "root = [5,3,6,2,4,null,null,1], k = 3",
+        "steps": [
+          {
+            "caption": "In-order: left, node, right. A BST comes out in sorted order, so count nodes as you reach them.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ]
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": []
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 0
+            }
+          },
+          {
+            "caption": "At 5: go left first.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 0
+            }
+          },
+          {
+            "caption": "At 3: go left first.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "compare",
+                  "t1": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5",
+                  "3"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 0
+            }
+          },
+          {
+            "caption": "At 2: go left first.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "compare",
+                  "t1": "compare",
+                  "t3": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5",
+                  "3",
+                  "2"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 0
+            }
+          },
+          {
+            "caption": "1 has no left child. Count it: 1, not 3 yet. No right child, so go back up.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "compare",
+                  "t1": "compare",
+                  "t3": "compare",
+                  "t7": "active"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5",
+                  "3",
+                  "2",
+                  "1"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 1
+            }
+          },
+          {
+            "caption": "Left of 2 is done. Count it: 2, not 3 yet. No right child, so go back up.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "compare",
+                  "t1": "compare",
+                  "t3": "active",
+                  "t7": "done"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5",
+                  "3",
+                  "2"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 2
+            }
+          },
+          {
+            "caption": "Left of 3 is done. Count it: 3 = k, so return 3.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "compare",
+                  "t1": "found",
+                  "t7": "done",
+                  "t3": "done"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5",
+                  "3"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 3
+            }
+          },
+          {
+            "caption": "Back at 5: count already equals k, so pass the answer up. No more counting.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "t0",
+                "nodes": [
+                  {
+                    "id": "t0",
+                    "val": "5",
+                    "left": "t1",
+                    "right": "t2"
+                  },
+                  {
+                    "id": "t1",
+                    "val": "3",
+                    "left": "t3",
+                    "right": "t4"
+                  },
+                  {
+                    "id": "t2",
+                    "val": "6",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t3",
+                    "val": "2",
+                    "left": "t7",
+                    "right": null
+                  },
+                  {
+                    "id": "t4",
+                    "val": "4",
+                    "left": null,
+                    "right": null
+                  },
+                  {
+                    "id": "t7",
+                    "val": "1",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "marks": {
+                  "t0": "active",
+                  "t7": "done",
+                  "t3": "done",
+                  "t1": "found"
+                }
+              },
+              {
+                "kind": "stack",
+                "label": "call stack",
+                "items": [
+                  "5"
+                ]
+              }
+            ],
+            "vars": {
+              "k": 3,
+              "count": 3
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "Iterative in-order, stop early",
       "idea": "Use a stack: go left as far as possible, pop, count; when the count hits k, return. Then move to the right child.",
       "time": "O(h + k)",
@@ -54,7 +586,6 @@
       ],
       "java": "public int kthSmallest(TreeNode root, int k) {\n    Deque<TreeNode> st = new ArrayDeque<>();\n    TreeNode cur = root;\n    while (true) {\n        while (cur != null) {\n            st.push(cur);\n            cur = cur.left;\n        }\n        cur = st.pop();\n        if (--k == 0) return cur.val;\n        cur = cur.right;\n    }\n}",
       "source": "added",
-      "optimal": true,
       "codeBy": "claude",
       "visual": {
         "input": "root = [5,3,6,2,4,null,null,1], k = 3",
@@ -525,18 +1056,20 @@
     }
   ],
   "pitfalls": [
+    "Recursive: check the counter right after the left call returns. Without that check the recursion keeps counting and loses the answer.",
+    "Make the counter an instance field, not static: LeetCode reuses the class, so a static one can keep its value between tests.",
     "Follow-up: with frequent inserts/deletes, store subtree sizes in each node to answer in O(h)."
   ],
   "edgeCases": [
     {
       "name": "k is the largest",
       "io": "[2,1,3], k=3 → 3",
-      "why": "The last pop is the answer: k is 1-based, so stop when --k reaches 0."
+      "why": "The last node visited is the answer: k is 1-based, so count the node first, then compare with k."
     },
     {
       "name": "No left child",
       "io": "[1,null,2], k=2 → 2",
-      "why": "After a pop, move to its right child, or right subtrees are skipped."
+      "why": "After visiting a node, go to its right child, or right subtrees are skipped."
     }
   ],
   "exampleDiagram": {
