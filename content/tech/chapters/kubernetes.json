@@ -1,0 +1,129 @@
+{
+ "slug": "kubernetes",
+ "title": "Kubernetes",
+ "kind": "concept",
+ "group": "DevOps",
+ "blurb": "Pods, Deployments, Services, probes, requests and limits, rolling updates, autoscaling, common errors.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Idea",
+   "bullets": [
+    "You describe the state you want; controllers keep making it true.",
+    "Deployment → ReplicaSet → Pods. A Service gives changing pods one stable name.",
+    "Control plane: API server, etcd (the data), scheduler, controllers. Each node runs a kubelet."
+   ]
+  },
+  {
+   "heading": "Running safely",
+   "bullets": [
+    "Startup probe: has it started? Liveness: restart if stuck. Readiness: send traffic or not.",
+    "Requests are used to place a pod; limits cap it. Over the CPU limit: slowed. Over memory: can be killed.",
+    "On shutdown a pod gets SIGTERM, then SIGKILL after 30 seconds by default."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Pod",
+   "v": "One or more containers sharing an IP. The smallest unit."
+  },
+  {
+   "k": "Deployment",
+   "v": "Stateless apps, with rolling updates and rollback."
+  },
+  {
+   "k": "StatefulSet",
+   "v": "Stable names and storage: databases."
+  },
+  {
+   "k": "DaemonSet",
+   "v": "One pod per node: log collectors."
+  },
+  {
+   "k": "Job / CronJob",
+   "v": "Runs to completion · on a schedule."
+  },
+  {
+   "k": "ConfigMap / Secret",
+   "v": "Settings · sensitive values (only encoded by default, not encrypted)."
+  },
+  {
+   "k": "HPA",
+   "v": "Changes the number of pods by CPU or other metrics."
+  },
+  {
+   "k": "kubectl",
+   "v": "get, describe, logs --previous, exec, rollout undo."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is the difference between a Pod, a Deployment and a Service?",
+   "a": "A Pod runs your containers and can disappear at any time. A Deployment keeps the number of pods you asked for and handles updates and rollbacks. A Service gives those pods one stable name and address and spreads traffic over the ready ones.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Liveness vs readiness vs startup probe?",
+   "a": "Readiness: if it fails, the pod stops receiving traffic but keeps running. Liveness: if it fails, the container is restarted. Startup: holds the other two back until a slow app has started. Never check the database in liveness: one database problem would restart every pod.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Requests vs limits?",
+   "a": "Requests are what the scheduler reserves when choosing a node. Limits are the maximum. Above its CPU limit a container is throttled, so it gets slow. Above its memory limit it can be killed (OOMKilled). For Java, leave room beyond the heap for threads and metaspace.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does a rolling update work, and how do you avoid downtime?",
+   "a": "New pods are added and old ones removed in steps; by default at most 25% extra and 25% missing. For zero downtime you need a correct readiness probe, graceful shutdown on SIGTERM, and database changes that work with both versions. kubectl rollout undo goes back.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "A pod is in CrashLoopBackOff. What do you do?",
+   "a": "It keeps starting and crashing, and Kubernetes waits longer each time. Run kubectl describe pod for events and the exit code, and kubectl logs --previous for the crashed container's output. Usual causes: missing config or secret, a failing liveness probe, out of memory, or a wrong command.",
+   "bullets": [
+    "ImagePullBackOff: wrong image name or no access.",
+    "Pending: no node has room for its requests."
+   ],
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How does autoscaling work?",
+   "a": "The HPA compares a metric with its target: new count = ceil(current pods × current ÷ target). With 4 pods at 90% CPU and a 60% target, that's 6. It needs CPU requests to be set. A separate node autoscaler adds machines when pods don't fit.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Are Kubernetes Secrets secure?",
+   "a": "Not by default. They're base64 encoded, not encrypted, and stored unencrypted in etcd. Turn on encryption at rest, limit access with RBAC, and consider an outside store such as AWS Secrets Manager or Vault.",
+   "companies": [
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

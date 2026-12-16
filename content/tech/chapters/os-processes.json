@@ -1,0 +1,120 @@
+{
+ "slug": "os-processes",
+ "title": "Processes, threads and scheduling",
+ "kind": "concept",
+ "group": "Operating systems",
+ "blurb": "Kernel and system calls, process vs thread, context switches, scheduling, virtual threads, signals.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Who does what",
+   "bullets": [
+    "The kernel controls the hardware. Programs run in user mode and ask it for things through system calls.",
+    "A process is a running program with its own memory. Threads run inside it and share that memory.",
+    "Each thread has its own stack and registers."
+   ]
+  },
+  {
+   "heading": "Sharing the CPU",
+   "bullets": [
+    "The scheduler gives each thread a short turn. Swapping threads is a context switch, and it costs time.",
+    "A waiting thread uses no CPU. That's why servers can have more threads than cores."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Process states",
+   "v": "New, ready, running, waiting (blocked), terminated."
+  },
+  {
+   "k": "fork / exec",
+   "v": "Copy this process · replace its program."
+  },
+  {
+   "k": "Zombie",
+   "v": "Finished, but its parent hasn't collected its exit status."
+  },
+  {
+   "k": "Orphan",
+   "v": "Its parent ended first; it gets adopted, usually by PID 1."
+  },
+  {
+   "k": "SIGTERM / SIGKILL",
+   "v": "Please stop (can be handled) · stop now (can't be)."
+  },
+  {
+   "k": "Round robin",
+   "v": "Equal turns in order."
+  },
+  {
+   "k": "Linux scheduler",
+   "v": "EEVDF, replacing CFS from kernel 6.6: fair shares, earliest deadline first."
+  },
+  {
+   "k": "Load average",
+   "v": "Threads running, waiting for CPU, or stuck in uninterruptible waits (often disk)."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Process vs thread?",
+   "a": "A process has its own memory, so one crash doesn't take down another, but starting and switching cost more. Threads in a process share memory and open files, so talking is cheap, but they can corrupt each other's data and need locks. Chrome uses processes for isolation; a Spring server uses threads.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is a context switch, and why does it cost?",
+   "a": "The CPU saves one thread's registers and loads another's. The direct cost is small, but the new thread finds caches full of someone else's data, and switching process also changes the memory map. Too many runnable threads means more switching and less work.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What happens on a system call?",
+   "a": "The program puts the request in registers and runs a special instruction. The CPU switches to kernel mode, the kernel checks and does the work, then returns to user mode. It costs more than a normal function call, which is why we buffer reads and writes.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How many threads should a pool have?",
+   "a": "For CPU-heavy work, about the number of cores. For work that mostly waits, more: roughly cores × (1 + wait time ÷ compute time). With 8 cores, 90 ms waiting and 10 ms computing, that's 80. Treat it as a start and measure. The database pool is often the real limit.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Virtual threads: what problem do they solve?",
+   "a": "A platform thread ties up an operating system thread even while waiting. Virtual threads (Java 21) are managed by the JVM: when one waits for I/O, its carrier thread runs another. So you can have huge numbers with simple blocking code. They help waiting work, not CPU-heavy work. Since JDK 24, synchronized no longer pins the carrier.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What happens when you run a command in a shell?",
+   "a": "The shell calls fork to make a copy of itself, and the copy calls exec to load the program. The shell then waits for it to finish and collects its exit status. fork is cheap because memory pages are shared until one side writes (copy-on-write).",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

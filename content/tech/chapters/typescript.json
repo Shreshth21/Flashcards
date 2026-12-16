@@ -1,0 +1,124 @@
+{
+ "slug": "typescript",
+ "title": "TypeScript",
+ "kind": "concept",
+ "group": "JavaScript",
+ "blurb": "Structural typing, unions and narrowing, type vs interface, generics, unknown vs any, utility types.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The idea",
+   "bullets": [
+    "Types are checked while you write and build, then removed. Nothing is checked at run time.",
+    "Structural typing: if the shape fits, the type fits, whatever its name."
+   ]
+  },
+  {
+   "heading": "Daily tools",
+   "bullets": [
+    "Unions plus narrowing (typeof, in, ===) let the compiler follow your checks.",
+    "Generics keep the link between input and output types.",
+    "Turn on strict. Validate data from outside (an API, a form) at run time, for example with Zod."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "any",
+   "v": "Turns checking off."
+  },
+  {
+   "k": "unknown",
+   "v": "Any value, but you must check it before use."
+  },
+  {
+   "k": "never",
+   "v": "Can't happen: a function that never returns, an impossible case."
+  },
+  {
+   "k": "Partial<T> / Required<T>",
+   "v": "All properties optional / required."
+  },
+  {
+   "k": "Pick<T, K> / Omit<T, K>",
+   "v": "Keep some properties / drop some."
+  },
+  {
+   "k": "Record<K, V>",
+   "v": "An object with keys K and values V."
+  },
+  {
+   "k": "keyof / typeof",
+   "v": "The property names of a type / the type of a value."
+  },
+  {
+   "k": "as const",
+   "v": "Keep exact literal values, read-only."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "type vs interface?",
+   "a": "Both describe object shapes. interface can be extended and declared again to add to it, which suits public APIs. type can also name unions, tuples and mapped types. Pick one style for objects; use type when you need a union.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "any vs unknown vs never?",
+   "a": "any switches off checking and spreads. unknown also accepts anything, but makes you check before using it, so it's the safe choice for outside data. never is the type with no values: use it to prove that every case is handled.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is a discriminated union?",
+   "a": "A union whose members share one literal field. Checking that field tells TypeScript which member you have. It's ideal for loading, error and success states, because impossible combinations can't be written.",
+   "code": {
+    "lang": "ts",
+    "code": "type State =\n  | { status: 'loading' }\n  | { status: 'error'; message: string }\n  | { status: 'ok'; data: User[] };\n\nfunction view(s: State) {\n  switch (s.status) {\n    case 'loading': return 'Loading…';\n    case 'error': return s.message;       // message exists here\n    case 'ok': return s.data.length;\n  }\n}"
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "When do you use generics?",
+   "a": "When a function or type works with many types but must remember which one. Constrain with extends when you need certain properties.",
+   "code": {
+    "lang": "ts",
+    "code": "function byKey<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map((x) => x[key]);\n}\nbyKey([{ id: 1, name: 'A' }], 'name'); // string[]"
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What does structural typing mean? How is it different from Java?",
+   "a": "Two types are compatible if their members match, even with no declared link. In Java a class must say implements. So in TypeScript a plain object with the right fields can be passed wherever the interface is expected.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Does TypeScript protect you from bad API data?",
+   "a": "No. Types are erased at build time, so `as User` is only a promise you make. Validate at the edge with a schema library such as Zod and derive the type from the schema, so the two can't drift apart.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

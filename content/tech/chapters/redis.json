@@ -1,0 +1,135 @@
+{
+ "slug": "redis",
+ "title": "Redis",
+ "kind": "concept",
+ "group": "Redis",
+ "blurb": "Data types, cache-aside, expiry and eviction, stampedes, persistence, locks, cluster.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "What it is",
+   "bullets": [
+    "An in-memory data store: very fast, and more than strings (hashes, lists, sets, sorted sets, streams).",
+    "Commands run one at a time, so each is atomic. One slow command, such as KEYS *, blocks everyone."
+   ]
+  },
+  {
+   "heading": "As a cache",
+   "bullets": [
+    "Cache-aside: read the cache; on a miss read the database and store it with a TTL; on a write, delete the key.",
+    "Set maxmemory and an eviction policy such as allkeys-lru."
+   ]
+  },
+  {
+   "heading": "Safety",
+   "bullets": [
+    "Persistence: RDB snapshots, an AOF log, or both. Replication is asynchronous, so a failover can lose the last writes.",
+    "Cluster splits keys over 16,384 slots."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "String",
+   "v": "Cached JSON, counters (INCR)."
+  },
+  {
+   "k": "Hash",
+   "v": "An object's fields."
+  },
+  {
+   "k": "Set / Sorted set",
+   "v": "Unique items · ranked by score: leaderboards, rate limits."
+  },
+  {
+   "k": "Stream",
+   "v": "An append-only log with consumer groups."
+  },
+  {
+   "k": "Pub/Sub",
+   "v": "At most once: if you aren't listening, you miss it."
+  },
+  {
+   "k": "noeviction",
+   "v": "When full, writes that need memory fail."
+  },
+  {
+   "k": "SET k v NX PX 30000",
+   "v": "Set only if absent, expire in 30 s: the base of a lock."
+  },
+  {
+   "k": "SCAN, not KEYS",
+   "v": "Walks keys in small steps without blocking."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Why is Redis fast?",
+   "a": "Data lives in memory, the data structures are simple and efficient, and commands run on one main thread, so there are no locks to fight over. Much of the rest is network time, which pipelining cuts by sending many commands in one round trip.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Explain cache-aside. Why delete on write and not update?",
+   "a": "Read: try the cache; on a miss load from the database and store with a TTL. Write: update the database, then delete the key. Deleting is safer: two writers updating the cache can finish in the wrong order and leave an old value there. A TTL limits any staleness that slips through.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is a cache stampede and how do you prevent it?",
+   "a": "A popular key expires and thousands of requests hit the database at once. Fixes: let only one request rebuild it (a short lock), refresh it just before it expires, or serve the old value while refreshing. Add random jitter to TTLs so keys don't all expire together.",
+   "followUp": {
+    "q": "And cache penetration?",
+    "a": "Requests for things that don't exist always miss. Cache the \"not found\" briefly, or check a Bloom filter first."
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "RDB vs AOF?",
+   "a": "RDB saves a snapshot now and then: compact and quick to restart, but you lose what came after the last one. AOF logs every write: with the default fsync every second you lose about one second, but files are bigger. You can use both. For a pure cache, you may need neither.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How do you build a distributed lock with Redis, and what can go wrong?",
+   "a": "SET key randomValue NX PX 30000. To release, delete the key only if it still holds your value, checked atomically with a script. Risk: if you pause longer than the expiry, someone else gets the lock while you still think you have it. For correctness, also use a fencing token or a database constraint.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Is a Redis transaction like a SQL one?",
+   "a": "No. MULTI/EXEC runs a queue of commands together with nothing in between, but there's no rollback: if one fails while running, the others still apply. Use WATCH for optimistic locking, or a Lua script for read-then-write logic.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "How do you build a leaderboard or a rate limiter?",
+   "a": "Leaderboard: a sorted set, with ZADD to set scores, ZRANGE … REV for the top and ZREVRANK for a rank. Simple rate limiter: INCR a key per user and minute, and set an expiry on the first hit. Do both steps in a script so a crash can't leave a key that never expires.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

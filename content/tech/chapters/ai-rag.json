@@ -1,0 +1,111 @@
+{
+ "slug": "ai-rag",
+ "title": "Embeddings and RAG",
+ "kind": "concept",
+ "group": "AI",
+ "blurb": "Embeddings, cosine similarity, vector search, chunking, hybrid search, reranking, RAG vs fine-tuning.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Embeddings",
+   "bullets": [
+    "An embedding turns text into a list of numbers. Similar meanings land close together.",
+    "So you can search by meaning: \"reset password\" finds \"I can't log in\"."
+   ]
+  },
+  {
+   "heading": "RAG",
+   "bullets": [
+    "Prepare: split documents into chunks, embed them, store them.",
+    "Answer: embed the question, find the closest chunks, put them in the prompt, and answer from them with sources.",
+    "Bad answer? Check first whether the right chunk was even found."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Cosine similarity",
+   "v": "Compares direction: 1 = same, 0 = unrelated."
+  },
+  {
+   "k": "Chunk",
+   "v": "A passage small enough to be about one thing."
+  },
+  {
+   "k": "Vector index",
+   "v": "HNSW or IVF: fast, approximate nearest search."
+  },
+  {
+   "k": "Hybrid search",
+   "v": "Meaning plus keywords; keywords catch codes and names."
+  },
+  {
+   "k": "Reranker",
+   "v": "A slower, better model that reorders the top results."
+  },
+  {
+   "k": "Fine-tuning",
+   "v": "Further training on your examples."
+  },
+  {
+   "k": "LoRA",
+   "v": "Trains small extra matrices and leaves the big model frozen."
+  },
+  {
+   "k": "pgvector",
+   "v": "Vector search inside PostgreSQL."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is RAG and why use it?",
+   "a": "Retrieval-augmented generation: find relevant passages first, then give them to the model with the question. The model can use private or fresh information without retraining, and can point to its sources. You update knowledge by updating documents.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Walk through building a RAG system.",
+   "a": "Offline: collect and clean documents, split them into chunks with a little overlap, embed each, and store the vector with its text and metadata (source, permissions). Online: embed the question, search with permission filters, rerank, build the prompt, generate with citations. Then measure retrieval and answers separately.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "RAG vs fine-tuning vs better prompting?",
+   "a": "Start with prompting: cheapest and quickest. Use RAG when the model lacks facts, or the facts change or are private. Use fine-tuning when it knows enough but you need a steady style, format or narrow skill. They combine well. Fine-tuning is a poor way to add facts that change.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does vector search stay fast with millions of items?",
+   "a": "Comparing with every vector is exact but slow. An approximate index such as HNSW builds a graph of neighbours and walks towards the closest ones. It's much faster, but may miss a true match now and then. You tune that trade-off.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Your RAG bot gives wrong answers. How do you debug it?",
+   "a": "Look at the chunks it retrieved. If the right one is missing, fix retrieval: chunk size, hybrid search, reranking, filters. If it's there but ignored, fix the prompt or send fewer chunks. If the document itself is old, fix the source. Keep a set of real questions with known answers and rerun it after each change.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

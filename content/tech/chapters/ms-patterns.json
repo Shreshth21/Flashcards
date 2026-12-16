@@ -1,0 +1,136 @@
+{
+ "slug": "ms-patterns",
+ "title": "Microservices patterns",
+ "kind": "concept",
+ "group": "Microservices",
+ "blurb": "When to split, sync vs async, saga, outbox, idempotency, circuit breaker, timeouts and retries, tracing.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Trade-off",
+   "bullets": [
+    "You gain separate deploys, scaling and teams. You pay with network failures, harder data consistency and more to run.",
+    "Start with a well-structured monolith. Split when teams or scaling needs get in each other's way.",
+    "Split by business area (orders, payments), and give each service its own data."
+   ]
+  },
+  {
+   "heading": "Data across services",
+   "bullets": [
+    "No shared transaction. A saga is a chain of local ones, with compensating steps if one fails.",
+    "Outbox: save the change and the event in one database transaction, then publish the event."
+   ]
+  },
+  {
+   "heading": "Staying up",
+   "bullets": [
+    "Every remote call: a timeout, limited retries with backoff and jitter, and a circuit breaker.",
+    "Only retry what is idempotent."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Choreography",
+   "v": "Services react to each other's events; no one in charge."
+  },
+  {
+   "k": "Orchestration",
+   "v": "One coordinator tells each service what to do next."
+  },
+  {
+   "k": "Compensation",
+   "v": "Undo by a new action: refund, release the seat."
+  },
+  {
+   "k": "Circuit breaker",
+   "v": "Closed → open after many failures → half-open to test."
+  },
+  {
+   "k": "Bulkhead",
+   "v": "Separate pools, so one slow dependency can't use every thread."
+  },
+  {
+   "k": "Service discovery",
+   "v": "Find instances by name: DNS in Kubernetes, or Eureka."
+  },
+  {
+   "k": "Correlation ID",
+   "v": "One id per request, passed along and logged everywhere."
+  },
+  {
+   "k": "BFF",
+   "v": "A backend for one frontend, combining calls for it."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Monolith vs microservices: how do you decide?",
+   "a": "A monolith is simpler to build, test, deploy and debug, and has real transactions. Microservices pay off when several teams need to release separately or parts need very different scaling. Splitting too early gives you a distributed monolith: all of the cost, none of the freedom.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "How do you keep data consistent across services?",
+   "a": "With a saga: each service does its own local transaction and triggers the next one. If a step fails, compensating transactions undo the earlier ones, for example refund the payment and release the stock. The result is eventually consistent, so the order shows as \"pending\" meanwhile.",
+   "followUp": {
+    "q": "Choreography or orchestration?",
+    "a": "Choreography suits a few simple steps. With more steps, an orchestrator makes the flow easier to see, change and debug."
+   },
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What problem does the outbox pattern solve?",
+   "a": "Saving to the database and publishing an event are two writes, and a crash between them leaves them out of step. With an outbox, you insert the event into an outbox table in the same transaction as the change. A separate process reads that table (polling, or change data capture such as Debezium) and publishes. It may publish twice, so consumers must be idempotent.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How do you make a consumer or endpoint idempotent?",
+   "a": "Give every request or event a unique id. Record processed ids in the same transaction as the work, and skip any you've seen. A unique constraint on the id handles two arriving at once. Or make the operation naturally repeatable, such as \"set status to PAID\".",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "What does a circuit breaker do?",
+   "a": "It watches calls to a dependency. After too many failures it opens, and calls fail at once or use a fallback, which protects your threads and gives the other side room to recover. After a while it lets a few through (half-open) and closes if they work. In Spring: Resilience4j.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "How should retries be done safely?",
+   "a": "Retry only idempotent calls and only temporary errors (timeouts, 503, 429). Use few attempts, exponential backoff and random jitter, and respect Retry-After. Retry at one layer only: three layers with three tries each can turn one request into 27.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Synchronous calls vs events?",
+   "a": "Use a call when you need the answer now, such as checking a price. Use events when others only need to know that something happened, such as sending an email after an order. Events decouple services and absorb spikes, but add delay, duplicates and harder debugging.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

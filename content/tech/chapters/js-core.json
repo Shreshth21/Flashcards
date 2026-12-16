@@ -1,0 +1,159 @@
+{
+ "slug": "js-core",
+ "title": "Scope, closures and this",
+ "kind": "concept",
+ "group": "JavaScript",
+ "blurb": "let/const/var, hoisting, closures, this, arrow functions, prototypes, equality, copying.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Scope and closures",
+   "bullets": [
+    "let and const are block scoped; var is function scoped. const stops reassignment, not mutation.",
+    "A closure is a function plus the variables around it where it was created. It keeps them alive, and sees their current values."
+   ]
+  },
+  {
+   "heading": "this",
+   "bullets": [
+    "Set by how a function is called: obj.f() → obj, new F() → the new object, f() → undefined in strict mode.",
+    "Arrow functions have no this of their own; they use the one around them."
+   ]
+  },
+  {
+   "heading": "Objects",
+   "bullets": [
+    "A property not found on an object is looked up along its prototype chain. class is mostly nicer syntax over that.",
+    "Objects are compared and passed around by reference. Spread copies one level only."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "== vs ===",
+   "v": "=== compares without converting types. Use it by default."
+  },
+  {
+   "k": "null vs undefined",
+   "v": "Set to \"nothing\" on purpose · never given a value."
+  },
+  {
+   "k": "Falsy",
+   "v": "false, 0, -0, 0n, \"\", null, undefined, NaN. Everything else is truthy."
+  },
+  {
+   "k": "?? vs ||",
+   "v": "?? falls back only on null or undefined; || on any falsy value, including 0 and \"\"."
+  },
+  {
+   "k": "typeof null",
+   "v": "\"object\", an old bug that was kept."
+  },
+  {
+   "k": "call / apply / bind",
+   "v": "Call with a given this: args one by one · as an array · return a new function."
+  },
+  {
+   "k": "Copying",
+   "v": "{...o} is shallow. structuredClone(o) is deep, but not for functions."
+  },
+  {
+   "k": "[10, 9, 1].sort()",
+   "v": "[1, 10, 9]: the default sort compares as text. Pass (a, b) => a - b."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "var vs let vs const?",
+   "a": "var is function scoped and can be redeclared. let and const are block scoped. const can't be reassigned, but an object it holds can still be changed. Use const by default, let when you must reassign, and avoid var.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is hoisting, and what is the temporal dead zone?",
+   "a": "Declarations are processed before the code runs. Function declarations can be called before their line. var variables exist but are undefined until assigned. let, const and class exist too, but using them before their line throws a ReferenceError; that stretch is the temporal dead zone.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is a closure? Give a real use.",
+   "a": "A function that remembers the variables from where it was created, even after that outer function has returned. Uses: private state, event handlers, debounce, memoize.",
+   "code": {
+    "lang": "ts",
+    "code": "function counter() {\n  let n = 0;                 // only the returned function can touch it\n  return () => ++n;\n}\nconst next = counter();\nnext(); // 1\nnext(); // 2"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "What does this print, and how do you fix it?",
+   "a": "With var it prints 3, 3, 3: there's one shared i, and the callbacks run after the loop ends. With let it prints 0, 1, 2, because each iteration gets its own i.",
+   "code": {
+    "lang": "ts",
+    "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How is this decided?",
+   "a": "By how the function is called: as a method (obj.f()) it's obj; with new it's the new object; with call, apply or bind it's what you pass; a plain call gives undefined in strict mode. Passing obj.f as a callback loses obj. Fix it with an arrow function or bind.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "Arrow function vs regular function?",
+   "a": "Arrow functions have no this, arguments or prototype of their own and can't be used with new. That makes them good for callbacks, and wrong for object methods that need this.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "How does prototypal inheritance work?",
+   "a": "Every object links to a prototype. If a property isn't on the object, JavaScript looks on its prototype, then that one's prototype, until it finds it or reaches null. Methods of a class live once on its prototype and are shared by all instances.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c08",
+   "q": "Write a debounce function.",
+   "a": "It waits until calls stop for a while, then runs once. Good for search boxes. Throttle is different: it runs at most once per interval, good for scroll.",
+   "code": {
+    "lang": "ts",
+    "code": "function debounce(fn, ms) {\n  let t;\n  return function (...args) {\n    clearTimeout(t);\n    t = setTimeout(() => fn.apply(this, args), ms);\n  };\n}"
+   },
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": []
+}

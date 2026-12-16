@@ -1,0 +1,111 @@
+{
+ "slug": "ai-llm",
+ "title": "How LLMs work",
+ "kind": "concept",
+ "group": "AI",
+ "blurb": "Next-token prediction, tokens, context window, temperature, transformers and attention, hallucination.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "The core idea",
+   "bullets": [
+    "An LLM predicts the next token, adds it to the text, and repeats.",
+    "It learned patterns from a huge amount of text. It doesn't look answers up, so it can be fluent and wrong.",
+    "The model itself doesn't remember you. The app sends the earlier conversation again each time."
+   ]
+  },
+  {
+   "heading": "Limits",
+   "bullets": [
+    "The context window is the most tokens it can handle at once, usually counting input and output.",
+    "Cost and delay grow with tokens, so send what's needed, not everything."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Token",
+   "v": "A piece of text: a word, part of one, or a symbol."
+  },
+  {
+   "k": "Parameters",
+   "v": "The numbers learned in training."
+  },
+  {
+   "k": "Training vs inference",
+   "v": "Learning the numbers · using them."
+  },
+  {
+   "k": "Temperature",
+   "v": "Low: predictable. High: more varied."
+  },
+  {
+   "k": "Top-p",
+   "v": "Choose only from the likeliest tokens that add up to p."
+  },
+  {
+   "k": "Attention",
+   "v": "Each token weighs which other tokens matter to it."
+  },
+  {
+   "k": "Hallucination",
+   "v": "A confident answer that isn't true."
+  },
+  {
+   "k": "KV cache",
+   "v": "Keeps earlier attention results, so each new token is cheaper."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does an LLM produce an answer?",
+   "a": "It splits your text into tokens, turns them into vectors, and passes them through many layers that let tokens influence each other. The output is a probability for every possible next token. One is picked, added to the text, and the process repeats until it stops.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is attention, in simple words?",
+   "a": "For each token, the model works out how relevant the other tokens are and mixes in their information by that weight. In \"the cup fell because it was slippery\", it lets \"it\" draw on \"cup\". Each token makes a query, and it's matched with the keys of the others to weigh their values.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What does temperature do? What would you use?",
+   "a": "It reshapes the probabilities before picking a token. Low values favour the likeliest token; high values give others more chance. Use low for extraction or classification, higher for brainstorming. Even at 0, don't count on identical answers every time.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "Why do LLMs hallucinate, and how do you reduce it?",
+   "a": "They're built to produce likely text, not checked facts, and training often rewards a guess over \"I don't know\". Reduce it by giving the facts in the prompt (RAG), allowing \"not found\" as an answer, asking for sources, checking the output in code, and measuring with tests. You can't remove it fully.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Why not just paste every document into a big context window?",
+   "a": "You pay for every token on each request, it's slower, and models can miss details buried in long input. You also can't control who sees what. Picking the few relevant passages is usually cheaper and easier to check.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

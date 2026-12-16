@@ -1,0 +1,97 @@
+{
+ "slug": "cicd",
+ "title": "CI/CD",
+ "kind": "concept",
+ "group": "DevOps",
+ "blurb": "Pipeline stages, delivery vs deployment, blue-green and canary, rollbacks, database changes.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Words",
+   "bullets": [
+    "CI: merge small changes often; every one is built and tested automatically.",
+    "Continuous delivery: always ready to release, with a person pressing the button. Continuous deployment: no button."
+   ]
+  },
+  {
+   "heading": "Habits",
+   "bullets": [
+    "Build once, then promote the same artifact through every environment. Only configuration differs.",
+    "Fast checks first. Keep secrets in the pipeline's store, never in code.",
+    "Make going back easy: it's the quickest way to end an incident."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Typical stages",
+   "v": "Lint → unit tests → build → scan → integration tests → deploy → smoke test."
+  },
+  {
+   "k": "Rolling",
+   "v": "Replace instances a few at a time."
+  },
+  {
+   "k": "Blue-green",
+   "v": "Two full environments; switch traffic at once."
+  },
+  {
+   "k": "Canary",
+   "v": "Give a small share of traffic to the new version first."
+  },
+  {
+   "k": "Feature flag",
+   "v": "Ship the code switched off; turn it on later."
+  },
+  {
+   "k": "Infrastructure as code",
+   "v": "Servers and networks described in files: Terraform."
+  },
+  {
+   "k": "Artifact",
+   "v": "The built thing: a jar or an image."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "Continuous delivery vs continuous deployment?",
+   "a": "In both, every change is built, tested and ready to go out. With delivery, a person approves the release. With deployment, it goes live by itself once all checks pass. Banks usually do delivery, because changes need approval.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Walk through a good pipeline for a Spring Boot service.",
+   "a": "On a pull request: compile, lint, unit tests and static analysis. On merge: build one Docker image tagged with the commit, scan it, run integration tests, deploy to staging and smoke test. Then release that same image to production gradually, watching error rate and latency, with automatic rollback.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Blue-green vs canary vs rolling?",
+   "a": "Rolling replaces instances bit by bit: cheap, but both versions run together. Blue-green keeps two environments and switches all traffic: instant rollback, double the cost for a while. Canary sends a few percent to the new version and grows if metrics stay good: safest for risky changes, and needs good monitoring.",
+   "companies": [
+    "product",
+    "fintech",
+    "service"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How do you change a database column without downtime?",
+   "a": "Expand, then contract. Add the new column, deploy code that writes both and reads the old one, backfill the data, switch reads to the new one, and only later drop the old column. Every step works with the version before it, so you can roll back at any point.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}

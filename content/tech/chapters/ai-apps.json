@@ -1,0 +1,112 @@
+{
+ "slug": "ai-apps",
+ "title": "Building with AI",
+ "kind": "concept",
+ "group": "AI",
+ "blurb": "Prompting, structured output, tools and agents, MCP, prompt injection, evals, cost and latency.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Agents",
+   "bullets": [
+    "With tools, the model only asks for a call. Your code decides, runs it and returns the result.",
+    "An agent repeats that loop until the task is done. Give it a step limit and few permissions."
+   ]
+  },
+  {
+   "heading": "Safety",
+   "bullets": [
+    "Treat the model's output as untrusted input: validate it.",
+    "Prompt injection has no complete fix. Limit what the model can reach, and ask a person before risky actions."
+   ]
+  },
+  {
+   "heading": "Quality",
+   "bullets": [
+    "Answers vary, so test with a set of examples and a score, not one try."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "System prompt",
+   "v": "Standing instructions from the app."
+  },
+  {
+   "k": "Few-shot",
+   "v": "Show a few examples in the prompt."
+  },
+  {
+   "k": "Structured output",
+   "v": "Make the model follow a JSON schema."
+  },
+  {
+   "k": "MCP",
+   "v": "An open standard for connecting AI apps to tools and data."
+  },
+  {
+   "k": "Prompt injection",
+   "v": "Text that tricks the model into following an attacker."
+  },
+  {
+   "k": "Evals",
+   "v": "Tests for AI quality."
+  },
+  {
+   "k": "Streaming",
+   "v": "Show tokens as they come, so it feels faster."
+  },
+  {
+   "k": "Prompt caching",
+   "v": "Reuse the work on an unchanged start of the prompt."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "How does tool calling work?",
+   "a": "You describe your functions to the model: name, purpose, parameters. If it needs one, it replies with the function name and arguments as JSON. Your code checks and runs it, then sends the result back, and the model continues. The model never runs anything itself.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is an AI agent? When should you not use one?",
+   "a": "A model in a loop: decide the next step, use a tool, read the result, repeat. It suits tasks where the steps can't be known ahead. If the steps are fixed, write normal code with one model call where needed: it's cheaper, faster and easier to test.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "What is prompt injection, and how do you defend against it?",
+   "a": "Direct: the user tells the model to ignore its rules. Indirect: a web page or email the model reads contains hidden instructions. Filters help but aren't enough. Give tools the least access needed, enforce permissions in your code, keep untrusted text clearly marked, and require approval for risky actions. It's number one in OWASP's 2026 LLM list.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How do you test a feature whose answers vary?",
+   "a": "Build a set of real inputs with expected results. Check what you can in code: valid JSON, right category, correct source. For open text, use a rubric scored by people, or by another model that you've compared with people. Run it on every prompt or model change, and watch live feedback.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "How would you cut the cost and delay of an LLM feature?",
+   "a": "Send fewer tokens, use a smaller model for easy requests, cache repeated answers and shared prompt starts, limit output length, and batch work that can wait. Stream the answer so it feels quick. Set timeouts and a fallback, as with any remote service.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": []
+}
