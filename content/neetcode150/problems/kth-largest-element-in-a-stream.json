@@ -38,25 +38,25 @@
     },
     {
       "name": "Min-heap of size k",
-      "idea": "Push every number; whenever the heap grows past k, pop the smallest. The top is the answer.",
+      "idea": "Push every number. On each add, pop the smallest until only k are left. The top is the answer.",
       "time": "O(log k) per add",
-      "space": "O(k)",
+      "space": "O(n), then O(k)",
       "pseudocode": [
-        "init: push all nums, popping while size > k",
+        "init: push all nums",
         "add(val):",
         "  push(val)",
-        "  if size > k: pop()",
+        "  while size > k: pop()",
         "  return top"
       ],
-      "java": "class KthLargest {\n    private final PriorityQueue<Integer> heap = new PriorityQueue<>();\n    private final int k;\n\n    public KthLargest(int k, int[] nums) {\n        this.k = k;\n        for (int x : nums) add(x);\n    }\n\n    public int add(int val) {\n        heap.add(val);\n        if (heap.size() > k) heap.poll();\n        return heap.peek();\n    }\n}",
-      "source": "added",
+      "java": "class KthLargest {\n    PriorityQueue<Integer> pq;\n    int k;\n\n    public KthLargest(int k, int[] nums) {\n        pq = new PriorityQueue<Integer>();\n        this.k = k;\n        for(int i: nums) pq.offer(i);\n    }\n\n    public int add(int val) {\n        pq.offer(val);\n        while(pq.size() > k) pq.poll();\n        return pq.peek();\n    }\n}",
+      "source": "notes",
       "optimal": true,
-      "codeBy": "claude",
+      "codeBy": "you",
       "visual": {
         "input": "k = 3, nums = [4,5,8,2]; add 3, 5, 10",
         "steps": [
           {
-            "caption": "Keep a min-heap of the k = 3 largest numbers. Its top is the k-th largest.",
+            "caption": "Min-heap, k = 3. Push everything first; each add then trims it to the 3 largest, so the top is the answer.",
             "panels": [
               {
                 "kind": "tree",
@@ -135,7 +135,7 @@
             ]
           },
           {
-            "caption": "Init: push 2; size > 3, so pop the smallest (2).",
+            "caption": "Init: push 2.",
             "panels": [
               {
                 "kind": "tree",
@@ -143,14 +143,14 @@
                 "nodes": [
                   {
                     "id": "h0",
-                    "val": "4",
+                    "val": "2",
                     "left": "h1",
                     "right": "h2"
                   },
                   {
                     "id": "h1",
-                    "val": "5",
-                    "left": null,
+                    "val": "4",
+                    "left": "h3",
                     "right": null
                   },
                   {
@@ -158,16 +158,19 @@
                     "val": "8",
                     "left": null,
                     "right": null
+                  },
+                  {
+                    "id": "h3",
+                    "val": "5",
+                    "left": null,
+                    "right": null
                   }
-                ],
-                "marks": {
-                  "h0": "active"
-                }
+                ]
               }
             ]
           },
           {
-            "caption": "add(3): push 3. Pop the smallest (3). Top = 4 is the 3rd largest.",
+            "caption": "add(3): push 3. Pop the smallest until 3 are left (2, 3). Top = 4 is the 3rd largest.",
             "panels": [
               {
                 "kind": "tree",
@@ -202,7 +205,7 @@
             }
           },
           {
-            "caption": "add(5): push 5. Pop the smallest (4). Top = 5 is the 3rd largest.",
+            "caption": "add(5): push 5. Pop the smallest until 3 are left (4). Top = 5 is the 3rd largest.",
             "panels": [
               {
                 "kind": "tree",
@@ -237,7 +240,7 @@
             }
           },
           {
-            "caption": "add(10): push 10. Pop the smallest (5). Top = 5 is the 3rd largest.",
+            "caption": "add(10): push 10. Pop the smallest until 3 are left (5). Top = 5 is the 3rd largest.",
             "panels": [
               {
                 "kind": "tree",
@@ -276,7 +279,8 @@
     }
   ],
   "pitfalls": [
-    "Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum."
+    "Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.",
+    "The first add trims all the extra numbers, so that one call costs O(n log n). Every later add pops at most one."
   ],
   "edgeCases": [
     {

@@ -8,6 +8,40 @@ Approaches from the notes that are not listed here only describe the idea, so th
 """
 
 YOURS = {
+ 'kth-largest-element-in-a-stream': {
+  'Min-heap of size k': dict(java='''
+class KthLargest {
+    PriorityQueue<Integer> pq;
+    int k;
+
+    public KthLargest(int k, int[] nums) {
+        pq = new PriorityQueue<Integer>();
+        this.k = k;
+        for(int i: nums) pq.offer(i);
+    }
+
+    public int add(int val) {
+        pq.offer(val);
+        while(pq.size() > k) pq.poll();
+        return pq.peek();
+    }
+}'''),
+ },
+ 'last-stone-weight': {
+  'Max-heap': dict(java='''
+public int lastStoneWeight(int[] stones) {
+    PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
+    for(int i: stones) pq.offer(i);
+
+    while(pq.size() > 1){
+        int x = pq.poll();
+        int y = pq.poll();
+        pq.offer(x-y);
+    }
+
+    return pq.poll();
+}'''),
+ },
  'implement-trie-prefix-tree': {
   'Trie nodes with child arrays': dict(java='''
 class Trie {

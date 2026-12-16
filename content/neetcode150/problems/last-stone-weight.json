@@ -44,20 +44,20 @@
     },
     {
       "name": "Max-heap",
-      "idea": "Put all stones in a max-heap. Pop two, push back the difference if non-zero, until at most one stone is left.",
+      "idea": "Max-heap; poll two, push the difference, until 1 is left.",
       "time": "O(n log n)",
       "space": "O(n)",
       "pseudocode": [
         "heap = max-heap of stones",
         "while heap.size > 1:",
-        "  y = pop(); x = pop()",
-        "  if y != x: push(y - x)",
-        "return heap empty ? 0 : top"
+        "  x = pop(); y = pop()",
+        "  push(x - y)",
+        "return pop()"
       ],
-      "java": "public int lastStoneWeight(int[] stones) {\n    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n    for (int s : stones) heap.add(s);\n    while (heap.size() > 1) {\n        int y = heap.poll(), x = heap.poll();\n        if (y != x) heap.add(y - x);\n    }\n    return heap.isEmpty() ? 0 : heap.peek();\n}",
-      "source": "added",
+      "java": "public int lastStoneWeight(int[] stones) {\n    PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());\n    for(int i: stones) pq.offer(i);\n\n    while(pq.size() > 1){\n        int x = pq.poll();\n        int y = pq.poll();\n        pq.offer(x-y);\n    }\n\n    return pq.poll();\n}",
+      "source": "notes",
       "optimal": true,
-      "codeBy": "claude",
+      "codeBy": "you",
       "visual": {
         "input": "stones = [2,7,4,1,8,1]",
         "steps": [
@@ -110,7 +110,7 @@
             ]
           },
           {
-            "caption": "Smash 8 and 7: push back 1.",
+            "caption": "Poll 8 and 7: push 1.",
             "panels": [
               {
                 "kind": "tree",
@@ -152,7 +152,7 @@
             ]
           },
           {
-            "caption": "Smash 4 and 2: push back 2.",
+            "caption": "Poll 4 and 2: push 2.",
             "panels": [
               {
                 "kind": "tree",
@@ -188,7 +188,7 @@
             ]
           },
           {
-            "caption": "Smash 2 and 1: push back 1.",
+            "caption": "Poll 2 and 1: push 1.",
             "panels": [
               {
                 "kind": "tree",
@@ -218,7 +218,31 @@
             ]
           },
           {
-            "caption": "Smash 1 and 1: equal, both destroyed.",
+            "caption": "Poll 1 and 1: push 0. Equal stones leave a 0, which sinks to the bottom.",
+            "panels": [
+              {
+                "kind": "tree",
+                "root": "h0",
+                "nodes": [
+                  {
+                    "id": "h0",
+                    "val": "1",
+                    "left": "h1",
+                    "right": null
+                  },
+                  {
+                    "id": "h1",
+                    "val": "0",
+                    "left": null,
+                    "right": null
+                  }
+                ],
+                "label": "max-heap"
+              }
+            ]
+          },
+          {
+            "caption": "Poll 1 and 0: push 1. Smashing with a leftover 0 changes nothing.",
             "panels": [
               {
                 "kind": "tree",
@@ -236,7 +260,7 @@
             ]
           },
           {
-            "caption": "Last stone: 1.",
+            "caption": "One left: the answer is 1.",
             "panels": [
               {
                 "kind": "tree",
@@ -264,7 +288,8 @@
     }
   ],
   "pitfalls": [
-    "Java's PriorityQueue is a min-heap by default: pass Collections.reverseOrder()."
+    "Java's PriorityQueue is a min-heap by default: pass Collections.reverseOrder().",
+    "Pushing 0 is safe: x - 0 = x, zeros stay at the bottom of the max-heap, and if all stones cancel, the leftover 0 is the answer (no isEmpty check needed)."
   ],
   "edgeCases": [
     {
@@ -275,7 +300,7 @@
     {
       "name": "Everything cancels",
       "io": "[3,3] → 0",
-      "why": "Return 0 when the heap ends empty; peek() would give null."
+      "why": "3 − 3 = 0 is pushed back, so 0 is left over as the answer."
     }
   ]
 }
