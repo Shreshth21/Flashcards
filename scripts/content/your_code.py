@@ -19,13 +19,13 @@ public int kthSmallest(TreeNode root, int k) {
 }
 
 public void dfs(TreeNode root){
-    if(root == null) return;
+    if(root == null || count <= 0) return;
 
     dfs(root.left);
     count--;
     if(count == 0) res = root.val;
     dfs(root.right);
-}'''),
+}''', fixes=['Added || count <= 0 to stop once the answer is found: O(h + k) instead of visiting every node.']),
  },
  'contains-duplicate': {
   'HashSet': dict(java='''
