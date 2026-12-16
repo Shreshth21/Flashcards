@@ -13,10 +13,11 @@ import { makeChapterDeck, type ChapterContent, type ChapterEntry, type SdCardRef
 export const TECH_DECK = 'tech'
 
 /** Topics in the order Browse lists them. */
-export const TECH_GROUPS = ['Java', 'Spring', 'SQL', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
+export const TECH_GROUPS = ['Java', 'Spring', 'SQL', 'DBMS', 'JavaScript', 'React', 'Next.js', 'Postgres', 'MongoDB', 'Microservices', 'Redis', 'DevOps', 'Networks', 'Operating systems', 'AI']
 
 /** Subjects with a full course on the learning site; this deck is for revising them. */
 export const COURSES: Record<string, { href: string; title: string; lessons: number }> = {
+  DBMS: { href: 'https://learn.shreshthverma.com/dbms', title: 'Learn databases from scratch', lessons: 12 },
   Networks: { href: 'https://learn.shreshthverma.com/networks', title: 'Learn networks from scratch', lessons: 11 },
   'Operating systems': { href: 'https://learn.shreshthverma.com/os', title: 'Learn operating systems from scratch', lessons: 10 },
   AI: { href: 'https://learn.shreshthverma.com/ai', title: 'Learn AI from scratch', lessons: 10 },

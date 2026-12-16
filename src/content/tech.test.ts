@@ -19,10 +19,10 @@ describe('Tech content', () => {
     expect(files.sort()).toEqual(catalog.chapters.map((c) => `${c.slug}.json`).sort())
   })
 
-  it('stays concise: about 350 cards', () => {
+  it('stays concise: about 380 cards', () => {
     const total = chapters.reduce((n, c) => n + c.cards.length, 0)
-    expect(total).toBeGreaterThanOrEqual(340)
-    expect(total).toBeLessThanOrEqual(360)
+    expect(total).toBeGreaterThanOrEqual(365)
+    expect(total).toBeLessThanOrEqual(390)
     expect(tech.cards).toHaveLength(total)
   })
 

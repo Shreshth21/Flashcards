@@ -1,0 +1,130 @@
+{
+ "slug": "dbms-engine",
+ "title": "Inside the engine",
+ "kind": "concept",
+ "group": "DBMS",
+ "blurb": "Pages and buffer pool, B+ tree vs B tree, join algorithms, the planner and its statistics, LSM trees.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Storage",
+   "bullets": [
+    "Tables are made of pages (8 KB in Postgres, 16 KB in InnoDB). A database always reads whole pages.",
+    "The buffer pool caches pages in memory. A changed one is dirty and is written out later.",
+    "Query cost is mostly the number of pages touched."
+   ]
+  },
+  {
+   "heading": "Finding and joining",
+   "bullets": [
+    "A B+ tree is flat: hundreds of keys per page, so 3 to 4 levels even for many millions of rows.",
+    "The planner estimates row counts from statistics and picks the cheapest plan. Bad estimate, bad plan."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Heap vs clustered table",
+   "v": "Rows anywhere (Postgres) · sorted by primary key (InnoDB)."
+  },
+  {
+   "k": "Row vs column store",
+   "v": "Whole rows together, OLTP · each column together, OLAP."
+  },
+  {
+   "k": "Nested loop",
+   "v": "Few rows, with an index on the inner side."
+  },
+  {
+   "k": "Hash join",
+   "v": "Large, unsorted inputs; only for =."
+  },
+  {
+   "k": "Merge join",
+   "v": "Both sides already sorted."
+  },
+  {
+   "k": "Index-only scan",
+   "v": "The index holds everything the query needs."
+  },
+  {
+   "k": "Skip scan",
+   "v": "Postgres 18+: can use (a, b) for b alone if a has few values."
+  },
+  {
+   "k": "LSM tree",
+   "v": "Write to memory, flush sorted files, merge them later."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "B tree vs B+ tree?",
+   "a": "In a B+ tree, only the leaves hold the data or row pointers; inner pages hold just keys. So more keys fit per page and the tree is flatter. The leaves are also linked, so a range is one lookup and then a walk. That's why databases use it.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "Why not use a binary tree or a hash table as the index?",
+   "a": "A binary tree with a million entries is about 20 levels deep, and each could be a page read; a B+ tree needs about 3. A hash is fast for = but has no order, so no ranges, sorting or prefix search.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "Nested loop vs hash join vs merge join?",
+   "a": "Nested loop: for each outer row, look up matches; best with few rows and an index. Hash join: build a hash table from the smaller input, then scan the larger one; best for big unsorted inputs and only for equality. Merge join: walk two sorted inputs together.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does the planner choose a plan, and why does it sometimes choose badly?",
+   "a": "It lists possible scans, join orders and join methods, estimates the cost of each from table statistics, and takes the cheapest. It goes wrong when the row estimates are off: old statistics, or columns that depend on each other. Compare estimated with actual rows in EXPLAIN ANALYZE, then run ANALYZE or add statistics.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Why can a search by email be slower than one by id in InnoDB?",
+   "a": "The table itself is the primary key tree. A secondary index stores the primary key, not the row's address, so the search goes through two trees: first email to id, then id to row. It also means a long primary key makes every index bigger.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "B+ tree vs LSM tree?",
+   "a": "A B+ tree changes pages in place: good, predictable reads. An LSM tree writes to memory and a log, flushes sorted files, and merges them in the background: excellent for heavy writes, but a read may check several files, so Bloom filters skip most of them. Postgres and InnoDB use the first; Cassandra and RocksDB the second.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  }
+ ],
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "How data lies on disk",
+   "url": "https://learn.shreshthverma.com/dbms/storage"
+  },
+  {
+   "title": "Indexes",
+   "url": "https://learn.shreshthverma.com/dbms/indexes"
+  },
+  {
+   "title": "How a query runs",
+   "url": "https://learn.shreshthverma.com/dbms/query-plans"
+  }
+ ]
+}

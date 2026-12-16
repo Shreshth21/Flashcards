@@ -1,0 +1,148 @@
+{
+ "slug": "dbms-concurrency",
+ "title": "Concurrency and recovery",
+ "kind": "concept",
+ "group": "DBMS",
+ "blurb": "Lost update, write skew, serializability, two-phase locking, MVCC, deadlock handling, WAL, ARIES, backups.",
+ "readMinutes": 2,
+ "recap": [
+  {
+   "heading": "Two ways to isolate",
+   "bullets": [
+    "Locks: take them all before releasing any (two-phase locking), in practice hold them until commit.",
+    "MVCC: an update writes a new version, and each reader sees the one for its snapshot. Readers and writers don't block each other."
+   ]
+  },
+  {
+   "heading": "Beyond the three anomalies",
+   "bullets": [
+    "Lost update: both read, both write, one change is gone. Let the database calculate: SET n = n - 1.",
+    "Write skew: both read the same rows, change different ones, and together break a rule. Needs SERIALIZABLE."
+   ]
+  },
+  {
+   "heading": "Surviving a crash",
+   "bullets": [
+    "Write-ahead log: the log reaches the disk before the commit is confirmed; pages follow later.",
+    "A checkpoint writes out dirty pages, so less has to be replayed."
+   ]
+  }
+ ],
+ "cheat": [
+  {
+   "k": "Serial / serializable",
+   "v": "One after another · overlapping, but with the same result."
+  },
+  {
+   "k": "Precedence graph",
+   "v": "A circle means not conflict serializable."
+  },
+  {
+   "k": "Strict 2PL",
+   "v": "Keeps write locks until commit: no cascading rollbacks."
+  },
+  {
+   "k": "Intention lock",
+   "v": "A sign on the table: rows inside are locked."
+  },
+  {
+   "k": "Wait-die / wound-wait",
+   "v": "Deadlock prevention by age; the older transaction wins."
+  },
+  {
+   "k": "Bloat",
+   "v": "Dead row versions piling up, often due to a long open transaction."
+  },
+  {
+   "k": "Steal, no-force",
+   "v": "Why recovery needs undo and redo."
+  },
+  {
+   "k": "RPO / RTO",
+   "v": "How much data may be lost · how long recovery may take."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c01",
+   "q": "What is write skew? Give an example.",
+   "a": "Two doctors are on call and one must stay. Both check \"two on call\", and both sign off at once. They change different rows, so there's no conflict, yet nobody is left. Snapshot isolation allows it. Prevent it with SERIALIZABLE and a retry, or by locking the rows you checked.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c02",
+   "q": "What is two-phase locking?",
+   "a": "Phase one: only take locks. Phase two: only release them. This guarantees a serializable result. Strict versions hold locks until commit, so nobody reads values that get rolled back. It doesn't prevent deadlocks.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c03",
+   "q": "How does MVCC work, and what does it cost?",
+   "a": "An update doesn't overwrite; it creates a new version, marked with the transaction that made it. Your snapshot decides which version you see. The cost is old versions: Postgres keeps them in the table until VACUUM, InnoDB in an undo log. Long transactions stop the clean-up.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c04",
+   "q": "How does a database survive a power failure right after COMMIT?",
+   "a": "Before confirming, it writes the change to the write-ahead log and forces that to disk. The table pages may still be old. After a restart, it replays the log from the last checkpoint. Work that was never committed is undone, or in Postgres simply stays invisible.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c05",
+   "q": "Why write to a log first, instead of straight to the table?",
+   "a": "The log is short and only added to at the end, so one quick write makes a commit safe, and several commits can share it. The table pages are spread over the disk and can be written later, in batches.",
+   "companies": [
+    "product",
+    "fintech"
+   ]
+  },
+  {
+   "id": "c06",
+   "q": "What are the three passes of ARIES recovery?",
+   "a": "Analysis: read the log from the last checkpoint to find unfinished transactions and pages that may be old. Redo: repeat all logged changes. Undo: roll back the transactions that never committed. Each page stores the number of its last log entry, so nothing is applied twice.",
+   "companies": [
+    "product"
+   ]
+  },
+  {
+   "id": "c07",
+   "q": "Someone ran DELETE without WHERE. You have a replica. Are you safe?",
+   "a": "No. The replica copied the delete almost at once. You need a backup: restore the last base backup and replay the archived log until just before the mistake (point-in-time recovery). Practise the restore before you need it.",
+   "companies": [
+    "fintech",
+    "service"
+   ]
+  }
+ ],
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "Transactions and ACID",
+   "url": "https://learn.shreshthverma.com/dbms/transactions"
+  },
+  {
+   "title": "Isolation levels",
+   "url": "https://learn.shreshthverma.com/dbms/isolation"
+  },
+  {
+   "title": "Locks and MVCC",
+   "url": "https://learn.shreshthverma.com/dbms/locks-and-mvcc"
+  },
+  {
+   "title": "Surviving a crash",
+   "url": "https://learn.shreshthverma.com/dbms/recovery"
+  }
+ ]
+}
