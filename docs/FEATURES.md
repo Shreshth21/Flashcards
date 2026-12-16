@@ -97,6 +97,7 @@ Follows the deck pill. Nothing here changes the review schedule.
 - **Problems:** search, filters (sort, revision status of solved problems: not revised yet, revised, missed last time; difficulty, category, tags) and All / Solved / To do chips.
   - Categories are foldable groups, each with a progress bar and a muted **Mark all solved**.
   - Rows: tick, title, difficulty badge.
+  - Each category starts with an **Overview** (`/topic/…`, hidden while searching or filtering): the idea, costs, what to remember, points from your notes, Java syntax and links to its patterns. Content: `content/neetcode150/overviews.json`.
 - **Patterns:** groups of patterns with solved counts. A pattern page has when to use it, signals, a code skeleton, traps and its problems.
 
 **HLD**

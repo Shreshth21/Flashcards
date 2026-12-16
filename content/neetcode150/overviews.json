@@ -1,0 +1,657 @@
+{
+ "arrays-hashing": {
+  "intro": "Spend memory to save time: keep what you have seen in a map or set, so each lookup is O(1) instead of another scan.",
+  "costs": [
+   [
+    "Map or set lookup, insert",
+    "O(1) avg"
+   ],
+   [
+    "Sort",
+    "O(n log n)"
+   ],
+   [
+    "Count letters",
+    "O(n)"
+   ]
+  ],
+  "remember": [
+   "\"Seen it before?\" needs a set. \"How many?\" or \"where?\" needs a map.",
+   "Grouping: give equal items the same key (sorted word, or letter counts).",
+   "Top k by frequency: bucket numbers by count, O(n).",
+   "Product except self: prefix products times suffix products, no division.",
+   "Longest run: start counting at x only if x−1 is missing."
+  ],
+  "notes": [
+   "Subarray with sum k: keep the prefix sums seen so far (starting with 0) and look for prefix − k. Works with negatives, unlike a sliding window.",
+   "Longest such subarray: store the first index of each prefix sum.",
+   "Equal 0s and 1s: count each 0 as −1, then find the longest subarray with sum 0.",
+   "Don't hash when you need sorted order or the closest value (TreeMap), or prefix search (trie).",
+   "Collisions: chaining keeps a list per slot; open addressing tries other slots, so deleted slots need a marker."
+  ],
+  "java": [
+   [
+    "Count",
+    "map.merge(x, 1, Integer::sum)"
+   ],
+   [
+    "Group",
+    "map.computeIfAbsent(key, k -> new ArrayList<>()).add(s)"
+   ]
+  ]
+ },
+ "two-pointers": {
+  "intro": "Two indexes that move towards each other (or together), each step ruling out options, so one pass is enough.",
+  "costs": [
+   [
+    "Pair in a sorted array",
+    "O(n)"
+   ],
+   [
+    "3Sum",
+    "O(n²)"
+   ],
+   [
+    "Extra space",
+    "O(1)"
+   ]
+  ],
+  "remember": [
+   "Sorted pair sum: too small, move left up; too big, move right down.",
+   "3Sum: sort, fix one number, two pointers for the rest, skip duplicates.",
+   "Container: move the shorter side. Moving the taller one can never help.",
+   "Rain water: move the side with the lower max; that max decides its water.",
+   "Only move a pointer if you can say why the skipped options cannot win."
+  ],
+  "java": [
+   [
+    "Letters and digits only",
+    "Character.isLetterOrDigit(c)"
+   ]
+  ]
+ },
+ "sliding-window": {
+  "intro": "For the best contiguous part of an array or string. Grow on the right; shrink from the left when the window breaks the rule.",
+  "costs": [
+   [
+    "Whole scan",
+    "O(n)"
+   ],
+   [
+    "Letter counts",
+    "O(1) space"
+   ],
+   [
+    "Max of every window",
+    "O(n)"
+   ]
+  ],
+  "remember": [
+   "Longest: shrink while the window is invalid, then update the answer.",
+   "Shortest: while the window is valid, update the answer, then shrink.",
+   "Fixed size k: add the new item, drop the one that leaves.",
+   "Character replacement: valid while length − most common count ≤ k.",
+   "Minimum window: count how many letters are fully matched instead of comparing maps.",
+   "Window maximum: a deque of indexes with decreasing values; the front is the max.",
+   "Sum windows need non-negative numbers. With negatives, use prefix sums and a map."
+  ],
+  "java": [
+   [
+    "Letter counts",
+    "int[] count = new int[26]"
+   ]
+  ]
+ },
+ "stack": {
+  "intro": "Last in, first out. Use it when the most recent open item is the next one you close or compare.",
+  "costs": [
+   [
+    "Push, pop, peek",
+    "O(1)"
+   ],
+   [
+    "Next greater for all",
+    "O(n)"
+   ]
+  ],
+  "remember": [
+   "Brackets: push openers; each closer must match the top; end empty.",
+   "Min stack: store the minimum so far with every entry.",
+   "Monotonic stack: pop while the current item beats the top. It is the next greater of everything popped.",
+   "Histogram: when a bar is popped, the current bar and the new top are its walls.",
+   "Car fleet: go from nearest the target; a car that takes longer starts a new fleet."
+  ],
+  "notes": [
+   "Previous greater: pop everything ≤ the current item. The top is the answer; then push the current item.",
+   "Use ArrayDeque, not Stack: Stack is a legacy class that locks on every call.",
+   "Postfix: on an operator, the first pop is the right operand and the second is the left.",
+   "Infix to postfix: before pushing an operator, pop those with higher or equal precedence (for ^, only higher).",
+   "Two stacks in one array: grow them from opposite ends."
+  ],
+  "java": [
+   [
+    "Create",
+    "Deque<Integer> st = new ArrayDeque<>()"
+   ],
+   [
+    "As a stack (front)",
+    "push, pop, peek"
+   ],
+   [
+    "As a queue",
+    "offer adds at the back; poll and peek use the front"
+   ]
+  ]
+ },
+ "binary-search": {
+  "intro": "Halve the search space each step. Works on sorted data, and on any yes/no check that flips only once.",
+  "costs": [
+   [
+    "Search",
+    "O(log n)"
+   ],
+   [
+    "Search on the answer",
+    "O(n log range)"
+   ],
+   [
+    "m × n sorted matrix",
+    "O(log(m·n))"
+   ]
+  ],
+  "remember": [
+   "Exact match: while lo <= hi, then lo = mid + 1 or hi = mid − 1.",
+   "First true: while lo < hi, then hi = mid if true, else lo = mid + 1.",
+   "Rotated array: one half is always sorted. Check whether the target is inside it.",
+   "Rotated minimum: if a[mid] > a[hi], go right; else hi = mid.",
+   "\"Smallest speed that works\": search the answer and check each guess in O(n).",
+   "Matrix as one array: row = mid / cols, column = mid % cols.",
+   "Median of two arrays: binary search the cut in the shorter one."
+  ],
+  "java": [
+   [
+    "Safe middle",
+    "lo + (hi - lo) / 2"
+   ],
+   [
+    "Last key ≤ k",
+    "treeMap.floorKey(k)"
+   ]
+  ]
+ },
+ "linked-list": {
+  "intro": "Nodes joined by pointers. Most problems are careful rewiring, or two pointers at different speeds.",
+  "costs": [
+   [
+    "Reach the i-th node",
+    "O(n)"
+   ],
+   [
+    "Insert or delete at a known spot",
+    "O(1)"
+   ],
+   [
+    "Reverse",
+    "O(n), O(1) space"
+   ]
+  ],
+  "remember": [
+   "Use a dummy head when the first node might change.",
+   "Reverse: save next, point back, move on.",
+   "Middle: slow moves one, fast moves two. k-th from the end: keep a gap of k.",
+   "Reorder list: find the middle, reverse the second half, weave.",
+   "Merge k lists: min-heap with one node per list, O(N log k).",
+   "LRU cache: HashMap plus a doubly linked list."
+  ],
+  "notes": [
+   "Cycle start: after slow and fast meet, move one to the head and step both by one. They meet at the start.",
+   "Why: head to start is the same distance as meeting point to start, give or take full laps.",
+   "Delete a given node in O(1): copy the next value into it, then remove the next node. Not for the last node.",
+   "Doubly linked: O(1) delete of any node you hold, for one extra pointer each.",
+   "Arrays win on O(1) access and cache; lists win on inserts and deletes at a node you already have."
+  ],
+  "java": [
+   [
+    "Fast pointer guard",
+    "while (fast != null && fast.next != null)"
+   ]
+  ]
+ },
+ "trees": {
+  "intro": "Solve left, solve right, combine. Decide what each call returns to its parent and what it only records.",
+  "costs": [
+   [
+    "Visit every node",
+    "O(n)"
+   ],
+   [
+    "BST search, insert, delete",
+    "O(h)"
+   ],
+   [
+    "h if balanced / skewed",
+    "log n / n"
+   ],
+   [
+    "Space: DFS / BFS",
+    "O(h) / O(width)"
+   ]
+  ],
+  "remember": [
+   "Diameter, max path sum: return one side to the parent, record both sides.",
+   "Inorder of a BST is sorted.",
+   "Valid BST: pass a (min, max) range down. Checking only the children is wrong.",
+   "Level order: read the queue size before each level.",
+   "BST LCA: the first node where the two values split."
+  ],
+  "notes": [
+   "Skewed tree: BFS uses less space. Wide tree: DFS uses less.",
+   "Rebuild a tree: you need inorder plus preorder or postorder.",
+   "Distance between two nodes: depth(a) + depth(b) − 2 · depth(LCA).",
+   "BST delete: a leaf goes, one child moves up, two children take the inorder successor.",
+   "BST floor: value too big, go left; otherwise save it and go right.",
+   "Count nodes in a complete tree: if the far-left and far-right paths have equal length h, it has 2^h − 1 nodes; else recurse. O(log² n)."
+  ],
+  "java": [
+   [
+    "Sorted map",
+    "TreeMap (red-black tree), O(log n) per operation"
+   ],
+   [
+    "≤ and ≥",
+    "floorKey, ceilingKey"
+   ],
+   [
+    "< and >",
+    "lowerKey, higherKey"
+   ]
+  ]
+ },
+ "tries": {
+  "intro": "A tree of letters where words share their prefixes. Use it for prefix search or many words at once.",
+  "costs": [
+   [
+    "Insert, search, prefix",
+    "O(L)"
+   ],
+   [
+    "Space, array children",
+    "O(total chars · 26)"
+   ]
+  ],
+  "remember": [
+   "Node = 26 children plus an \"ends a word\" flag.",
+   "search needs the path and the flag. startsWith needs only the path.",
+   "A \".\" wildcard: try every child.",
+   "Word Search II: put the words in a trie and walk the board once. Clear a word when found to avoid repeats.",
+   "Large alphabet: HashMap children instead of an array."
+  ],
+  "java": [
+   [
+    "Child index",
+    "c - 'a'"
+   ]
+  ]
+ },
+ "heap": {
+  "intro": "A complete binary tree kept in an array, with the smallest (or largest) item always on top. Use it when you keep needing the best item while things change.",
+  "costs": [
+   [
+    "Peek min / max",
+    "O(1)"
+   ],
+   [
+    "Insert, remove top",
+    "O(log n)"
+   ],
+   [
+    "Build from an array",
+    "O(n)"
+   ],
+   [
+    "Find any value",
+    "O(n)"
+   ]
+  ],
+  "remember": [
+   "Top k largest: min-heap of size k. Top k smallest: max-heap of size k.",
+   "Merging k sorted lists: the heap holds one item per list.",
+   "Median of a stream: max-heap for the low half, min-heap for the high half.",
+   "Only the top is in order; the rest of the array is not sorted."
+  ],
+  "notes": [
+   "Children of i are 2i+1 and 2i+2; the parent is (i−1)/2.",
+   "Build heap is O(n), not O(n log n): most nodes sit near the bottom and barely move.",
+   "Array sorted within k places: a min-heap of k+1 items sorts it in O(n log k).",
+   "Heap sort, ascending: build a max-heap, swap the top with the last item, shrink, heapify, repeat."
+  ],
+  "java": [
+   [
+    "Min-heap",
+    "new PriorityQueue<>()"
+   ],
+   [
+    "Max-heap",
+    "new PriorityQueue<>(Collections.reverseOrder())"
+   ]
+  ]
+ },
+ "backtracking": {
+  "intro": "Build an answer one choice at a time. When a path is finished or dead, undo the last choice and try the next.",
+  "costs": [
+   [
+    "Subsets",
+    "O(n · 2ⁿ)"
+   ],
+   [
+    "Permutations",
+    "O(n · n!)"
+   ],
+   [
+    "Recursion depth",
+    "O(n)"
+   ]
+  ],
+  "remember": [
+   "Every solution: choose, recurse, undo.",
+   "Save a copy of the path, not the path itself.",
+   "Reuse allowed: recurse with i. Use once: recurse with i + 1.",
+   "Duplicates: sort, then skip when i > start and a[i] == a[i−1].",
+   "Permutations: loop over everything, with a used[] array.",
+   "N-Queens: sets for column, row − col and row + col.",
+   "Word search: mark the cell, explore, restore it.",
+   "Prune early: with sorted numbers, stop once the sum is too big."
+  ],
+  "java": [
+   [
+    "Save",
+    "res.add(new ArrayList<>(path))"
+   ],
+   [
+    "Undo",
+    "path.remove(path.size() - 1)"
+   ]
+  ]
+ },
+ "graphs": {
+  "intro": "Nodes and edges; a grid is a graph too. BFS for fewest steps, DFS to explore, and always track visited.",
+  "costs": [
+   [
+    "BFS, DFS",
+    "O(V + E)"
+   ],
+   [
+    "Grid",
+    "O(m·n)"
+   ],
+   [
+    "Space: list / matrix",
+    "O(V + E) / O(V²)"
+   ],
+   [
+    "Is there an edge: list / matrix",
+    "O(degree) / O(1)"
+   ]
+  ],
+  "remember": [
+   "BFS: mark visited when you add to the queue, not when you take it out.",
+   "Many starting points (rotting oranges, gates): put them all in the queue first.",
+   "Surrounded regions, Pacific Atlantic: start from the border and go inwards.",
+   "Valid tree: exactly n − 1 edges and everything connected.",
+   "Union-Find: an edge inside one group makes a cycle.",
+   "The graph may be disconnected: start from every unvisited node."
+  ],
+  "notes": [
+   "Cycle, undirected: you reach a visited node that is not the parent.",
+   "Cycle, directed: you reach a node still on the current recursion path. Visited alone is not enough.",
+   "Kahn's algorithm: keep taking nodes with indegree 0. If some are never taken, there is a cycle.",
+   "Topological order with DFS: add each node after its neighbours, then reverse.",
+   "Use a list for sparse graphs, a matrix for dense ones or fast edge checks."
+  ],
+  "java": [
+   [
+    "Empty list for n nodes",
+    "for (int i = 0; i < n; i++) adj.add(new ArrayList<>());"
+   ],
+   [
+    "Grid moves",
+    "int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};"
+   ]
+  ]
+ },
+ "advanced-graphs": {
+  "intro": "Weighted graphs: cheapest path, cheapest way to connect everything, and ordering under rules.",
+  "costs": [
+   [
+    "Dijkstra, Prim (heap)",
+    "O((V + E) log V)"
+   ],
+   [
+    "Bellman-Ford",
+    "O(V · E)"
+   ],
+   [
+    "Kruskal",
+    "O(E log E)"
+   ]
+  ],
+  "remember": [
+   "Dijkstra: take the nearest node; skip it if a shorter distance is already known.",
+   "At most k stops: Bellman-Ford for k + 1 rounds, reading from a copy of the last round.",
+   "Swim in rising water: Dijkstra where a path costs its highest cell, not the sum.",
+   "Minimum spanning tree: V − 1 edges joining every node at the lowest total.",
+   "Alien dictionary: the first different letter of neighbouring words gives an edge; then topological sort.",
+   "Reconstruct itinerary: take the smallest next airport, add a stop when stuck, reverse at the end."
+  ],
+  "notes": [
+   "Dijkstra needs non-negative weights. Adding a constant to every edge does not fix it: longer paths get charged more.",
+   "Bellman-Ford: relax all edges V − 1 times. If one more round still improves, there is a negative cycle.",
+   "Prim picks the cheapest edge out of the tree; Dijkstra picks the lowest total from the source.",
+   "Shortest path in a DAG: relax in topological order, O(V + E), negatives allowed.",
+   "Bridge u–v: low[v] > disc[u]. Cut vertex u (not the root): low[v] ≥ disc[u].",
+   "Strongly connected components (Kosaraju): DFS for finish order, reverse the edges, DFS again from the last finished."
+  ],
+  "java": [
+   [
+    "Heap by cost",
+    "new PriorityQueue<int[]>((a, b) -> Integer.compare(a[1], b[1]))"
+   ]
+  ]
+ },
+ "dp-1d": {
+  "intro": "Solve each smaller problem once and reuse it. One changing value means one array.",
+  "costs": [
+   [
+    "Time",
+    "states × work per state"
+   ],
+   [
+    "When only the last two matter",
+    "O(1) space"
+   ],
+   [
+    "LIS",
+    "O(n²) or O(n log n)"
+   ]
+  ],
+  "remember": [
+   "Decide four things: state, choice, base case, order.",
+   "House robber: max(skip, take + best two back). In a circle: run it without the first, then without the last.",
+   "Coin change: dp[a] = 1 + min of dp[a − coin].",
+   "Max product: keep both max and min, since a negative swaps them.",
+   "Palindromes: expand from each of the 2n − 1 centres.",
+   "Decode ways: one digit if not 0, two digits if 10 to 26.",
+   "Subset sum in one array: loop the target downwards so each number is used once."
+  ],
+  "notes": [
+   "Spot DP: there is a choice at each step, and you want the best (max, min, longest) or a count.",
+   "One dimension per changing parameter; its length is the range of that parameter.",
+   "Write the recursion, then memoise, then turn it into a table if needed.",
+   "Equal partition: the total must be even, then find a subset with half of it.",
+   "\"Impossible\" in min coins: use amount + 1, not MAX_VALUE, because adding 1 overflows."
+  ],
+  "java": [
+   [
+    "Fill a memo",
+    "Arrays.fill(memo, -1)"
+   ]
+  ]
+ },
+ "dp-2d": {
+  "intro": "Two changing values: two strings, a grid, a range, or item and capacity.",
+  "costs": [
+   [
+    "Two strings, grid",
+    "O(m·n)"
+   ],
+   [
+    "Knapsack",
+    "O(n · capacity)"
+   ],
+   [
+    "Burst balloons",
+    "O(n³)"
+   ],
+   [
+    "Space",
+    "often one or two rows"
+   ]
+  ],
+  "remember": [
+   "Add an extra row and column for the empty case.",
+   "LCS: letters match, 1 + diagonal; else max of up and left.",
+   "Edit distance: letters match, diagonal; else 1 + min of insert, delete, replace.",
+   "Coin change II: coins in the outer loop counts combinations; amount outside counts orderings.",
+   "Burst balloons: pick which balloon bursts last, not first.",
+   "Stock with cooldown: states for holding, just sold and resting."
+  ],
+  "notes": [
+   "0/1 knapsack: best of skip, t[i−1][j], and take, val + t[i−1][j−wt].",
+   "Unbounded: take uses t[i][j−wt], the same row, because the item can be reused.",
+   "Same table, different join: subset sum uses OR, counting uses +, min coins uses min.",
+   "Target sum: count subsets with sum (total − target) / 2. If that is odd or negative, the answer is 0.",
+   "Smallest difference of two subsets: take the largest reachable s ≤ total / 2; the answer is total − 2s.",
+   "Counting with zeros in the array: start the sum loop at 0, not 1, or you miss them."
+  ]
+ },
+ "greedy": {
+  "intro": "Take the best choice now and never go back. Fast, but only right when you can argue the local choice is safe.",
+  "costs": [
+   [
+    "One scan",
+    "O(n)"
+   ],
+   [
+    "With a sort",
+    "O(n log n)"
+   ]
+  ],
+  "remember": [
+   "Max subarray (Kadane): drop the running sum once it goes negative.",
+   "Jump game: track the furthest reach. Jump II: count a jump when you pass the current range.",
+   "Gas station: if total gas covers total cost, an answer exists. Tank below 0: start from the next station.",
+   "Partition labels: stretch the part to the last index of every letter in it.",
+   "Hand of straights: always start a group from the smallest card left.",
+   "Valid parenthesis string: track the lowest and highest possible open count."
+  ],
+  "notes": [
+   "Greedy can fail: coins 18, 10, 1 for 20 gives 18+1+1, but 10+10 is better. Then use DP.",
+   "Most activities: sort by finish time and take each one that fits.",
+   "Fractional knapsack: best value per weight first. 0/1 knapsack needs DP.",
+   "Job sequencing: highest profit first, in the latest free slot before its deadline."
+  ]
+ },
+ "intervals": {
+  "intro": "Sort first, then one pass comparing each interval with the last one you kept.",
+  "costs": [
+   [
+    "Sort and scan",
+    "O(n log n)"
+   ],
+   [
+    "Insert into a sorted list",
+    "O(n)"
+   ]
+  ],
+  "remember": [
+   "Two intervals overlap when each starts before the other ends.",
+   "Ask whether touching counts: [1,2] and [2,3] merge, but two such meetings do not clash.",
+   "Merge: sort by start, then end = max of both ends.",
+   "Insert: copy those before, merge those that overlap, copy the rest.",
+   "Meeting rooms II: min-heap of end times; its largest size is the answer.",
+   "Smallest interval per query: sort both, heap by length, drop the ones that ended."
+  ],
+  "notes": [
+   "Non-overlapping intervals is activity selection: sort by finish time, keep each one that fits, remove the rest."
+  ],
+  "java": [
+   [
+    "Sort by start",
+    "Arrays.sort(a, (x, y) -> Integer.compare(x[0], y[0]))"
+   ]
+  ]
+ },
+ "math-geometry": {
+  "intro": "Mostly grids and digits. The idea is usually short; the edge cases are the test.",
+  "costs": [
+   [
+    "Matrix problems",
+    "O(m·n)"
+   ],
+   [
+    "Power",
+    "O(log n)"
+   ],
+   [
+    "Multiply strings",
+    "O(m·n)"
+   ]
+  ],
+  "remember": [
+   "Rotate 90° clockwise: transpose, then reverse each row.",
+   "Spiral: four bounds; check them again before the bottom row and the left column.",
+   "Set zeroes: use the first row and column as markers, and clear those two last.",
+   "Happy number: it loops or reaches 1, so use a set or slow and fast.",
+   "Power: square the base, halve the exponent. Put n in a long, since −MIN_VALUE overflows.",
+   "Multiply strings: digits i and j land in places i + j and i + j + 1.",
+   "Detect squares: pick the diagonal corner, then look up the other two."
+  ],
+  "java": [
+   [
+    "Last digit, then drop it",
+    "x % 10, then x / 10"
+   ]
+  ]
+ },
+ "bit-manipulation": {
+  "intro": "Work on the binary form directly. XOR cancels pairs, AND checks or clears, shifts move.",
+  "costs": [
+   [
+    "Each operation",
+    "O(1)"
+   ],
+   [
+    "All bits of an int",
+    "32 steps"
+   ]
+  ],
+  "remember": [
+   "x ^ x = 0 and x ^ 0 = x: this finds the single or missing number.",
+   "x & (x − 1) clears the lowest set bit.",
+   "Check bit i: (x >> i) & 1.",
+   "Counting bits: bits[i] = bits[i >> 1] + (i & 1).",
+   "Add without +: XOR is the sum, AND shifted left is the carry; repeat until the carry is 0.",
+   "Reverse integer: check for overflow before multiplying by 10."
+  ],
+  "java": [
+   [
+    "Shift in zeros",
+    "x >>> 1 (>> keeps the sign)"
+   ],
+   [
+    "Count set bits",
+    "Integer.bitCount(x)"
+   ]
+  ]
+ }
+}
