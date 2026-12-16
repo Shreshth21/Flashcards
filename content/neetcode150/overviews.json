@@ -20,7 +20,8 @@
    "Grouping: give equal items the same key (sorted word, or letter counts).",
    "Top k by frequency: bucket numbers by count, O(n).",
    "Product except self: prefix products times suffix products, no division.",
-   "Longest run: start counting at x only if x−1 is missing."
+   "Longest run: start counting at x only if x−1 is missing.",
+   "Cyclic sort, for numbers 1 to n: swap each x into index x − 1. Whatever is out of place is the answer. O(n) time, O(1) space, but changes the array."
   ],
   "notes": [
    "Subarray with sum k: keep the prefix sums seen so far (starting with 0) and look for prefix − k. Works with negatives, unlike a sliding window.",
