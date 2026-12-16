@@ -351,6 +351,9 @@ function BrowseDSA() {
                   <div id={bodyId} inert={!open} className={`fold ${open ? 'fold-open' : 'fold-closed'}`}>
                     <div className="min-h-0 overflow-hidden">
                       <RowCard>
+                        {cat && !forceOpen && (
+                          <ListRow to={`/topic/${cat.id}`} state={BROWSE_STATE} current={pathname === `/topic/${cat.id}`} title="Overview" subtitle="Quick recap" />
+                        )}
                         {items.map((p) => {
                           const isSolved = solved(p)
                           return (

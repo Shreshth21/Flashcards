@@ -34,6 +34,8 @@ const loadEstimationDrill = () => import('./screens/EstimationDrill')
 const EstimationDrill = lazy(loadEstimationDrill)
 const loadPatternPage = () => import('./screens/PatternPage')
 const PatternPage = lazy(loadPatternPage)
+const loadTopicPage = () => import('./screens/TopicPage')
+const TopicPage = lazy(loadTopicPage)
 import { DECKS, useDeck } from './data/deck'
 import { prefetchCommon, prefetchPace } from './data/hooks'
 import { SD_DECK } from './content/sd'
@@ -184,7 +186,7 @@ function UpdateBar() {
 }
 
 // Fetch every screen's code shortly after start-up, so opening a tab never shows a blank frame.
-const ALL_SCREENS = [loadBrowse, loadImport, loadProblemPage, loadReview, loadSettingsScreen, loadStats, loadChapterPage, loadReviewSD, loadPractice, loadPatternDrill, loadEstimationDrill, loadLldDrill, loadPatternPage]
+const ALL_SCREENS = [loadBrowse, loadImport, loadProblemPage, loadReview, loadSettingsScreen, loadStats, loadChapterPage, loadReviewSD, loadPractice, loadPatternDrill, loadEstimationDrill, loadLldDrill, loadPatternPage, loadTopicPage]
 
 function Shell() {
   const { pathname } = useLocation()
@@ -208,6 +210,7 @@ function Shell() {
         <Route element={<BrowseSplit list={<Browse />} />}>
           <Route path="/browse" element={<Browse />} />
           <Route path="/pattern/:id" element={<PatternPage />} />
+          <Route path="/topic/:id" element={<TopicPage />} />
           <Route path="/sd/:slug" element={<ChapterPage />} />
           <Route path="/lld/:slug" element={<ChapterPage key="lld" deck={lld} />} />
           <Route path="/tech/:slug" element={<ChapterPage key="tech" deck={tech} />} />
