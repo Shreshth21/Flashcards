@@ -473,7 +473,7 @@ EDGES.update({
  'implement-trie-prefix-tree': [
   E('Prefix that isn\'t a word', 'insert apple; search app → false', 'search must check the end flag; startsWith("app") is true.',
     ('C t = new C(); t.insert("apple"); return List.of(t.search("app"), t.startsWith("app"));', '[false,true]')),
-  E('Prefix longer than any word', 'insert app; startsWith apple → false', 'The path runs out at "app": find returns null, not the last node.',
+  E('Prefix longer than any word', 'insert app; startsWith apple → false', 'The path runs out at "app": return false as soon as a child is missing.',
     ('C t = new C(); t.insert("app"); return t.startsWith("apple");', 'false')),
  ],
  'design-add-and-search-words-data-structure': [

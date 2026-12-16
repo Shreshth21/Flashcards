@@ -57,11 +57,20 @@ P('implement-trie-prefix-tree', ['trie', 'design', 'string'],
               return n;
           }
       }''', source=S),
-    A('Trie nodes with child arrays', 'Node = children[26] + isEnd. insert creates missing nodes and marks the last; search needs the path AND isEnd; startsWith needs only the path.', 'O(L) per op', 'O(total chars · 26)', '''
-      insert(w): node = root; for c in w: node = node.child[c] (create if missing); node.end = true
-      find(s): node = root; for c in s: node = node.child[c]; if null: return null
-      search(w): n = find(w); return n != null and n.end
-      startsWith(p): return find(p) != null''', '''
+    A('Trie nodes with child arrays', 'Node = children[26] + isLeaf (a word ends here). insert creates missing nodes and marks the last; search needs the path AND isLeaf; startsWith needs only the path.', 'O(L) per op', 'O(total chars · 26)', '''
+      insert(word):
+        curr = root
+        for x in word:
+          if no child x: create it
+          curr = child x
+        curr.isLeaf = true
+      search(word):
+        curr = root
+        for x in word:
+          if no child x: return false
+          curr = child x
+        return curr.isLeaf
+      startsWith(prefix): same walk as search, but return true at the end''', '''
       class Trie {
           private static class Node {
               Node[] child = new Node[26];
