@@ -108,5 +108,23 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "Prompting and structured output",
+   "url": "https://learn.shreshthverma.com/ai/prompting"
+  },
+  {
+   "title": "Tools, agents and MCP",
+   "url": "https://learn.shreshthverma.com/ai/tools-and-agents"
+  },
+  {
+   "title": "Quality and safety",
+   "url": "https://learn.shreshthverma.com/ai/quality-and-safety"
+  },
+  {
+   "title": "AI in production",
+   "url": "https://learn.shreshthverma.com/ai/ai-in-production"
+  }
+ ]
 }

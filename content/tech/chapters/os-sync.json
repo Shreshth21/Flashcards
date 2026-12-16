@@ -107,5 +107,15 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "Race conditions and locks",
+   "url": "https://learn.shreshthverma.com/os/races-and-locks"
+  },
+  {
+   "title": "Deadlocks",
+   "url": "https://learn.shreshthverma.com/os/deadlocks"
+  }
+ ]
 }

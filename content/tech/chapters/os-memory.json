@@ -113,5 +113,23 @@
    ]
   }
  ],
- "diagrams": []
+ "diagrams": [],
+ "lessons": [
+  {
+   "title": "Memory",
+   "url": "https://learn.shreshthverma.com/os/memory"
+  },
+  {
+   "title": "Files and I/O",
+   "url": "https://learn.shreshthverma.com/os/files-and-io"
+  },
+  {
+   "title": "Talking processes, and containers",
+   "url": "https://learn.shreshthverma.com/os/ipc-and-containers"
+  },
+  {
+   "title": "Finding out why a server is slow",
+   "url": "https://learn.shreshthverma.com/os/debugging"
+  }
+ ]
 }
