@@ -185,7 +185,10 @@ P('k-closest-points-to-origin', ['heap', 'sorting', 'quickselect'],
           return store;
       }''', source=S_),
   ],
-  ['Compare squared distances; sqrt is slow and adds floating-point error.', 'Use Integer.compare in comparators to avoid overflow on subtraction.'])
+  ['Top-K: trim while adding, not after.',
+   'DO: check size inside the loop → O(n log k) time, O(k) space.',
+   "DON'T: add everything, then trim → O(n log n) time, O(n) space.",
+   'Compare squared distances; sqrt is slow and adds floating-point error.', 'Use Integer.compare in comparators to avoid overflow on subtraction.'])
 T('k-closest-points-to-origin', [('new C().kClosest(new int[][]{{1,3},{-2,2}},1)', '≈[[-2,2]]'), ('new C().kClosest(new int[][]{{3,3},{5,-1},{-2,4}},2)', '≈[[-2,4],[3,3]]'), ('new C().kClosest(new int[][]{{0,1},{1,0}},2)', '≈[[0,1],[1,0]]')])
 
 pts = [(3, 3), (5, -1), (-2, 4), (1, 1)]; k = 2

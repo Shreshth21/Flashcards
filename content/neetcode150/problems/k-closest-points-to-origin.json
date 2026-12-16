@@ -53,10 +53,10 @@
         "  if heap.size > k: pop()     // removes the farthest",
         "return heap contents"
       ],
-      "java": "public int[][] kClosest(int[][] points, int k) {\n    PriorityQueue<int[]> heap = new PriorityQueue<>((a, b) -> Integer.compare(b[0] * b[0] + b[1] * b[1], a[0] * a[0] + a[1] * a[1]));\n    for (int[] p : points) {\n        heap.add(p);\n        if (heap.size() > k) heap.poll();\n    }\n    return heap.toArray(new int[0][]);\n}",
-      "source": "added",
+      "java": "public int[][] kClosest(int[][] points, int k) {\n    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(dist(b), dist(a)));\n    for (int[] i : points) {\n        pq.add(i);\n        if (pq.size() > k) pq.poll();\n    }\n    return pq.toArray(new int[k][]);\n}\n\npublic int dist(int[] x) {\n    return x[0] * x[0] + x[1] * x[1];\n}",
+      "source": "notes",
       "optimal": true,
-      "codeBy": "claude",
+      "codeBy": "you",
       "visual": {
         "input": "points = [[3,3],[5,-1],[-2,4],[1,1]], k = 2",
         "steps": [
@@ -388,6 +388,9 @@
     }
   ],
   "pitfalls": [
+    "Top-K: trim while adding, not after.",
+    "DO: check size inside the loop → O(n log k) time, O(k) space.",
+    "DON'T: add everything, then trim → O(n log n) time, O(n) space.",
     "Compare squared distances; sqrt is slow and adds floating-point error.",
     "Use Integer.compare in comparators to avoid overflow on subtraction."
   ],

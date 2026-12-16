@@ -8,6 +8,21 @@ Approaches from the notes that are not listed here only describe the idea, so th
 """
 
 YOURS = {
+ 'k-closest-points-to-origin': {
+  'Max-heap of size k': dict(java='''
+public int[][] kClosest(int[][] points, int k) {
+    PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(dist(b), dist(a)));
+    for (int[] i : points) {
+        pq.add(i);
+        if (pq.size() > k) pq.poll();
+    }
+    return pq.toArray(new int[k][]);
+}
+
+public int dist(int[] x) {
+    return x[0] * x[0] + x[1] * x[1];
+}'''),
+ },
  'kth-largest-element-in-a-stream': {
   'Min-heap of size k': dict(java='''
 class KthLargest {
