@@ -32,7 +32,7 @@ class KthLargest {
     public KthLargest(int k, int[] nums) {
         pq = new PriorityQueue<Integer>();
         this.k = k;
-        for(int i: nums) pq.offer(i);
+        for(int i: nums) add(i);
     }
 
     public int add(int val) {
@@ -40,7 +40,7 @@ class KthLargest {
         while(pq.size() > k) pq.poll();
         return pq.peek();
     }
-}'''),
+}''', fixes=['The constructor calls add(i) instead of pq.offer(i), so the heap is trimmed while adding and stays at size k.']),
  },
  'last-stone-weight': {
   'Max-heap': dict(java='''
