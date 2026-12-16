@@ -505,7 +505,7 @@ EDGES.update({
  'last-stone-weight': [
   E('One stone', '[1] → 1', 'The loop needs two stones; a single stone is returned as is.',
     ('new C().lastStoneWeight(a(1))', '1')),
-  E('Everything cancels', '[3,3] → 0', 'Return 0 when the heap ends empty; peek() would give null.',
+  E('Everything cancels', '[3,3] → 0', '3 − 3 = 0 is pushed back, so 0 is left over as the answer.',
     ('new C().lastStoneWeight(a(3,3))', '0')),
  ],
  'k-closest-points-to-origin': [

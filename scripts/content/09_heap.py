@@ -30,11 +30,11 @@ P('kth-largest-element-in-a-stream', ['heap', 'design'],
               return list.get(list.size() - k);
           }
       }''', source=S_),
-    A('Min-heap of size k', 'Push every number; whenever the heap grows past k, pop the smallest. The top is the answer.', 'O(log k) per add', 'O(k)', '''
-      init: push all nums, popping while size > k
+    A('Min-heap of size k', 'Push every number. On each add, pop the smallest until only k are left. The top is the answer.', 'O(log k) per add', 'O(n), then O(k)', '''
+      init: push all nums
       add(val):
         push(val)
-        if size > k: pop()
+        while size > k: pop()
         return top''', '''
       class KthLargest {
           private final PriorityQueue<Integer> heap = new PriorityQueue<>();
@@ -52,23 +52,21 @@ P('kth-largest-element-in-a-stream', ['heap', 'design'],
           }
       }''', source=S_, optimal=True),
   ],
-  ['Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.'])
+  ['Use a MIN-heap: you want quick access to the smallest of the top k, not the overall maximum.',
+   'The first add trims all the extra numbers, so that one call costs O(n log n). Every later add pops at most one.'])
 T('kth-largest-element-in-a-stream', [('C c = new C(3, a(4,5,8,2)); return List.of(c.add(3), c.add(5), c.add(10), c.add(9), c.add(4));', '[4,5,5,8,8]'), ('C c = new C(1, a()); return List.of(c.add(-3), c.add(-2), c.add(-4), c.add(0), c.add(4));', '[-3,-2,-2,0,4]')])
 
 S = Steps(); h = []; k = 3
-S.add('Keep a min-heap of the k = 3 largest numbers. Its top is the k-th largest.', heap_tree(h))
+S.add('Min-heap, k = 3. Push everything first; each add then trims it to the 3 largest, so the top is the answer.', heap_tree(h))
 for x in [4, 5, 8, 2]:
     heapq.heappush(h, x)
-    if len(h) > k:
-        out = heapq.heappop(h)
-        S.add(f'Init: push {x}; size > 3, so pop the smallest ({out}).', heap_tree(h, {0: 'active'}))
-    else:
-        S.add(f'Init: push {x}.', heap_tree(h))
+    S.add(f'Init: push {x}.', heap_tree(h))
 for x in [3, 5, 10]:
     heapq.heappush(h, x)
     msg = f'add({x}): push {x}.'
-    if len(h) > k:
-        out = heapq.heappop(h); msg += f' Pop the smallest ({out}).'
+    out = []
+    while len(h) > k: out.append(str(heapq.heappop(h)))
+    if out: msg += f' Pop the smallest until 3 are left ({", ".join(out)}).'
     S.add(msg + f' Top = {h[0]} is the 3rd largest.', heap_tree(h, {0: 'found'}), answer=h[0])
 save('kth-largest-element-in-a-stream', 'k = 3, nums = [4,5,8,2]; add 3, 5, 10', S)
 
@@ -95,12 +93,12 @@ P('last-stone-weight', ['heap'],
           }
           return list.isEmpty() ? 0 : list.get(0);
       }''', source=S_),
-    A('Max-heap', 'Put all stones in a max-heap. Pop two, push back the difference if non-zero, until at most one stone is left.', 'O(n log n)', 'O(n)', '''
+    A('Max-heap', 'Max-heap; poll two, push the difference, until 1 is left.', 'O(n log n)', 'O(n)', '''
       heap = max-heap of stones
       while heap.size > 1:
-        y = pop(); x = pop()
-        if y != x: push(y - x)
-      return heap empty ? 0 : top''', '''
+        x = pop(); y = pop()
+        push(x - y)
+      return pop()''', '''
       public int lastStoneWeight(int[] stones) {
           PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());
           for (int s : stones) heap.add(s);
@@ -111,19 +109,19 @@ P('last-stone-weight', ['heap'],
           return heap.isEmpty() ? 0 : heap.peek();
       }''', source=S_, optimal=True),
   ],
-  ['Java\'s PriorityQueue is a min-heap by default: pass Collections.reverseOrder().'])
+  ['Java\'s PriorityQueue is a min-heap by default: pass Collections.reverseOrder().',
+   'Pushing 0 is safe: x - 0 = x, zeros stay at the bottom of the max-heap, and if all stones cancel, the leftover 0 is the answer (no isEmpty check needed).'])
 T('last-stone-weight', [('new C().lastStoneWeight(a(2,7,4,1,8,1))', '1'), ('new C().lastStoneWeight(a(1))', '1'), ('new C().lastStoneWeight(a(3,3))', '0')])
 
 S = Steps(); hp = [-x for x in [2, 7, 4, 1, 8, 1]]; heapq.heapify(hp)
 view = lambda m=None: heap_tree([-v for v in hp], m, label='max-heap')
 S.add('Put every stone in a max-heap.', view())
 while len(hp) > 1:
-    y = -heapq.heappop(hp); x = -heapq.heappop(hp)
-    if y != x:
-        heapq.heappush(hp, -(y - x)); S.add(f'Smash {y} and {x}: push back {y - x}.', view())
-    else:
-        S.add(f'Smash {y} and {x}: equal, both destroyed.', view())
-S.add(f'Last stone: {-hp[0] if hp else 0}.', view({0: 'found'} if hp else None), answer=-hp[0] if hp else 0)
+    x = -heapq.heappop(hp); y = -heapq.heappop(hp)
+    heapq.heappush(hp, -(x - y))
+    why = ' Equal stones leave a 0, which sinks to the bottom.' if x == y else ' Smashing with a leftover 0 changes nothing.' if y == 0 else ''
+    S.add(f'Poll {x} and {y}: push {x - y}.{why}', view())
+S.add(f'One left: the answer is {-hp[0]}.', view({0: 'found'}), answer=-hp[0])
 save('last-stone-weight', 'stones = [2,7,4,1,8,1]', S)
 
 # ---------------------------------------------------------------- K Closest Points to Origin
