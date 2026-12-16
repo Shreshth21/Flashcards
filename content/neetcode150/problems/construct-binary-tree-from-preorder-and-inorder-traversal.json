@@ -51,25 +51,25 @@
       "time": "O(n)",
       "space": "O(n)",
       "pseudocode": [
-        "pos = map value -> inorder index; p = 0",
-        "build(lo, hi):",
-        "  if lo > hi: return null",
-        "  root = new Node(preorder[p++])",
-        "  m = pos[root.val]",
-        "  root.left = build(lo, m - 1)",
-        "  root.right = build(m + 1, hi)",
-        "  return root",
+        "map = value -> inorder index; preIndex = 0",
+        "build(low, high):",
+        "  if low > high: return null",
+        "  node = new Node(preorder[preIndex++])",
+        "  idx = map[node.val]",
+        "  node.left = build(low, idx - 1)",
+        "  node.right = build(idx + 1, high)",
+        "  return node",
         "build(0, n - 1)"
       ],
-      "java": "private int p = 0;\nprivate final Map<Integer, Integer> pos = new HashMap<>();\n\npublic TreeNode buildTree(int[] preorder, int[] inorder) {\n    for (int i = 0; i < inorder.length; i++) pos.put(inorder[i], i);\n    return build(preorder, 0, inorder.length - 1);\n}\n\nprivate TreeNode build(int[] preorder, int lo, int hi) {\n    if (lo > hi) return null;\n    TreeNode root = new TreeNode(preorder[p++]);\n    int m = pos.get(root.val);\n    root.left = build(preorder, lo, m - 1);\n    root.right = build(preorder, m + 1, hi);\n    return root;\n}",
-      "source": "added",
+      "java": "Integer preIndex = 0;\nHashMap<Integer, Integer> map = new HashMap<>();\n\npublic TreeNode buildTree(int[] preorder, int[] inorder) {\n\n    int n = inorder.length;\n\n    for(int i=0; i<n; i++){\n        map.put(inorder[i], i);\n    }\n\n    return recursive(preorder, 0, n-1);\n}\n\npublic TreeNode recursive(int[] preorder, int low, int high){\n\n    if(low > high) return null;\n\n    int currValue = preorder[preIndex++];\n    TreeNode nn = new TreeNode(currValue);\n    int idx = map.get(currValue);\n\n    nn.left = recursive(preorder, low, idx-1);\n    nn.right = recursive(preorder, idx+1, high);\n\n    return nn;\n\n}",
+      "source": "notes",
       "optimal": true,
-      "codeBy": "claude",
+      "codeBy": "you",
       "visual": {
         "input": "preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]",
         "steps": [
           {
-            "caption": "preorder[p] is the next root; its position in inorder splits left and right subtrees.",
+            "caption": "The next root is preorder[preIndex]; its position in inorder splits left and right subtrees.",
             "panels": [
               {
                 "kind": "array",
@@ -83,7 +83,7 @@
                 "label": "preorder",
                 "pointers": [
                   {
-                    "name": "p",
+                    "name": "next",
                     "index": 0
                   }
                 ]
@@ -121,7 +121,7 @@
                 "label": "preorder",
                 "pointers": [
                   {
-                    "name": "p",
+                    "name": "next",
                     "index": 1
                   }
                 ],
@@ -176,7 +176,7 @@
                 "label": "preorder",
                 "pointers": [
                   {
-                    "name": "p",
+                    "name": "next",
                     "index": 2
                   }
                 ],
@@ -238,7 +238,7 @@
                 "label": "preorder",
                 "pointers": [
                   {
-                    "name": "p",
+                    "name": "next",
                     "index": 3
                   }
                 ],
@@ -307,7 +307,7 @@
                 "label": "preorder",
                 "pointers": [
                   {
-                    "name": "p",
+                    "name": "next",
                     "index": 4
                   }
                 ],

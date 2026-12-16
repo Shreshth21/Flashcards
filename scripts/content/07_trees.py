@@ -600,14 +600,14 @@ P('construct-binary-tree-from-preorder-and-inorder-traversal', ['tree', 'dfs', '
           return root;
       }''', source=S),
     A('Index map + preorder pointer', 'Map value → inorder index. Keep a global preorder index; build(left, right) over an inorder range takes the next preorder value as root and recurses left then right.', 'O(n)', 'O(n)', '''
-      pos = map value -> inorder index; p = 0
-      build(lo, hi):
-        if lo > hi: return null
-        root = new Node(preorder[p++])
-        m = pos[root.val]
-        root.left = build(lo, m - 1)
-        root.right = build(m + 1, hi)
-        return root
+      map = value -> inorder index; preIndex = 0
+      build(low, high):
+        if low > high: return null
+        node = new Node(preorder[preIndex++])
+        idx = map[node.val]
+        node.left = build(low, idx - 1)
+        node.right = build(idx + 1, high)
+        return node
       build(0, n - 1)''', '''
       private int p = 0;
       private final Map<Integer, Integer> pos = new HashMap<>();
