@@ -111,7 +111,8 @@ export default function ProblemPage() {
               <ProblemLinks p={p} />
             </Card>
             {hasWalkthrough(c) && (
-              <div className={`${tab === 'visual' ? 'block' : 'hidden'} @4xl:block`}>
+              // Side by side, the hidden-solution card in the right column covers the walkthrough too.
+              <div className={`${tab === 'visual' ? 'block' : 'hidden'} ${hidden ? '@4xl:hidden' : '@4xl:block'}`}>
                 {hidden ? <HiddenSolution onShow={() => setPeek(true)} /> : <Walkthroughs key={slug} c={c} />}
               </div>
             )}
