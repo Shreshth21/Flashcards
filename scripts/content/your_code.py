@@ -1835,6 +1835,38 @@ public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
 }'''),
 }
 
+YOURS['task-scheduler'] = {
+  'Max-heap simulation': dict(java='''
+public int leastInterval(char[] tasks, int n) {
+    int[] freqMap = new int[26];
+    for(char i: tasks) freqMap[i-'A']++;
+    PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
+    for(int i: freqMap){
+        if(i>0) pq.offer(i);
+    }
+    Queue<int[]> coolDown = new ArrayDeque<>();
+
+    int time = 0;
+    while(!pq.isEmpty() || !coolDown.isEmpty()){
+
+        if(!coolDown.isEmpty() && coolDown.peek()[1] == time){
+            pq.offer(coolDown.poll()[0]);
+        }
+
+        if(!pq.isEmpty()){
+            int remaining = pq.poll() - 1;
+            if(remaining > 0){
+                coolDown.offer(new int[]{remaining, time+n+1});
+            }
+        }
+
+        time++;
+    }
+
+    return time;
+}'''),
+}
+
 # Approaches your notes list (with no code) that the app already had as Claude's additions.
 NOTES_LISTED = {
     'generate-parentheses': ['Dynamic programming'],

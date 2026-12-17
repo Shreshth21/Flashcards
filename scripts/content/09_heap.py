@@ -287,9 +287,9 @@ P('task-scheduler', ['heap', 'greedy', 'counting'],
       heap = max-heap of counts; queue = (count, readyTime)
       time = 0
       while heap or queue:
-        time++
-        if heap: c = pop() - 1; if c > 0: queue.add((c, time + n))
         if queue and queue.front.ready == time: push(queue.pop().count)
+        if heap: c = pop() - 1; if c > 0: queue.add((c, time + n + 1))
+        time++
       return time''', '''
       public int leastInterval(char[] tasks, int n) {
           int[] count = new int[26];
