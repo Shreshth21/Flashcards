@@ -39,14 +39,14 @@
         "heap = max-heap of counts; queue = (count, readyTime)",
         "time = 0",
         "while heap or queue:",
-        "  time++",
-        "  if heap: c = pop() - 1; if c > 0: queue.add((c, time + n))",
         "  if queue and queue.front.ready == time: push(queue.pop().count)",
+        "  if heap: c = pop() - 1; if c > 0: queue.add((c, time + n + 1))",
+        "  time++",
         "return time"
       ],
-      "java": "public int leastInterval(char[] tasks, int n) {\n    int[] count = new int[26];\n    for (char t : tasks) count[t - 'A']++;\n    PriorityQueue<Integer> heap = new PriorityQueue<>(Collections.reverseOrder());\n    for (int c : count) if (c > 0) heap.add(c);\n    Deque<int[]> cool = new ArrayDeque<>();\n    int time = 0;\n    while (!heap.isEmpty() || !cool.isEmpty()) {\n        time++;\n        if (!heap.isEmpty()) {\n            int c = heap.poll() - 1;\n            if (c > 0) cool.add(new int[]{c, time + n});\n        }\n        if (!cool.isEmpty() && cool.peek()[1] == time) heap.add(cool.poll()[0]);\n    }\n    return time;\n}",
-      "source": "added",
-      "codeBy": "claude",
+      "java": "public int leastInterval(char[] tasks, int n) {\n    int[] freqMap = new int[26];\n    for(char i: tasks) freqMap[i-'A']++;\n    PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());\n    for(int i: freqMap){\n        if(i>0) pq.offer(i);\n    }\n    Queue<int[]> coolDown = new ArrayDeque<>();\n\n    int time = 0;\n    while(!pq.isEmpty() || !coolDown.isEmpty()){\n\n        if(!coolDown.isEmpty() && coolDown.peek()[1] == time){\n            pq.offer(coolDown.poll()[0]);\n        }\n\n        if(!pq.isEmpty()){\n            int remaining = pq.poll() - 1;\n            if(remaining > 0){\n                coolDown.offer(new int[]{remaining, time+n+1});\n            }\n        }\n\n        time++;\n    }\n\n    return time;\n}",
+      "source": "notes",
+      "codeBy": "you",
       "visual": {
         "input": "tasks = [\"A\",\"A\",\"A\",\"B\",\"B\",\"B\"], n = 2",
         "steps": [
